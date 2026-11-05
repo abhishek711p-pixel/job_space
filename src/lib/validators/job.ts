@@ -30,6 +30,10 @@ export const jobQuerySchema = z.object({
 
 export type JobQuery = z.infer<typeof jobQuerySchema>;
 
+const text = (max: number) => z.string().trim().max(max).nullish();
+/** A list of short lines, for example responsibilities. Blank lines are removed before this. */
+const lines = z.array(z.string().trim().min(1).max(200)).max(20).optional();
+
 const companySchema = z.object({
   name: z.string().trim().min(2).max(120),
   logoColor: z
@@ -38,6 +42,16 @@ const companySchema = z.object({
     .optional(),
   verified: z.boolean().optional(),
   rating: z.number().min(0).max(5).optional(),
+  description: text(600),
+  foundedYear: z.number().int().min(1800).max(2100).nullish(),
+  teamSize: text(40),
+  stage: text(40),
+  website: text(120),
+});
+
+const benefitSchema = z.object({
+  title: z.string().trim().min(1).max(60),
+  detail: z.string().trim().max(120).optional(),
 });
 
 // Salary is annual CTC in INR (800000 = ₹8 LPA). Stipend is monthly INR.
@@ -68,6 +82,28 @@ const jobBase = z.object({
   applicationMode: z.enum(["IN_PORTAL", "EXTERNAL"]).optional(),
   externalUrl: z.url().nullish(),
   deadline: z.coerce.date().nullish(),
+
+  // Job page details
+  fixedPayMin: annualSalary.nullish(),
+  fixedPayMax: annualSalary.nullish(),
+  variablePay: text(60),
+  joiningTimeline: text(60),
+  officeDaysPerWeek: z.number().int().min(1).max(7).nullish(),
+  teamDescription: text(300),
+  reportsTo: text(80),
+  responsibilities: lines,
+  mustHaves: lines,
+  goodToHaves: lines,
+  tools: lines,
+  education: text(600),
+  benefits: z.array(benefitSchema).max(12).nullish(),
+  workDetails: text(2000),
+  qualificationChecks: lines,
+  hiringProcess: lines,
+  roleDetails: text(2000),
+  postedByName: text(80),
+  postedByRole: text(80),
+  replyTimeDays: z.number().int().min(1).max(60).nullish(),
 });
 
 type JobBase = z.infer<typeof jobBase>;
@@ -88,6 +124,13 @@ function checkRanges(d: Partial<JobBase>, ctx: z.RefinementCtx) {
       code: "custom",
       message: "stipendMax must be at least stipendMin",
       path: ["stipendMax"],
+    });
+  }
+  if (d.fixedPayMin != null && d.fixedPayMax != null && d.fixedPayMax < d.fixedPayMin) {
+    ctx.addIssue({
+      code: "custom",
+      message: "fixedPayMax must be at least fixedPayMin",
+      path: ["fixedPayMax"],
     });
   }
   if (d.applicationMode === "EXTERNAL" && !d.externalUrl) {

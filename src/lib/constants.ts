@@ -45,3 +45,15 @@ export const JOB_STATUS_LABELS: Record<JobStatusValue, string> = {
 
 export const JOB_SORTS = ["relevance", "recent", "oldest", "salary_asc", "salary_desc"] as const;
 export type JobSortValue = (typeof JOB_SORTS)[number];
+
+export type LevelValue = 1 | 2 | 3;
+
+/** PW JOB Passport rules per level. One place, used by job pages and the landing page. */
+export const LEVEL_INFO: Record<
+  LevelValue,
+  { minScore: number; roundMinutes: number; where: string; online: boolean }
+> = {
+  1: { minScore: 40, roundMinutes: 60, where: "Online or PW centre", online: true },
+  2: { minScore: 50, roundMinutes: 60, where: "Online or PW centre", online: true },
+  3: { minScore: 70, roundMinutes: 90, where: "PW centre only", online: false },
+};

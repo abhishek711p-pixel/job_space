@@ -1,0 +1,125 @@
+import { describe, expect, it } from "vitest";
+import {
+  benefitIcon,
+  buildJobDetailView,
+  parseBenefits,
+  type JobDetailSource,
+} from "@/lib/jobs/detail-view";
+
+const base: JobDetailSource = {
+  title: "React Native Intern",
+  summary: "Build and ship features in our learning app.",
+  description: null,
+  city: "Delhi",
+  workMode: "HYBRID",
+  type: "INTERNSHIP",
+  fresher: true,
+  expMin: 0,
+  expMax: 0,
+  salaryMin: 240000,
+  salaryMax: 300000,
+  stipendMin: 20000,
+  stipendMax: 25000,
+  fixedPayMin: 220000,
+  fixedPayMax: 270000,
+  variablePay: "Up to 10%",
+  joiningTimeline: "Within 30 days",
+  officeDaysPerWeek: 3,
+  level: 1,
+  openings: 2,
+  applicantsCount: 118,
+  skills: ["React Native", "JavaScript"],
+  teamDescription: null,
+  reportsTo: null,
+  responsibilities: [],
+  mustHaves: [],
+  goodToHaves: [],
+  tools: [],
+  education: null,
+  benefits: [{ title: "Free courses", detail: "All Brightpath programmes" }],
+  workDetails: null,
+  qualificationChecks: [],
+  hiringProcess: [],
+  roleDetails: null,
+  postedByName: null,
+  postedByRole: null,
+  replyTimeDays: 3,
+  company: {
+    name: "Brightpath Learning",
+    rating: 3.8,
+    description: null,
+    foundedYear: 2014,
+    teamSize: "500–1000",
+    stage: null,
+    website: "https://brightpath.in",
+  },
+};
+
+describe("buildJobDetailView", () => {
+  const view = buildJobDetailView(base, 0);
+
+  it("builds the header line like the design", () => {
+    expect(view.headerMeta).toEqual(["Posted today", "2 openings", "118 applicants"]);
+  });
+
+  it("fills the facts grid", () => {
+    const byLabel = Object.fromEntries(view.facts.map((f) => [f.label, f]));
+    expect(byLabel.CTC.value).toBe("₹2.4–3 LPA");
+    expect(byLabel.CTC.note).toBe("Fixed ₹2.2–2.7 LPA");
+    expect(byLabel.Location.note).toBe("3 days a week");
+    expect(byLabel["Passport level"].note).toBe("Online or PW centre · 60 min");
+  });
+
+  it("derives must-haves from skills when the admin left them empty", () => {
+    expect(view.mustHaves).toEqual([
+      "React Native in real work or projects",
+      "JavaScript in real work or projects",
+    ]);
+  });
+
+  it("prefers admin written must-haves", () => {
+    expect(buildJobDetailView({ ...base, mustHaves: ["Shipped one app"] }, 0).mustHaves).toEqual([
+      "Shipped one app",
+    ]);
+  });
+
+  it("derives the team line and defaults the manager", () => {
+    expect(view.team).toBe("You join the React Native Intern team at Brightpath Learning.");
+    expect(view.reportsTo).toBe("Hiring manager");
+  });
+
+  it("only lists company facts that exist", () => {
+    expect(view.companyFacts.map((f) => f.label)).toEqual([
+      "Founded",
+      "Team size",
+      "Rating",
+      "Website",
+    ]);
+    expect(view.companyFacts.at(-1)?.value).toBe("brightpath.in");
+  });
+
+  it("uses the PW centre round for level 3", () => {
+    const l3 = buildJobDetailView({ ...base, level: 3 }, 2);
+    expect(l3.path[2].detail).toBe("90 min · at a PW centre");
+    expect(l3.headerMeta[0]).toBe("Posted 2d ago");
+  });
+
+  it("hides the reply time when unknown", () => {
+    expect(buildJobDetailView({ ...base, replyTimeDays: null }, 0).postedBy.reply).toBeNull();
+  });
+});
+
+describe("benefits", () => {
+  it("ignores malformed JSON", () => {
+    expect(parseBenefits("nope")).toEqual([]);
+    expect(parseBenefits([{ title: "" }, { title: "Leave", detail: "As per policy" }, 5])).toEqual([
+      { title: "Leave", detail: "As per policy" },
+    ]);
+  });
+
+  it("picks an icon from the title", () => {
+    expect(benefitIcon("Health insurance")).toBe("shield");
+    expect(benefitIcon("PPO chance")).toBe("briefcase");
+    expect(benefitIcon("Team lunches")).toBe("gift");
+  });
+});

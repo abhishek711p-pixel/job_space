@@ -1,0 +1,42 @@
+"use client";
+
+import Link from "next/link";
+import { ExternalLink } from "lucide-react";
+import SaveJobButton from "@/components/jobs/SaveJobButton";
+
+type Props = { jobId: string; title: string; companyName: string; applyHref: string };
+
+export default function JobActionBar({ jobId, title, companyName, applyHref }: Props) {
+  async function share() {
+    const url = window.location.href.split("#")[0];
+    const data = { title: `${title} at ${companyName}`, url };
+    try {
+      if (navigator.share) await navigator.share(data);
+      else await navigator.clipboard.writeText(url);
+    } catch {
+      // Share sheet dismissed.
+    }
+  }
+
+  return (
+    <div className="border-line bg-surface/95 fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur">
+      <div className="mx-auto flex max-w-2xl items-center gap-3 px-4 py-3">
+        <SaveJobButton jobId={jobId} title={title} size="lg" />
+        <button
+          type="button"
+          onClick={share}
+          aria-label={`Share ${title}`}
+          className="border-line bg-surface text-fg hover:bg-canvas grid h-13 w-13 shrink-0 place-items-center rounded-2xl border transition-colors"
+        >
+          <ExternalLink size={20} aria-hidden />
+        </button>
+        <Link
+          href={applyHref}
+          className="bg-accent shadow-accent flex h-13 flex-1 items-center justify-center rounded-2xl text-lg font-semibold text-white transition hover:brightness-95"
+        >
+          Apply
+        </Link>
+      </div>
+    </div>
+  );
+}

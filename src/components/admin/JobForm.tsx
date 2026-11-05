@@ -166,6 +166,60 @@ export default function JobForm({ mode, action, categories, initialValues }: Pro
           />
         </Field>
         <Checkbox name="verified" label="Verified employer" checked={value("verified") === "on"} />
+        <Field label="About the company" name="companyDescription" error={error("company")} wide>
+          <textarea
+            id="companyDescription"
+            name="companyDescription"
+            rows={3}
+            defaultValue={value("companyDescription")}
+            className="ui-input"
+            placeholder="K-12 tutoring company running hybrid centres and online classes."
+            {...a11y("company")}
+          />
+        </Field>
+        <Field label="Founded (year)" name="foundedYear" error={error("company")}>
+          <input
+            id="foundedYear"
+            name="foundedYear"
+            type="number"
+            min="1800"
+            max="2100"
+            defaultValue={value("foundedYear")}
+            className="ui-input"
+            placeholder="2014"
+            {...a11y("company")}
+          />
+        </Field>
+        <Field label="Team size" name="teamSize" error={error("company")}>
+          <input
+            id="teamSize"
+            name="teamSize"
+            defaultValue={value("teamSize")}
+            className="ui-input"
+            placeholder="500–1000"
+            {...a11y("company")}
+          />
+        </Field>
+        <Field label="Stage" name="stage" error={error("company")}>
+          <input
+            id="stage"
+            name="stage"
+            defaultValue={value("stage")}
+            className="ui-input"
+            placeholder="Profitable"
+            {...a11y("company")}
+          />
+        </Field>
+        <Field label="Website" name="website" error={error("company")}>
+          <input
+            id="website"
+            name="website"
+            defaultValue={value("website")}
+            className="ui-input"
+            placeholder="brightpath.in"
+            {...a11y("company")}
+          />
+        </Field>
       </Section>
 
       <Section title="Role">
@@ -292,6 +346,151 @@ export default function JobForm({ mode, action, categories, initialValues }: Pro
         </Field>
       </Section>
 
+      <Section title="Team and joining">
+        <Field
+          label="Team"
+          name="teamDescription"
+          hint="Leave empty to show: You join the [title] team at [company]."
+          error={error("teamDescription")}
+          wide
+        >
+          <textarea
+            id="teamDescription"
+            name="teamDescription"
+            rows={2}
+            defaultValue={value("teamDescription")}
+            className="ui-input"
+            placeholder="You join the mobile team that builds the student app."
+            {...a11y("teamDescription")}
+          />
+        </Field>
+        <Field
+          label="Reports to"
+          name="reportsTo"
+          hint='Leave empty to show "Hiring manager".'
+          error={error("reportsTo")}
+        >
+          <input
+            id="reportsTo"
+            name="reportsTo"
+            defaultValue={value("reportsTo")}
+            className="ui-input"
+            placeholder="Engineering manager"
+            {...a11y("reportsTo")}
+          />
+        </Field>
+        <Field label="Joining" name="joiningTimeline" error={error("joiningTimeline")}>
+          <input
+            id="joiningTimeline"
+            name="joiningTimeline"
+            defaultValue={value("joiningTimeline")}
+            className="ui-input"
+            placeholder="Within 30 days"
+            {...a11y("joiningTimeline")}
+          />
+        </Field>
+        <Field
+          label="Office days per week"
+          name="officeDaysPerWeek"
+          hint="Hybrid roles only."
+          error={error("officeDaysPerWeek")}
+        >
+          <input
+            id="officeDaysPerWeek"
+            name="officeDaysPerWeek"
+            type="number"
+            min="1"
+            max="7"
+            defaultValue={value("officeDaysPerWeek")}
+            className="ui-input"
+            placeholder="3"
+            {...a11y("officeDaysPerWeek")}
+          />
+        </Field>
+      </Section>
+
+      <Section title="What the job involves">
+        <Field
+          label="What you'll do"
+          name="responsibilities"
+          hint="One per line."
+          error={error("responsibilities")}
+          wide
+        >
+          <textarea
+            id="responsibilities"
+            name="responsibilities"
+            rows={4}
+            defaultValue={value("responsibilities")}
+            className="ui-input"
+            placeholder="Build screens for the student app"
+            {...a11y("responsibilities")}
+          />
+        </Field>
+        <Field
+          label="Must haves"
+          name="mustHaves"
+          hint="One per line. Leave empty to build them from skills."
+          error={error("mustHaves")}
+          wide
+        >
+          <textarea
+            id="mustHaves"
+            name="mustHaves"
+            rows={4}
+            defaultValue={value("mustHaves")}
+            className="ui-input"
+            placeholder="React Native in real work or projects"
+            {...a11y("mustHaves")}
+          />
+        </Field>
+        <Field
+          label="Good to haves"
+          name="goodToHaves"
+          hint="One per line."
+          error={error("goodToHaves")}
+          wide
+        >
+          <textarea
+            id="goodToHaves"
+            name="goodToHaves"
+            rows={3}
+            defaultValue={value("goodToHaves")}
+            className="ui-input"
+            placeholder="Published an app on the Play Store"
+            {...a11y("goodToHaves")}
+          />
+        </Field>
+        <Field
+          label="Tools you'll use"
+          name="tools"
+          hint="One per line."
+          error={error("tools")}
+          wide
+        >
+          <textarea
+            id="tools"
+            name="tools"
+            rows={3}
+            defaultValue={value("tools")}
+            className="ui-input"
+            placeholder="VS Code"
+            {...a11y("tools")}
+          />
+        </Field>
+        <Field label="Education" name="education" error={error("education")} wide>
+          <textarea
+            id="education"
+            name="education"
+            rows={2}
+            defaultValue={value("education")}
+            className="ui-input"
+            placeholder="Any graduate. Final year students can apply."
+            {...a11y("education")}
+          />
+        </Field>
+      </Section>
+
       <Section title="Pay">
         <Field
           label="Min salary (LPA)"
@@ -355,6 +554,59 @@ export default function JobForm({ mode, action, categories, initialValues }: Pro
             {...a11y("stipendMax")}
           />
         </Field>
+        <Field label="Fixed pay min (LPA)" name="fixedPayMinLpa" error={error("fixedPayMin")}>
+          <input
+            id="fixedPayMinLpa"
+            name="fixedPayMinLpa"
+            type="number"
+            step="0.1"
+            min="0"
+            defaultValue={value("fixedPayMinLpa")}
+            className="ui-input"
+            placeholder="2.2"
+            {...a11y("fixedPayMin")}
+          />
+        </Field>
+        <Field label="Fixed pay max (LPA)" name="fixedPayMaxLpa" error={error("fixedPayMax")}>
+          <input
+            id="fixedPayMaxLpa"
+            name="fixedPayMaxLpa"
+            type="number"
+            step="0.1"
+            min="0"
+            defaultValue={value("fixedPayMaxLpa")}
+            className="ui-input"
+            placeholder="2.7"
+            {...a11y("fixedPayMax")}
+          />
+        </Field>
+        <Field label="Variable pay" name="variablePay" error={error("variablePay")}>
+          <input
+            id="variablePay"
+            name="variablePay"
+            defaultValue={value("variablePay")}
+            className="ui-input"
+            placeholder="Up to 10%"
+            {...a11y("variablePay")}
+          />
+        </Field>
+        <Field
+          label="Benefits"
+          name="benefits"
+          hint="One per line as: Title | Detail. Icons are picked from the title."
+          error={error("benefits")}
+          wide
+        >
+          <textarea
+            id="benefits"
+            name="benefits"
+            rows={4}
+            defaultValue={value("benefits")}
+            className="ui-input"
+            placeholder="Health insurance | For full-time staff"
+            {...a11y("benefits")}
+          />
+        </Field>
       </Section>
 
       <Section title="Applications">
@@ -408,6 +660,102 @@ export default function JobForm({ mode, action, categories, initialValues }: Pro
             </Select>
           </Field>
         )}
+      </Section>
+
+      <Section title="Hiring">
+        <Field
+          label="Hiring process"
+          name="hiringProcess"
+          hint="One step per line, in order."
+          error={error("hiringProcess")}
+          wide
+        >
+          <textarea
+            id="hiringProcess"
+            name="hiringProcess"
+            rows={4}
+            defaultValue={value("hiringProcess")}
+            className="ui-input"
+            placeholder="Qualification round on LineupX"
+            {...a11y("hiringProcess")}
+          />
+        </Field>
+        <Field
+          label="What the Qualification round checks"
+          name="qualificationChecks"
+          hint="One per line."
+          error={error("qualificationChecks")}
+          wide
+        >
+          <textarea
+            id="qualificationChecks"
+            name="qualificationChecks"
+            rows={3}
+            defaultValue={value("qualificationChecks")}
+            className="ui-input"
+            placeholder="JavaScript fundamentals"
+            {...a11y("qualificationChecks")}
+          />
+        </Field>
+        <Field label="Work details" name="workDetails" error={error("workDetails")} wide>
+          <textarea
+            id="workDetails"
+            name="workDetails"
+            rows={3}
+            defaultValue={value("workDetails")}
+            className="ui-input"
+            placeholder="Office hours, shifts, travel"
+            {...a11y("workDetails")}
+          />
+        </Field>
+        <Field label="Role details" name="roleDetails" error={error("roleDetails")} wide>
+          <textarea
+            id="roleDetails"
+            name="roleDetails"
+            rows={3}
+            defaultValue={value("roleDetails")}
+            className="ui-input"
+            placeholder="Anything else candidates should know"
+            {...a11y("roleDetails")}
+          />
+        </Field>
+        <Field label="Posted by" name="postedByName" error={error("postedByName")}>
+          <input
+            id="postedByName"
+            name="postedByName"
+            defaultValue={value("postedByName")}
+            className="ui-input"
+            placeholder="Hiring team"
+            {...a11y("postedByName")}
+          />
+        </Field>
+        <Field label="Their role" name="postedByRole" error={error("postedByRole")}>
+          <input
+            id="postedByRole"
+            name="postedByRole"
+            defaultValue={value("postedByRole")}
+            className="ui-input"
+            placeholder="Recruiter at Brightpath Learning"
+            {...a11y("postedByRole")}
+          />
+        </Field>
+        <Field
+          label="Usually replies within (days)"
+          name="replyTimeDays"
+          error={error("replyTimeDays")}
+        >
+          <input
+            id="replyTimeDays"
+            name="replyTimeDays"
+            type="number"
+            min="1"
+            max="60"
+            defaultValue={value("replyTimeDays")}
+            className="ui-input"
+            placeholder="3"
+            {...a11y("replyTimeDays")}
+          />
+        </Field>
       </Section>
 
       <div className="border-line bg-canvas/95 sticky bottom-0 -mx-4 flex items-center justify-end gap-3 border-t px-4 py-4 backdrop-blur md:static md:mx-0 md:border-0 md:bg-transparent md:p-0">
