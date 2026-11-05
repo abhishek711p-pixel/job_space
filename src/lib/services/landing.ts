@@ -12,8 +12,8 @@ export async function getLandingData() {
 
   const now = Date.now();
 
-  const [total, freshRows, categories, internships, freshers, remote, cityRows] =
-    await Promise.all([
+  const [total, freshRows, categories, internships, freshers, remote, cityRows] = await Promise.all(
+    [
       prisma.job.count({ where: PUBLIC_JOB_WHERE }),
       prisma.job.findMany({
         where: PUBLIC_JOB_WHERE,
@@ -41,7 +41,8 @@ export async function getLandingData() {
         select: { city: true },
         orderBy: { city: "asc" },
       }),
-    ]);
+    ],
+  );
 
   return {
     total,

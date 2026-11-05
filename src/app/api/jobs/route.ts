@@ -8,7 +8,10 @@ import { searchParamsToObject } from "@/lib/utils";
 export async function GET(req: NextRequest) {
   const parsed = jobQuerySchema.safeParse(searchParamsToObject(req.nextUrl.searchParams));
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid query", issues: parsed.error.issues }, { status: 400 });
+    return NextResponse.json(
+      { error: "Invalid query", issues: parsed.error.issues },
+      { status: 400 },
+    );
   }
   const result = await listJobs(parsed.data);
   return NextResponse.json(result);
@@ -22,7 +25,10 @@ export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => null);
   const parsed = createJobSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid job data", issues: parsed.error.issues }, { status: 400 });
+    return NextResponse.json(
+      { error: "Invalid job data", issues: parsed.error.issues },
+      { status: 400 },
+    );
   }
 
   try {

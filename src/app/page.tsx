@@ -1,4 +1,3 @@
-
 import Link from "next/link";
 import MobileHeader from "@/components/layout/MobileHeader";
 import BottomNav from "@/components/layout/BottomNav";
@@ -13,8 +12,18 @@ export default async function HomePage() {
   const data = await getLandingData();
 
   const quickFilters = [
-    { label: "Internships", href: "/jobs?type=INTERNSHIP", icon: "book", count: data.counts.internships },
-    { label: "Freshers", href: "/jobs?experience=fresher", icon: "user", count: data.counts.freshers },
+    {
+      label: "Internships",
+      href: "/jobs?type=INTERNSHIP",
+      icon: "book",
+      count: data.counts.internships,
+    },
+    {
+      label: "Freshers",
+      href: "/jobs?experience=fresher",
+      icon: "user",
+      count: data.counts.freshers,
+    },
     { label: "Remote", href: "/jobs?workMode=REMOTE", icon: "house", count: data.counts.remote },
     ...data.categories.map((c) => ({
       label: c.name,
@@ -35,7 +44,12 @@ export default async function HomePage() {
       icon: c.icon,
       count: c.count,
     })),
-    { label: "Internships", href: "/jobs?type=INTERNSHIP", icon: "book", count: data.counts.internships },
+    {
+      label: "Internships",
+      href: "/jobs?type=INTERNSHIP",
+      icon: "book",
+      count: data.counts.internships,
+    },
     { label: "Remote", href: "/jobs?workMode=REMOTE", icon: "house", count: data.counts.remote },
   ].filter((i) => i.count > 0);
 
@@ -48,9 +62,9 @@ export default async function HomePage() {
         <HowItWorksMobile />
         <VerifiedCard />
         <BrowseByType items={browseItems} />
-        <p className="mt-10 px-4 text-center text-[15px] text-subtle md:hidden">
+        <p className="text-subtle mt-10 px-4 text-center text-[15px] md:hidden">
           Hiring?{" "}
-          <Link href="/recruiters" className="font-medium text-fg underline underline-offset-4">
+          <Link href="/recruiters" className="text-fg font-medium underline underline-offset-4">
             {data.total === 0 ? "Post the first job" : "Post a job on Job Space"}
           </Link>
         </p>
