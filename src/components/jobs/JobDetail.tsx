@@ -156,7 +156,7 @@ export default function JobDetail({ detail }: { detail: JobDetailData }) {
   return (
     <>
       <JobPostingJsonLd detail={detail} />
-      <main className="mx-auto max-w-2xl px-4 pt-4 pb-32">
+      <main className="mx-auto max-w-2xl px-4 pt-4 pb-14">
         <Link
           href="/jobs"
           className="text-subtle hover:text-fg inline-flex items-center gap-1.5 text-[15px] font-medium"

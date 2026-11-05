@@ -30,7 +30,7 @@ export default function JobPage({ params }: { params: Params }) {
       <Suspense fallback={<JobDetailSkeleton />}>
         <JobDetailLoader params={params} />
       </Suspense>
-      <Footer />
+      <Footer reserveBottomBar />
     </>
   );
 }
@@ -45,7 +45,7 @@ async function JobDetailLoader({ params }: { params: Params }) {
 function JobDetailSkeleton() {
   return (
     <div
-      className="mx-auto max-w-2xl animate-pulse px-4 pt-4 pb-32"
+      className="mx-auto max-w-2xl animate-pulse px-4 pt-4 pb-14"
       aria-busy="true"
       aria-label="Loading job"
     >
