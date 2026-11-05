@@ -1,12 +1,17 @@
+import Link from "next/link";
 import MobileHeader from "@/components/layout/MobileHeader";
 import BottomNav from "@/components/layout/BottomNav";
 import Hero from "@/components/landing/Hero";
-import { getLandingData } from "@/lib/services/jobs";
+import FreshJobs from "@/components/landing/FreshJobs";
+import HowItWorksMobile from "@/components/landing/HowItWorksMobile";
+import VerifiedCard from "@/components/landing/VerifiedCard";
+import BrowseByType from "@/components/landing/BrowseByType";
+import { getLandingData } from "@/lib/services/landing";
 
 export default async function HomePage() {
   const data = await getLandingData();
 
-  const chips = [
+  const quickFilters = [
     { label: "Internships", href: "/jobs?type=INTERNSHIP", icon: "book", count: data.counts.internships },
     { label: "Freshers", href: "/jobs?experience=fresher", icon: "user", count: data.counts.freshers },
     { label: "Remote", href: "/jobs?workMode=REMOTE", icon: "house", count: data.counts.remote },
@@ -16,15 +21,38 @@ export default async function HomePage() {
       icon: c.icon,
       count: c.count,
     })),
-  ]
+  ];
+
+  const chips = quickFilters
     .filter((c) => c.count > 0)
     .map(({ label, href, icon }) => ({ label, href, icon }));
+
+  const browseItems = [
+    ...data.categories.map((c) => ({
+      label: c.name,
+      href: `/jobs?category=${c.slug}`,
+      icon: c.icon,
+      count: c.count,
+    })),
+    { label: "Internships", href: "/jobs?type=INTERNSHIP", icon: "book", count: data.counts.internships },
+    { label: "Remote", href: "/jobs?workMode=REMOTE", icon: "house", count: data.counts.remote },
+  ].filter((i) => i.count > 0);
 
   return (
     <>
       <MobileHeader />
-      <main className="pb-24 md:pb-0">
+      <main className="pb-28 md:pb-0">
         <Hero totalJobs={data.total} cities={data.cities} chips={chips} />
+        <FreshJobs jobs={data.freshJobs} />
+        <HowItWorksMobile />
+        <VerifiedCard />
+        <BrowseByType items={browseItems} />
+        <p className="mt-10 px-4 text-center text-[15px] text-subtle md:hidden">
+          Hiring?{" "}
+          <Link href="/recruiters" className="font-medium text-fg underline underline-offset-4">
+            Post a job on Job Space
+          </Link>
+        </p>
       </main>
       <BottomNav />
     </>
