@@ -7,7 +7,8 @@ Sentry.init({
   enabled: Boolean(dsn),
   environment: process.env.NODE_ENV,
   tracesSampleRate: process.env.NODE_ENV === "production" ? 0.1 : 1,
-  sendDefaultPii: false,
+  // Never send user details, cookies or request bodies (phone numbers, OTPs) to Sentry.
+  dataCollection: { userInfo: false, cookies: false, httpBodies: [] },
 });
 
 export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;
