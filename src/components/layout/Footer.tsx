@@ -29,13 +29,20 @@ const columns = [
   },
 ];
 
-export default async function Footer() {
+type FooterProps = {
+  /** Pages with a fixed bottom bar (job page Apply bar) need room so nothing hides behind it. */
+  reserveBottomBar?: boolean;
+};
+
+export default async function Footer({ reserveBottomBar = false }: FooterProps) {
   "use cache";
   cacheLife("days");
   const year = new Date().getFullYear();
 
   return (
-    <footer className="bg-ink text-ink-fg">
+    <footer
+      className={`bg-ink text-ink-fg ${reserveBottomBar ? "pb-[calc(5.5rem+env(safe-area-inset-bottom))]" : ""}`}
+    >
       <div className="mx-auto max-w-6xl px-4 py-14 md:px-6">
         <div className="flex items-center gap-2.5">
           <span className="bg-ink-fg text-ink grid h-9 w-9 place-items-center rounded-full text-[11px] font-bold">
