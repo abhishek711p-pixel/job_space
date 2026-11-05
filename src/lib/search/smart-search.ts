@@ -102,3 +102,17 @@ export function expandQuery(raw: string): ExpandedQuery | null {
   const phrases = Array.from(new Set([query, ...related])).slice(0, MAX_PHRASES);
   return { query, phrases, tokens };
 }
+
+/**
+ * Terms that describe a job, for finding similar jobs: its title (with related roles)
+ * plus every skill. Any of them matching makes another job a candidate.
+ */
+export function expandForSimilarity(title: string, skills: string[]): ExpandedQuery {
+  const fromTitle = expandQuery(title);
+  const skillPhrases = skills.map(normalize).filter(Boolean);
+  const phrases = Array.from(new Set([...(fromTitle?.phrases ?? []), ...skillPhrases])).slice(
+    0,
+    MAX_PHRASES,
+  );
+  return { query: fromTitle?.query ?? normalize(title), phrases, tokens: [] };
+}

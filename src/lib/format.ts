@@ -18,9 +18,10 @@ export function formatLpa(min?: number | null, max?: number | null): string | nu
 /** Monthly INR to "₹20–25k". */
 export function formatStipend(min?: number | null, max?: number | null): string | null {
   if (min == null && max == null) return null;
-  const k = (n: number) => `${clean(n / 1000)}k`;
-  if (min != null && max != null && min !== max) return `₹${k(min)}–${k(max)}`;
-  return `₹${k((min ?? max) as number)}`;
+  const k = (n: number) => clean(n / 1000);
+  // Unit once, like salaries: "₹20–25k", not "₹20k–25k".
+  if (min != null && max != null && min !== max) return `₹${k(min)}–${k(max)}k`;
+  return `₹${k((min ?? max) as number)}k`;
 }
 
 export function postedLabel(days: number): string {
