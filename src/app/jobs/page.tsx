@@ -1,0 +1,89 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import MobileHeader from "@/components/layout/MobileHeader";
+import BottomNav from "@/components/layout/BottomNav";
+import JobsToolbar from "@/components/jobs/list/JobsToolbar";
+import JobsList from "@/components/jobs/list/JobsList";
+import { JobsNavProvider } from "@/components/jobs/list/JobsNav";
+import { filtersQuery, pickFilters } from "@/lib/jobs/list-params";
+import { parseListQuery } from "@/lib/jobs/list-query";
+import { listJobs } from "@/lib/services/jobs";
+import { getJobFilterOptions } from "@/lib/services/job-filters";
+
+export const metadata: Metadata = {
+  title: "Jobs | Job Space by PW Skills",
+  description:
+    "Browse verified jobs and internships. Salary and the qualification round shown upfront.",
+};
+
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+async function JobsResults({ searchParams }: { searchParams: SearchParams }) {
+  const { query, filters } = parseListQuery(pickFilters(await searchParams));
+  const [result, options] = await Promise.all([listJobs(query), getJobFilterOptions()]);
+  const queryKey = filtersQuery(filters);
+
+  return (
+    <JobsNavProvider filters={filters}>
+      <JobsToolbar cities={options.cities} categories={options.categories} />
+      <JobsList key={queryKey} initial={result} queryKey={queryKey} />
+    </JobsNavProvider>
+  );
+}
+
+function CardSkeleton() {
+  return (
+    <div className="border-line bg-surface rounded-2xl border">
+      <div className="p-4">
+        <div className="flex gap-3">
+          <div className="bg-line h-12 w-12 rounded-xl" />
+          <div className="flex-1 space-y-2 pt-1">
+            <div className="bg-line h-4 w-2/3 rounded" />
+            <div className="bg-line h-3.5 w-1/3 rounded" />
+          </div>
+        </div>
+        <div className="bg-line mt-5 h-6 w-1/3 rounded" />
+        <div className="bg-line mt-3 h-3.5 w-3/4 rounded" />
+        <div className="bg-line mt-3 h-3.5 w-1/2 rounded" />
+      </div>
+      <div className="border-line bg-canvas h-16 rounded-b-2xl border-t" />
+    </div>
+  );
+}
+
+function JobsSkeleton() {
+  return (
+    <div className="animate-pulse pt-2" aria-busy="true" aria-label="Loading jobs">
+      <div className="flex gap-3">
+        <div className="border-line bg-surface h-[3.75rem] flex-1 rounded-2xl border" />
+        <div className="border-line bg-surface h-[3.75rem] w-[3.75rem] rounded-2xl border" />
+      </div>
+      <div className="mt-4 flex gap-2.5">
+        <div className="bg-line h-10 w-24 rounded-full" />
+        <div className="bg-line h-10 w-28 rounded-full" />
+        <div className="bg-line h-10 w-24 rounded-full" />
+      </div>
+      <div className="bg-line mt-6 h-4 w-20 rounded" />
+      <div className="mt-4 flex flex-col gap-4">
+        <CardSkeleton />
+        <CardSkeleton />
+        <CardSkeleton />
+      </div>
+    </div>
+  );
+}
+
+export default function JobsPage({ searchParams }: { searchParams: SearchParams }) {
+  return (
+    <>
+      <MobileHeader />
+      <main className="mx-auto max-w-2xl px-4 pb-32">
+        <h1 className="sr-only">Jobs</h1>
+        <Suspense fallback={<JobsSkeleton />}>
+          <JobsResults searchParams={searchParams} />
+        </Suspense>
+      </main>
+      <BottomNav />
+    </>
+  );
+}

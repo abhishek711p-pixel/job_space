@@ -46,6 +46,17 @@ export const JOB_STATUS_LABELS: Record<JobStatusValue, string> = {
 export const JOB_SORTS = ["relevance", "recent", "oldest", "salary_asc", "salary_desc"] as const;
 export type JobSortValue = (typeof JOB_SORTS)[number];
 
+export const JOB_SORT_LABELS: Record<JobSortValue, string> = {
+  relevance: "Best match",
+  recent: "Newest",
+  oldest: "Oldest",
+  salary_desc: "Highest salary",
+  salary_asc: "Lowest salary",
+};
+
+/** Minimum salary choices in the filter sheet, in LPA. */
+export const MIN_SALARY_LPA = [3, 5, 8, 12, 20] as const;
+
 export type LevelValue = 1 | 2 | 3;
 
 /** PW JOB Passport rules per level. One place, used by job pages and the landing page. */
