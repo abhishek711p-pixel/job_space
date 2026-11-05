@@ -66,6 +66,7 @@ export function formDataToJobInput(fd: FormData) {
     stipendMin: clearableNumber(fd, "stipendMin"),
     stipendMax: clearableNumber(fd, "stipendMax"),
     level: optionalNumber(fd, "level"),
+    openings: clearableNumber(fd, "openings"),
     skills: text(fd, "skills")
       .split(",")
       .map((s) => s.trim())
@@ -104,6 +105,7 @@ export type JobFormSource = {
   stipendMin: number | null;
   stipendMax: number | null;
   level: number;
+  openings: number | null;
   skills: string[];
   audience: string;
   applicationMode: string;
@@ -135,6 +137,7 @@ export function jobToFormValues(job: JobFormSource): Record<string, string> {
     stipendMin: str(job.stipendMin),
     stipendMax: str(job.stipendMax),
     level: String(job.level),
+    openings: str(job.openings),
     skills: job.skills.join(", "),
     audience: job.audience,
     applicationMode: job.applicationMode,

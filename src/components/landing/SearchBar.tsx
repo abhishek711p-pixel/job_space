@@ -2,9 +2,10 @@
 
 import Form from "next/form";
 import { useEffect, useRef, useState } from "react";
-import { Briefcase, ChevronDown, Clock, MapPin, Search } from "lucide-react";
+import { Briefcase, Clock, MapPin, Search } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { EXPERIENCE_BANDS, EXPERIENCE_LABELS, JOB_TYPES, JOB_TYPE_LABELS } from "@/lib/constants";
+import Select from "@/components/ui/Select";
 
 type Option = { value: string; label: string };
 
@@ -36,33 +37,24 @@ function FilterSelect({
   options: Option[];
 }) {
   return (
-    <div className="relative">
-      <Icon
-        size={16}
-        className="text-subtle pointer-events-none absolute top-1/2 left-3 -translate-y-1/2"
-        aria-hidden
-      />
+    <div>
       <label htmlFor={id} className="sr-only">
         {label}
       </label>
-      <select
+      <Select
         id={id}
         name={name}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="border-line bg-surface text-fg hover:bg-canvas focus-visible:ring-accent appearance-none rounded-xl border py-2.5 pr-9 pl-9 text-[15px] font-medium transition-colors focus:outline-none focus-visible:ring-2"
+        icon={Icon}
+        className="min-h-0 w-auto py-2.5 font-medium"
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>
             {o.label}
           </option>
         ))}
-      </select>
-      <ChevronDown
-        size={16}
-        className="text-subtle pointer-events-none absolute top-1/2 right-3 -translate-y-1/2"
-        aria-hidden
-      />
+      </Select>
     </div>
   );
 }
@@ -136,21 +128,19 @@ export default function SearchBar({ initialCount, cities }: Props) {
             autoComplete="off"
             className="text-fg placeholder:text-muted min-w-0 flex-1 bg-transparent py-2 text-[16px] focus:outline-none"
           />
-          <div className="relative shrink-0">
-            <MapPin
-              size={16}
-              className="text-fg pointer-events-none absolute top-1/2 left-3 -translate-y-1/2"
-              aria-hidden
-            />
+          <div className="shrink-0">
             <label htmlFor="location-mobile" className="sr-only">
               Location
             </label>
-            <select
+            <Select
               id="location-mobile"
               name="location"
               value={location}
               onChange={(e) => setLocation(e.target.value)}
-              className="bg-canvas text-fg focus-visible:ring-accent appearance-none rounded-xl py-2.5 pr-3 pl-8 text-[15px] font-semibold focus:outline-none focus-visible:ring-2"
+              icon={MapPin}
+              iconClassName="text-fg"
+              hideChevron
+              className="bg-canvas min-h-0 w-auto border-transparent py-2.5 text-[15px] font-semibold"
             >
               <option value="">Anywhere</option>
               <option value="Remote">Remote</option>
@@ -159,7 +149,7 @@ export default function SearchBar({ initialCount, cities }: Props) {
                   {c}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
           <button type="submit" className="sr-only">
             Search jobs

@@ -36,6 +36,11 @@ describe("formDataToJobInput", () => {
     expect(input.externalUrl).toBeNull();
   });
 
+  it("reads the number of openings", () => {
+    expect(formDataToJobInput(form({ ...base, openings: "12" })).openings).toBe(12);
+    expect(formDataToJobInput(form({ ...base, openings: "" })).openings).toBeNull();
+  });
+
   it("reads checkboxes", () => {
     const input = formDataToJobInput(form({ ...base, fresher: "on", verified: "on" }));
     expect(input.fresher).toBe(true);
@@ -67,6 +72,7 @@ describe("jobToFormValues", () => {
       stipendMin: null,
       stipendMax: null,
       level: 2,
+      openings: 12,
       skills: ["SQL", "Excel"],
       audience: "PUBLIC",
       applicationMode: "IN_PORTAL",
@@ -79,5 +85,6 @@ describe("jobToFormValues", () => {
     expect(values.skills).toBe("SQL, Excel");
     expect(values.deadline).toBe("2026-12-31");
     expect(values.verified).toBe("on");
+    expect(values.openings).toBe("12");
   });
 });

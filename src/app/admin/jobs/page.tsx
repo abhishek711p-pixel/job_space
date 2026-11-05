@@ -100,7 +100,7 @@ async function JobsTable({ searchParams }: { searchParams: SearchParams }) {
           <div className="relative">
             <Search
               size={16}
-              className="text-subtle pointer-events-none absolute top-1/2 left-3 -translate-y-1/2"
+              className="text-subtle pointer-events-none absolute top-1/2 left-3 z-10 -translate-y-1/2"
               aria-hidden
             />
             <label htmlFor="admin-search" className="sr-only">
@@ -112,12 +112,12 @@ async function JobsTable({ searchParams }: { searchParams: SearchParams }) {
               type="search"
               defaultValue={filters.search}
               placeholder="Title, company, city, skill"
-              className="border-line bg-surface text-fg placeholder:text-muted focus-visible:ring-accent w-full rounded-xl border py-2.5 pr-3 pl-9 text-[15px] focus:outline-none focus-visible:ring-2 md:w-72"
+              className="ui-input pl-9 md:w-72"
             />
           </div>
           <button
             type="submit"
-            className="border-line text-fg hover:bg-surface rounded-xl border px-4 py-2.5 text-sm font-medium"
+            className="border-line text-fg hover:bg-surface min-h-11 rounded-xl border px-4 text-sm font-medium transition-colors"
           >
             Search
           </button>
@@ -151,6 +151,7 @@ async function JobsTable({ searchParams }: { searchParams: SearchParams }) {
                   {job.type === "INTERNSHIP"
                     ? (formatStipend(job.stipendMin, job.stipendMax) ?? "Unpaid") + " /mo"
                     : (formatLpa(job.salaryMin, job.salaryMax) ?? "Salary not set")}
+                  {job.openings ? ` · ${job.openings} openings` : ""}
                 </p>
                 <div className="mt-3 flex gap-2">
                   <Link
@@ -180,6 +181,9 @@ async function JobsTable({ searchParams }: { searchParams: SearchParams }) {
                   </th>
                   <th scope="col" className="px-4 py-3 font-medium">
                     Pay
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-medium">
+                    Openings
                   </th>
                   <th scope="col" className="px-4 py-3 font-medium">
                     Applied
@@ -220,6 +224,9 @@ async function JobsTable({ searchParams }: { searchParams: SearchParams }) {
                       {job.type === "INTERNSHIP"
                         ? (formatStipend(job.stipendMin, job.stipendMax) ?? "Unpaid") + " /mo"
                         : (formatLpa(job.salaryMin, job.salaryMax) ?? "Not set")}
+                    </td>
+                    <td className="text-fg px-4 py-3">
+                      {job.openings ?? <span className="text-subtle">Not set</span>}
                     </td>
                     <td className="text-fg px-4 py-3">{job.applicantsCount}</td>
                     <td className="px-4 py-3">
