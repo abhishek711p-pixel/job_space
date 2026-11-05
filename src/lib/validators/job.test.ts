@@ -63,6 +63,14 @@ describe("jobQuerySchema", () => {
     expect(result.sort).toBeUndefined();
   });
 
+  it("caps how deep page numbers go", () => {
+    expect(jobQuerySchema.safeParse({ page: "101" }).success).toBe(false);
+  });
+
+  it("rejects a tampered cursor", () => {
+    expect(jobQuerySchema.safeParse({ cursor: "abc" }).success).toBe(false);
+  });
+
   it("caps the page size", () => {
     expect(jobQuerySchema.safeParse({ limit: "500" }).success).toBe(false);
   });

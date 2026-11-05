@@ -14,7 +14,10 @@ export async function GET(req: NextRequest) {
     );
   }
   const result = await listJobs(parsed.data);
-  return NextResponse.json(result);
+  // Public, identical for every visitor: let the CDN absorb repeat traffic.
+  return NextResponse.json(result, {
+    headers: { "Cache-Control": "public, s-maxage=30, stale-while-revalidate=120" },
+  });
 }
 
 export async function POST(req: NextRequest) {

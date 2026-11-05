@@ -86,7 +86,10 @@ model Job {
   /// How many people the company plans to hire for this role.
   openings        Int?
   skills          String[]        @default([])
+  /// Lowercased title, company, city and skills. Kept for admin substring search.
   searchText      String          @default("")
+  /// Weighted full text search vector. Filled by a database trigger, never written by the app.
+  searchVector    Unsupported("tsvector")?
   audience        JobAudience     @default(PUBLIC)
   applicationMode ApplicationMode @default(IN_PORTAL)
   externalUrl     String?
@@ -97,7 +100,13 @@ model Job {
   createdAt       DateTime        @default(now())
   updatedAt       DateTime        @updatedAt
 
-  @@index([status, audience, publishedAt])
-  @@index([city])
-  @@index([categoryId])
+  /// Public feed: newest published jobs, keyset paginated.
+  @@index([status, audience, publishedAt(sort: Desc), id(sort: Desc)], map: "Job_public_feed_idx")
+  @@index([categoryId, status, publishedAt(sort: Desc)], map: "Job_category_feed_idx")
+  @@index([searchVector], type: Gin, map: "Job_searchVector_idx")
+  /// Typo tolerant title match and partial city match.
+  @@index([title(ops: raw("gin_trgm_ops"))], type: Gin, map: "Job_title_trgm_idx")
+  @@index([city(ops: raw("gin_trgm_ops"))], type: Gin, map: "Job_city_trgm_idx")
+  @@index([searchText(ops: raw("gin_trgm_ops"))], type: Gin, map: "Job_searchText_trgm_idx")
+  @@index([companyId])
 }

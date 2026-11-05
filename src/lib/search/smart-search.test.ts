@@ -1,12 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { expandQuery, normalize, scoreJob } from "@/lib/search/smart-search";
-
-const job = (title: string, skills: string[] = [], companyName = "Acme", city = "Bengaluru") => ({
-  title,
-  skills,
-  companyName,
-  city,
-});
+import { expandQuery, MAX_PHRASES, normalize } from "@/lib/search/smart-search";
 
 describe("normalize", () => {
   it("lowercases, strips punctuation and collapses spaces", () => {
@@ -42,30 +35,14 @@ describe("expandQuery", () => {
     expect(expandQuery("coffee shops")!.phrases).not.toContain("operations");
   });
 
+  it("caps the number of phrases", () => {
+    const q = expandQuery("react node sql figma sales ops qa intern android")!;
+    expect(q.phrases.length).toBeLessThanOrEqual(MAX_PHRASES);
+  });
+
   it("does not add unrelated roles", () => {
     const q = expandQuery("data analyst")!;
     expect(q.phrases).toContain("business analyst");
     expect(q.phrases).not.toContain("frontend");
-  });
-});
-
-describe("scoreJob", () => {
-  it("ranks an exact title above a related role", () => {
-    const q = expandQuery("frontend engineer")!;
-    const exact = scoreJob(job("Frontend Engineer", ["React"]), q);
-    const related = scoreJob(job("Full Stack Developer", ["React", "Node.js"]), q);
-    expect(exact).toBeGreaterThan(related);
-  });
-
-  it("ranks a related role above an unrelated one", () => {
-    const q = expandQuery("react developer")!;
-    const related = scoreJob(job("Frontend Engineer", ["React", "TypeScript"]), q);
-    const unrelated = scoreJob(job("Store Operations Executive", ["Inventory"]), q);
-    expect(related).toBeGreaterThan(unrelated);
-  });
-
-  it("gives credit for matching skills", () => {
-    const q = expandQuery("sql")!;
-    expect(scoreJob(job("Data Analyst", ["SQL", "Excel"]), q)).toBeGreaterThan(0);
   });
 });

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { EXPERIENCE_BANDS, JOB_SORTS, JOB_TYPES, WORK_MODES } from "@/lib/constants";
+import { decodeCursor, MAX_PAGE } from "@/lib/pagination";
 
 export const jobQuerySchema = z.object({
   search: z.string().trim().max(100).optional(),
@@ -10,7 +11,20 @@ export const jobQuerySchema = z.object({
   category: z.string().trim().max(60).optional(),
   /** Defaults to "relevance" when searching, otherwise "recent". */
   sort: z.enum(JOB_SORTS).optional(),
-  page: z.coerce.number().int().min(1).default(1),
+  page: z.coerce.number().int().min(1).max(MAX_PAGE).default(1),
+  /** Keyset cursor from a previous response. Only used with the newest/oldest sorts. */
+  cursor: z
+    .string()
+    .max(300)
+    .transform((value, ctx) => {
+      const cursor = decodeCursor(value);
+      if (!cursor) {
+        ctx.addIssue({ code: "custom", message: "Invalid cursor" });
+        return z.NEVER;
+      }
+      return cursor;
+    })
+    .optional(),
   limit: z.coerce.number().int().min(1).max(50).default(10),
 });
 

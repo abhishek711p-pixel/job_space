@@ -8,9 +8,19 @@ type Context = { params: Promise<{ id: string }> };
 
 export async function GET(req: NextRequest, { params }: Context) {
   const { id } = await params;
-  const job = await getJobById(id, isAdminRequest(req));
+  const isAdmin = isAdminRequest(req);
+  const job = await getJobById(id, isAdmin);
   if (!job) return NextResponse.json({ error: "Job not found" }, { status: 404 });
-  return NextResponse.json({ data: job });
+  return NextResponse.json(
+    { data: job },
+    {
+      headers: {
+        "Cache-Control": isAdmin
+          ? "private, no-store"
+          : "public, s-maxage=60, stale-while-revalidate=300",
+      },
+    },
+  );
 }
 
 export async function PATCH(req: NextRequest, { params }: Context) {
