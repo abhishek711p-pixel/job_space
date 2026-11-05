@@ -5,9 +5,9 @@
  * 2. Expands it with related role terms ("react" also finds "frontend", "full stack").
  * 3. Drops generic words ("developer", "engineer") so "react developer" is not
  *    forced to contain the word "developer".
- * 4. Scores each candidate so exact title matches rank above related ones.
  *
- * Pure functions only, so the whole thing is unit tested without a database.
+ * Ranking happens in Postgres (see lib/services/job-sql.ts). These are pure
+ * functions, so they are unit tested without a database.
  */
 
 const GENERIC_WORDS = new Set([
@@ -59,6 +59,9 @@ export const ROLE_GROUPS: readonly string[][] = [
   ["intern", "internship", "trainee"],
 ];
 
+/** Upper bound on OR'ed phrases sent to Postgres, so one query can't explode. */
+export const MAX_PHRASES = 24;
+
 export type ExpandedQuery = {
   /** The normalised query as typed. */
   query: string;
@@ -96,41 +99,6 @@ export function expandQuery(raw: string): ExpandedQuery | null {
     group.some((term) => containsTerm(query, term)),
   ).flat();
 
-  const phrases = Array.from(new Set([query, ...related]));
+  const phrases = Array.from(new Set([query, ...related])).slice(0, MAX_PHRASES);
   return { query, phrases, tokens };
-}
-
-export type SearchableJob = {
-  title: string;
-  companyName: string;
-  city: string;
-  skills: string[];
-};
-
-/** Higher is better. 0 means the job only matched through a weak signal. */
-export function scoreJob(job: SearchableJob, expanded: ExpandedQuery): number {
-  const title = normalize(job.title);
-  const company = normalize(job.companyName);
-  const city = normalize(job.city);
-  const skills = job.skills.map(normalize);
-
-  let score = 0;
-
-  if (title === expanded.query) score += 150;
-  else if (title.includes(expanded.query)) score += 100;
-
-  for (const phrase of expanded.phrases) {
-    if (phrase === expanded.query) continue;
-    if (title.includes(phrase)) score += 30;
-    if (skills.some((s) => s.includes(phrase))) score += 12;
-  }
-
-  for (const token of expanded.tokens) {
-    if (title.includes(token)) score += 10;
-    if (skills.some((s) => s.includes(token))) score += 6;
-    if (company.includes(token)) score += 5;
-    if (city.includes(token)) score += 3;
-  }
-
-  return score;
 }

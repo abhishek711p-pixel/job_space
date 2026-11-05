@@ -66,7 +66,7 @@ export default function SearchBar({ initialCount, cities }: Props) {
   const [location, setLocation] = useState("");
   const [experience, setExperience] = useState("");
   const [type, setType] = useState("");
-  const [liveCount, setLiveCount] = useState<number | null>(null);
+  const [liveCount, setLiveCount] = useState<{ total: number; capped: boolean } | null>(null);
   const desktopInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -94,8 +94,11 @@ export default function SearchBar({ initialCount, cities }: Props) {
       try {
         const res = await fetch(`/api/jobs?${params.toString()}`, { signal: controller.signal });
         if (!res.ok) return;
-        const json: { pagination: { total: number } } = await res.json();
-        setLiveCount(json.pagination.total);
+        const json: { pagination: { total: number; totalIsCapped?: boolean } } = await res.json();
+        setLiveCount({
+          total: json.pagination.total,
+          capped: Boolean(json.pagination.totalIsCapped),
+        });
       } catch {
         // request cancelled or network error; keep last count
       }
@@ -106,7 +109,10 @@ export default function SearchBar({ initialCount, cities }: Props) {
     };
   }, [hasFilters, search, location, experience, type]);
 
-  const count = hasFilters ? (liveCount ?? initialCount) : initialCount;
+  const count =
+    hasFilters && liveCount
+      ? `${liveCount.total.toLocaleString("en-IN")}${liveCount.capped ? "+" : ""}`
+      : initialCount.toLocaleString("en-IN");
 
   return (
     <>
