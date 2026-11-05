@@ -1,16 +1,21 @@
 import { JOB_TYPE_LABELS, WORK_MODE_LABELS } from "@/lib/constants";
 import type { JobTypeValue, WorkModeValue } from "@/lib/constants";
 
+const LAKH = 100_000;
+
 function clean(n: number): string {
   return Number.isInteger(n) ? String(n) : n.toFixed(1).replace(/\.0$/, "");
 }
 
+/** Annual INR to "₹8–10 LPA". */
 export function formatLpa(min?: number | null, max?: number | null): string | null {
   if (min == null && max == null) return null;
-  if (min != null && max != null && min !== max) return `₹${clean(min)}–${clean(max)} LPA`;
-  return `₹${clean((min ?? max) as number)} LPA`;
+  const lpa = (n: number) => clean(n / LAKH);
+  if (min != null && max != null && min !== max) return `₹${lpa(min)}–${lpa(max)} LPA`;
+  return `₹${lpa((min ?? max) as number)} LPA`;
 }
 
+/** Monthly INR to "₹20–25k". */
 export function formatStipend(min?: number | null, max?: number | null): string | null {
   if (min == null && max == null) return null;
   const k = (n: number) => `${clean(n / 1000)}k`;

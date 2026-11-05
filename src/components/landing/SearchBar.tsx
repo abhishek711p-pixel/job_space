@@ -37,7 +37,11 @@ function FilterSelect({
 }) {
   return (
     <div className="relative">
-      <Icon size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-subtle" aria-hidden />
+      <Icon
+        size={16}
+        className="text-subtle pointer-events-none absolute top-1/2 left-3 -translate-y-1/2"
+        aria-hidden
+      />
       <label htmlFor={id} className="sr-only">
         {label}
       </label>
@@ -46,7 +50,7 @@ function FilterSelect({
         name={name}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="appearance-none rounded-xl border border-line bg-surface py-2.5 pl-9 pr-9 text-[15px] font-medium text-fg transition-colors hover:bg-canvas focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className="border-line bg-surface text-fg hover:bg-canvas focus-visible:ring-accent appearance-none rounded-xl border py-2.5 pr-9 pl-9 text-[15px] font-medium transition-colors focus:outline-none focus-visible:ring-2"
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>
@@ -54,7 +58,11 @@ function FilterSelect({
           </option>
         ))}
       </select>
-      <ChevronDown size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-subtle" aria-hidden />
+      <ChevronDown
+        size={16}
+        className="text-subtle pointer-events-none absolute top-1/2 right-3 -translate-y-1/2"
+        aria-hidden
+      />
     </div>
   );
 }
@@ -112,8 +120,8 @@ export default function SearchBar({ initialCount, cities }: Props) {
     <>
       {/* Mobile */}
       <Form action="/jobs" role="search" className="md:hidden">
-        <div className="flex items-center gap-2 rounded-2xl border border-line bg-surface p-2 pl-4 shadow-[0_2px_12px_rgba(22,25,28,0.06)]">
-          <Search size={20} className="shrink-0 text-subtle" aria-hidden />
+        <div className="border-line bg-surface shadow-search-sm flex items-center gap-2 rounded-2xl border p-2 pl-4">
+          <Search size={20} className="text-subtle shrink-0" aria-hidden />
           <label htmlFor="search-mobile" className="sr-only">
             Role, skill or company
           </label>
@@ -126,10 +134,14 @@ export default function SearchBar({ initialCount, cities }: Props) {
             placeholder="Role, skill or company"
             enterKeyHint="search"
             autoComplete="off"
-            className="min-w-0 flex-1 bg-transparent py-2 text-[16px] text-fg placeholder:text-muted focus:outline-none"
+            className="text-fg placeholder:text-muted min-w-0 flex-1 bg-transparent py-2 text-[16px] focus:outline-none"
           />
           <div className="relative shrink-0">
-            <MapPin size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-fg" aria-hidden />
+            <MapPin
+              size={16}
+              className="text-fg pointer-events-none absolute top-1/2 left-3 -translate-y-1/2"
+              aria-hidden
+            />
             <label htmlFor="location-mobile" className="sr-only">
               Location
             </label>
@@ -138,7 +150,7 @@ export default function SearchBar({ initialCount, cities }: Props) {
               name="location"
               value={location}
               onChange={(e) => setLocation(e.target.value)}
-              className="appearance-none rounded-xl bg-canvas py-2.5 pl-8 pr-3 text-[15px] font-semibold text-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="bg-canvas text-fg focus-visible:ring-accent appearance-none rounded-xl py-2.5 pr-3 pl-8 text-[15px] font-semibold focus:outline-none focus-visible:ring-2"
             >
               <option value="">Anywhere</option>
               <option value="Remote">Remote</option>
@@ -157,12 +169,12 @@ export default function SearchBar({ initialCount, cities }: Props) {
 
       {/* Desktop */}
       <Form action="/jobs" role="search" className="hidden md:block">
-        <div className="rounded-3xl border border-line bg-surface p-3 shadow-[0_8px_30px_rgba(22,25,28,0.08)]">
+        <div className="border-line bg-surface shadow-search rounded-3xl border p-3">
           <div className="flex items-center gap-2">
             <div className="flex flex-1 items-center gap-4 px-4 py-2">
-              <Search size={22} className="shrink-0 text-subtle" aria-hidden />
+              <Search size={22} className="text-subtle shrink-0" aria-hidden />
               <div className="min-w-0 flex-1">
-                <label htmlFor="search-desktop" className="block text-sm font-medium text-subtle">
+                <label htmlFor="search-desktop" className="text-subtle block text-sm font-medium">
                   What
                 </label>
                 <input
@@ -174,20 +186,20 @@ export default function SearchBar({ initialCount, cities }: Props) {
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Role, skill or company"
                   autoComplete="off"
-                  className="w-full bg-transparent text-lg text-fg placeholder:text-muted focus:outline-none"
+                  className="text-fg placeholder:text-muted w-full bg-transparent text-lg focus:outline-none"
                 />
               </div>
-              <kbd className="hidden rounded-md border border-line bg-canvas px-2 py-1 text-xs font-semibold text-subtle lg:inline-block">
+              <kbd className="border-line bg-canvas text-subtle hidden rounded-md border px-2 py-1 text-xs font-semibold lg:inline-block">
                 ⌘K
               </kbd>
             </div>
 
-            <div className="h-12 w-px bg-line" aria-hidden />
+            <div className="bg-line h-12 w-px" aria-hidden />
 
             <div className="flex flex-1 items-center gap-4 px-4 py-2">
-              <MapPin size={22} className="shrink-0 text-subtle" aria-hidden />
+              <MapPin size={22} className="text-subtle shrink-0" aria-hidden />
               <div className="min-w-0 flex-1">
-                <label htmlFor="location-desktop" className="block text-sm font-medium text-subtle">
+                <label htmlFor="location-desktop" className="text-subtle block text-sm font-medium">
                   Where
                 </label>
                 <input
@@ -198,7 +210,7 @@ export default function SearchBar({ initialCount, cities }: Props) {
                   onChange={(e) => setLocation(e.target.value)}
                   placeholder="Any city or remote"
                   autoComplete="off"
-                  className="w-full bg-transparent text-lg text-fg placeholder:text-muted focus:outline-none"
+                  className="text-fg placeholder:text-muted w-full bg-transparent text-lg focus:outline-none"
                 />
                 <datalist id="city-list">
                   <option value="Remote" />
@@ -211,13 +223,13 @@ export default function SearchBar({ initialCount, cities }: Props) {
 
             <button
               type="submit"
-              className="shrink-0 rounded-2xl bg-accent px-8 py-4 text-lg font-semibold text-white shadow-[0_8px_20px_rgba(217,115,90,0.35)] transition hover:brightness-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-fg"
+              className="bg-accent shadow-accent focus-visible:ring-fg shrink-0 rounded-2xl px-8 py-4 text-lg font-semibold text-white transition hover:brightness-95 focus:outline-none focus-visible:ring-2"
             >
               Search jobs
             </button>
           </div>
 
-          <div className="mt-2 flex items-center gap-3 border-t border-line px-2 pt-3">
+          <div className="border-line mt-2 flex items-center gap-3 border-t px-2 pt-3">
             <FilterSelect
               id="experience-desktop"
               name="experience"
@@ -236,9 +248,12 @@ export default function SearchBar({ initialCount, cities }: Props) {
               onChange={setType}
               options={typeOptions}
             />
-            <p className="ml-auto flex items-center gap-2 text-[15px] text-subtle" aria-live="polite">
-              <span className="h-2 w-2 rounded-full bg-success" aria-hidden />
-              <span className="font-bold text-fg">{count}</span> jobs match
+            <p
+              className="text-subtle ml-auto flex items-center gap-2 text-[15px]"
+              aria-live="polite"
+            >
+              <span className="bg-success h-2 w-2 rounded-full" aria-hidden />
+              <span className="text-fg font-bold">{count}</span> jobs match
             </p>
           </div>
         </div>

@@ -9,7 +9,7 @@ export default function ThemeToggle() {
   const mounted = useSyncExternalStore(
     () => () => {},
     () => true,
-    () => false
+    () => false,
   );
   const isDark = mounted && resolvedTheme === "dark";
 
@@ -18,7 +18,7 @@ export default function ThemeToggle() {
       type="button"
       aria-label="Toggle dark mode"
       onClick={() => setTheme(isDark ? "light" : "dark")}
-      className="grid h-10 w-10 place-items-center rounded-full text-fg transition-colors hover:bg-accent-soft"
+      className="text-fg hover:bg-accent-soft grid h-10 w-10 place-items-center rounded-full transition-colors"
     >
       {isDark ? <Sun size={20} /> : <Moon size={20} />}
     </button>

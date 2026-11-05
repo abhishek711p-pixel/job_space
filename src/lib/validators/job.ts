@@ -25,6 +25,10 @@ const companySchema = z.object({
   rating: z.number().min(0).max(5).optional(),
 });
 
+// Salary is annual CTC in INR (800000 = ₹8 LPA). Stipend is monthly INR.
+const annualSalary = z.number().int().min(10_000).max(100_000_000);
+const monthlyStipend = z.number().int().min(1_000).max(1_000_000);
+
 const jobBase = z.object({
   title: z.string().trim().min(2).max(120),
   summary: z.string().trim().min(10).max(300),
@@ -37,10 +41,10 @@ const jobBase = z.object({
   fresher: z.boolean().optional(),
   expMin: z.number().int().min(0).max(40).optional(),
   expMax: z.number().int().min(0).max(40).optional(),
-  salaryMin: z.number().positive().optional(),
-  salaryMax: z.number().positive().optional(),
-  stipendMin: z.number().int().positive().optional(),
-  stipendMax: z.number().int().positive().optional(),
+  salaryMin: annualSalary.optional(),
+  salaryMax: annualSalary.optional(),
+  stipendMin: monthlyStipend.optional(),
+  stipendMax: monthlyStipend.optional(),
   level: z.number().int().min(1).max(3).optional(),
   skills: z.array(z.string().trim().min(1).max(40)).max(20).optional(),
   audience: z.enum(["PUBLIC", "INTERNAL"]).optional(),
@@ -49,9 +53,25 @@ const jobBase = z.object({
   deadline: z.coerce.date().optional(),
 });
 
-export const createJobSchema = jobBase.superRefine((d, ctx) => {
+type JobBase = z.infer<typeof jobBase>;
+
+function checkRanges(d: Partial<JobBase>, ctx: z.RefinementCtx) {
   if (d.expMin !== undefined && d.expMax !== undefined && d.expMax < d.expMin) {
     ctx.addIssue({ code: "custom", message: "expMax must be at least expMin", path: ["expMax"] });
+  }
+  if (d.salaryMin !== undefined && d.salaryMax !== undefined && d.salaryMax < d.salaryMin) {
+    ctx.addIssue({
+      code: "custom",
+      message: "salaryMax must be at least salaryMin",
+      path: ["salaryMax"],
+    });
+  }
+  if (d.stipendMin !== undefined && d.stipendMax !== undefined && d.stipendMax < d.stipendMin) {
+    ctx.addIssue({
+      code: "custom",
+      message: "stipendMax must be at least stipendMin",
+      path: ["stipendMax"],
+    });
   }
   if (d.applicationMode === "EXTERNAL" && !d.externalUrl) {
     ctx.addIssue({
@@ -60,11 +80,14 @@ export const createJobSchema = jobBase.superRefine((d, ctx) => {
       path: ["externalUrl"],
     });
   }
-});
+}
 
-export const updateJobSchema = jobBase.partial().extend({
-  status: z.enum(["PUBLISHED", "CLOSED"]).optional(),
-});
+export const createJobSchema = jobBase.superRefine(checkRanges);
+
+export const updateJobSchema = jobBase
+  .partial()
+  .extend({ status: z.enum(["PUBLISHED", "CLOSED"]).optional() })
+  .superRefine(checkRanges);
 
 export type CreateJobInput = z.infer<typeof createJobSchema>;
 export type UpdateJobInput = z.infer<typeof updateJobSchema>;

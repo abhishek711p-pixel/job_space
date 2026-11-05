@@ -1,12 +1,11 @@
-import { cacheLife, cacheTag } from "next/cache";
+import "server-only";
 import { prisma } from "@/lib/db";
 import type { Prisma } from "@/generated/prisma/client";
 import type { CreateJobInput, JobQuery, UpdateJobInput } from "@/lib/validators/job";
 import { buildSearchText } from "@/lib/search-text";
+import { PUBLIC_JOB_WHERE } from "@/lib/services/job-scope";
 
-export const JOBS_CACHE_TAG = "jobs";
-
-const PUBLIC_JOB: Prisma.JobWhereInput = { status: "PUBLISHED", audience: "PUBLIC" };
+export { JOBS_CACHE_TAG } from "@/lib/services/job-scope";
 
 const jobInclude = {
   company: {
@@ -23,13 +22,16 @@ function buildJobWhere(query: JobQuery): Prisma.JobWhereInput {
   if (query.location) {
     const loc = query.location.toLowerCase();
     if (loc === "remote") and.push({ workMode: "REMOTE" });
-    else if (loc !== "anywhere") and.push({ city: { contains: query.location, mode: "insensitive" } });
+    else if (loc !== "anywhere") {
+      and.push({ city: { contains: query.location, mode: "insensitive" } });
+    }
   }
 
   if (query.experience === "fresher") {
     and.push({ fresher: true });
   } else if (query.experience) {
-    const [min, max] = query.experience === "5+" ? [5, 99] : query.experience.split("-").map(Number);
+    const [min, max] =
+      query.experience === "5+" ? [5, 99] : query.experience.split("-").map(Number);
     and.push({ expMin: { lte: max } }, { expMax: { gte: min } });
   }
 
@@ -40,7 +42,7 @@ function buildJobWhere(query: JobQuery): Prisma.JobWhereInput {
     and.push({ salaryMin: { not: null } });
   }
 
-  return and.length ? { ...PUBLIC_JOB, AND: and } : PUBLIC_JOB;
+  return and.length ? { ...PUBLIC_JOB_WHERE, AND: and } : PUBLIC_JOB_WHERE;
 }
 
 function buildOrderBy(sort: JobQuery["sort"]): Prisma.JobOrderByWithRelationInput[] {
@@ -84,56 +86,9 @@ export type JobWithRelations = Awaited<ReturnType<typeof listJobs>>["data"][numb
 
 export function getJobById(id: string, includeUnpublished = false) {
   return prisma.job.findFirst({
-    where: includeUnpublished ? { id } : { id, ...PUBLIC_JOB },
+    where: includeUnpublished ? { id } : { id, ...PUBLIC_JOB_WHERE },
     include: jobInclude,
   });
-}
-
-export async function getLandingData() {
-  "use cache";
-  cacheTag(JOBS_CACHE_TAG);
-  cacheLife("hours");
-
-  const [total, freshJobs, categories, internships, freshers, remote, cityRows] = await Promise.all([
-    prisma.job.count({ where: PUBLIC_JOB }),
-    prisma.job.findMany({
-      where: PUBLIC_JOB,
-      include: jobInclude,
-      orderBy: { publishedAt: "desc" },
-      take: 6,
-    }),
-    prisma.category.findMany({
-      orderBy: { sortOrder: "asc" },
-      select: {
-        slug: true,
-        name: true,
-        icon: true,
-        _count: { select: { jobs: { where: PUBLIC_JOB } } },
-      },
-    }),
-    prisma.job.count({ where: { ...PUBLIC_JOB, type: "INTERNSHIP" } }),
-    prisma.job.count({ where: { ...PUBLIC_JOB, fresher: true } }),
-    prisma.job.count({ where: { ...PUBLIC_JOB, workMode: "REMOTE" } }),
-    prisma.job.findMany({
-      where: { ...PUBLIC_JOB, workMode: { not: "REMOTE" } },
-      distinct: ["city"],
-      select: { city: true },
-      orderBy: { city: "asc" },
-    }),
-  ]);
-
-  return {
-    total,
-    freshJobs,
-    categories: categories.map((c) => ({
-      slug: c.slug,
-      name: c.name,
-      icon: c.icon,
-      count: c._count.jobs,
-    })),
-    counts: { internships, freshers, remote },
-    cities: cityRows.map((r) => r.city),
-  };
 }
 
 export async function createJob(input: CreateJobInput) {

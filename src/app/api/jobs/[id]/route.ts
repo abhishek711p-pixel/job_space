@@ -22,7 +22,10 @@ export async function PATCH(req: NextRequest, { params }: Context) {
   const body = await req.json().catch(() => null);
   const parsed = updateJobSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid job data", issues: parsed.error.issues }, { status: 400 });
+    return NextResponse.json(
+      { error: "Invalid job data", issues: parsed.error.issues },
+      { status: 400 },
+    );
   }
 
   try {
