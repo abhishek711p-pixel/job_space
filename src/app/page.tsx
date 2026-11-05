@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 import MobileHeader from "@/components/layout/MobileHeader";
 import BottomNav from "@/components/layout/BottomNav";
@@ -50,7 +51,7 @@ export default async function HomePage() {
         <p className="mt-10 px-4 text-center text-[15px] text-subtle md:hidden">
           Hiring?{" "}
           <Link href="/recruiters" className="font-medium text-fg underline underline-offset-4">
-            Post a job on Job Space
+            {data.total === 0 ? "Post the first job" : "Post a job on Job Space"}
           </Link>
         </p>
       </main>

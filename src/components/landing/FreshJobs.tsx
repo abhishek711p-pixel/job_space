@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BadgeCheck, Bookmark, Star, Users, Zap } from "lucide-react";
+import { BadgeCheck, Bookmark, Briefcase, Star, Users, Zap } from "lucide-react";
 import type { JobCardData } from "@/lib/services/landing";
 import { experienceLabel, formatLpa, formatStipend, jobTypeLabel, postedLabel, workModeLabel } from "@/lib/format";
 
@@ -96,22 +96,22 @@ function JobCard({ job }: { job: JobCardData }) {
 }
 
 export default function FreshJobs({ jobs }: { jobs: JobCardData[] }) {
+  const hasJobs = jobs.length > 0;
+
   return (
     <section aria-labelledby="fresh-heading" className="mt-4 md:hidden">
       <div className="flex items-center justify-between px-4">
         <h2 id="fresh-heading" className="text-[22px] font-bold tracking-tight text-fg">
           Fresh for you
         </h2>
-        <Link href="/jobs" className="text-[15px] font-medium text-accent underline underline-offset-4">
-          See all
-        </Link>
+        {hasJobs && (
+          <Link href="/jobs" className="text-[15px] font-medium text-accent underline underline-offset-4">
+            See all
+          </Link>
+        )}
       </div>
 
-      {jobs.length === 0 ? (
-        <p className="mx-4 mt-4 rounded-2xl border border-dashed border-line p-6 text-center text-[15px] text-subtle">
-          No jobs yet. New openings will show up here.
-        </p>
-      ) : (
+      {hasJobs ? (
         <ul className="mt-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {jobs.map((job) => (
             <li key={job.id} className="w-[85%] max-w-[340px] shrink-0 snap-start">
@@ -119,6 +119,22 @@ export default function FreshJobs({ jobs }: { jobs: JobCardData[] }) {
             </li>
           ))}
         </ul>
+      ) : (
+        <div className="mx-4 mt-4 rounded-2xl border border-line bg-surface p-6 text-center">
+          <span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-accent-soft text-accent">
+            <Briefcase size={22} aria-hidden />
+          </span>
+          <p className="mt-3 text-[17px] font-semibold text-fg">New openings land here every week</p>
+          <p className="mt-1 text-[15px] leading-relaxed text-subtle">
+            Verified companies are adding jobs. Set an alert and we&apos;ll tell you first.
+          </p>
+          <Link
+            href="/signin?next=/alerts"
+            className="mt-4 block rounded-xl bg-fg py-3 text-[15px] font-semibold text-canvas transition-opacity active:opacity-90"
+          >
+            Get job alerts
+          </Link>
+        </div>
       )}
     </section>
   );
