@@ -62,9 +62,45 @@ export type LevelValue = 1 | 2 | 3;
 /** PW JOB Passport rules per level. One place, used by job pages and the landing page. */
 export const LEVEL_INFO: Record<
   LevelValue,
-  { minScore: number; roundMinutes: number; where: string; online: boolean }
+  {
+    minScore: number;
+    roundMinutes: number;
+    where: string;
+    online: boolean;
+    name: string;
+    pay: string;
+    perks: string[];
+  }
 > = {
-  1: { minScore: 40, roundMinutes: 60, where: "Online or PW centre", online: true },
-  2: { minScore: 50, roundMinutes: 60, where: "Online or PW centre", online: true },
-  3: { minScore: 70, roundMinutes: 90, where: "PW centre only", online: false },
+  1: {
+    minScore: 40,
+    roundMinutes: 60,
+    where: "Online or PW centre",
+    online: true,
+    name: "Entry",
+    pay: "₹2.5–3.5 LPA · ~₹10k stipend",
+    perks: ["Entry level roles and internships", "Partner company drives at Level 1"],
+  },
+  2: {
+    minScore: 50,
+    roundMinutes: 60,
+    where: "Online or PW centre",
+    online: true,
+    name: "Intermediate",
+    pay: "Up to ₹6 LPA · ~₹20k stipend",
+    perks: ["Roles up to ₹6 LPA", "Partner company drives at Level 1 and 2"],
+  },
+  3: {
+    minScore: 70,
+    roundMinutes: 90,
+    where: "PW centre only",
+    online: false,
+    name: "Advanced",
+    pay: "Every salary",
+    perks: [
+      "Every partner company drive",
+      "Premium interview pipelines",
+      "Top-tier roles at any salary",
+    ],
+  },
 };

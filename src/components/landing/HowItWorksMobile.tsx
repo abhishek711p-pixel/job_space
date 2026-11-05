@@ -33,7 +33,7 @@ export default function HowItWorksMobile() {
       </ol>
 
       <Link
-        href="/passport"
+        href="/passport/sample"
         className="border-line bg-surface text-fg active:bg-canvas mt-3 block rounded-2xl border py-3.5 text-center text-[16px] font-semibold transition-colors"
       >
         See what a passport looks like
