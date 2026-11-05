@@ -1,6 +1,5 @@
 import Link from "next/link";
 import {
-  ArrowLeft,
   BookOpen,
   Briefcase,
   CalendarDays,
@@ -17,6 +16,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 import JobActionBar from "@/components/jobs/JobActionBar";
 import ShareJob from "@/components/jobs/ShareJob";
+import BackButton from "@/components/ui/BackButton";
 import { buildJobDetailView, type BenefitIcon } from "@/lib/jobs/detail-view";
 import type { JobDetailData } from "@/lib/services/job-detail";
 import {
@@ -157,13 +157,7 @@ export default function JobDetail({ detail }: { detail: JobDetailData }) {
     <>
       <JobPostingJsonLd detail={detail} />
       <main className="mx-auto max-w-2xl px-4 pt-4 pb-14">
-        <Link
-          href="/jobs"
-          className="text-subtle hover:text-fg inline-flex items-center gap-1.5 text-[15px] font-medium"
-        >
-          <ArrowLeft size={16} aria-hidden />
-          All jobs
-        </Link>
+        <BackButton />
 
         {/* Header */}
         <header className="mt-6 flex gap-4">
