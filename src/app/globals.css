@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --canvas: #FAFAF8;
+  --surface: #FFFFFF;
+  --fg: #16191C;
+  --muted: #9CA0A8;
+  --subtle: #6B7078;
+  --line: #E7E5E2;
+  --accent: #D9735A;
+  --accent-soft: #FCEDE8;
+  --success: #3F8F4E;
+  --success-soft: #E6EFE4;
+  --ink: #16191C;
+  --ink-fg: #F2F2F0;
+}
+
+.dark {
+  --canvas: #0F1113;
+  --surface: #16191C;
+  --fg: #F2F2F0;
+  --muted: #7C818A;
+  --subtle: #A3A8B0;
+  --line: #2A2E33;
+  --accent: #E0846C;
+  --accent-soft: #2A1C18;
+  --success: #6BBF7A;
+  --success-soft: #1A261C;
+  --ink: #0A0C0E;
+  --ink-fg: #F2F2F0;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-ink: var(--ink);
+  --color-ink-fg: var(--ink-fg);
+  --font-sans: var(--font-inter);
+}
+
+body {
+  background: var(--canvas);
+  color: var(--fg);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
