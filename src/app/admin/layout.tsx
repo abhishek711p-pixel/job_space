@@ -25,7 +25,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <header className="border-line bg-surface/90 sticky top-0 z-30 border-b backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
           <Link href="/admin" className="flex items-center gap-2">
-            <BrandLogo size={32} />
+            <BrandLogo size={30} />
             <span className="text-fg font-semibold">
               Job Space <span className="text-subtle font-normal">Admin</span>
             </span>
