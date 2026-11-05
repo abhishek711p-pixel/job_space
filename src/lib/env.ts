@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { z } from "zod";
 
 const envSchema = z.object({
@@ -9,6 +10,10 @@ const envSchema = z.object({
   DB_POOL_MAX: z.coerce.number().int().min(1).max(100).default(10),
   DIRECT_URL: z.url().optional(),
   ADMIN_API_KEY: z.string().min(32, "ADMIN_API_KEY must be at least 32 characters"),
+  /** Signs login sessions and one-time codes. Required in production. */
+  SESSION_SECRET: z.string().min(32, "SESSION_SECRET must be at least 32 characters").optional(),
+  /** Set to "true" only to show sign in codes on screen when no SMS provider is connected. */
+  SHOW_DEV_OTP: z.enum(["true", "false"]).optional(),
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
 });
 
@@ -20,3 +25,19 @@ if (!parsed.success) {
 }
 
 export const env = parsed.data;
+
+if (env.NODE_ENV === "production" && !env.SESSION_SECRET) {
+  throw new Error(
+    "SESSION_SECRET is required in production. Generate one with: openssl rand -hex 32",
+  );
+}
+
+/**
+ * Secret for sessions and codes. In development it falls back to one derived from
+ * ADMIN_API_KEY so the app runs before SESSION_SECRET is added.
+ */
+export const sessionSecret: string =
+  env.SESSION_SECRET ?? createHash("sha256").update(`session:${env.ADMIN_API_KEY}`).digest("hex");
+
+/** Codes appear on screen only in development, or when explicitly turned on. */
+export const showDevOtp = env.NODE_ENV !== "production" || env.SHOW_DEV_OTP === "true";

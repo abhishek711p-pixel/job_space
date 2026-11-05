@@ -1,0 +1,97 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { Prisma } from "@/generated/prisma/client";
+import { prisma } from "@/lib/db";
+import { showDevOtp } from "@/lib/env";
+import { normalizeIndianMobile } from "@/lib/auth/phone";
+import { endSession, getSessionUser, startSession } from "@/lib/auth/session";
+import { requestOtp, verifyOtp } from "@/lib/services/otp";
+import { accountDetailsSchema, type AccountDetails } from "@/lib/validators/account";
+import { OTP_LENGTH } from "@/lib/auth/token";
+
+type Fail = { ok: false; error: string; retryInSeconds?: number };
+
+export type SendCodeResult =
+  { ok: true; phone: string; resendInSeconds: number; devCode?: string } | Fail;
+
+export async function sendCodeAction(rawPhone: string): Promise<SendCodeResult> {
+  const phone = normalizeIndianMobile(String(rawPhone ?? ""));
+  if (!phone) return { ok: false, error: "Enter a valid 10 digit Indian mobile number." };
+
+  const result = await requestOtp(phone);
+  if (!result.ok) return result;
+  return {
+    ok: true,
+    phone,
+    resendInSeconds: result.resendInSeconds,
+    ...(showDevOtp ? { devCode: result.code } : {}),
+  };
+}
+
+export type VerifyCodeResult = { ok: true; needsDetails: boolean } | Fail;
+
+const codeSchema = z.string().regex(new RegExp(`^\\d{${OTP_LENGTH}}$`));
+
+export async function verifyCodeAction(
+  rawPhone: string,
+  rawCode: string,
+): Promise<VerifyCodeResult> {
+  const phone = normalizeIndianMobile(String(rawPhone ?? ""));
+  const code = codeSchema.safeParse(String(rawCode ?? "").trim());
+  if (!phone) return { ok: false, error: "Enter a valid mobile number." };
+  if (!code.success) return { ok: false, error: `Enter the ${OTP_LENGTH}-digit code.` };
+
+  const result = await verifyOtp(phone, code.data);
+  if (!result.ok) return result;
+
+  await startSession(result.userId, result.sessionVersion);
+  return { ok: true, needsDetails: !result.hasName };
+}
+
+export type SaveDetailsResult =
+  | { ok: true }
+  | { ok: false; error: string; fieldErrors?: Partial<Record<keyof AccountDetails, string>> };
+
+export async function saveDetailsAction(input: AccountDetails): Promise<SaveDetailsResult> {
+  const user = await getSessionUser();
+  if (!user) return { ok: false, error: "Your session ended. Sign in again." };
+
+  const parsed = accountDetailsSchema.safeParse(input);
+  if (!parsed.success) {
+    const flat = z.flattenError(parsed.error).fieldErrors;
+    const fieldErrors = Object.fromEntries(
+      Object.entries(flat).map(([key, messages]) => [key, messages?.[0]]),
+    ) as Partial<Record<keyof AccountDetails, string>>;
+    return { ok: false, error: "Check the highlighted fields.", fieldErrors };
+  }
+
+  const { email, ...rest } = parsed.data;
+  try {
+    await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        ...rest,
+        email,
+        // A changed email needs verifying again.
+        ...(email !== user.email ? { emailVerifiedAt: null } : {}),
+      },
+    });
+  } catch (err) {
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
+      return {
+        ok: false,
+        error: "Check the highlighted fields.",
+        fieldErrors: { email: "This email is already used by another account." },
+      };
+    }
+    throw err;
+  }
+  return { ok: true };
+}
+
+export async function signOutAction(): Promise<void> {
+  await endSession();
+  redirect("/");
+}
