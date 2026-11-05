@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { BadgeCheck } from "lucide-react";
 import AccountShell from "@/components/account/AccountShell";
 import EmptyState from "@/components/account/EmptyState";
@@ -43,6 +44,12 @@ async function Passport() {
           })}
         </ul>
         <p className="text-subtle mt-4 text-sm">Round booking opens soon.</p>
+        <Link
+          href="/passport/sample"
+          className="border-line text-fg hover:bg-canvas mt-4 block rounded-xl border py-3 text-[15px] font-semibold"
+        >
+          See what a passport looks like
+        </Link>
       </EmptyState>
     </>
   );
