@@ -4,6 +4,8 @@ import type { Prisma } from "@/generated/prisma/client";
 import type { CreateJobInput, JobQuery, UpdateJobInput } from "@/lib/validators/job";
 import { buildSearchText } from "@/lib/search-text";
 import { PUBLIC_JOB_WHERE } from "@/lib/services/job-scope";
+import { expandQuery, scoreJob, type ExpandedQuery } from "@/lib/search/smart-search";
+import type { JobSortValue } from "@/lib/constants";
 
 export { JOBS_CACHE_TAG } from "@/lib/services/job-scope";
 
@@ -14,10 +16,22 @@ const jobInclude = {
   category: { select: { slug: true, name: true } },
 } satisfies Prisma.JobInclude;
 
-function buildJobWhere(query: JobQuery): Prisma.JobWhereInput {
+/** Max jobs scored in memory per search. Plenty for MVP scale; move to Postgres FTS past this. */
+const SEARCH_CANDIDATE_LIMIT = 500;
+
+function buildSearchWhere(expanded: ExpandedQuery): Prisma.JobWhereInput {
+  return {
+    OR: [
+      ...expanded.phrases.map((phrase) => ({ searchText: { contains: phrase } })),
+      { AND: expanded.tokens.map((token) => ({ searchText: { contains: token } })) },
+    ],
+  };
+}
+
+function buildJobWhere(query: JobQuery, expanded: ExpandedQuery | null): Prisma.JobWhereInput {
   const and: Prisma.JobWhereInput[] = [];
 
-  if (query.search) and.push({ searchText: { contains: query.search.toLowerCase() } });
+  if (expanded) and.push(buildSearchWhere(expanded));
 
   if (query.location) {
     const loc = query.location.toLowerCase();
@@ -45,7 +59,7 @@ function buildJobWhere(query: JobQuery): Prisma.JobWhereInput {
   return and.length ? { ...PUBLIC_JOB_WHERE, AND: and } : PUBLIC_JOB_WHERE;
 }
 
-function buildOrderBy(sort: JobQuery["sort"]): Prisma.JobOrderByWithRelationInput[] {
+function buildOrderBy(sort: JobSortValue): Prisma.JobOrderByWithRelationInput[] {
   switch (sort) {
     case "oldest":
       return [{ publishedAt: "asc" }];
@@ -58,28 +72,56 @@ function buildOrderBy(sort: JobQuery["sort"]): Prisma.JobOrderByWithRelationInpu
   }
 }
 
+function paginate(total: number, page: number, limit: number) {
+  return { page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)) };
+}
+
 export async function listJobs(query: JobQuery) {
-  const where = buildJobWhere(query);
+  const expanded = query.search ? expandQuery(query.search) : null;
+  const sort: JobSortValue = query.sort ?? (expanded ? "relevance" : "recent");
+  const where = buildJobWhere(query, expanded);
+
+  if (expanded && sort === "relevance") {
+    const candidates = await prisma.job.findMany({
+      where,
+      include: jobInclude,
+      orderBy: { publishedAt: "desc" },
+      take: SEARCH_CANDIDATE_LIMIT,
+    });
+
+    const ranked = candidates
+      .map((job) => ({
+        job,
+        score: scoreJob(
+          { title: job.title, companyName: job.company.name, city: job.city, skills: job.skills },
+          expanded,
+        ),
+      }))
+      .sort(
+        (a, b) =>
+          b.score - a.score ||
+          (b.job.publishedAt?.getTime() ?? 0) - (a.job.publishedAt?.getTime() ?? 0),
+      );
+
+    const start = (query.page - 1) * query.limit;
+    return {
+      data: ranked.slice(start, start + query.limit).map((r) => r.job),
+      pagination: paginate(ranked.length, query.page, query.limit),
+    };
+  }
+
   const [total, data] = await Promise.all([
     prisma.job.count({ where }),
     prisma.job.findMany({
       where,
       include: jobInclude,
-      orderBy: buildOrderBy(query.sort),
+      orderBy: buildOrderBy(sort),
       skip: (query.page - 1) * query.limit,
       take: query.limit,
     }),
   ]);
 
-  return {
-    data,
-    pagination: {
-      page: query.page,
-      limit: query.limit,
-      total,
-      totalPages: Math.max(1, Math.ceil(total / query.limit)),
-    },
-  };
+  return { data, pagination: paginate(total, query.page, query.limit) };
 }
 
 export type JobWithRelations = Awaited<ReturnType<typeof listJobs>>["data"][number];
