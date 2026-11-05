@@ -46,7 +46,7 @@ export default async function Footer({ reserveBottomBar = false }: FooterProps) 
     >
       <div className="mx-auto max-w-6xl px-4 py-14 md:px-6">
         <div className="flex items-center gap-2.5">
-          <BrandLogo size={36} onDark />
+          <BrandLogo size={34} className="text-ink-fg" />
           <span className="text-[17px] font-semibold">Job Space</span>
         </div>
         <p className="mt-5 max-w-sm text-2xl leading-snug">
