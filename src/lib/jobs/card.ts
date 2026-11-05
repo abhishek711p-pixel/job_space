@@ -7,6 +7,7 @@ import {
 import {
   experienceLabel,
   formatLpa,
+  formatMonthly,
   formatStipend,
   jobTypeLabel,
   postedLabel,
@@ -109,7 +110,7 @@ function payOf(job: JobCardData): CardPay | null {
   }
   const salary = formatLpa(job.salaryMin, job.salaryMax);
   if (!salary) return null;
-  const monthly = formatStipend(
+  const monthly = formatMonthly(
     job.salaryMin != null ? monthlyFromAnnual(job.salaryMin) : null,
     job.salaryMax != null ? monthlyFromAnnual(job.salaryMax) : null,
   );

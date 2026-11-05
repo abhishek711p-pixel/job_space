@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, SearchX } from "lucide-react";
+import { SearchX } from "lucide-react";
+import Dropdown from "@/components/ui/Dropdown";
 import JobCard from "@/components/jobs/JobCard";
 import { useJobsNav } from "@/components/jobs/list/JobsNav";
 import { JOB_SORT_LABELS, type JobSortValue } from "@/lib/constants";
@@ -185,32 +186,18 @@ export default function JobsList({ initial, queryKey }: Props) {
         <p className="text-subtle text-[17px]" aria-live="polite">
           {countLabel(total, totalIsCapped)}
         </p>
-        <div className="relative flex items-center">
-          <label htmlFor="jobs-sort" className="sr-only">
-            Sort by
-          </label>
-          <ChevronDown
-            size={16}
-            aria-hidden
-            className="text-fg pointer-events-none absolute left-0"
-          />
-          <select
-            id="jobs-sort"
-            value={sort}
-            onChange={(e) => {
-              const value = e.target.value;
-              const isDefault = value === (filters.search ? "relevance" : "recent");
-              navigate({ sort: isDefault ? null : value });
-            }}
-            className="text-fg cursor-pointer appearance-none bg-transparent py-1 pl-6 text-[17px] font-semibold focus:outline-none focus-visible:underline"
-          >
-            {sortOptions.map((value) => (
-              <option key={value} value={value}>
-                {JOB_SORT_LABELS[value]}
-              </option>
-            ))}
-          </select>
-        </div>
+        <Dropdown
+          label="Sort by"
+          value={sort}
+          onChange={(value) => {
+            const isDefault = value === (filters.search ? "relevance" : "recent");
+            navigate({ sort: isDefault ? null : value });
+          }}
+          options={sortOptions.map((value) => ({ value, label: JOB_SORT_LABELS[value] }))}
+          chevron="left"
+          align="right"
+          triggerClassName="text-fg rounded-lg py-1 text-[17px] font-semibold"
+        />
       </div>
 
       <ul

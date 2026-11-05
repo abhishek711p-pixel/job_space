@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { ListFilter, Search, X } from "lucide-react";
-import Select from "@/components/ui/Select";
+import Dropdown from "@/components/ui/Dropdown";
 import FilterSheet from "@/components/jobs/list/FilterSheet";
 import { useJobsNav } from "@/components/jobs/list/JobsNav";
 import {
@@ -129,24 +129,19 @@ export default function JobsToolbar({ cities, categories }: Props) {
             </button>
           )}
           <div className="shrink-0">
-            <label htmlFor="jobs-location" className="sr-only">
-              Location
-            </label>
-            <Select
-              id="jobs-location"
+            <Dropdown
+              label="Location"
               value={location}
-              onChange={(e) => navigate({ location: e.target.value || null })}
-              hideChevron
-              className="bg-canvas min-h-0 w-auto max-w-[9.5rem] truncate border-transparent py-2.5 text-[15px] font-semibold"
-            >
-              <option value="">Anywhere</option>
-              <option value="Remote">Remote</option>
-              {locationOptions.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </Select>
+              onChange={(value) => navigate({ location: value || null })}
+              options={[
+                { value: "", label: "Anywhere" },
+                { value: "Remote", label: "Remote" },
+                ...locationOptions.map((c) => ({ value: c, label: c })),
+              ]}
+              chevron="none"
+              align="right"
+              triggerClassName="bg-canvas text-fg max-w-[9.5rem] rounded-xl px-3.5 py-2.5 text-[15px] font-semibold"
+            />
           </div>
         </form>
 
