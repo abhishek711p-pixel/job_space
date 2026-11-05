@@ -151,7 +151,8 @@ function JobPostingJsonLd({ detail }: { detail: JobDetailData }) {
 export default function JobDetail({ detail }: { detail: JobDetailData }) {
   const { job, postedDaysAgo, similar } = detail;
   const view = buildJobDetailView(job, postedDaysAgo);
-  const applyHref = `/signin?next=${encodeURIComponent(`/jobs/${job.id}/apply`)}`;
+  // Signed out visitors are sent to sign in by proxy.ts and come straight back here.
+  const applyHref = `/jobs/${job.id}/apply`;
 
   return (
     <>

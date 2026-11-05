@@ -141,3 +141,49 @@ model Job {
   @@index([searchText(ops: raw("gin_trgm_ops"))], type: Gin, map: "Job_searchText_trgm_idx")
   @@index([companyId])
 }
+
+// ── Accounts ─────────────────────────────────────────────
+// No passwords anywhere. A learner signs in with a one-time code sent to their mobile.
+
+enum CareerStage {
+  STUDENT
+  WORKING
+  BETWEEN_JOBS
+}
+
+enum UserRole {
+  LEARNER
+  RECRUITER
+  ADMIN
+}
+
+model User {
+  id                String       @id @default(cuid())
+  /// E.164, for example "+919876543210". The join key with PW's LMS records.
+  phone             String       @unique
+  phoneVerifiedAt   DateTime?
+  email             String?      @unique
+  emailVerifiedAt   DateTime?
+  name              String?
+  careerStage       CareerStage?
+  whatsappOptIn     Boolean      @default(false)
+  roles             UserRole[]   @default([LEARNER])
+  isInternalStudent Boolean      @default(false)
+  /// Bump to sign the user out on every device.
+  sessionVersion    Int          @default(0)
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+}
+
+/// One-time sign in codes. Only a hash of the code is stored.
+model OtpCode {
+  id         String    @id @default(cuid())
+  phone      String
+  codeHash   String
+  expiresAt  DateTime
+  attempts   Int       @default(0)
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([phone, createdAt(sort: Desc)])
+}

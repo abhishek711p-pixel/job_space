@@ -1,0 +1,119 @@
+import "server-only";
+import { prisma } from "@/lib/db";
+import { sessionSecret } from "@/lib/env";
+import { sendOtpSms } from "@/lib/sms";
+import {
+  generateOtp,
+  hashOtp,
+  OTP_MAX_ATTEMPTS,
+  OTP_MAX_PER_HOUR,
+  OTP_RESEND_SECONDS,
+  OTP_TTL_SECONDS,
+  otpMatches,
+} from "@/lib/auth/token";
+
+type Fail = { ok: false; error: string; retryInSeconds?: number };
+
+export type RequestOtpResult = { ok: true; resendInSeconds: number; code: string } | Fail;
+
+/** Creates and sends a code. Returns the code only so dev mode can show it; callers decide. */
+export async function requestOtp(phone: string): Promise<RequestOtpResult> {
+  const now = Date.now();
+  const hourAgo = new Date(now - 60 * 60 * 1000);
+
+  const [latest, sentLastHour] = await Promise.all([
+    prisma.otpCode.findFirst({
+      where: { phone },
+      orderBy: { createdAt: "desc" },
+      select: { createdAt: true },
+    }),
+    prisma.otpCode.count({ where: { phone, createdAt: { gte: hourAgo } } }),
+  ]);
+
+  if (latest) {
+    const wait = OTP_RESEND_SECONDS - Math.floor((now - latest.createdAt.getTime()) / 1000);
+    if (wait > 0) {
+      return {
+        ok: false,
+        error: `Please wait ${wait}s before asking for a new code.`,
+        retryInSeconds: wait,
+      };
+    }
+  }
+  if (sentLastHour >= OTP_MAX_PER_HOUR) {
+    return { ok: false, error: "Too many codes for this number. Try again in an hour." };
+  }
+
+  const code = generateOtp();
+  await prisma.otpCode.create({
+    data: {
+      phone,
+      codeHash: hashOtp(phone, code, sessionSecret),
+      expiresAt: new Date(now + OTP_TTL_SECONDS * 1000),
+    },
+  });
+
+  try {
+    await sendOtpSms(phone, code);
+  } catch {
+    return { ok: false, error: "We couldn't send a code right now. Please try again in a bit." };
+  }
+  return { ok: true, resendInSeconds: OTP_RESEND_SECONDS, code };
+}
+
+export type VerifyOtpResult =
+  { ok: true; userId: string; sessionVersion: number; isNew: boolean; hasName: boolean } | Fail;
+
+/** Checks the newest code for the number. Signs up new numbers in the same step. */
+export async function verifyOtp(phone: string, code: string): Promise<VerifyOtpResult> {
+  const record = await prisma.otpCode.findFirst({
+    where: { phone, consumedAt: null },
+    orderBy: { createdAt: "desc" },
+  });
+
+  if (!record || record.expiresAt.getTime() <= Date.now()) {
+    return { ok: false, error: "That code has expired. Send a new one." };
+  }
+  if (record.attempts >= OTP_MAX_ATTEMPTS) {
+    return { ok: false, error: "Too many wrong tries. Send a new code." };
+  }
+
+  if (!otpMatches(phone, code, record.codeHash, sessionSecret)) {
+    const updated = await prisma.otpCode.update({
+      where: { id: record.id },
+      data: { attempts: { increment: 1 } },
+      select: { attempts: true },
+    });
+    const left = OTP_MAX_ATTEMPTS - updated.attempts;
+    return {
+      ok: false,
+      error:
+        left > 0
+          ? `That code isn't right. ${left} ${left === 1 ? "try" : "tries"} left.`
+          : "Too many wrong tries. Send a new code.",
+    };
+  }
+
+  // Only one request can use a code, even if two arrive at once.
+  const used = await prisma.otpCode.updateMany({
+    where: { id: record.id, consumedAt: null },
+    data: { consumedAt: new Date() },
+  });
+  if (used.count !== 1) return { ok: false, error: "That code was already used. Send a new one." };
+
+  const existing = await prisma.user.findUnique({ where: { phone }, select: { id: true } });
+  const user = await prisma.user.upsert({
+    where: { phone },
+    create: { phone, phoneVerifiedAt: new Date() },
+    update: { phoneVerifiedAt: new Date() },
+    select: { id: true, sessionVersion: true, name: true },
+  });
+
+  return {
+    ok: true,
+    userId: user.id,
+    sessionVersion: user.sessionVersion,
+    isNew: !existing,
+    hasName: Boolean(user.name),
+  };
+}
