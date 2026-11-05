@@ -70,6 +70,9 @@ export function jobFilterSql(
       Prisma.sql`j."categoryId" = (SELECT c."id" FROM "Category" c WHERE c."slug" = ${query.category})`,
     );
   }
+  if (query.minSalary) {
+    conditions.push(Prisma.sql`COALESCE(j."salaryMax", j."salaryMin") >= ${query.minSalary}`);
+  }
   if (sort === "salary_asc" || sort === "salary_desc") {
     conditions.push(Prisma.sql`j."salaryMin" IS NOT NULL`);
   }

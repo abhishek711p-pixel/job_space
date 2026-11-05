@@ -8,6 +8,8 @@ import { expandQuery } from "@/lib/search/smart-search";
 import { jobFilterSql, keysetSql, orderBySql } from "@/lib/services/job-sql";
 import { COUNT_CAP, encodeCursor, MAX_PAGE } from "@/lib/pagination";
 import type { JobSortValue } from "@/lib/constants";
+import { toJobCard, type JobCardData } from "@/lib/jobs/card";
+import { JOB_CARD_SELECT } from "@/lib/services/job-card";
 
 export { JOBS_CACHE_TAG } from "@/lib/services/job-scope";
 
@@ -64,12 +66,13 @@ export async function listJobs(query: JobQuery) {
   const ids = pageRows.map((r) => r.id);
 
   const rows = ids.length
-    ? await prismaRead.job.findMany({ where: { id: { in: ids } }, include: jobInclude })
+    ? await prismaRead.job.findMany({ where: { id: { in: ids } }, select: JOB_CARD_SELECT })
     : [];
+  const now = Date.now();
   const byId = new Map(rows.map((row) => [row.id, row]));
-  const data = ids.flatMap((id) => {
+  const data: JobCardData[] = ids.flatMap((id) => {
     const row = byId.get(id);
-    return row ? [row] : [];
+    return row ? [toJobCard(row, now)] : [];
   });
 
   const counted = countRows[0]?.count ?? 0;
@@ -94,7 +97,7 @@ export async function listJobs(query: JobQuery) {
   };
 }
 
-export type JobWithRelations = Awaited<ReturnType<typeof listJobs>>["data"][number];
+export type JobListResult = Awaited<ReturnType<typeof listJobs>>;
 
 export function getJobById(id: string, includeUnpublished = false) {
   // Admin reads hit the primary so they always see their latest edit.

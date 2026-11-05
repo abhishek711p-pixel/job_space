@@ -2,8 +2,8 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { prismaRead as prisma } from "@/lib/db";
 import { JOBS_CACHE_TAG, PUBLIC_JOB_WHERE } from "@/lib/services/job-scope";
-
-const DAY = 24 * 60 * 60 * 1000;
+import { JOB_CARD_SELECT } from "@/lib/services/job-card";
+import { toJobCard } from "@/lib/jobs/card";
 
 export async function getLandingData() {
   "use cache";
@@ -19,9 +19,7 @@ export async function getLandingData() {
         where: PUBLIC_JOB_WHERE,
         orderBy: { publishedAt: "desc" },
         take: 6,
-        include: {
-          company: { select: { name: true, logoColor: true, verified: true, rating: true } },
-        },
+        select: JOB_CARD_SELECT,
       }),
       prisma.category.findMany({
         orderBy: { sortOrder: "asc" },
@@ -46,29 +44,7 @@ export async function getLandingData() {
 
   return {
     total,
-    freshJobs: freshRows.map((j) => ({
-      id: j.id,
-      title: j.title,
-      companyName: j.company.name,
-      logoColor: j.company.logoColor,
-      verified: j.company.verified,
-      rating: j.company.rating,
-      city: j.city,
-      workMode: j.workMode,
-      type: j.type,
-      fresher: j.fresher,
-      expMin: j.expMin,
-      expMax: j.expMax,
-      salaryMin: j.salaryMin,
-      salaryMax: j.salaryMax,
-      stipendMin: j.stipendMin,
-      stipendMax: j.stipendMax,
-      level: j.level,
-      applicants: j.applicantsCount,
-      postedDaysAgo: j.publishedAt
-        ? Math.max(0, Math.floor((now - j.publishedAt.getTime()) / DAY))
-        : 0,
-    })),
+    freshJobs: freshRows.map((j) => toJobCard(j, now)),
     categories: categories.map((c) => ({
       slug: c.slug,
       name: c.name,
@@ -81,4 +57,4 @@ export async function getLandingData() {
 }
 
 export type LandingData = Awaited<ReturnType<typeof getLandingData>>;
-export type JobCardData = LandingData["freshJobs"][number];
+export type { JobCardData } from "@/lib/jobs/card";

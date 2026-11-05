@@ -9,6 +9,8 @@ export const jobQuerySchema = z.object({
   type: z.enum(JOB_TYPES).optional(),
   workMode: z.enum(WORK_MODES).optional(),
   category: z.string().trim().max(60).optional(),
+  /** Minimum annual CTC in INR, for "₹8 LPA+". */
+  minSalary: z.coerce.number().int().min(0).max(100_000_000).optional(),
   /** Defaults to "relevance" when searching, otherwise "recent". */
   sort: z.enum(JOB_SORTS).optional(),
   page: z.coerce.number().int().min(1).max(MAX_PAGE).default(1),
