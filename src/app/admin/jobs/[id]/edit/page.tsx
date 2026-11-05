@@ -1,0 +1,52 @@
+import Link from "next/link";
+import { Suspense } from "react";
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
+import { ArrowLeft } from "lucide-react";
+import JobForm from "@/components/admin/JobForm";
+import { updateJobAction } from "@/app/admin/actions";
+import { getCategoryOptions } from "@/lib/services/admin-jobs";
+import { getJobById } from "@/lib/services/jobs";
+import { jobToFormValues } from "@/lib/admin/job-form";
+
+type Params = Promise<{ id: string }>;
+
+export default function EditJobPage({ params }: { params: Params }) {
+  return (
+    <>
+      <Link
+        href="/admin/jobs"
+        className="text-subtle hover:text-fg inline-flex items-center gap-1.5 text-sm font-medium"
+      >
+        <ArrowLeft size={16} aria-hidden />
+        All jobs
+      </Link>
+      <h1 className="text-fg mt-3 text-2xl font-bold tracking-tight md:text-3xl">Edit job</h1>
+      <p className="text-subtle mt-1 text-[15px]">
+        Changes go live on the site as soon as you save.
+      </p>
+
+      <div className="mt-6">
+        <Suspense fallback={<div className="bg-line h-96 animate-pulse rounded-2xl" />}>
+          <EditJobForm params={params} />
+        </Suspense>
+      </div>
+    </>
+  );
+}
+
+async function EditJobForm({ params }: { params: Params }) {
+  await connection();
+  const { id } = await params;
+  const [job, categories] = await Promise.all([getJobById(id, true), getCategoryOptions()]);
+  if (!job) notFound();
+
+  return (
+    <JobForm
+      mode="edit"
+      action={updateJobAction.bind(null, job.id)}
+      categories={categories}
+      initialValues={jobToFormValues(job)}
+    />
+  );
+}

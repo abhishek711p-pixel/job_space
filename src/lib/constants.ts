@@ -25,3 +25,23 @@ export const EXPERIENCE_LABELS: Record<ExperienceBand, string> = {
   "2-5": "2–5 yrs",
   "5+": "5+ yrs",
 };
+
+export const JOB_STATUSES = [
+  "DRAFT",
+  "PENDING_APPROVAL",
+  "PUBLISHED",
+  "RETURNED",
+  "CLOSED",
+] as const;
+export type JobStatusValue = (typeof JOB_STATUSES)[number];
+
+export const JOB_STATUS_LABELS: Record<JobStatusValue, string> = {
+  DRAFT: "Draft",
+  PENDING_APPROVAL: "Pending approval",
+  PUBLISHED: "Published",
+  RETURNED: "Returned",
+  CLOSED: "Closed",
+};
+
+export const JOB_SORTS = ["relevance", "recent", "oldest", "salary_asc", "salary_desc"] as const;
+export type JobSortValue = (typeof JOB_SORTS)[number];
