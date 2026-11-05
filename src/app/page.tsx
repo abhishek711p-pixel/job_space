@@ -3,8 +3,6 @@ import BottomNav from "@/components/layout/BottomNav";
 import Hero from "@/components/landing/Hero";
 import { getLandingData } from "@/lib/services/jobs";
 
-export const revalidate = 300;
-
 export default async function HomePage() {
   const data = await getLandingData();
 

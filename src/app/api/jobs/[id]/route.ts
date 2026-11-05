@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { revalidatePath } from "next/cache";
+import { revalidateTag } from "next/cache";
 import { updateJobSchema } from "@/lib/validators/job";
-import { getJobById, updateJob } from "@/lib/services/jobs";
+import { getJobById, JOBS_CACHE_TAG, updateJob } from "@/lib/services/jobs";
 import { isAdminRequest } from "@/lib/auth/admin";
 
 type Context = { params: Promise<{ id: string }> };
@@ -28,7 +28,7 @@ export async function PATCH(req: NextRequest, { params }: Context) {
   try {
     const job = await updateJob(id, parsed.data);
     if (!job) return NextResponse.json({ error: "Job not found" }, { status: 404 });
-    revalidatePath("/");
+    revalidateTag(JOBS_CACHE_TAG, { expire: 0 });
     return NextResponse.json({ data: job });
   } catch (err) {
     if (err instanceof Error && err.message === "CATEGORY_NOT_FOUND") {

@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { revalidatePath } from "next/cache";
+import { revalidateTag } from "next/cache";
 import { createJobSchema, jobQuerySchema } from "@/lib/validators/job";
-import { createJob, listJobs } from "@/lib/services/jobs";
+import { createJob, JOBS_CACHE_TAG, listJobs } from "@/lib/services/jobs";
 import { isAdminRequest } from "@/lib/auth/admin";
 import { searchParamsToObject } from "@/lib/utils";
 
@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const job = await createJob(parsed.data);
-    revalidatePath("/");
+    revalidateTag(JOBS_CACHE_TAG, { expire: 0 });
     return NextResponse.json({ data: job }, { status: 201 });
   } catch (err) {
     if (err instanceof Error && err.message === "CATEGORY_NOT_FOUND") {

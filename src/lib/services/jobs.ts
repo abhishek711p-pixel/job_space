@@ -1,7 +1,10 @@
+import { cacheLife, cacheTag } from "next/cache";
 import { prisma } from "@/lib/db";
 import type { Prisma } from "@/generated/prisma/client";
 import type { CreateJobInput, JobQuery, UpdateJobInput } from "@/lib/validators/job";
 import { buildSearchText } from "@/lib/search-text";
+
+export const JOBS_CACHE_TAG = "jobs";
 
 const PUBLIC_JOB: Prisma.JobWhereInput = { status: "PUBLISHED", audience: "PUBLIC" };
 
@@ -87,6 +90,10 @@ export function getJobById(id: string, includeUnpublished = false) {
 }
 
 export async function getLandingData() {
+  "use cache";
+  cacheTag(JOBS_CACHE_TAG);
+  cacheLife("hours");
+
   const [total, freshJobs, categories, internships, freshers, remote, cityRows] = await Promise.all([
     prisma.job.count({ where: PUBLIC_JOB }),
     prisma.job.findMany({
