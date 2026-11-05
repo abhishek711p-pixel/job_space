@@ -33,6 +33,11 @@ describe("createJobSchema", () => {
     expect(result.success).toBe(false);
   });
 
+  it("rejects zero openings", () => {
+    expect(createJobSchema.safeParse({ ...validJob, openings: 0 }).success).toBe(false);
+    expect(createJobSchema.safeParse({ ...validJob, openings: 5 }).success).toBe(true);
+  });
+
   it("rejects an unknown work mode", () => {
     const result = createJobSchema.safeParse({ ...validJob, workMode: "MOON" });
     expect(result.success).toBe(false);

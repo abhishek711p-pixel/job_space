@@ -47,6 +47,8 @@ const jobBase = z.object({
   stipendMin: monthlyStipend.nullish(),
   stipendMax: monthlyStipend.nullish(),
   level: z.number().int().min(1).max(3).optional(),
+  /** Number of people to hire. */
+  openings: z.number().int().min(1).max(100_000).nullish(),
   skills: z.array(z.string().trim().min(1).max(40)).max(20).optional(),
   audience: z.enum(["PUBLIC", "INTERNAL"]).optional(),
   applicationMode: z.enum(["IN_PORTAL", "EXTERNAL"]).optional(),

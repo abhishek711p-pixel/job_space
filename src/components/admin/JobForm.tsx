@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import type { JobFormState } from "@/app/admin/actions";
+import Select from "@/components/ui/Select";
 import { JOB_TYPE_LABELS, JOB_TYPES, WORK_MODE_LABELS, WORK_MODES } from "@/lib/constants";
 
 type Props = {
@@ -12,16 +13,13 @@ type Props = {
   initialValues: Record<string, string>;
 };
 
-const inputClass =
-  "w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-[15px] text-fg placeholder:text-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-accent aria-[invalid=true]:border-red-500";
-
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <fieldset className="border-line bg-surface rounded-2xl border p-4 md:p-6">
-      <legend className="text-subtle px-1 text-sm font-semibold tracking-wide uppercase">
+      <legend className="text-subtle float-left mb-4 w-full text-sm font-semibold tracking-wide uppercase">
         {title}
       </legend>
-      <div className="mt-2 grid gap-4 md:grid-cols-2">{children}</div>
+      <div className="clear-both grid gap-x-4 gap-y-5 md:grid-cols-2">{children}</div>
     </fieldset>
   );
 }
@@ -47,13 +45,22 @@ function Field({
         {label}
       </label>
       {children}
-      {hint && !error && <p className="text-subtle mt-1 text-xs">{hint}</p>}
+      {hint && !error && <p className="text-subtle mt-1.5 text-xs">{hint}</p>}
       {error && (
-        <p id={`${name}-error`} className="mt-1 text-xs font-medium text-red-600 dark:text-red-400">
+        <p id={`${name}-error`} className="text-danger mt-1.5 text-xs font-medium">
           {error}
         </p>
       )}
     </div>
+  );
+}
+
+function Checkbox({ name, label, checked }: { name: string; label: string; checked: boolean }) {
+  return (
+    <label className="text-fg flex min-h-11 cursor-pointer items-center gap-2.5 text-[15px] md:mt-7">
+      <input name={name} type="checkbox" defaultChecked={checked} className="ui-checkbox" />
+      {label}
+    </label>
   );
 }
 
@@ -71,7 +78,7 @@ export default function JobForm({ mode, action, categories, initialValues }: Pro
       {state.message && (
         <p
           role="alert"
-          className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300"
+          className="border-danger/30 bg-danger-soft text-danger rounded-xl border px-4 py-3 text-sm font-medium"
         >
           {state.message}
         </p>
@@ -84,7 +91,7 @@ export default function JobForm({ mode, action, categories, initialValues }: Pro
             name="title"
             defaultValue={value("title")}
             required
-            className={inputClass}
+            className="ui-input"
             placeholder="Frontend Engineer"
             {...a11y("title")}
           />
@@ -101,7 +108,7 @@ export default function JobForm({ mode, action, categories, initialValues }: Pro
             name="summary"
             defaultValue={value("summary")}
             required
-            className={inputClass}
+            className="ui-input"
             placeholder="Own reusable UI for a small product team."
             {...a11y("summary")}
           />
@@ -112,7 +119,7 @@ export default function JobForm({ mode, action, categories, initialValues }: Pro
             name="description"
             rows={6}
             defaultValue={value("description")}
-            className={inputClass}
+            className="ui-input"
             placeholder="Responsibilities, requirements, benefits"
             {...a11y("description")}
           />
@@ -131,7 +138,7 @@ export default function JobForm({ mode, action, categories, initialValues }: Pro
             name="companyName"
             defaultValue={value("companyName")}
             required
-            className={inputClass}
+            className="ui-input"
             placeholder="Northstar Labs"
             {...a11y("company")}
           />
@@ -154,30 +161,20 @@ export default function JobForm({ mode, action, categories, initialValues }: Pro
             min="0"
             max="5"
             defaultValue={value("rating")}
-            className={inputClass}
+            className="ui-input"
+            placeholder="4.2"
           />
         </Field>
-        <div className="flex items-end">
-          <label className="text-fg flex items-center gap-2 text-[15px]">
-            <input
-              name="verified"
-              type="checkbox"
-              defaultChecked={value("verified") === "on"}
-              className="h-4 w-4 accent-[var(--accent)]"
-            />
-            Verified employer
-          </label>
-        </div>
+        <Checkbox name="verified" label="Verified employer" checked={value("verified") === "on"} />
       </Section>
 
       <Section title="Role">
         <Field label="Category" name="categorySlug" error={error("categorySlug")}>
-          <select
+          <Select
             id="categorySlug"
             name="categorySlug"
             defaultValue={value("categorySlug")}
             required
-            className={inputClass}
             {...a11y("categorySlug")}
           >
             <option value="">Select a category</option>
@@ -186,29 +183,22 @@ export default function JobForm({ mode, action, categories, initialValues }: Pro
                 {c.name}
               </option>
             ))}
-          </select>
+          </Select>
         </Field>
         <Field label="Job type" name="type" error={error("type")}>
-          <select
-            id="type"
-            name="type"
-            defaultValue={value("type")}
-            className={inputClass}
-            {...a11y("type")}
-          >
+          <Select id="type" name="type" defaultValue={value("type")} {...a11y("type")}>
             {JOB_TYPES.map((t) => (
               <option key={t} value={t}>
                 {JOB_TYPE_LABELS[t]}
               </option>
             ))}
-          </select>
+          </Select>
         </Field>
         <Field label="Work mode" name="workMode" error={error("workMode")}>
-          <select
+          <Select
             id="workMode"
             name="workMode"
             defaultValue={value("workMode")}
-            className={inputClass}
             {...a11y("workMode")}
           >
             {WORK_MODES.map((m) => (
@@ -216,7 +206,7 @@ export default function JobForm({ mode, action, categories, initialValues }: Pro
                 {WORK_MODE_LABELS[m]}
               </option>
             ))}
-          </select>
+          </Select>
         </Field>
         <Field label="City" name="city" hint='Use "Remote" for remote jobs.' error={error("city")}>
           <input
@@ -224,7 +214,7 @@ export default function JobForm({ mode, action, categories, initialValues }: Pro
             name="city"
             defaultValue={value("city")}
             required
-            className={inputClass}
+            className="ui-input"
             placeholder="Bengaluru"
             {...a11y("city")}
           />
@@ -237,7 +227,7 @@ export default function JobForm({ mode, action, categories, initialValues }: Pro
             min="0"
             max="40"
             defaultValue={value("expMin")}
-            className={inputClass}
+            className="ui-input"
             {...a11y("expMin")}
           />
         </Field>
@@ -249,8 +239,26 @@ export default function JobForm({ mode, action, categories, initialValues }: Pro
             min="0"
             max="40"
             defaultValue={value("expMax")}
-            className={inputClass}
+            className="ui-input"
             {...a11y("expMax")}
+          />
+        </Field>
+        <Field
+          label="Openings"
+          name="openings"
+          hint="How many people the company will hire for this role."
+          error={error("openings")}
+        >
+          <input
+            id="openings"
+            name="openings"
+            type="number"
+            min="1"
+            step="1"
+            defaultValue={value("openings")}
+            className="ui-input"
+            placeholder="5"
+            {...a11y("openings")}
           />
         </Field>
         <Field
@@ -259,29 +267,13 @@ export default function JobForm({ mode, action, categories, initialValues }: Pro
           hint="Level 1 up to ₹3.5 LPA, Level 2 up to ₹6 LPA, Level 3 above."
           error={error("level")}
         >
-          <select
-            id="level"
-            name="level"
-            defaultValue={value("level") || "1"}
-            className={inputClass}
-            {...a11y("level")}
-          >
+          <Select id="level" name="level" defaultValue={value("level") || "1"} {...a11y("level")}>
             <option value="1">Level 1</option>
             <option value="2">Level 2</option>
             <option value="3">Level 3</option>
-          </select>
+          </Select>
         </Field>
-        <div className="flex items-end">
-          <label className="text-fg flex items-center gap-2 text-[15px]">
-            <input
-              name="fresher"
-              type="checkbox"
-              defaultChecked={value("fresher") === "on"}
-              className="h-4 w-4 accent-[var(--accent)]"
-            />
-            Open to freshers
-          </label>
-        </div>
+        <Checkbox name="fresher" label="Open to freshers" checked={value("fresher") === "on"} />
         <Field
           label="Skills"
           name="skills"
@@ -293,7 +285,8 @@ export default function JobForm({ mode, action, categories, initialValues }: Pro
             id="skills"
             name="skills"
             defaultValue={value("skills")}
-            className={inputClass}
+            className="ui-input"
+            placeholder="React, TypeScript, REST APIs"
             {...a11y("skills")}
           />
         </Field>
@@ -313,7 +306,8 @@ export default function JobForm({ mode, action, categories, initialValues }: Pro
             step="0.1"
             min="0"
             defaultValue={value("salaryMinLpa")}
-            className={inputClass}
+            className="ui-input"
+            placeholder="8"
             {...a11y("salaryMin")}
           />
         </Field>
@@ -325,7 +319,8 @@ export default function JobForm({ mode, action, categories, initialValues }: Pro
             step="0.1"
             min="0"
             defaultValue={value("salaryMaxLpa")}
-            className={inputClass}
+            className="ui-input"
+            placeholder="10"
             {...a11y("salaryMax")}
           />
         </Field>
@@ -342,7 +337,8 @@ export default function JobForm({ mode, action, categories, initialValues }: Pro
             step="500"
             min="0"
             defaultValue={value("stipendMin")}
-            className={inputClass}
+            className="ui-input"
+            placeholder="20000"
             {...a11y("stipendMin")}
           />
         </Field>
@@ -354,7 +350,8 @@ export default function JobForm({ mode, action, categories, initialValues }: Pro
             step="500"
             min="0"
             defaultValue={value("stipendMax")}
-            className={inputClass}
+            className="ui-input"
+            placeholder="25000"
             {...a11y("stipendMax")}
           />
         </Field>
@@ -362,26 +359,20 @@ export default function JobForm({ mode, action, categories, initialValues }: Pro
 
       <Section title="Applications">
         <Field label="Who can see it" name="audience" error={error("audience")}>
-          <select
-            id="audience"
-            name="audience"
-            defaultValue={value("audience") || "PUBLIC"}
-            className={inputClass}
-          >
+          <Select id="audience" name="audience" defaultValue={value("audience") || "PUBLIC"}>
             <option value="PUBLIC">Everyone (public)</option>
             <option value="INTERNAL">PW students only</option>
-          </select>
+          </Select>
         </Field>
         <Field label="How people apply" name="applicationMode" error={error("applicationMode")}>
-          <select
+          <Select
             id="applicationMode"
             name="applicationMode"
             defaultValue={value("applicationMode") || "IN_PORTAL"}
-            className={inputClass}
           >
             <option value="IN_PORTAL">On Job Space</option>
             <option value="EXTERNAL">On the company&apos;s site</option>
-          </select>
+          </Select>
         </Field>
         <Field
           label="External apply link"
@@ -394,7 +385,7 @@ export default function JobForm({ mode, action, categories, initialValues }: Pro
             name="externalUrl"
             type="url"
             defaultValue={value("externalUrl")}
-            className={inputClass}
+            className="ui-input"
             placeholder="https://company.com/careers/123"
             {...a11y("externalUrl")}
           />
@@ -405,16 +396,16 @@ export default function JobForm({ mode, action, categories, initialValues }: Pro
             name="deadline"
             type="date"
             defaultValue={value("deadline")}
-            className={inputClass}
+            className="ui-input"
             {...a11y("deadline")}
           />
         </Field>
         {mode === "edit" && (
           <Field label="Status" name="status" error={error("status")}>
-            <select id="status" name="status" defaultValue={value("status")} className={inputClass}>
+            <Select id="status" name="status" defaultValue={value("status")}>
               <option value="PUBLISHED">Published</option>
               <option value="CLOSED">Closed</option>
-            </select>
+            </Select>
           </Field>
         )}
       </Section>
@@ -422,14 +413,14 @@ export default function JobForm({ mode, action, categories, initialValues }: Pro
       <div className="border-line bg-canvas/95 sticky bottom-0 -mx-4 flex items-center justify-end gap-3 border-t px-4 py-4 backdrop-blur md:static md:mx-0 md:border-0 md:bg-transparent md:p-0">
         <Link
           href="/admin/jobs"
-          className="border-line text-fg rounded-xl border px-5 py-3 text-[15px] font-semibold"
+          className="border-line text-fg hover:bg-surface rounded-xl border px-5 py-3 text-[15px] font-semibold transition-colors"
         >
           Cancel
         </Link>
         <button
           type="submit"
           disabled={pending}
-          className="bg-fg text-canvas rounded-xl px-5 py-3 text-[15px] font-semibold transition-opacity disabled:opacity-60"
+          className="bg-fg text-canvas rounded-xl px-5 py-3 text-[15px] font-semibold transition-opacity hover:opacity-90 disabled:opacity-60"
         >
           {pending ? "Saving…" : mode === "create" ? "Publish job" : "Save changes"}
         </button>

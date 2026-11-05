@@ -15,6 +15,8 @@
   --success-soft: #e6efe4;
   --info: #2f80ed;
   --star: #f5a524;
+  --danger: #c0392b;
+  --danger-soft: #fbe9e7;
   --ink: #16191c;
   --ink-fg: #f2f2f0;
 }
@@ -32,6 +34,8 @@
   --success-soft: #1a261c;
   --info: #5b9bf0;
   --star: #f5b544;
+  --danger: #f07a6e;
+  --danger-soft: #2c1714;
   --ink: #0a0c0e;
   --ink-fg: #f2f2f0;
 }
@@ -49,6 +53,8 @@
   --color-success-soft: var(--success-soft);
   --color-info: var(--info);
   --color-star: var(--star);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
   --color-ink: var(--ink);
   --color-ink-fg: var(--ink-fg);
   --font-sans: var(--font-inter);
@@ -64,4 +70,133 @@ body {
   background: var(--canvas);
   color: var(--fg);
   font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+/* Form controls: one look for every input, select and checkbox, admin and public. */
+@layer components {
+  .ui-input,
+  .ui-select {
+    width: 100%;
+    min-height: 44px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background-color: var(--surface);
+    padding: 10px 14px;
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--fg);
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease;
+  }
+
+  .ui-input::placeholder {
+    color: var(--muted);
+  }
+
+  .ui-input:hover,
+  .ui-select:hover {
+    border-color: color-mix(in srgb, var(--subtle) 45%, var(--line));
+  }
+
+  .ui-input:focus-visible,
+  .ui-select:focus-visible {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  .ui-input[aria-invalid="true"],
+  .ui-select[aria-invalid="true"] {
+    border-color: var(--danger);
+  }
+
+  .ui-input[aria-invalid="true"]:focus-visible,
+  .ui-select[aria-invalid="true"]:focus-visible {
+    box-shadow: 0 0 0 3px var(--danger-soft);
+  }
+
+  .ui-input:disabled,
+  .ui-select:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  textarea.ui-input {
+    min-height: 128px;
+    resize: vertical;
+  }
+
+  .ui-input[type="number"] {
+    appearance: textfield;
+  }
+
+  .ui-input[type="number"]::-webkit-inner-spin-button,
+  .ui-input[type="number"]::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+
+  .ui-select {
+    appearance: none;
+    cursor: pointer;
+    padding-right: 40px;
+  }
+
+  .ui-checkbox {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    accent-color: var(--accent);
+  }
+
+  /* Themed dropdown menu where the browser supports it (Chrome, Edge, Android).
+     Other browsers keep their native menu, the closed control still matches the theme. */
+  @supports (appearance: base-select) {
+    .ui-select,
+    .ui-select::picker(select) {
+      appearance: base-select;
+    }
+
+    .ui-select::picker-icon {
+      display: none;
+    }
+
+    .ui-select::picker(select) {
+      margin-top: 6px;
+      padding: 6px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background-color: var(--surface);
+      color: var(--fg);
+      box-shadow: 0 12px 32px rgb(22 25 28 / 0.14);
+    }
+
+    .ui-select option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 15px;
+      color: var(--fg);
+      cursor: pointer;
+    }
+
+    .ui-select option:hover,
+    .ui-select option:focus-visible {
+      background-color: var(--canvas);
+      outline: none;
+    }
+
+    .ui-select option:checked {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .ui-select option::checkmark {
+      color: var(--accent);
+    }
+  }
 }

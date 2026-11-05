@@ -83,6 +83,8 @@ model Job {
   /// Monthly stipend in INR, internships only.
   stipendMax      Int?
   level           Int             @default(1)
+  /// How many people the company plans to hire for this role.
+  openings        Int?
   skills          String[]        @default([])
   searchText      String          @default("")
   audience        JobAudience     @default(PUBLIC)
