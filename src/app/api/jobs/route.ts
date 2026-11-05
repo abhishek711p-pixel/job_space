@@ -1,0 +1,38 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { revalidatePath } from "next/cache";
+import { createJobSchema, jobQuerySchema } from "@/lib/validators/job";
+import { createJob, listJobs } from "@/lib/services/jobs";
+import { isAdminRequest } from "@/lib/auth/admin";
+import { searchParamsToObject } from "@/lib/utils";
+
+export async function GET(req: NextRequest) {
+  const parsed = jobQuerySchema.safeParse(searchParamsToObject(req.nextUrl.searchParams));
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Invalid query", issues: parsed.error.issues }, { status: 400 });
+  }
+  const result = await listJobs(parsed.data);
+  return NextResponse.json(result);
+}
+
+export async function POST(req: NextRequest) {
+  if (!isAdminRequest(req)) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  const body = await req.json().catch(() => null);
+  const parsed = createJobSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Invalid job data", issues: parsed.error.issues }, { status: 400 });
+  }
+
+  try {
+    const job = await createJob(parsed.data);
+    revalidatePath("/");
+    return NextResponse.json({ data: job }, { status: 201 });
+  } catch (err) {
+    if (err instanceof Error && err.message === "CATEGORY_NOT_FOUND") {
+      return NextResponse.json({ error: "Category not found" }, { status: 400 });
+    }
+    throw err;
+  }
+}

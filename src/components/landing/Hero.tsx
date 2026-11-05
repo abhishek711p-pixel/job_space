@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import SearchBar from "./SearchBar";
-import CategoryChips from "./CategoryChips";
+import CategoryChips, { type Chip } from "./CategoryChips";
 
 const trustPoints = ["Every employer verified by PW", "Salary on every job", "No sign-up to search"];
 
@@ -21,7 +21,9 @@ function HeroWave() {
   );
 }
 
-export default function Hero() {
+type Props = { totalJobs: number; cities: string[]; chips: Chip[] };
+
+export default function Hero({ totalJobs, cities, chips }: Props) {
   return (
     <section className="relative overflow-hidden">
       <HeroWave />
@@ -47,10 +49,10 @@ export default function Hero() {
         </h1>
 
         <div className="mt-6 md:mt-12 md:max-w-4xl">
-          <SearchBar />
+          <SearchBar initialCount={totalJobs} cities={cities} />
         </div>
 
-        <CategoryChips />
+        <CategoryChips chips={chips} />
 
         <ul className="mt-6 hidden flex-wrap gap-x-8 gap-y-2 md:flex">
           {trustPoints.map((t) => (

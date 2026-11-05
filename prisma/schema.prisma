@@ -1,0 +1,97 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum WorkMode {
+  ON_SITE
+  HYBRID
+  REMOTE
+}
+
+enum JobType {
+  FULL_TIME
+  PART_TIME
+  INTERNSHIP
+  CONTRACT
+}
+
+enum JobAudience {
+  PUBLIC
+  INTERNAL
+}
+
+enum ApplicationMode {
+  IN_PORTAL
+  EXTERNAL
+}
+
+enum JobStatus {
+  DRAFT
+  PENDING_APPROVAL
+  PUBLISHED
+  RETURNED
+  CLOSED
+}
+
+model Company {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  logoColor String   @default("#2A2E33")
+  logoUrl   String?
+  verified  Boolean  @default(false)
+  rating    Float?
+  jobs      Job[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Category {
+  id        String @id @default(cuid())
+  slug      String @unique
+  name      String
+  icon      String @default("briefcase")
+  sortOrder Int    @default(0)
+  jobs      Job[]
+}
+
+model Job {
+  id              String          @id @default(cuid())
+  title           String
+  summary         String
+  description     String?
+  companyId       String
+  company         Company         @relation(fields: [companyId], references: [id])
+  categoryId      String
+  category        Category        @relation(fields: [categoryId], references: [id])
+  city            String
+  workMode        WorkMode
+  type            JobType
+  fresher         Boolean         @default(false)
+  expMin          Int             @default(0)
+  expMax          Int             @default(0)
+  salaryMin       Float?
+  salaryMax       Float?
+  stipendMin      Int?
+  stipendMax      Int?
+  level           Int             @default(1)
+  skills          String[]        @default([])
+  searchText      String          @default("")
+  audience        JobAudience     @default(PUBLIC)
+  applicationMode ApplicationMode @default(IN_PORTAL)
+  externalUrl     String?
+  status          JobStatus       @default(DRAFT)
+  applicantsCount Int             @default(0)
+  deadline        DateTime?
+  publishedAt     DateTime?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@index([status, audience, publishedAt])
+  @@index([city])
+  @@index([categoryId])
+}

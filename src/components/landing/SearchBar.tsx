@@ -1,12 +1,22 @@
 "use client";
 
 import Form from "next/form";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Briefcase, ChevronDown, Clock, MapPin, Search } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { cities, experienceOptions, filterJobs, jobTypeOptions } from "@/lib/data/jobs";
+import { EXPERIENCE_BANDS, EXPERIENCE_LABELS, JOB_TYPES, JOB_TYPE_LABELS } from "@/lib/constants";
 
 type Option = { value: string; label: string };
+
+const experienceOptions: Option[] = [
+  { value: "", label: "Any experience" },
+  ...EXPERIENCE_BANDS.map((v) => ({ value: v, label: EXPERIENCE_LABELS[v] })),
+];
+
+const typeOptions: Option[] = [
+  { value: "", label: "Any job type" },
+  ...JOB_TYPES.map((v) => ({ value: v, label: JOB_TYPE_LABELS[v] })),
+];
 
 function FilterSelect({
   id,
@@ -49,11 +59,14 @@ function FilterSelect({
   );
 }
 
-export default function SearchBar() {
-  const [q, setQ] = useState("");
+type Props = { initialCount: number; cities: string[] };
+
+export default function SearchBar({ initialCount, cities }: Props) {
+  const [search, setSearch] = useState("");
   const [location, setLocation] = useState("");
   const [experience, setExperience] = useState("");
   const [type, setType] = useState("");
+  const [liveCount, setLiveCount] = useState<number | null>(null);
   const desktopInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -67,10 +80,33 @@ export default function SearchBar() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const count = useMemo(
-    () => filterJobs({ q, location, experience, type }).length,
-    [q, location, experience, type]
-  );
+  const hasFilters = Boolean(search.trim() || location.trim() || experience || type);
+
+  useEffect(() => {
+    if (!hasFilters) return;
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      const params = new URLSearchParams({ limit: "1" });
+      if (search.trim()) params.set("search", search.trim());
+      if (location.trim()) params.set("location", location.trim());
+      if (experience) params.set("experience", experience);
+      if (type) params.set("type", type);
+      try {
+        const res = await fetch(`/api/jobs?${params.toString()}`, { signal: controller.signal });
+        if (!res.ok) return;
+        const json: { pagination: { total: number } } = await res.json();
+        setLiveCount(json.pagination.total);
+      } catch {
+        // request cancelled or network error; keep last count
+      }
+    }, 300);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [hasFilters, search, location, experience, type]);
+
+  const count = hasFilters ? (liveCount ?? initialCount) : initialCount;
 
   return (
     <>
@@ -78,15 +114,15 @@ export default function SearchBar() {
       <Form action="/jobs" role="search" className="md:hidden">
         <div className="flex items-center gap-2 rounded-2xl border border-line bg-surface p-2 pl-4 shadow-[0_2px_12px_rgba(22,25,28,0.06)]">
           <Search size={20} className="shrink-0 text-subtle" aria-hidden />
-          <label htmlFor="q-mobile" className="sr-only">
+          <label htmlFor="search-mobile" className="sr-only">
             Role, skill or company
           </label>
           <input
-            id="q-mobile"
-            name="q"
+            id="search-mobile"
+            name="search"
             type="search"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
             placeholder="Role, skill or company"
             enterKeyHint="search"
             autoComplete="off"
@@ -94,17 +130,18 @@ export default function SearchBar() {
           />
           <div className="relative shrink-0">
             <MapPin size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-fg" aria-hidden />
-            <label htmlFor="loc-mobile" className="sr-only">
+            <label htmlFor="location-mobile" className="sr-only">
               Location
             </label>
             <select
-              id="loc-mobile"
+              id="location-mobile"
               name="location"
               value={location}
               onChange={(e) => setLocation(e.target.value)}
               className="appearance-none rounded-xl bg-canvas py-2.5 pl-8 pr-3 text-[15px] font-semibold text-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               <option value="">Anywhere</option>
+              <option value="Remote">Remote</option>
               {cities.map((c) => (
                 <option key={c} value={c}>
                   {c}
@@ -125,16 +162,16 @@ export default function SearchBar() {
             <div className="flex flex-1 items-center gap-4 px-4 py-2">
               <Search size={22} className="shrink-0 text-subtle" aria-hidden />
               <div className="min-w-0 flex-1">
-                <label htmlFor="q-desktop" className="block text-sm font-medium text-subtle">
+                <label htmlFor="search-desktop" className="block text-sm font-medium text-subtle">
                   What
                 </label>
                 <input
                   ref={desktopInput}
-                  id="q-desktop"
-                  name="q"
+                  id="search-desktop"
+                  name="search"
                   type="search"
-                  value={q}
-                  onChange={(e) => setQ(e.target.value)}
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
                   placeholder="Role, skill or company"
                   autoComplete="off"
                   className="w-full bg-transparent text-lg text-fg placeholder:text-muted focus:outline-none"
@@ -150,11 +187,11 @@ export default function SearchBar() {
             <div className="flex flex-1 items-center gap-4 px-4 py-2">
               <MapPin size={22} className="shrink-0 text-subtle" aria-hidden />
               <div className="min-w-0 flex-1">
-                <label htmlFor="loc-desktop" className="block text-sm font-medium text-subtle">
+                <label htmlFor="location-desktop" className="block text-sm font-medium text-subtle">
                   Where
                 </label>
                 <input
-                  id="loc-desktop"
+                  id="location-desktop"
                   name="location"
                   list="city-list"
                   value={location}
@@ -164,6 +201,7 @@ export default function SearchBar() {
                   className="w-full bg-transparent text-lg text-fg placeholder:text-muted focus:outline-none"
                 />
                 <datalist id="city-list">
+                  <option value="Remote" />
                   {cities.map((c) => (
                     <option key={c} value={c} />
                   ))}
@@ -181,13 +219,13 @@ export default function SearchBar() {
 
           <div className="mt-2 flex items-center gap-3 border-t border-line px-2 pt-3">
             <FilterSelect
-              id="exp-desktop"
+              id="experience-desktop"
               name="experience"
               label="Experience"
               icon={Briefcase}
               value={experience}
               onChange={setExperience}
-              options={[{ value: "", label: "Any experience" }, ...experienceOptions]}
+              options={experienceOptions}
             />
             <FilterSelect
               id="type-desktop"
@@ -196,7 +234,7 @@ export default function SearchBar() {
               icon={Clock}
               value={type}
               onChange={setType}
-              options={[{ value: "", label: "Any job type" }, ...jobTypeOptions]}
+              options={typeOptions}
             />
             <p className="ml-auto flex items-center gap-2 text-[15px] text-subtle" aria-live="polite">
               <span className="h-2 w-2 rounded-full bg-success" aria-hidden />
