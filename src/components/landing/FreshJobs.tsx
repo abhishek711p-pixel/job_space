@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { BadgeCheck, Bookmark, Briefcase, Star, Users, Zap } from "lucide-react";
+import { BadgeCheck, Briefcase, Star, Users, Zap } from "lucide-react";
+import SaveJobButton from "@/components/jobs/SaveJobButton";
 import type { JobCardData } from "@/lib/services/landing";
 import {
   experienceLabel,
@@ -54,13 +55,7 @@ function JobCard({ job }: { job: JobCardData }) {
               )}
             </p>
           </div>
-          <Link
-            href={`/signin?next=/jobs/${job.id}`}
-            aria-label={`Sign in to save ${job.title}`}
-            className="text-subtle hover:bg-canvas hover:text-fg relative z-10 grid h-9 w-9 place-items-center rounded-full transition-colors"
-          >
-            <Bookmark size={18} aria-hidden />
-          </Link>
+          <SaveJobButton jobId={job.id} title={job.title} />
         </div>
 
         <p className="mt-4 flex flex-wrap items-baseline gap-x-2">

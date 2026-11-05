@@ -13,7 +13,19 @@ export { JOBS_CACHE_TAG } from "@/lib/services/job-scope";
 
 const jobInclude = {
   company: {
-    select: { id: true, name: true, logoColor: true, logoUrl: true, verified: true, rating: true },
+    select: {
+      id: true,
+      name: true,
+      logoColor: true,
+      logoUrl: true,
+      verified: true,
+      rating: true,
+      description: true,
+      foundedYear: true,
+      teamSize: true,
+      stage: true,
+      website: true,
+    },
   },
   category: { select: { slug: true, name: true } },
 } satisfies Prisma.JobInclude;
@@ -93,8 +105,35 @@ export function getJobById(id: string, includeUnpublished = false) {
   });
 }
 
+type CompanyInput = CreateJobInput["company"];
+
+/** Creates the company or updates its public profile with whatever the admin filled in. */
+function upsertCompany(company: CompanyInput) {
+  const profile = {
+    logoColor: company.logoColor,
+    rating: company.rating,
+    description: company.description,
+    foundedYear: company.foundedYear,
+    teamSize: company.teamSize,
+    stage: company.stage,
+    website: company.website,
+  };
+  return prisma.company.upsert({
+    where: { name: company.name },
+    create: { name: company.name, ...profile, verified: company.verified ?? false },
+    update: { ...profile, verified: company.verified },
+    select: { id: true, name: true },
+  });
+}
+
+/** Prisma needs DbNull, not null, to clear a JSON column. */
+function benefitsValue(benefits: CreateJobInput["benefits"]) {
+  if (benefits === null) return Prisma.DbNull;
+  return benefits;
+}
+
 export async function createJob(input: CreateJobInput) {
-  const { company, categorySlug, ...fields } = input;
+  const { company, categorySlug, benefits, ...fields } = input;
 
   const category = await prisma.category.findUnique({
     where: { slug: categorySlug },
@@ -102,29 +141,22 @@ export async function createJob(input: CreateJobInput) {
   });
   if (!category) throw new Error("CATEGORY_NOT_FOUND");
 
+  const companyRow = await upsertCompany(company);
+
   return prisma.job.create({
     data: {
       ...fields,
+      benefits: benefitsValue(benefits),
       searchText: buildSearchText({
         title: fields.title,
-        companyName: company.name,
+        companyName: companyRow.name,
         city: fields.city,
         skills: fields.skills ?? [],
       }),
       status: "PUBLISHED",
       publishedAt: new Date(),
       category: { connect: { id: category.id } },
-      company: {
-        connectOrCreate: {
-          where: { name: company.name },
-          create: {
-            name: company.name,
-            logoColor: company.logoColor,
-            verified: company.verified ?? false,
-            rating: company.rating,
-          },
-        },
-      },
+      company: { connect: { id: companyRow.id } },
     },
     include: jobInclude,
   });
@@ -134,7 +166,7 @@ export async function updateJob(id: string, input: UpdateJobInput) {
   const existing = await prisma.job.findUnique({ where: { id }, include: { company: true } });
   if (!existing) return null;
 
-  const { company, categorySlug, status, ...fields } = input;
+  const { company, categorySlug, status, benefits, ...fields } = input;
 
   let categoryId: string | undefined;
   if (categorySlug) {
@@ -146,31 +178,20 @@ export async function updateJob(id: string, input: UpdateJobInput) {
     categoryId = category.id;
   }
 
+  const companyRow = company ? await upsertCompany(company) : null;
+
   return prisma.job.update({
     where: { id },
     data: {
       ...fields,
+      ...(benefits !== undefined ? { benefits: benefitsValue(benefits) } : {}),
       ...(status ? { status } : {}),
       ...(status === "PUBLISHED" && !existing.publishedAt ? { publishedAt: new Date() } : {}),
       ...(categoryId ? { category: { connect: { id: categoryId } } } : {}),
-      ...(company
-        ? {
-            company: {
-              connectOrCreate: {
-                where: { name: company.name },
-                create: {
-                  name: company.name,
-                  logoColor: company.logoColor,
-                  verified: company.verified ?? false,
-                  rating: company.rating,
-                },
-              },
-            },
-          }
-        : {}),
+      ...(companyRow ? { company: { connect: { id: companyRow.id } } } : {}),
       searchText: buildSearchText({
         title: fields.title ?? existing.title,
-        companyName: company?.name ?? existing.company.name,
+        companyName: companyRow?.name ?? existing.company.name,
         city: fields.city ?? existing.city,
         skills: fields.skills ?? existing.skills,
       }),

@@ -45,6 +45,12 @@ model Company {
   logoUrl   String?
   verified  Boolean  @default(false)
   rating    Float?
+  /// Public company profile shown on job pages.
+  description String?
+  foundedYear Int?
+  teamSize    String?
+  stage       String?
+  website     String?
   jobs      Job[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -86,6 +92,31 @@ model Job {
   /// How many people the company plans to hire for this role.
   openings        Int?
   skills          String[]        @default([])
+  /// Annual fixed pay in INR (part of the CTC above).
+  fixedPayMin     Int?
+  fixedPayMax     Int?
+  /// Free text, for example "Up to 10%".
+  variablePay     String?
+  /// For example "Within 30 days".
+  joiningTimeline String?
+  /// Office days per week for hybrid roles.
+  officeDaysPerWeek Int?
+  teamDescription String?
+  reportsTo       String?
+  responsibilities String[]       @default([])
+  mustHaves       String[]        @default([])
+  goodToHaves     String[]        @default([])
+  tools           String[]        @default([])
+  education       String?
+  /// Array of { title, detail }.
+  benefits        Json?
+  workDetails     String?
+  qualificationChecks String[]    @default([])
+  hiringProcess   String[]        @default([])
+  roleDetails     String?
+  postedByName    String?
+  postedByRole    String?
+  replyTimeDays   Int?
   /// Lowercased title, company, city and skills. Kept for admin substring search.
   searchText      String          @default("")
   /// Weighted full text search vector. Filled by a database trigger, never written by the app.

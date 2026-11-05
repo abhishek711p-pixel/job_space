@@ -1,0 +1,65 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { notFound } from "next/navigation";
+import MobileHeader from "@/components/layout/MobileHeader";
+import Footer from "@/components/layout/Footer";
+import JobDetail from "@/components/jobs/JobDetail";
+import { getJobDetail } from "@/lib/services/job-detail";
+
+type Params = Promise<{ id: string }>;
+
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  const { id } = await params;
+  const detail = await getJobDetail(id);
+  if (!detail) return { title: "Job not found · Job Space" };
+
+  const { job } = detail;
+  const title = `${job.title} at ${job.company.name} · Job Space`;
+  return {
+    title,
+    description: job.summary,
+    openGraph: { title, description: job.summary, type: "website" },
+    alternates: { canonical: `/jobs/${job.id}` },
+  };
+}
+
+export default function JobPage({ params }: { params: Params }) {
+  return (
+    <>
+      <MobileHeader />
+      <Suspense fallback={<JobDetailSkeleton />}>
+        <JobDetailLoader params={params} />
+      </Suspense>
+      <Footer />
+    </>
+  );
+}
+
+async function JobDetailLoader({ params }: { params: Params }) {
+  const { id } = await params;
+  const detail = await getJobDetail(id);
+  if (!detail) notFound();
+  return <JobDetail detail={detail} />;
+}
+
+function JobDetailSkeleton() {
+  return (
+    <div
+      className="mx-auto max-w-2xl animate-pulse px-4 pt-4 pb-32"
+      aria-busy="true"
+      aria-label="Loading job"
+    >
+      <div className="bg-line h-5 w-24 rounded" />
+      <div className="mt-6 flex gap-4">
+        <div className="bg-line h-14 w-14 rounded-2xl" />
+        <div className="flex-1 space-y-3">
+          <div className="bg-line h-8 w-3/4 rounded-lg" />
+          <div className="bg-line h-5 w-1/2 rounded" />
+          <div className="bg-line h-5 w-1/3 rounded" />
+        </div>
+      </div>
+      <div className="bg-line mt-8 h-72 rounded-2xl" />
+      <div className="bg-line mt-6 h-40 rounded-2xl" />
+    </div>
+  );
+}

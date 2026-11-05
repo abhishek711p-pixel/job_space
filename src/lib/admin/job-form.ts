@@ -6,6 +6,8 @@
  * the database stores annual INR (850000).
  */
 
+import { parseBenefits } from "@/lib/jobs/detail-view";
+
 const LAKH = 100_000;
 
 function text(fd: FormData, key: string): string {
@@ -39,6 +41,24 @@ function clearableNumber(fd: FormData, key: string): number | null {
   return v === "" ? null : toNumber(v);
 }
 
+/** One item per line, blank lines dropped. */
+function linesOf(fd: FormData, key: string): string[] {
+  return text(fd, key)
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+}
+
+/** "Title | Detail" per line. */
+function benefitsOf(fd: FormData): { title: string; detail?: string }[] | null {
+  const items = linesOf(fd, "benefits").map((line) => {
+    const [title, ...rest] = line.split("|");
+    const detail = rest.join("|").trim();
+    return detail ? { title: title.trim(), detail } : { title: title.trim() };
+  });
+  return items.length ? items : null;
+}
+
 function lpaToRupees(v: number | null): number | null {
   return v === null || Number.isNaN(v) ? v : Math.round(v * LAKH);
 }
@@ -53,6 +73,11 @@ export function formDataToJobInput(fd: FormData) {
       logoColor: optionalText(fd, "logoColor"),
       verified: fd.get("verified") === "on",
       rating: optionalNumber(fd, "rating"),
+      description: clearableText(fd, "companyDescription"),
+      foundedYear: clearableNumber(fd, "foundedYear"),
+      teamSize: clearableText(fd, "teamSize"),
+      stage: clearableText(fd, "stage"),
+      website: clearableText(fd, "website"),
     },
     categorySlug: text(fd, "categorySlug"),
     city: text(fd, "city"),
@@ -76,6 +101,27 @@ export function formDataToJobInput(fd: FormData) {
     externalUrl: clearableText(fd, "externalUrl"),
     deadline: clearableText(fd, "deadline"),
     status: optionalText(fd, "status"),
+
+    fixedPayMin: lpaToRupees(clearableNumber(fd, "fixedPayMinLpa")),
+    fixedPayMax: lpaToRupees(clearableNumber(fd, "fixedPayMaxLpa")),
+    variablePay: clearableText(fd, "variablePay"),
+    joiningTimeline: clearableText(fd, "joiningTimeline"),
+    officeDaysPerWeek: clearableNumber(fd, "officeDaysPerWeek"),
+    teamDescription: clearableText(fd, "teamDescription"),
+    reportsTo: clearableText(fd, "reportsTo"),
+    responsibilities: linesOf(fd, "responsibilities"),
+    mustHaves: linesOf(fd, "mustHaves"),
+    goodToHaves: linesOf(fd, "goodToHaves"),
+    tools: linesOf(fd, "tools"),
+    education: clearableText(fd, "education"),
+    benefits: benefitsOf(fd),
+    workDetails: clearableText(fd, "workDetails"),
+    qualificationChecks: linesOf(fd, "qualificationChecks"),
+    hiringProcess: linesOf(fd, "hiringProcess"),
+    roleDetails: clearableText(fd, "roleDetails"),
+    postedByName: clearableText(fd, "postedByName"),
+    postedByRole: clearableText(fd, "postedByRole"),
+    replyTimeDays: clearableNumber(fd, "replyTimeDays"),
   };
 }
 
@@ -92,7 +138,17 @@ export type JobFormSource = {
   title: string;
   summary: string;
   description: string | null;
-  company: { name: string; logoColor: string; verified: boolean; rating: number | null };
+  company: {
+    name: string;
+    logoColor: string;
+    verified: boolean;
+    rating: number | null;
+    description: string | null;
+    foundedYear: number | null;
+    teamSize: string | null;
+    stage: string | null;
+    website: string | null;
+  };
   category: { slug: string };
   city: string;
   workMode: string;
@@ -112,6 +168,26 @@ export type JobFormSource = {
   externalUrl: string | null;
   deadline: Date | null;
   status: string;
+  fixedPayMin: number | null;
+  fixedPayMax: number | null;
+  variablePay: string | null;
+  joiningTimeline: string | null;
+  officeDaysPerWeek: number | null;
+  teamDescription: string | null;
+  reportsTo: string | null;
+  responsibilities: string[];
+  mustHaves: string[];
+  goodToHaves: string[];
+  tools: string[];
+  education: string | null;
+  benefits: unknown;
+  workDetails: string | null;
+  qualificationChecks: string[];
+  hiringProcess: string[];
+  roleDetails: string | null;
+  postedByName: string | null;
+  postedByRole: string | null;
+  replyTimeDays: number | null;
 };
 
 const str = (v: number | null | undefined) => (v == null ? "" : String(v));
@@ -144,5 +220,32 @@ export function jobToFormValues(job: JobFormSource): Record<string, string> {
     externalUrl: job.externalUrl ?? "",
     deadline: job.deadline ? job.deadline.toISOString().slice(0, 10) : "",
     status: job.status,
+    companyDescription: job.company.description ?? "",
+    foundedYear: str(job.company.foundedYear),
+    teamSize: job.company.teamSize ?? "",
+    stage: job.company.stage ?? "",
+    website: job.company.website ?? "",
+    fixedPayMinLpa: job.fixedPayMin == null ? "" : String(job.fixedPayMin / LAKH),
+    fixedPayMaxLpa: job.fixedPayMax == null ? "" : String(job.fixedPayMax / LAKH),
+    variablePay: job.variablePay ?? "",
+    joiningTimeline: job.joiningTimeline ?? "",
+    officeDaysPerWeek: str(job.officeDaysPerWeek),
+    teamDescription: job.teamDescription ?? "",
+    reportsTo: job.reportsTo ?? "",
+    responsibilities: job.responsibilities.join("\n"),
+    mustHaves: job.mustHaves.join("\n"),
+    goodToHaves: job.goodToHaves.join("\n"),
+    tools: job.tools.join("\n"),
+    education: job.education ?? "",
+    benefits: parseBenefits(job.benefits)
+      .map((b) => (b.detail ? `${b.title} | ${b.detail}` : b.title))
+      .join("\n"),
+    workDetails: job.workDetails ?? "",
+    qualificationChecks: job.qualificationChecks.join("\n"),
+    hiringProcess: job.hiringProcess.join("\n"),
+    roleDetails: job.roleDetails ?? "",
+    postedByName: job.postedByName ?? "",
+    postedByRole: job.postedByRole ?? "",
+    replyTimeDays: str(job.replyTimeDays),
   };
 }

@@ -41,6 +41,24 @@ describe("formDataToJobInput", () => {
     expect(formDataToJobInput(form({ ...base, openings: "" })).openings).toBeNull();
   });
 
+  it("reads one list item per line", () => {
+    const input = formDataToJobInput(
+      form({ ...base, responsibilities: "Build screens\n\n  Fix bugs  \nWrite tests" }),
+    );
+    expect(input.responsibilities).toEqual(["Build screens", "Fix bugs", "Write tests"]);
+  });
+
+  it("reads benefits as title | detail", () => {
+    const input = formDataToJobInput(
+      form({ ...base, benefits: "Health insurance | For full-time staff\nFree courses" }),
+    );
+    expect(input.benefits).toEqual([
+      { title: "Health insurance", detail: "For full-time staff" },
+      { title: "Free courses" },
+    ]);
+    expect(formDataToJobInput(form(base)).benefits).toBeNull();
+  });
+
   it("reads checkboxes", () => {
     const input = formDataToJobInput(form({ ...base, fresher: "on", verified: "on" }));
     expect(input.fresher).toBe(true);
@@ -59,7 +77,17 @@ describe("jobToFormValues", () => {
       title: "Data Analyst",
       summary: "Turn finance data into weekly dashboards.",
       description: null,
-      company: { name: "Ledgerly", logoColor: "#2F6F73", verified: true, rating: 4.1 },
+      company: {
+        name: "Ledgerly",
+        logoColor: "#2F6F73",
+        verified: true,
+        rating: 4.1,
+        description: null,
+        foundedYear: 2019,
+        teamSize: null,
+        stage: null,
+        website: null,
+      },
       category: { slug: "tech" },
       city: "Noida",
       workMode: "ON_SITE",
@@ -79,6 +107,26 @@ describe("jobToFormValues", () => {
       externalUrl: null,
       deadline: new Date("2026-12-31T00:00:00Z"),
       status: "PUBLISHED",
+      fixedPayMin: 350000,
+      fixedPayMax: null,
+      variablePay: null,
+      joiningTimeline: null,
+      officeDaysPerWeek: null,
+      teamDescription: null,
+      reportsTo: null,
+      responsibilities: ["Build dashboards", "Talk to ops"],
+      mustHaves: [],
+      goodToHaves: [],
+      tools: [],
+      education: null,
+      benefits: [{ title: "Leave", detail: "As per policy" }],
+      workDetails: null,
+      qualificationChecks: [],
+      hiringProcess: [],
+      roleDetails: null,
+      postedByName: null,
+      postedByRole: null,
+      replyTimeDays: null,
     });
     expect(values.salaryMinLpa).toBe("4");
     expect(values.salaryMaxLpa).toBe("5.5");
@@ -86,5 +134,9 @@ describe("jobToFormValues", () => {
     expect(values.deadline).toBe("2026-12-31");
     expect(values.verified).toBe("on");
     expect(values.openings).toBe("12");
+    expect(values.fixedPayMinLpa).toBe("3.5");
+    expect(values.responsibilities).toBe("Build dashboards\nTalk to ops");
+    expect(values.benefits).toBe("Leave | As per policy");
+    expect(values.foundedYear).toBe("2019");
   });
 });
