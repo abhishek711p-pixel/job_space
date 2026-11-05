@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { expandQuery, MAX_PHRASES, normalize } from "@/lib/search/smart-search";
+import {
+  expandForSimilarity,
+  expandQuery,
+  MAX_PHRASES,
+  normalize,
+} from "@/lib/search/smart-search";
 
 describe("normalize", () => {
   it("lowercases, strips punctuation and collapses spaces", () => {
@@ -44,5 +49,28 @@ describe("expandQuery", () => {
     const q = expandQuery("data analyst")!;
     expect(q.phrases).toContain("business analyst");
     expect(q.phrases).not.toContain("frontend");
+  });
+});
+
+describe("expandForSimilarity", () => {
+  it("combines title related roles with every skill", () => {
+    const q = expandForSimilarity("React Native Intern", ["React Native", "JavaScript", "Git"]);
+    expect(q.phrases).toEqual(
+      expect.arrayContaining([
+        "react native intern",
+        "react native",
+        "javascript",
+        "git",
+        "internship",
+      ]),
+    );
+    expect(q.tokens).toEqual([]);
+  });
+
+  it("de-duplicates and caps the terms", () => {
+    const skills = Array.from({ length: 40 }, (_, i) => `skill ${i}`);
+    const q = expandForSimilarity("Data Analyst", [...skills, "SQL", "sql"]);
+    expect(new Set(q.phrases).size).toBe(q.phrases.length);
+    expect(q.phrases.length).toBeLessThanOrEqual(MAX_PHRASES);
   });
 });

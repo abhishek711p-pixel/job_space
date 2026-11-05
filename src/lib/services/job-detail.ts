@@ -2,6 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { prismaRead } from "@/lib/db";
 import { JOBS_CACHE_TAG, PUBLIC_JOB_WHERE } from "@/lib/services/job-scope";
+import { findSimilarJobIds } from "@/lib/services/similar-jobs";
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -21,11 +22,18 @@ export async function getJobDetail(id: string) {
   });
   if (!job) return null;
 
-  const similar = await prismaRead.job.findMany({
-    where: { ...PUBLIC_JOB_WHERE, categoryId: job.categoryId, id: { not: job.id } },
-    orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
-    take: 3,
-    include: { company: { select: { name: true, logoColor: true } } },
+  // Guest ranking (job based). Signed in users will get a personal list via findSimilarJobIds(job, viewer).
+  const similarIds = await findSimilarJobIds(job);
+  const similarRows = similarIds.length
+    ? await prismaRead.job.findMany({
+        where: { id: { in: similarIds } },
+        include: { company: { select: { name: true, logoColor: true } } },
+      })
+    : [];
+  const byId = new Map(similarRows.map((row) => [row.id, row]));
+  const similar = similarIds.flatMap((sid) => {
+    const row = byId.get(sid);
+    return row ? [row] : [];
   });
 
   const now = Date.now();
