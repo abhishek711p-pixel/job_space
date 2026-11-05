@@ -9,7 +9,7 @@ export default function StatusToggleButton({ id, status }: { id: string; status:
     <form action={setJobStatusAction.bind(null, id, next)}>
       <button
         type="submit"
-        className="rounded-lg border border-line px-3 py-1.5 text-sm font-medium text-fg transition-colors hover:bg-canvas"
+        className="border-line text-fg hover:bg-canvas rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors"
       >
         {label}
       </button>

@@ -26,7 +26,13 @@ export const EXPERIENCE_LABELS: Record<ExperienceBand, string> = {
   "5+": "5+ yrs",
 };
 
-export const JOB_STATUSES = ["DRAFT", "PENDING_APPROVAL", "PUBLISHED", "RETURNED", "CLOSED"] as const;
+export const JOB_STATUSES = [
+  "DRAFT",
+  "PENDING_APPROVAL",
+  "PUBLISHED",
+  "RETURNED",
+  "CLOSED",
+] as const;
 export type JobStatusValue = (typeof JOB_STATUSES)[number];
 
 export const JOB_STATUS_LABELS: Record<JobStatusValue, string> = {

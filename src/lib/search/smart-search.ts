@@ -36,7 +36,17 @@ const GENERIC_WORDS = new Set([
 
 /** Each group is a set of terms recruiters and candidates use for the same kind of role. */
 export const ROLE_GROUPS: readonly string[][] = [
-  ["frontend", "front end", "react", "reactjs", "react developer", "ui developer", "javascript", "web developer", "full stack"],
+  [
+    "frontend",
+    "front end",
+    "react",
+    "reactjs",
+    "react developer",
+    "ui developer",
+    "javascript",
+    "web developer",
+    "full stack",
+  ],
   ["full stack", "fullstack", "mern", "next.js", "nextjs", "web developer"],
   ["backend", "back end", "node", "node.js", "nodejs", "api", "server side"],
   ["mobile", "android", "ios", "react native", "flutter", "app developer"],
@@ -82,7 +92,9 @@ export function expandQuery(raw: string): ExpandedQuery | null {
   const meaningful = words.filter((w) => !GENERIC_WORDS.has(w));
   const tokens = meaningful.length > 0 ? meaningful : words;
 
-  const related = ROLE_GROUPS.filter((group) => group.some((term) => containsTerm(query, term))).flat();
+  const related = ROLE_GROUPS.filter((group) =>
+    group.some((term) => containsTerm(query, term)),
+  ).flat();
 
   const phrases = Array.from(new Set([query, ...related]));
   return { query, phrases, tokens };

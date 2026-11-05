@@ -25,7 +25,9 @@ describe("expandQuery", () => {
 
   it("expands react developer to frontend and full stack roles", () => {
     const q = expandQuery("React Developer")!;
-    expect(q.phrases).toEqual(expect.arrayContaining(["react developer", "frontend", "full stack"]));
+    expect(q.phrases).toEqual(
+      expect.arrayContaining(["react developer", "frontend", "full stack"]),
+    );
   });
 
   it("drops generic words from the required tokens", () => {

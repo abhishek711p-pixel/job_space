@@ -20,15 +20,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   if (!isAdminPortalEnabled()) notFound();
 
   return (
-    <div className="min-h-dvh bg-canvas">
-      <header className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur">
+    <div className="bg-canvas min-h-dvh">
+      <header className="border-line bg-surface/90 sticky top-0 z-30 border-b backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
           <Link href="/admin" className="flex items-center gap-2">
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-fg text-[10px] font-bold text-canvas">
+            <span className="bg-fg text-canvas grid h-8 w-8 place-items-center rounded-full text-[10px] font-bold">
               PW
             </span>
-            <span className="font-semibold text-fg">
-              Job Space <span className="font-normal text-subtle">Admin</span>
+            <span className="text-fg font-semibold">
+              Job Space <span className="text-subtle font-normal">Admin</span>
             </span>
           </Link>
           <nav aria-label="Admin" className="ml-auto hidden items-center gap-1 md:flex">
@@ -36,7 +36,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               <Link
                 key={href}
                 href={href}
-                className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-fg transition-colors hover:bg-canvas"
+                className="text-fg hover:bg-canvas flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors"
               >
                 <Icon size={16} aria-hidden />
                 {label}
@@ -44,7 +44,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             ))}
             <Link
               href="/"
-              className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-subtle transition-colors hover:bg-canvas"
+              className="text-subtle hover:bg-canvas flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors"
             >
               <ExternalLink size={16} aria-hidden />
               View site
@@ -56,13 +56,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </div>
         <nav
           aria-label="Admin mobile"
-          className="flex gap-1 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:hidden [&::-webkit-scrollbar]:hidden"
+          className="flex [scrollbar-width:none] gap-1 overflow-x-auto px-4 pb-2 md:hidden [&::-webkit-scrollbar]:hidden"
         >
           {links.map(({ href, label, icon: Icon }) => (
             <Link
               key={href}
               href={href}
-              className="flex shrink-0 items-center gap-2 rounded-full border border-line px-3 py-1.5 text-sm font-medium text-fg"
+              className="border-line text-fg flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium"
             >
               <Icon size={14} aria-hidden />
               {label}
@@ -71,7 +71,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </nav>
       </header>
 
-      <p className="border-b border-line bg-accent-soft px-4 py-2 text-center text-xs font-medium text-fg">
+      <p className="border-line bg-accent-soft text-fg border-b px-4 py-2 text-center text-xs font-medium">
         Admin login isn&apos;t enabled yet. This portal only opens in local development.
       </p>
 

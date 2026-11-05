@@ -14,15 +14,20 @@ type Params = Promise<{ id: string }>;
 export default function EditJobPage({ params }: { params: Params }) {
   return (
     <>
-      <Link href="/admin/jobs" className="inline-flex items-center gap-1.5 text-sm font-medium text-subtle hover:text-fg">
+      <Link
+        href="/admin/jobs"
+        className="text-subtle hover:text-fg inline-flex items-center gap-1.5 text-sm font-medium"
+      >
         <ArrowLeft size={16} aria-hidden />
         All jobs
       </Link>
-      <h1 className="mt-3 text-2xl font-bold tracking-tight text-fg md:text-3xl">Edit job</h1>
-      <p className="mt-1 text-[15px] text-subtle">Changes go live on the site as soon as you save.</p>
+      <h1 className="text-fg mt-3 text-2xl font-bold tracking-tight md:text-3xl">Edit job</h1>
+      <p className="text-subtle mt-1 text-[15px]">
+        Changes go live on the site as soon as you save.
+      </p>
 
       <div className="mt-6">
-        <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-line" />}>
+        <Suspense fallback={<div className="bg-line h-96 animate-pulse rounded-2xl" />}>
           <EditJobForm params={params} />
         </Suspense>
       </div>

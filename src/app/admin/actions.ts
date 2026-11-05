@@ -32,7 +32,11 @@ export async function createJobAction(
 
   const parsed = createJobSchema.safeParse(formDataToJobInput(formData));
   if (!parsed.success) {
-    return failed(formData, "Fix the highlighted fields.", z.flattenError(parsed.error).fieldErrors);
+    return failed(
+      formData,
+      "Fix the highlighted fields.",
+      z.flattenError(parsed.error).fieldErrors,
+    );
   }
 
   try {
@@ -57,7 +61,11 @@ export async function updateJobAction(
 
   const parsed = updateJobSchema.safeParse(formDataToJobInput(formData));
   if (!parsed.success) {
-    return failed(formData, "Fix the highlighted fields.", z.flattenError(parsed.error).fieldErrors);
+    return failed(
+      formData,
+      "Fix the highlighted fields.",
+      z.flattenError(parsed.error).fieldErrors,
+    );
   }
 
   let job;
