@@ -112,7 +112,7 @@ export default function SearchBar({ initialCount, cities }: Props) {
     <>
       {/* Mobile */}
       <Form action="/jobs" role="search" className="md:hidden">
-        <div className="flex items-center gap-2 rounded-2xl border border-line bg-surface p-2 pl-4 shadow-[0_2px_12px_rgba(22,25,28,0.06)]">
+        <div className="flex items-center gap-2 rounded-2xl border border-line bg-surface p-2 pl-4 shadow-search-sm">
           <Search size={20} className="shrink-0 text-subtle" aria-hidden />
           <label htmlFor="search-mobile" className="sr-only">
             Role, skill or company
@@ -157,7 +157,7 @@ export default function SearchBar({ initialCount, cities }: Props) {
 
       {/* Desktop */}
       <Form action="/jobs" role="search" className="hidden md:block">
-        <div className="rounded-3xl border border-line bg-surface p-3 shadow-[0_8px_30px_rgba(22,25,28,0.08)]">
+        <div className="rounded-3xl border border-line bg-surface p-3 shadow-search">
           <div className="flex items-center gap-2">
             <div className="flex flex-1 items-center gap-4 px-4 py-2">
               <Search size={22} className="shrink-0 text-subtle" aria-hidden />
@@ -211,7 +211,7 @@ export default function SearchBar({ initialCount, cities }: Props) {
 
             <button
               type="submit"
-              className="shrink-0 rounded-2xl bg-accent px-8 py-4 text-lg font-semibold text-white shadow-[0_8px_20px_rgba(217,115,90,0.35)] transition hover:brightness-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-fg"
+              className="shrink-0 rounded-2xl bg-accent px-8 py-4 text-lg font-semibold text-white shadow-accent transition hover:brightness-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-fg"
             >
               Search jobs
             </button>

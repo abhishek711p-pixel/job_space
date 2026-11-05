@@ -1,9 +1,8 @@
+import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { prisma } from "@/lib/db";
-import type { Prisma } from "@/generated/prisma/client";
-import { JOBS_CACHE_TAG } from "@/lib/services/jobs";
+import { JOBS_CACHE_TAG, PUBLIC_JOB_WHERE } from "@/lib/services/job-scope";
 
-const PUBLIC_JOB: Prisma.JobWhereInput = { status: "PUBLISHED", audience: "PUBLIC" };
 const DAY = 24 * 60 * 60 * 1000;
 
 export async function getLandingData() {
@@ -13,33 +12,36 @@ export async function getLandingData() {
 
   const now = Date.now();
 
-  const [total, freshRows, categories, internships, freshers, remote, cityRows] = await Promise.all([
-    prisma.job.count({ where: PUBLIC_JOB }),
-    prisma.job.findMany({
-      where: PUBLIC_JOB,
-      orderBy: { publishedAt: "desc" },
-      take: 6,
-      include: { company: { select: { name: true, logoColor: true, verified: true, rating: true } } },
-    }),
-    prisma.category.findMany({
-      orderBy: { sortOrder: "asc" },
-      select: {
-        slug: true,
-        name: true,
-        icon: true,
-        _count: { select: { jobs: { where: PUBLIC_JOB } } },
-      },
-    }),
-    prisma.job.count({ where: { ...PUBLIC_JOB, type: "INTERNSHIP" } }),
-    prisma.job.count({ where: { ...PUBLIC_JOB, fresher: true } }),
-    prisma.job.count({ where: { ...PUBLIC_JOB, workMode: "REMOTE" } }),
-    prisma.job.findMany({
-      where: { ...PUBLIC_JOB, workMode: { not: "REMOTE" } },
-      distinct: ["city"],
-      select: { city: true },
-      orderBy: { city: "asc" },
-    }),
-  ]);
+  const [total, freshRows, categories, internships, freshers, remote, cityRows] =
+    await Promise.all([
+      prisma.job.count({ where: PUBLIC_JOB_WHERE }),
+      prisma.job.findMany({
+        where: PUBLIC_JOB_WHERE,
+        orderBy: { publishedAt: "desc" },
+        take: 6,
+        include: {
+          company: { select: { name: true, logoColor: true, verified: true, rating: true } },
+        },
+      }),
+      prisma.category.findMany({
+        orderBy: { sortOrder: "asc" },
+        select: {
+          slug: true,
+          name: true,
+          icon: true,
+          _count: { select: { jobs: { where: PUBLIC_JOB_WHERE } } },
+        },
+      }),
+      prisma.job.count({ where: { ...PUBLIC_JOB_WHERE, type: "INTERNSHIP" } }),
+      prisma.job.count({ where: { ...PUBLIC_JOB_WHERE, fresher: true } }),
+      prisma.job.count({ where: { ...PUBLIC_JOB_WHERE, workMode: "REMOTE" } }),
+      prisma.job.findMany({
+        where: { ...PUBLIC_JOB_WHERE, workMode: { not: "REMOTE" } },
+        distinct: ["city"],
+        select: { city: true },
+        orderBy: { city: "asc" },
+      }),
+    ]);
 
   return {
     total,

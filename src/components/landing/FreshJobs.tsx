@@ -35,13 +35,13 @@ function JobCard({ job }: { job: JobCardData }) {
               <span className="truncate">{job.companyName}</span>
               {job.verified && (
                 <>
-                  <BadgeCheck size={15} className="shrink-0 text-[#2F80ED]" aria-hidden />
+                  <BadgeCheck size={15} className="shrink-0 text-info" aria-hidden />
                   <span className="sr-only">Verified employer</span>
                 </>
               )}
               {job.rating != null && (
                 <span className="flex shrink-0 items-center gap-0.5 text-fg">
-                  <Star size={13} className="fill-[#F5A524] text-[#F5A524]" aria-hidden />
+                  <Star size={13} className="fill-star text-star" aria-hidden />
                   {job.rating.toFixed(1)}
                 </span>
               )}

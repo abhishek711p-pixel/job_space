@@ -74,9 +74,13 @@ model Job {
   fresher         Boolean         @default(false)
   expMin          Int             @default(0)
   expMax          Int             @default(0)
-  salaryMin       Float?
-  salaryMax       Float?
+  /// Annual CTC in INR. 800000 means ₹8 LPA.
+  salaryMin       Int?
+  /// Annual CTC in INR.
+  salaryMax       Int?
+  /// Monthly stipend in INR, internships only.
   stipendMin      Int?
+  /// Monthly stipend in INR, internships only.
   stipendMax      Int?
   level           Int             @default(1)
   skills          String[]        @default([])

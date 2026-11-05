@@ -1,15 +1,5 @@
 import Link from "next/link";
-import { Book, Briefcase, Code, House, TrendingUp, User } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
-
-const ICONS: Record<string, LucideIcon> = {
-  book: Book,
-  user: User,
-  house: House,
-  code: Code,
-  chart: TrendingUp,
-  briefcase: Briefcase,
-};
+import { CATEGORY_ICONS, FALLBACK_ICON } from "@/lib/icons";
 
 export type BrowseItem = { label: string; href: string; icon: string; count: number };
 
@@ -23,7 +13,7 @@ export default function BrowseByType({ items }: { items: BrowseItem[] }) {
       </h2>
       <ul className="mt-4 grid grid-cols-2 gap-3">
         {items.map(({ label, href, icon, count }) => {
-          const Icon = ICONS[icon] ?? Briefcase;
+          const Icon = CATEGORY_ICONS[icon] ?? FALLBACK_ICON;
           return (
             <li key={href}>
               <Link
