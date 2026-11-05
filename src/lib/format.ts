@@ -24,6 +24,17 @@ export function formatStipend(min?: number | null, max?: number | null): string 
   return `₹${k((min ?? max) as number)}k`;
 }
 
+/** Monthly INR, switching to lakh at ₹1L: "₹33–42k", "₹83k–1.2L", "₹1.5–2L". */
+export function formatMonthly(min?: number | null, max?: number | null): string | null {
+  if (min == null && max == null) return null;
+  const big = (n: number) => n >= LAKH;
+  const one = (n: number) => (big(n) ? `${clean(n / LAKH)}L` : `${clean(n / 1000)}k`);
+  if (min == null || max == null || min === max) return `₹${one((min ?? max) as number)}`;
+  if (!big(min) && !big(max)) return formatStipend(min, max);
+  if (big(min) && big(max)) return `₹${clean(min / LAKH)}–${clean(max / LAKH)}L`;
+  return `₹${one(min)}–${one(max)}`;
+}
+
 export function postedLabel(days: number): string {
   if (days <= 0) return "Today";
   if (days === 1) return "Yesterday";

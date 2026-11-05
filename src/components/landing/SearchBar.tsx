@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Briefcase, Clock, MapPin, Search } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { EXPERIENCE_BANDS, EXPERIENCE_LABELS, JOB_TYPES, JOB_TYPE_LABELS } from "@/lib/constants";
-import Select from "@/components/ui/Select";
+import Dropdown from "@/components/ui/Dropdown";
 
 type Option = { value: string; label: string };
 
@@ -20,15 +20,13 @@ const typeOptions: Option[] = [
 ];
 
 function FilterSelect({
-  id,
   name,
   label,
-  icon: Icon,
+  icon,
   value,
   onChange,
   options,
 }: {
-  id: string;
   name: string;
   label: string;
   icon: LucideIcon;
@@ -37,25 +35,15 @@ function FilterSelect({
   options: Option[];
 }) {
   return (
-    <div>
-      <label htmlFor={id} className="sr-only">
-        {label}
-      </label>
-      <Select
-        id={id}
-        name={name}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        icon={Icon}
-        className="min-h-0 w-auto py-2.5 font-medium"
-      >
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </Select>
-    </div>
+    <Dropdown
+      name={name}
+      label={label}
+      icon={icon}
+      value={value}
+      onChange={onChange}
+      options={options}
+      triggerClassName="border-line bg-surface text-fg hover:bg-canvas rounded-xl border px-3.5 py-2 text-[15px] font-medium"
+    />
   );
 }
 
@@ -135,27 +123,22 @@ export default function SearchBar({ initialCount, cities }: Props) {
             className="text-fg placeholder:text-muted min-w-0 flex-1 bg-transparent py-2 text-[16px] focus:outline-none"
           />
           <div className="shrink-0">
-            <label htmlFor="location-mobile" className="sr-only">
-              Location
-            </label>
-            <Select
-              id="location-mobile"
+            <Dropdown
               name="location"
+              label="Location"
               value={location}
-              onChange={(e) => setLocation(e.target.value)}
+              onChange={setLocation}
+              options={[
+                { value: "", label: "Anywhere" },
+                { value: "Remote", label: "Remote" },
+                ...cities.map((c) => ({ value: c, label: c })),
+              ]}
               icon={MapPin}
               iconClassName="text-fg"
-              hideChevron
-              className="bg-canvas min-h-0 w-auto border-transparent py-2.5 text-[15px] font-semibold"
-            >
-              <option value="">Anywhere</option>
-              <option value="Remote">Remote</option>
-              {cities.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </Select>
+              chevron="none"
+              align="right"
+              triggerClassName="bg-canvas text-fg max-w-[10rem] rounded-xl px-3.5 py-2.5 text-[15px] font-semibold"
+            />
           </div>
           <button type="submit" className="sr-only">
             Search jobs
@@ -227,7 +210,6 @@ export default function SearchBar({ initialCount, cities }: Props) {
 
           <div className="border-line mt-2 flex items-center gap-3 border-t px-2 pt-3">
             <FilterSelect
-              id="experience-desktop"
               name="experience"
               label="Experience"
               icon={Briefcase}
@@ -236,7 +218,6 @@ export default function SearchBar({ initialCount, cities }: Props) {
               options={experienceOptions}
             />
             <FilterSelect
-              id="type-desktop"
               name="type"
               label="Job type"
               icon={Clock}

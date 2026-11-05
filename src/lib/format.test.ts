@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { experienceLabel, formatLpa, formatStipend, postedLabel } from "@/lib/format";
+import {
+  experienceLabel,
+  formatLpa,
+  formatMonthly,
+  formatStipend,
+  postedLabel,
+} from "@/lib/format";
 
 describe("formatLpa", () => {
   it("formats an annual INR range as LPA", () => {
@@ -48,5 +54,14 @@ describe("experienceLabel", () => {
   it("shows a year range otherwise", () => {
     expect(experienceLabel(false, 1, 3)).toBe("1–3 yrs");
     expect(experienceLabel(false, 2, 2)).toBe("2 yrs");
+  });
+});
+
+describe("formatMonthly", () => {
+  it("uses thousands below a lakh and lakh above it", () => {
+    expect(formatMonthly(33000, 42000)).toBe("₹33–42k");
+    expect(formatMonthly(83000, 117000)).toBe("₹83k–1.2L");
+    expect(formatMonthly(150000, 200000)).toBe("₹1.5–2L");
+    expect(formatMonthly(null, 90000)).toBe("₹90k");
   });
 });
