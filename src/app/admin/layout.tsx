@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Briefcase, ExternalLink, LayoutDashboard, Plus } from "lucide-react";
 import ThemeToggle from "@/components/layout/ThemeToggle";
 import { isAdminPortalEnabled } from "@/lib/admin/guard";
+import BrandLogo from "@/components/layout/BrandLogo";
 
 export const metadata: Metadata = {
   title: "Admin · Job Space",
@@ -24,9 +25,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <header className="border-line bg-surface/90 sticky top-0 z-30 border-b backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
           <Link href="/admin" className="flex items-center gap-2">
-            <span className="bg-fg text-canvas grid h-8 w-8 place-items-center rounded-full text-[10px] font-bold">
-              PW
-            </span>
+            <BrandLogo size={32} />
             <span className="text-fg font-semibold">
               Job Space <span className="text-subtle font-normal">Admin</span>
             </span>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { cacheLife } from "next/cache";
+import BrandLogo from "@/components/layout/BrandLogo";
 
 const columns = [
   {
@@ -45,9 +46,7 @@ export default async function Footer({ reserveBottomBar = false }: FooterProps) 
     >
       <div className="mx-auto max-w-6xl px-4 py-14 md:px-6">
         <div className="flex items-center gap-2.5">
-          <span className="bg-ink-fg text-ink grid h-9 w-9 place-items-center rounded-full text-[11px] font-bold">
-            PW
-          </span>
+          <BrandLogo size={36} onDark />
           <span className="text-[17px] font-semibold">Job Space</span>
         </div>
         <p className="mt-5 max-w-sm text-2xl leading-snug">
