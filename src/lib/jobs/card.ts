@@ -22,6 +22,7 @@ export type JobCardData = {
   title: string;
   companyName: string;
   logoColor: string;
+  logoUrl: string | null;
   verified: boolean;
   rating: number | null;
   city: string;
@@ -43,11 +44,17 @@ export type JobCardData = {
 /** The database row shape the card is built from (see JOB_CARD_SELECT). */
 export type JobCardSource = Omit<
   JobCardData,
-  "companyName" | "logoColor" | "verified" | "rating" | "applicants" | "postedDaysAgo"
+  "companyName" | "logoColor" | "logoUrl" | "verified" | "rating" | "applicants" | "postedDaysAgo"
 > & {
   applicantsCount: number;
   publishedAt: Date | null;
-  company: { name: string; logoColor: string; verified: boolean; rating: number | null };
+  company: {
+    name: string;
+    logoColor: string;
+    logoUrl: string | null;
+    verified: boolean;
+    rating: number | null;
+  };
 };
 
 export function daysSince(date: Date | null, now: number): number {
@@ -61,6 +68,7 @@ export function toJobCard(job: JobCardSource, now = Date.now()): JobCardData {
     title: job.title,
     companyName: job.company.name,
     logoColor: job.company.logoColor,
+    logoUrl: job.company.logoUrl,
     verified: job.company.verified,
     rating: job.company.rating,
     city: job.city,

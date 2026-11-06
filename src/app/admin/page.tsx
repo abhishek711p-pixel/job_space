@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { Plus } from "lucide-react";
 import StatusBadge from "@/components/admin/StatusBadge";
 import { getAdminStats } from "@/lib/services/admin-jobs";
+import CompanyLogo from "@/components/jobs/CompanyLogo";
 
 export default function AdminDashboardPage() {
   return (
@@ -80,13 +81,12 @@ async function DashboardContent() {
             <ul className="divide-line mt-3 divide-y">
               {stats.recent.map((job) => (
                 <li key={job.id} className="flex items-center gap-3 py-3">
-                  <span
-                    aria-hidden
-                    className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-sm font-semibold text-white"
-                    style={{ backgroundColor: job.company.logoColor }}
-                  >
-                    {job.company.name.charAt(0)}
-                  </span>
+                  <CompanyLogo
+                    name={job.company.name}
+                    color={job.company.logoColor}
+                    logoUrl={job.company.logoUrl}
+                    size={36}
+                  />
                   <div className="min-w-0 flex-1">
                     <p className="text-fg truncate text-[15px] font-medium">{job.title}</p>
                     <p className="text-subtle truncate text-sm">{job.company.name}</p>

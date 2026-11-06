@@ -6,6 +6,7 @@ const base: JobCardData = {
   title: "Data Analyst",
   companyName: "Ledgerly",
   logoColor: "#2F6F73",
+  logoUrl: null,
   verified: true,
   rating: 4,
   city: "Noida",
@@ -81,7 +82,13 @@ describe("toJobCard", () => {
         ...base,
         applicantsCount: 7,
         publishedAt: new Date("2026-11-03T12:00:00Z"),
-        company: { name: "Ledgerly", logoColor: "#2F6F73", verified: true, rating: 4 },
+        company: {
+          name: "Ledgerly",
+          logoColor: "#2F6F73",
+          logoUrl: null,
+          verified: true,
+          rating: 4,
+        },
       },
       now,
     );

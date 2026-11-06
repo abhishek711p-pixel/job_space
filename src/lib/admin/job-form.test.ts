@@ -80,6 +80,7 @@ describe("jobToFormValues", () => {
       company: {
         name: "Ledgerly",
         logoColor: "#2F6F73",
+        logoUrl: null,
         verified: true,
         rating: 4.1,
         description: null,

@@ -16,6 +16,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 import JobActionBar from "@/components/jobs/JobActionBar";
 import ShareJob from "@/components/jobs/ShareJob";
+import CompanyLogo from "@/components/jobs/CompanyLogo";
 import BackButton from "@/components/ui/BackButton";
 import { buildJobDetailView, type BenefitIcon } from "@/lib/jobs/detail-view";
 import type { JobDetailData } from "@/lib/services/job-detail";
@@ -84,20 +85,6 @@ function List({ items }: { items: string[] }) {
   );
 }
 
-function CompanyLogo({ name, color, size }: { name: string; color: string; size: "md" | "lg" }) {
-  return (
-    <span
-      aria-hidden
-      className={`grid shrink-0 place-items-center font-semibold text-white ${
-        size === "lg" ? "h-14 w-14 rounded-2xl text-xl" : "h-10 w-10 rounded-xl text-base"
-      }`}
-      style={{ backgroundColor: color }}
-    >
-      {name.charAt(0)}
-    </span>
-  );
-}
-
 function JobPostingJsonLd({ detail }: { detail: JobDetailData }) {
   const { job } = detail;
   const data = {
@@ -162,7 +149,12 @@ export default function JobDetail({ detail }: { detail: JobDetailData }) {
 
         {/* Header */}
         <header className="mt-6 flex gap-4">
-          <CompanyLogo name={job.company.name} color={job.company.logoColor} size="lg" />
+          <CompanyLogo
+            name={job.company.name}
+            color={job.company.logoColor}
+            logoUrl={job.company.logoUrl}
+            size={56}
+          />
           <div className="min-w-0">
             <h1 className="text-fg text-[28px] leading-tight font-bold tracking-tight">
               {job.title}
@@ -405,7 +397,12 @@ export default function JobDetail({ detail }: { detail: JobDetailData }) {
           className="border-line bg-surface mt-10 scroll-mt-20 rounded-2xl border p-5"
         >
           <div className="flex gap-4">
-            <CompanyLogo name={job.company.name} color={job.company.logoColor} size="md" />
+            <CompanyLogo
+              name={job.company.name}
+              color={job.company.logoColor}
+              logoUrl={job.company.logoUrl}
+              size={40}
+            />
             <div>
               <h2 id="about-company-title" className="text-fg text-[20px] font-bold tracking-tight">
                 About {job.company.name}
@@ -539,7 +536,12 @@ export default function JobDetail({ detail }: { detail: JobDetailData }) {
                       href={`/jobs/${s.id}`}
                       className="hover:bg-canvas flex gap-4 p-5 transition-colors"
                     >
-                      <CompanyLogo name={s.companyName} color={s.logoColor} size="md" />
+                      <CompanyLogo
+                        name={s.companyName}
+                        color={s.logoColor}
+                        logoUrl={s.logoUrl}
+                        size={40}
+                      />
                       <div className="min-w-0">
                         <p className="text-fg text-[16px] font-semibold">{s.title}</p>
                         <p className="text-subtle mt-1 text-[15px]">

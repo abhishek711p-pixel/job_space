@@ -3,7 +3,14 @@
 import { redirect } from "next/navigation";
 import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
-import { createJob, JOBS_CACHE_TAG, updateJob } from "@/lib/services/jobs";
+import {
+  clearCompanyLogo,
+  createJob,
+  JOBS_CACHE_TAG,
+  setCompanyLogo,
+  updateJob,
+} from "@/lib/services/jobs";
+import { checkLogo } from "@/lib/admin/logo";
 import { createJobSchema, updateJobSchema } from "@/lib/validators/job";
 import { formDataToJobInput, formDataToValues } from "@/lib/admin/job-form";
 import { assertAdminPortalEnabled } from "@/lib/admin/guard";
@@ -17,6 +24,30 @@ export type JobFormState = {
 
 function failed(formData: FormData, message: string, fieldErrors?: JobFormState["fieldErrors"]) {
   return { message, fieldErrors, values: formDataToValues(formData), submittedAt: Date.now() };
+}
+
+type LogoChange =
+  | { kind: "none" }
+  | { kind: "remove" }
+  | { kind: "upload"; bytes: Uint8Array; mime: string }
+  | { kind: "error"; message: string };
+
+/** Reads the logo field. Checked before the job is saved, so a bad file saves nothing. */
+async function readLogo(formData: FormData): Promise<LogoChange> {
+  const file = formData.get("logo");
+  if (file instanceof File && file.size > 0) {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const check = checkLogo(bytes);
+    return check.ok
+      ? { kind: "upload", bytes, mime: check.mime }
+      : { kind: "error", message: check.error };
+  }
+  return formData.get("removeLogo") === "on" ? { kind: "remove" } : { kind: "none" };
+}
+
+async function applyLogo(companyId: string, change: LogoChange) {
+  if (change.kind === "upload") await setCompanyLogo(companyId, change.bytes, change.mime);
+  else if (change.kind === "remove") await clearCompanyLogo(companyId);
 }
 
 function refreshCaches() {
@@ -38,9 +69,14 @@ export async function createJobAction(
       z.flattenError(parsed.error).fieldErrors,
     );
   }
+  const logo = await readLogo(formData);
+  if (logo.kind === "error") {
+    return failed(formData, "Fix the highlighted fields.", { logo: [logo.message] });
+  }
 
   try {
-    await createJob(parsed.data);
+    const job = await createJob(parsed.data);
+    await applyLogo(job.company.id, logo);
   } catch (err) {
     if (err instanceof Error && err.message === "CATEGORY_NOT_FOUND") {
       return failed(formData, "That category doesn't exist.");
@@ -67,6 +103,10 @@ export async function updateJobAction(
       z.flattenError(parsed.error).fieldErrors,
     );
   }
+  const logo = await readLogo(formData);
+  if (logo.kind === "error") {
+    return failed(formData, "Fix the highlighted fields.", { logo: [logo.message] });
+  }
 
   let job;
   try {
@@ -78,6 +118,7 @@ export async function updateJobAction(
     throw err;
   }
   if (!job) return failed(formData, "This job no longer exists.");
+  await applyLogo(job.company.id, logo);
 
   refreshCaches();
   redirect("/admin/jobs?saved=updated");

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BadgeCheck, Clock, Star, Users, Zap } from "lucide-react";
 import SaveJobButton from "@/components/jobs/SaveJobButton";
+import CompanyLogo from "@/components/jobs/CompanyLogo";
 import JobCardMenu from "@/components/jobs/JobCardMenu";
 import { buildJobCardView, type JobCardData } from "@/lib/jobs/card";
 
@@ -18,13 +19,7 @@ export default function JobCard({ job, variant = "list" }: Props) {
     <article className="border-line bg-surface relative flex h-full flex-col overflow-hidden rounded-2xl border">
       <div className="flex-1 p-4">
         <div className="flex items-start gap-3">
-          <span
-            aria-hidden
-            className="grid h-12 w-12 shrink-0 place-items-center rounded-xl text-lg font-semibold text-white"
-            style={{ backgroundColor: job.logoColor }}
-          >
-            {job.companyName.charAt(0)}
-          </span>
+          <CompanyLogo name={job.companyName} color={job.logoColor} logoUrl={job.logoUrl} />
           <div className="min-w-0 flex-1">
             <h3 className="text-fg truncate text-[17px] font-semibold">
               <Link href={`/jobs/${job.id}`} className="after:absolute after:inset-0">

@@ -8,6 +8,7 @@ import StatusToggleButton from "@/components/admin/StatusToggleButton";
 import { listAdminJobs } from "@/lib/services/admin-jobs";
 import { formatLpa, formatStipend, workModeLabel } from "@/lib/format";
 import { JOB_STATUSES } from "@/lib/constants";
+import CompanyLogo from "@/components/jobs/CompanyLogo";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -201,13 +202,12 @@ async function JobsTable({ searchParams }: { searchParams: SearchParams }) {
                   <tr key={job.id}>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
-                        <span
-                          aria-hidden
-                          className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-sm font-semibold text-white"
-                          style={{ backgroundColor: job.company.logoColor }}
-                        >
-                          {job.company.name.charAt(0)}
-                        </span>
+                        <CompanyLogo
+                          name={job.company.name}
+                          color={job.company.logoColor}
+                          logoUrl={job.company.logoUrl}
+                          size={36}
+                        />
                         <div className="min-w-0">
                           <p className="text-fg truncate font-medium">{job.title}</p>
                           <p className="text-subtle truncate text-sm">{job.company.name}</p>

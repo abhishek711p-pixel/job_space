@@ -141,6 +141,7 @@ export type JobFormSource = {
   company: {
     name: string;
     logoColor: string;
+    logoUrl: string | null;
     verified: boolean;
     rating: number | null;
     description: string | null;
@@ -199,6 +200,7 @@ export function jobToFormValues(job: JobFormSource): Record<string, string> {
     description: job.description ?? "",
     companyName: job.company.name,
     logoColor: job.company.logoColor,
+    logoUrl: job.company.logoUrl ?? "",
     verified: job.company.verified ? "on" : "",
     rating: str(job.company.rating),
     categorySlug: job.category.slug,
