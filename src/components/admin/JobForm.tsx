@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import LogoField from "@/components/admin/LogoField";
+import CategoryCombobox from "@/components/admin/CategoryCombobox";
 import type { JobFormState } from "@/app/admin/actions";
 import Select from "@/components/ui/Select";
 import { JOB_TYPE_LABELS, JOB_TYPES, WORK_MODE_LABELS, WORK_MODES } from "@/lib/constants";
@@ -230,21 +231,20 @@ export default function JobForm({ mode, action, categories, initialValues }: Pro
       </Section>
 
       <Section title="Role">
-        <Field label="Category" name="categorySlug" error={error("categorySlug")}>
-          <Select
+        <Field
+          label="Category"
+          name="categorySlug"
+          hint="Type to search. Not in the list? Type a new name to add it."
+          error={error("categorySlug")}
+        >
+          <CategoryCombobox
             id="categorySlug"
-            name="categorySlug"
-            defaultValue={value("categorySlug")}
-            required
-            {...a11y("categorySlug")}
-          >
-            <option value="">Select a category</option>
-            {categories.map((c) => (
-              <option key={c.slug} value={c.slug}>
-                {c.name}
-              </option>
-            ))}
-          </Select>
+            categories={categories}
+            initialSlug={value("categorySlug")}
+            initialNewName={value("newCategoryName")}
+            invalid={Boolean(error("categorySlug"))}
+            describedBy={error("categorySlug") ? "categorySlug-error" : undefined}
+          />
         </Field>
         <Field label="Job type" name="type" error={error("type")}>
           <Select id="type" name="type" defaultValue={value("type")} {...a11y("type")}>

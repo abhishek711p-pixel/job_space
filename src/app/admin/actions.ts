@@ -11,6 +11,8 @@ import {
   updateJob,
 } from "@/lib/services/jobs";
 import { checkLogo } from "@/lib/admin/logo";
+import { checkCategoryName } from "@/lib/admin/category";
+import { ensureCategory } from "@/lib/services/admin-jobs";
 import { createJobSchema, updateJobSchema } from "@/lib/validators/job";
 import { formDataToJobInput, formDataToValues } from "@/lib/admin/job-form";
 import { assertAdminPortalEnabled } from "@/lib/admin/guard";
@@ -50,6 +52,21 @@ async function applyLogo(companyId: string, change: LogoChange) {
   else if (change.kind === "remove") await clearCompanyLogo(companyId);
 }
 
+/**
+ * A new category typed in the form. Its slug is set before validation; the
+ * category itself is created only once the rest of the job is valid.
+ */
+function readNewCategory(
+  formData: FormData,
+): { ok: true; create?: { name: string; slug: string } } | { ok: false; error: string } {
+  const raw = formData.get("newCategoryName");
+  if (typeof raw !== "string" || !raw.trim() || formData.get("categorySlug")) return { ok: true };
+  const check = checkCategoryName(raw);
+  if (!check.ok) return check;
+  formData.set("categorySlug", check.slug);
+  return { ok: true, create: { name: check.name, slug: check.slug } };
+}
+
 function refreshCaches() {
   updateTag(JOBS_CACHE_TAG);
   revalidatePath("/admin", "layout");
@@ -61,6 +78,10 @@ export async function createJobAction(
 ): Promise<JobFormState> {
   assertAdminPortalEnabled();
 
+  const newCategory = readNewCategory(formData);
+  if (!newCategory.ok) {
+    return failed(formData, "Fix the highlighted fields.", { categorySlug: [newCategory.error] });
+  }
   const parsed = createJobSchema.safeParse(formDataToJobInput(formData));
   if (!parsed.success) {
     return failed(
@@ -73,6 +94,7 @@ export async function createJobAction(
   if (logo.kind === "error") {
     return failed(formData, "Fix the highlighted fields.", { logo: [logo.message] });
   }
+  if (newCategory.create) await ensureCategory(newCategory.create.name, newCategory.create.slug);
 
   try {
     const job = await createJob(parsed.data);
@@ -95,6 +117,10 @@ export async function updateJobAction(
 ): Promise<JobFormState> {
   assertAdminPortalEnabled();
 
+  const newCategory = readNewCategory(formData);
+  if (!newCategory.ok) {
+    return failed(formData, "Fix the highlighted fields.", { categorySlug: [newCategory.error] });
+  }
   const parsed = updateJobSchema.safeParse(formDataToJobInput(formData));
   if (!parsed.success) {
     return failed(
@@ -107,6 +133,7 @@ export async function updateJobAction(
   if (logo.kind === "error") {
     return failed(formData, "Fix the highlighted fields.", { logo: [logo.message] });
   }
+  if (newCategory.create) await ensureCategory(newCategory.create.name, newCategory.create.slug);
 
   let job;
   try {

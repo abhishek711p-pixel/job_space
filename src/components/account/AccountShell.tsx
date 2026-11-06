@@ -13,11 +13,18 @@ function AccountSkeleton() {
 }
 
 /** Header, bottom nav, and a Suspense boundary for pages that read the signed in user. */
-export default function AccountShell({ children }: { children: React.ReactNode }) {
+export default function AccountShell({
+  children,
+  narrow = false,
+}: {
+  children: React.ReactNode;
+  /** Phone width column, for card-like pages such as Passport. */
+  narrow?: boolean;
+}) {
   return (
     <>
       <MobileHeader />
-      <main className="mx-auto max-w-2xl px-4 pb-32">
+      <main className={`mx-auto px-4 pb-32 ${narrow ? "max-w-md" : "max-w-2xl"}`}>
         <Suspense fallback={<AccountSkeleton />}>{children}</Suspense>
       </main>
       <BottomNav />
