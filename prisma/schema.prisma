@@ -131,6 +131,8 @@ model Job {
   externalUrl     String?
   status          JobStatus       @default(DRAFT)
   applicantsCount Int             @default(0)
+  /// Qualification rounds booked while applying to this job.
+  bookings        QualificationBooking[]
   deadline        DateTime?
   publishedAt     DateTime?
   createdAt       DateTime        @default(now())
@@ -174,10 +176,18 @@ model User {
   whatsappOptIn     Boolean      @default(false)
   roles             UserRole[]   @default([LEARNER])
   isInternalStudent Boolean      @default(false)
+  /// Students only: where they study and when they graduate.
+  college           String?
+  gradYear          Int?
+  /// Current city, from the profile step.
+  city              String?
   /// Bump to sign the user out on every device.
   sessionVersion    Int          @default(0)
   createdAt         DateTime     @default(now())
   updatedAt         DateTime     @updatedAt
+  profile           LearnerProfile?
+  bookings          QualificationBooking[]
+  passports         Passport[]
 }
 
 /// One-time sign in codes. Only a hash of the code is stored.
@@ -191,4 +201,119 @@ model OtpCode {
   createdAt  DateTime  @default(now())
 
   @@index([phone, createdAt(sort: Desc)])
+}
+
+// ── Profile ──────────────────────────────────────────────
+
+enum NoticePeriod {
+  IMMEDIATE
+  DAYS_15
+  DAYS_30
+  DAYS_60
+  DAYS_90
+}
+
+enum ProfileSource {
+  RESUME
+  LINKEDIN
+  MANUAL
+}
+
+/// What a learner tells employers. Filled from a resume, a LinkedIn PDF, or by hand.
+model LearnerProfile {
+  userId           String         @id
+  user             User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  source           ProfileSource?
+  /// Array of { title, company, start, end, current, summary }. Months as "2024-06".
+  experiences      Json           @default("[]")
+  /// Array of { degree, institution, startYear, endYear, grade }.
+  education        Json           @default("[]")
+  skills           String[]       @default([])
+  targetRole       String?
+  totalExpYears    Int?
+  /// Annual CTC in INR.
+  expectedCtc      Int?
+  /// Annual CTC in INR. Optional.
+  currentCtc       Int?
+  noticePeriod     NoticePeriod?
+  workModes        WorkMode[]     @default([])
+  portfolioUrl     String?
+  /// The uploaded resume (PDF or DOCX). Kept here until object storage is set up.
+  resumeData       Bytes?
+  resumeMime       String?
+  resumeName       String?
+  resumeUploadedAt DateTime?
+  /// Set when the learner saves a complete profile.
+  completedAt      DateTime?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+}
+
+// ── Qualification rounds ─────────────────────────────────
+// Level 1 and 2: online from home or at a PW centre. Level 3: PW centre only.
+
+enum RoundMode {
+  ONLINE
+  CENTRE
+}
+
+enum BookingStatus {
+  BOOKED
+  CANCELLED
+  ABSENT
+  RESULT_DECLARED
+}
+
+model QualificationBooking {
+  id           String        @id @default(cuid())
+  /// Printed on the booking pass, for example "QR-7K2P-4M9X".
+  passCode     String        @unique
+  userId       String
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// The job the learner was applying to when they booked, if any.
+  jobId        String?
+  job          Job?          @relation(fields: [jobId], references: [id], onDelete: SetNull)
+  mode         RoundMode
+  /// Centre id from src/lib/qualify/centres.ts. Null for online rounds.
+  centreId     String?
+  slotAt       DateTime
+  durationMin  Int
+  questions    Int
+  status       BookingStatus @default(BOOKED)
+  /// Entered by an admin after the round. 0 to 100.
+  scorePercent Int?
+  /// Array of { label, score }.
+  areaScores   Json?
+  level        Int?
+  resultAt     DateTime?
+  passport     Passport?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([userId, slotAt(sort: Desc)])
+  @@index([status, slotAt])
+  @@index([centreId, slotAt])
+}
+
+/// PW JOB Passport, issued from a round result. Valid for 3 months.
+model Passport {
+  id                String               @id @default(cuid())
+  /// For example "HNT-FE-26-1048".
+  hunterId          String               @unique
+  userId            String
+  user              User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bookingId         String               @unique
+  booking           QualificationBooking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  track             String
+  level             Int
+  score             Int
+  round             RoundMode
+  /// Array of { label, score }.
+  areaScores        Json
+  skills            String[]             @default([])
+  applicationsTotal Int
+  issuedAt          DateTime             @default(now())
+  validTo           DateTime
+
+  @@index([userId, validTo(sort: Desc)])
 }

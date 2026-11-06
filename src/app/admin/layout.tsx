@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Briefcase, ExternalLink, LayoutDashboard, Plus } from "lucide-react";
+import { Briefcase, ClipboardCheck, ExternalLink, LayoutDashboard, Plus } from "lucide-react";
 import ThemeToggle from "@/components/layout/ThemeToggle";
 import { isAdminPortalEnabled } from "@/lib/admin/guard";
 import BrandLogo from "@/components/layout/BrandLogo";
@@ -15,6 +15,7 @@ const links = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/jobs", label: "Jobs", icon: Briefcase },
   { href: "/admin/jobs/new", label: "Post a job", icon: Plus },
+  { href: "/admin/rounds", label: "Rounds", icon: ClipboardCheck },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {

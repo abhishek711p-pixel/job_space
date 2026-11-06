@@ -1,0 +1,65 @@
+import type { Metadata } from "next";
+import { notFound, redirect } from "next/navigation";
+import ApplyShell from "@/components/apply/ApplyShell";
+import ApplyJobCard from "@/components/apply/ApplyJobCard";
+import ProfileForm from "@/components/apply/ProfileForm";
+import ApplySteps from "@/components/auth/ApplySteps";
+import { requireUser } from "@/lib/auth/session";
+import { signInHref } from "@/lib/auth/next-path";
+import { formatPhone } from "@/lib/auth/phone";
+import { getApplyJob } from "@/lib/services/apply-job";
+import { getProfileState } from "@/lib/services/profile";
+
+export const metadata: Metadata = { title: "Your profile | Job Space", robots: { index: false } };
+
+type Params = Promise<{ id: string }>;
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+const FROM = ["resume", "linkedin", "manual", "edit"] as const;
+
+async function Profile({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
+  const { id } = await params;
+  const raw = (await searchParams).from;
+  const from = FROM.find((f) => f === raw) ?? "manual";
+  const here = `/jobs/${id}/apply/profile?from=${from}`;
+  const user = await requireUser(here);
+  if (!user.name) redirect(signInHref(here));
+
+  const job = await getApplyJob(id);
+  if (!job) notFound();
+  const state = await getProfileState(user);
+
+  return (
+    <>
+      <div className="pt-4">
+        <ApplySteps current={2} />
+      </div>
+      <ApplyJobCard job={job} />
+      <ProfileForm
+        doneHref={`/jobs/${job.id}/apply/ready`}
+        uploadHref={`/jobs/${job.id}/apply?start=1`}
+        companyName={job.companyName}
+        jobSkills={job.skills.slice(0, 6)}
+        initial={state.draft}
+        phone={formatPhone(user.phone)}
+        from={from}
+        resumeName={state.resumeName}
+        hasResume={state.hasResume}
+      />
+    </>
+  );
+}
+
+export default function ProfilePage({
+  params,
+  searchParams,
+}: {
+  params: Params;
+  searchParams: SearchParams;
+}) {
+  return (
+    <ApplyShell>
+      <Profile params={params} searchParams={searchParams} />
+    </ApplyShell>
+  );
+}

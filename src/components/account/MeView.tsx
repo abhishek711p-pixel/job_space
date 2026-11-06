@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useTheme } from "next-themes";
 import {
   BookOpen,
+  Briefcase,
   Building2,
   ChevronRight,
   FileText,
@@ -103,6 +104,10 @@ export default function MeView({ name, initials, profileComplete, whatsappOptIn 
         </span>
         <ChevronRight size={20} className="text-subtle shrink-0" aria-hidden />
       </Link>
+
+      <ul className={`${card} mt-3`}>
+        <LinkRow href="/profile/career" icon={Briefcase} label="Career profile and resume" />
+      </ul>
 
       <SectionLabel>Preferences</SectionLabel>
       <ul className={`${card} ${divider}`}>

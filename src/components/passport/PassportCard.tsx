@@ -104,7 +104,8 @@ type Props = { passport: PassportView; sample?: boolean };
 /** The PW JOB Passport card. Dark header and level band stay dark in both themes. */
 export default function PassportCard({ passport, sample = false }: Props) {
   const info = LEVEL_INFO[passport.level];
-  const caption = sample ? "Sample" : "Scan to verify";
+  // Not a scannable code yet. Verification is by Hunter ID until real QR codes are issued.
+  const caption = sample ? "Sample" : "Show to verify";
 
   return (
     <div className="relative">
@@ -166,7 +167,7 @@ export default function PassportCard({ passport, sample = false }: Props) {
                 label={
                   sample
                     ? "Sample code, not scannable"
-                    : `Verification code for ${passport.hunterId}`
+                    : `Pattern for ${passport.hunterId}, verify by Hunter ID`
                 }
               />
             </div>

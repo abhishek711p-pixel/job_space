@@ -67,13 +67,16 @@ export async function saveDetailsAction(input: AccountDetails): Promise<SaveDeta
     return { ok: false, error: "Check the highlighted fields.", fieldErrors };
   }
 
-  const { email, ...rest } = parsed.data;
+  const { email, college, gradYear, ...rest } = parsed.data;
+  const student = rest.careerStage === "STUDENT";
   try {
     await prisma.user.update({
       where: { id: user.id },
       data: {
         ...rest,
         email,
+        college: student ? (college ?? null) : null,
+        gradYear: student ? (gradYear ?? null) : null,
         // A changed email needs verifying again.
         ...(email !== user.email ? { emailVerifiedAt: null } : {}),
       },

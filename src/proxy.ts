@@ -17,5 +17,11 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // Passport is not here: signed out visitors see the sample passport there instead.
-  matcher: ["/applications/:path*", "/profile/:path*", "/jobs/:id/apply"],
+  matcher: [
+    "/applications/:path*",
+    "/profile/:path*",
+    "/jobs/:id/apply",
+    "/jobs/:id/apply/:path*",
+    "/qualify/:path*",
+  ],
 };

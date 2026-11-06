@@ -1,0 +1,146 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { CalendarClock } from "lucide-react";
+import ApplyShell from "@/components/apply/ApplyShell";
+import ApplyJobCard from "@/components/apply/ApplyJobCard";
+import BookingForm, { type DayOption, type SlotOption } from "@/components/qualify/BookingForm";
+import ApplySteps from "@/components/auth/ApplySteps";
+import { requireUser } from "@/lib/auth/session";
+import { signInHref } from "@/lib/auth/next-path";
+import { getApplyJob } from "@/lib/services/apply-job";
+import { isLearnerProfileComplete } from "@/lib/services/profile";
+import { getQualifyState, seatsTaken } from "@/lib/services/qualify";
+import { centresFor } from "@/lib/qualify/centres";
+import {
+  bookableDays,
+  formatIstDate,
+  formatIstTime,
+  istInstant,
+  slotsForDay,
+  type RoundModeValue,
+} from "@/lib/qualify/rules";
+
+export const metadata: Metadata = {
+  title: "Book your Qualification round | Job Space",
+  robots: { index: false },
+};
+
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+function toOptions(mode: RoundModeValue, days: string[], now: Date, taken: Record<string, number>) {
+  return Object.fromEntries(
+    days.map((day) => [
+      day,
+      slotsForDay(mode, day, now, taken).map((s): SlotOption => ({
+        at: s.at.toISOString(),
+        label: formatIstTime(s.at),
+        open: s.open,
+        reason: s.reason,
+      })),
+    ]),
+  );
+}
+
+async function Book({ searchParams }: { searchParams: SearchParams }) {
+  const rawJob = (await searchParams).job;
+  const jobParam = typeof rawJob === "string" ? rawJob : null;
+  const here = `/qualify/book${jobParam ? `?job=${jobParam}` : ""}`;
+  const user = await requireUser(here);
+  if (!user.name) redirect(signInHref(here));
+
+  const job = jobParam ? await getApplyJob(jobParam) : null;
+
+  if (!(await isLearnerProfileComplete(user.id))) {
+    redirect(job ? `/jobs/${job.id}/apply` : `/profile/career?next=${encodeURIComponent(here)}`);
+  }
+
+  const now = new Date();
+  const state = await getQualifyState(user.id, now);
+  const booking = state.upcoming ?? state.awaitingResult;
+  if (booking) redirect(`/qualify/${booking.passCode}${job ? `?job=${job.id}` : ""}`);
+
+  const header = (
+    <>
+      {job && (
+        <>
+          <div className="pt-4">
+            <ApplySteps current={3} />
+          </div>
+          <ApplyJobCard job={job} />
+        </>
+      )}
+    </>
+  );
+
+  if (state.passport?.level === 3 || state.nextBookableAt) {
+    return (
+      <>
+        {header}
+        <section className="border-line bg-surface mt-6 rounded-2xl border p-6 text-center">
+          <span className="bg-accent-soft text-accent mx-auto grid h-12 w-12 place-items-center rounded-xl">
+            <CalendarClock size={22} aria-hidden />
+          </span>
+          <h1 className="text-fg mt-3 text-[22px] font-bold">
+            {state.passport?.level === 3
+              ? "You're already at Level 3"
+              : "You can reattempt after 14 days"}
+          </h1>
+          <p className="text-subtle mx-auto mt-2 max-w-sm text-[15px] leading-relaxed">
+            {state.passport?.level === 3
+              ? `Your passport is valid to ${state.passport.validTo}. There's no higher level to take.`
+              : `Your next round can be booked from ${formatIstDate(state.nextBookableAt ?? now)}. Use the time to practise the areas that held you back.`}
+          </p>
+          <Link
+            href="/passport"
+            className="bg-fg text-canvas mt-5 block rounded-xl py-3 text-[15px] font-semibold"
+          >
+            Go to passport
+          </Link>
+        </section>
+      </>
+    );
+  }
+
+  const centres = centresFor(user.city);
+  const dayKeys = bookableDays(now);
+  const [onlineTaken, ...centreTaken] = await Promise.all([
+    seatsTaken("ONLINE", null, now),
+    ...centres.map((c) => seatsTaken("CENTRE", c.id, now)),
+  ]);
+
+  const days: DayOption[] = dayKeys.map((key) => {
+    const noon = istInstant(key, "12:00");
+    return {
+      key,
+      weekday: noon.toLocaleDateString("en-IN", { weekday: "short", timeZone: "Asia/Kolkata" }),
+      day: noon.toLocaleDateString("en-IN", { day: "numeric", timeZone: "Asia/Kolkata" }),
+      month: noon.toLocaleDateString("en-IN", { month: "short", timeZone: "Asia/Kolkata" }),
+    };
+  });
+
+  return (
+    <>
+      {header}
+      <BookingForm
+        jobId={job?.id ?? null}
+        days={days}
+        onlineSlots={toOptions("ONLINE", dayKeys, now, onlineTaken ?? {})}
+        centreSlots={Object.fromEntries(
+          centres.map((c, i) => [c.id, toOptions("CENTRE", dayKeys, now, centreTaken[i] ?? {})]),
+        )}
+        centres={centres}
+        hasPassportLevel={state.passport?.level ?? null}
+        lastScore={state.lastResult?.scorePercent ?? null}
+      />
+    </>
+  );
+}
+
+export default function BookPage({ searchParams }: { searchParams: SearchParams }) {
+  return (
+    <ApplyShell>
+      <Book searchParams={searchParams} />
+    </ApplyShell>
+  );
+}

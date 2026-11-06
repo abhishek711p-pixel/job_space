@@ -1,0 +1,57 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
+import ApplyShell from "@/components/apply/ApplyShell";
+import ProfileForm from "@/components/apply/ProfileForm";
+import { requireUser } from "@/lib/auth/session";
+import { safeNextPath, signInHref } from "@/lib/auth/next-path";
+import { formatPhone } from "@/lib/auth/phone";
+import { getProfileState } from "@/lib/services/profile";
+
+export const metadata: Metadata = { title: "Career profile | Job Space", robots: { index: false } };
+
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+const FROM = ["resume", "linkedin", "manual", "edit"] as const;
+
+async function CareerEdit({ searchParams }: { searchParams: SearchParams }) {
+  const sp = await searchParams;
+  const from = FROM.find((f) => f === sp.from) ?? "manual";
+  const next = safeNextPath(sp.next, "/profile");
+  const here = `/profile/career/edit?from=${from}&next=${encodeURIComponent(next)}`;
+  const user = await requireUser(here);
+  if (!user.name) redirect(signInHref(here));
+  const state = await getProfileState(user);
+
+  return (
+    <>
+      <Link
+        href="/profile"
+        className="text-subtle hover:text-fg mt-4 inline-flex items-center gap-1.5 text-[15px] font-medium"
+      >
+        <ArrowLeft size={16} aria-hidden />
+        Me
+      </Link>
+      <ProfileForm
+        doneHref={next}
+        uploadHref={`/profile/career?start=1&next=${encodeURIComponent(next)}`}
+        companyName="Employers"
+        jobSkills={[]}
+        initial={state.draft}
+        phone={formatPhone(user.phone)}
+        from={from}
+        resumeName={state.resumeName}
+        hasResume={state.hasResume}
+      />
+    </>
+  );
+}
+
+export default function CareerEditPage({ searchParams }: { searchParams: SearchParams }) {
+  return (
+    <ApplyShell>
+      <CareerEdit searchParams={searchParams} />
+    </ApplyShell>
+  );
+}

@@ -39,6 +39,8 @@ async function Edit() {
             email: user.email ?? "",
             careerStage: user.careerStage ?? undefined,
             whatsappOptIn: user.whatsappOptIn,
+            college: user.college ?? undefined,
+            gradYear: user.gradYear ?? undefined,
           }}
         />
       </div>

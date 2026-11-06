@@ -1,74 +1,101 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { Hammer } from "lucide-react";
-import AccountShell from "@/components/account/AccountShell";
+import { notFound, redirect } from "next/navigation";
+import { BadgeCheck } from "lucide-react";
+import ApplyShell from "@/components/apply/ApplyShell";
+import ApplyJobCard from "@/components/apply/ApplyJobCard";
+import BuildProfile from "@/components/apply/BuildProfile";
 import ApplySteps from "@/components/auth/ApplySteps";
-import CompanyLogo from "@/components/jobs/CompanyLogo";
 import { requireUser } from "@/lib/auth/session";
-import { getJobDetail } from "@/lib/services/job-detail";
-import { formatLpa, formatStipend } from "@/lib/format";
+import { signInHref } from "@/lib/auth/next-path";
+import { getApplyJob } from "@/lib/services/apply-job";
+import { isLearnerProfileComplete } from "@/lib/services/profile";
+import { getQualifyState } from "@/lib/services/qualify";
 
 export const metadata: Metadata = { title: "Apply | Job Space", robots: { index: false } };
 
 type Params = Promise<{ id: string }>;
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-async function Apply({ params }: { params: Params }) {
+/**
+ * The apply journey's front door. It sends each learner to the step they're on:
+ * profile, then the Qualification round, then applying with their passport.
+ */
+async function Apply({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   const { id } = await params;
-  await requireUser(`/jobs/${id}/apply`);
-  const detail = await getJobDetail(id);
-  if (!detail) notFound();
-  const { job } = detail;
+  const { start } = await searchParams;
+  const here = `/jobs/${id}/apply`;
+  const user = await requireUser(here);
+  if (!user.name) redirect(signInHref(here));
 
-  const stipend = formatStipend(job.stipendMin, job.stipendMax);
-  const pay =
-    job.type === "INTERNSHIP" && stipend
-      ? `${stipend} /mo`
-      : formatLpa(job.salaryMin, job.salaryMax);
+  const job = await getApplyJob(id);
+  if (!job) notFound();
 
-  return (
-    <div className="pt-4">
-      <ApplySteps current={2} />
-
-      <section className="border-line bg-surface mt-6 flex items-center gap-4 rounded-2xl border p-4">
-        <CompanyLogo
-          name={job.company.name}
-          color={job.company.logoColor}
-          logoUrl={job.company.logoUrl}
-        />
-        <div className="min-w-0">
-          <p className="text-subtle text-sm">Applying to</p>
-          <p className="text-fg truncate text-[17px] font-semibold">{job.title}</p>
-          <p className="text-subtle truncate text-sm">
-            {[job.company.name, pay].filter(Boolean).join(" · ")}
-          </p>
+  const profileDone = await isLearnerProfileComplete(user.id);
+  if (!profileDone || start === "1") {
+    return (
+      <>
+        <div className="pt-4">
+          <ApplySteps current={2} />
         </div>
-      </section>
+        <ApplyJobCard job={job} />
+        <BuildProfile profileHref={`${here}/profile`} />
+      </>
+    );
+  }
 
-      <div className="border-line bg-surface mt-6 rounded-2xl border p-6 text-center">
-        <span className="bg-accent-soft text-accent mx-auto grid h-12 w-12 place-items-center rounded-xl">
-          <Hammer size={22} aria-hidden />
-        </span>
-        <p className="text-fg mt-3 text-[17px] font-semibold">You&apos;re signed in</p>
-        <p className="text-subtle mx-auto mt-1 max-w-sm text-[15px] leading-relaxed">
-          The next step, building your profile, is being added now. Your sign in is saved, so you
-          won&apos;t need to do it again.
+  const state = await getQualifyState(user.id);
+  const booking = state.upcoming ?? state.awaitingResult;
+  if (booking) redirect(`/qualify/${booking.passCode}?job=${job.id}`);
+  if (!state.passport) redirect(`${here}/ready`);
+
+  // Qualified. Sending applications is the next piece being built.
+  const passport = state.passport;
+  return (
+    <>
+      <div className="pt-4">
+        <ApplySteps current={4} />
+      </div>
+      <ApplyJobCard job={job} />
+      <section className="bg-ink text-ink-fg mt-6 rounded-2xl p-5">
+        <p className="flex items-center gap-2 text-sm font-semibold text-white/70">
+          <BadgeCheck size={16} aria-hidden />
+          Passport {passport.hunterId}
+        </p>
+        <p className="mt-2 text-[22px] leading-tight font-bold text-white">
+          You&apos;re Level {passport.level}, valid to {passport.validTo}
+        </p>
+        <p className="mt-2 text-[15px] leading-relaxed text-white/75">
+          Your profile and passport are ready. Sending the application to {job.companyName} opens
+          here soon. Nothing else is needed from you.
         </p>
         <Link
-          href={`/jobs/${job.id}`}
-          className="bg-fg text-canvas mt-5 block rounded-xl py-3 text-[15px] font-semibold"
+          href="/passport"
+          className="bg-accent mt-5 block rounded-xl py-3.5 text-center text-[16px] font-semibold text-white"
         >
-          Back to the job
+          See your passport
         </Link>
-      </div>
-    </div>
+      </section>
+      <Link
+        href={`${here}/profile?from=edit`}
+        className="border-line text-fg hover:bg-canvas mt-3 block rounded-2xl border py-3.5 text-center text-[16px] font-semibold"
+      >
+        Edit profile
+      </Link>
+    </>
   );
 }
 
-export default function ApplyPage({ params }: { params: Params }) {
+export default function ApplyPage({
+  params,
+  searchParams,
+}: {
+  params: Params;
+  searchParams: SearchParams;
+}) {
   return (
-    <AccountShell>
-      <Apply params={params} />
-    </AccountShell>
+    <ApplyShell>
+      <Apply params={params} searchParams={searchParams} />
+    </ApplyShell>
   );
 }

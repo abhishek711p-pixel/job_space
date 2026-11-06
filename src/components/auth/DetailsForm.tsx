@@ -4,9 +4,11 @@ import { useState, useTransition } from "react";
 import { Briefcase, Coffee, GraduationCap } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { saveDetailsAction } from "@/app/signin/actions";
+import Dropdown from "@/components/ui/Dropdown";
 import {
   CAREER_STAGE_LABELS,
   CAREER_STAGES,
+  gradYearOptions,
   type AccountDetails,
   type CareerStageValue,
 } from "@/lib/validators/account";
@@ -32,6 +34,8 @@ export default function DetailsForm({ initial, submitLabel, onSaved, onCancel }:
   const [email, setEmail] = useState(initial?.email ?? "");
   const [stage, setStage] = useState<CareerStageValue | "">(initial?.careerStage ?? "");
   const [whatsapp, setWhatsapp] = useState(initial?.whatsappOptIn ?? false);
+  const [college, setCollege] = useState(initial?.college ?? "");
+  const [gradYear, setGradYear] = useState(initial?.gradYear ? String(initial.gradYear) : "");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState("");
   const [pending, startTransition] = useTransition();
@@ -45,6 +49,9 @@ export default function DetailsForm({ initial, submitLabel, onSaved, onCancel }:
         email,
         careerStage: stage as CareerStageValue,
         whatsappOptIn: whatsapp,
+        ...(stage === "STUDENT"
+          ? { college, gradYear: gradYear ? Number(gradYear) : undefined }
+          : {}),
       });
       if (result.ok) {
         setErrors({});
@@ -149,6 +156,49 @@ export default function DetailsForm({ initial, submitLabel, onSaved, onCancel }:
         </div>
         {errors.careerStage && <p className="text-danger mt-1.5 text-sm">{errors.careerStage}</p>}
       </fieldset>
+
+      {stage === "STUDENT" && (
+        <div className="border-line bg-surface space-y-5 rounded-2xl border p-4">
+          <div>
+            <label htmlFor="details-college" className={label}>
+              College
+            </label>
+            <input
+              id="details-college"
+              className="ui-input mt-2 h-13 text-[16px]"
+              value={college}
+              onChange={(e) => setCollege(e.target.value)}
+              placeholder="For example, IIIT Delhi"
+              autoComplete="organization"
+              maxLength={120}
+              aria-invalid={errors.college ? true : undefined}
+              aria-describedby={errors.college ? "details-college-error" : undefined}
+            />
+            {errors.college && (
+              <p id="details-college-error" className="text-danger mt-1.5 text-sm">
+                {errors.college}
+              </p>
+            )}
+          </div>
+          <div>
+            <span id="details-grad-label" className={label}>
+              Graduation year
+            </span>
+            <Dropdown
+              label="Graduation year"
+              value={gradYear}
+              onChange={setGradYear}
+              options={[
+                { value: "", label: "Choose a year" },
+                ...gradYearOptions().map((y) => ({ value: String(y), label: String(y) })),
+              ]}
+              triggerClassName={`ui-input mt-2 h-13 w-full justify-between text-[16px] ${gradYear ? "" : "text-subtle"}`}
+              menuClassName="max-h-64 w-full overflow-y-auto"
+            />
+            {errors.gradYear && <p className="text-danger mt-1.5 text-sm">{errors.gradYear}</p>}
+          </div>
+        </div>
+      )}
 
       <label className="border-line bg-surface flex cursor-pointer gap-3 rounded-2xl border p-4">
         <input

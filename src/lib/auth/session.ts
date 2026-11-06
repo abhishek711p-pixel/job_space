@@ -14,6 +14,9 @@ const userSelect = {
   name: true,
   careerStage: true,
   whatsappOptIn: true,
+  college: true,
+  gradYear: true,
+  city: true,
   isInternalStudent: true,
   sessionVersion: true,
   createdAt: true,
@@ -26,6 +29,9 @@ export type SessionUser = {
   name: string | null;
   careerStage: "STUDENT" | "WORKING" | "BETWEEN_JOBS" | null;
   whatsappOptIn: boolean;
+  college: string | null;
+  gradYear: number | null;
+  city: string | null;
   isInternalStudent: boolean;
   createdAt: Date;
 };
@@ -47,6 +53,9 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     name: user.name,
     careerStage: user.careerStage,
     whatsappOptIn: user.whatsappOptIn,
+    college: user.college,
+    gradYear: user.gradYear,
+    city: user.city,
     isInternalStudent: user.isInternalStudent,
     createdAt: user.createdAt,
   };

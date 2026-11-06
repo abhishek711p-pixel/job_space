@@ -1,0 +1,131 @@
+"use server";
+
+import { getSessionUser } from "@/lib/auth/session";
+import { appOrigin } from "@/lib/app-url";
+import { sendEmail } from "@/lib/email";
+import { env } from "@/lib/env";
+import { findCentre } from "@/lib/qualify/centres";
+import {
+  formatIstDate,
+  formatIstDay,
+  formatIstTime,
+  LINK_OPENS_EARLY_MINUTES,
+  ROUND_FORMAT,
+  type RoundModeValue,
+} from "@/lib/qualify/rules";
+import {
+  cancelBooking,
+  createBooking,
+  getBookingByCode,
+  type Booking,
+} from "@/lib/services/qualify";
+
+export type BookRoundResult = { ok: true; passCode: string } | { ok: false; error: string };
+
+const BOOK_ERRORS = {
+  PROFILE_INCOMPLETE: "Finish your profile before booking.",
+  ALREADY_BOOKED: "You already have a round booked.",
+  TOO_SOON: "You can book your next round 14 days after the last one.",
+  BAD_CENTRE: "Choose a PW centre.",
+  SLOT_GONE: "That slot just filled up or closed. Pick another time.",
+  HAS_TOP_LEVEL: "You already hold a Level 3 passport.",
+} as const;
+
+function bookingEmail(booking: Booking, link: string): { subject: string; text: string } {
+  const when = `${formatIstDay(booking.slotAt)}, ${formatIstTime(booking.slotAt)} IST`;
+  const centre = findCentre(booking.centreId);
+  const format = ROUND_FORMAT[booking.mode];
+  const lines = [
+    `Your Qualification round is booked: ${when}.`,
+    `${format.title} · ${booking.questions} questions · ${booking.durationMin} min.`,
+    `Booking pass: ${booking.passCode}`,
+    "",
+    centre
+      ? `Where: ${centre.name}, ${centre.address}. Bring a government photo ID and arrive 20 minutes early.`
+      : `Your test link: ${link}\nIt opens ${LINK_OPENS_EARLY_MINUTES} minutes before your slot. Use a laptop or desktop; the round doesn't run on a phone.`,
+    "",
+    "Job Space by PW Skills",
+  ];
+  return {
+    subject: `Booked: Qualification round on ${formatIstDate(booking.slotAt)}`,
+    text: lines.join("\n"),
+  };
+}
+
+export async function bookRoundAction(input: {
+  mode: RoundModeValue;
+  centreId: string | null;
+  slotAt: string;
+  jobId: string | null;
+}): Promise<BookRoundResult> {
+  const user = await getSessionUser();
+  if (!user) return { ok: false, error: "Your session ended. Sign in again." };
+
+  const mode: RoundModeValue = input.mode === "CENTRE" ? "CENTRE" : "ONLINE";
+  const slotAt = new Date(String(input.slotAt));
+  if (Number.isNaN(slotAt.getTime())) return { ok: false, error: "Pick a time." };
+
+  const result = await createBooking({
+    userId: user.id,
+    mode,
+    centreId: typeof input.centreId === "string" ? input.centreId : null,
+    slotAt,
+    jobId: typeof input.jobId === "string" && input.jobId ? input.jobId : null,
+  });
+  if (!result.ok) return { ok: false, error: BOOK_ERRORS[result.error] };
+
+  if (user.email) {
+    const link = `${await appOrigin()}/qualify/${result.booking.passCode}/start`;
+    try {
+      await sendEmail({ to: user.email, ...bookingEmail(result.booking, link) });
+    } catch {
+      // No email provider yet. The booked page shows the same details and link.
+    }
+  }
+  return { ok: true, passCode: result.booking.passCode };
+}
+
+export type EmailResult = { ok: true; to: string } | { ok: false; error: string };
+
+export async function emailTestLinkAction(passCode: string): Promise<EmailResult> {
+  const user = await getSessionUser();
+  if (!user) return { ok: false, error: "Your session ended. Sign in again." };
+  if (!user.email) return { ok: false, error: "Add an email to your profile first." };
+  const booking = await getBookingByCode(user.id, String(passCode));
+  if (!booking || booking.mode !== "ONLINE") return { ok: false, error: "Booking not found." };
+
+  const link = `${await appOrigin()}/qualify/${booking.passCode}/start`;
+  try {
+    await sendEmail({
+      to: user.email,
+      subject: "Your Qualification round link",
+      text: `Open this on a laptop or desktop: ${link}\nIt opens at ${formatIstTime(booking.slotAt)} IST on ${formatIstDay(booking.slotAt)}, ${LINK_OPENS_EARLY_MINUTES} minutes early.`,
+    });
+  } catch {
+    return { ok: false, error: "Email isn't set up yet. Copy the link instead." };
+  }
+  return { ok: true, to: user.email };
+}
+
+export async function emailMockLinkAction(): Promise<EmailResult> {
+  const user = await getSessionUser();
+  if (!user) return { ok: false, error: "Your session ended. Sign in again." };
+  if (!user.email) return { ok: false, error: "Add an email to your profile first." };
+  if (!env.LINEUPX_MOCK_URL) return { ok: false, error: "Mock rounds open soon." };
+  try {
+    await sendEmail({
+      to: user.email,
+      subject: "Your free mock round",
+      text: `Same format as the real round, no score saved. Open it on a laptop or desktop: ${env.LINEUPX_MOCK_URL}`,
+    });
+  } catch {
+    return { ok: false, error: "Email isn't set up yet. Try again later." };
+  }
+  return { ok: true, to: user.email };
+}
+
+export async function cancelBookingAction(passCode: string): Promise<{ ok: boolean }> {
+  const user = await getSessionUser();
+  if (!user) return { ok: false };
+  return { ok: await cancelBooking(user.id, String(passCode)) };
+}

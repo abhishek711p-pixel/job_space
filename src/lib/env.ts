@@ -14,6 +14,10 @@ const envSchema = z.object({
   SESSION_SECRET: z.string().min(32, "SESSION_SECRET must be at least 32 characters").optional(),
   /** Set to "true" only to show sign in codes on screen when no SMS provider is connected. */
   SHOW_DEV_OTP: z.enum(["true", "false"]).optional(),
+  /** LineupX link for the online Qualification round. Shown only inside the round's time window. */
+  LINEUPX_TEST_URL: z.url().optional(),
+  /** LineupX link for the free mock round. */
+  LINEUPX_MOCK_URL: z.url().optional(),
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
 });
 
