@@ -91,6 +91,13 @@ export async function saveDetailsAction(input: AccountDetails): Promise<SaveDeta
   return { ok: true };
 }
 
+export async function setWhatsappAction(on: boolean): Promise<{ ok: boolean }> {
+  const user = await getSessionUser();
+  if (!user) return { ok: false };
+  await prisma.user.update({ where: { id: user.id }, data: { whatsappOptIn: Boolean(on) } });
+  return { ok: true };
+}
+
 export async function signOutAction(): Promise<void> {
   await endSession();
   redirect("/");

@@ -1,37 +1,28 @@
 import type { Metadata } from "next";
 import AccountShell from "@/components/account/AccountShell";
-import ProfileView from "@/components/account/ProfileView";
+import MeView from "@/components/account/MeView";
 import { requireUser } from "@/lib/auth/session";
+import { initialsOf, isProfileComplete } from "@/lib/auth/profile";
 
 export const metadata: Metadata = { title: "Me | Job Space", robots: { index: false } };
 
-async function Profile() {
+async function Me() {
   const user = await requireUser("/profile");
   return (
-    <>
-      <h1 className="text-fg mt-4 text-[28px] font-bold tracking-tight">Me</h1>
-      <ProfileView
-        user={{
-          name: user.name,
-          phone: user.phone,
-          email: user.email,
-          careerStage: user.careerStage,
-          whatsappOptIn: user.whatsappOptIn,
-          isInternalStudent: user.isInternalStudent,
-          memberSince: user.createdAt.toLocaleDateString("en-IN", {
-            month: "long",
-            year: "numeric",
-          }),
-        }}
-      />
-    </>
+    <MeView
+      name={user.name ?? "Your profile"}
+      initials={initialsOf(user.name)}
+      profileComplete={isProfileComplete(user)}
+      whatsappOptIn={user.whatsappOptIn}
+    />
   );
 }
 
 export default function ProfilePage() {
   return (
-    <AccountShell>
-      <Profile />
+    <AccountShell narrow>
+      <h1 className="sr-only">Me</h1>
+      <Me />
     </AccountShell>
   );
 }
