@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
+import LogoField from "@/components/admin/LogoField";
 import type { JobFormState } from "@/app/admin/actions";
 import Select from "@/components/ui/Select";
 import { JOB_TYPE_LABELS, JOB_TYPES, WORK_MODE_LABELS, WORK_MODES } from "@/lib/constants";
@@ -143,7 +144,7 @@ export default function JobForm({ mode, action, categories, initialValues }: Pro
             {...a11y("company")}
           />
         </Field>
-        <Field label="Logo colour" name="logoColor">
+        <Field label="Logo colour" name="logoColor" hint="Used when there is no logo.">
           <input
             id="logoColor"
             name="logoColor"
@@ -152,6 +153,12 @@ export default function JobForm({ mode, action, categories, initialValues }: Pro
             className="border-line bg-surface h-11 w-20 cursor-pointer rounded-xl border p-1"
           />
         </Field>
+        <LogoField
+          currentUrl={value("logoUrl") || undefined}
+          companyName={value("companyName")}
+          color={value("logoColor") || "#2A2E33"}
+          error={error("logo")}
+        />
         <Field label="Rating (0 to 5)" name="rating">
           <input
             id="rating"

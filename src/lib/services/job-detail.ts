@@ -18,7 +18,25 @@ export async function getJobDetail(id: string) {
 
   const job = await prismaRead.job.findFirst({
     where: { id, ...PUBLIC_JOB_WHERE },
-    include: { company: true, category: { select: { slug: true, name: true } } },
+    include: {
+      // Everything except the logo bytes, which never belong in a page payload.
+      company: {
+        select: {
+          id: true,
+          name: true,
+          logoColor: true,
+          logoUrl: true,
+          verified: true,
+          rating: true,
+          description: true,
+          foundedYear: true,
+          teamSize: true,
+          stage: true,
+          website: true,
+        },
+      },
+      category: { select: { slug: true, name: true } },
+    },
   });
   if (!job) return null;
 
@@ -27,7 +45,7 @@ export async function getJobDetail(id: string) {
   const similarRows = similarIds.length
     ? await prismaRead.job.findMany({
         where: { id: { in: similarIds } },
-        include: { company: { select: { name: true, logoColor: true } } },
+        include: { company: { select: { name: true, logoColor: true, logoUrl: true } } },
       })
     : [];
   const byId = new Map(similarRows.map((row) => [row.id, row]));
@@ -45,6 +63,7 @@ export async function getJobDetail(id: string) {
       title: s.title,
       companyName: s.company.name,
       logoColor: s.company.logoColor,
+      logoUrl: s.company.logoUrl,
       city: s.city,
       workMode: s.workMode,
       type: s.type,

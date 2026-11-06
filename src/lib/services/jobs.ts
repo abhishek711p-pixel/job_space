@@ -3,6 +3,7 @@ import { prisma, prismaRead } from "@/lib/db";
 import { Prisma } from "@/generated/prisma/client";
 import type { CreateJobInput, JobQuery, UpdateJobInput } from "@/lib/validators/job";
 import { buildSearchText } from "@/lib/search-text";
+import { companyLogoPath } from "@/lib/admin/logo";
 import { PUBLIC_JOB_WHERE } from "@/lib/services/job-scope";
 import { expandQuery } from "@/lib/search/smart-search";
 import { jobFilterSql, keysetSql, orderBySql } from "@/lib/services/job-sql";
@@ -166,7 +167,10 @@ export async function createJob(input: CreateJobInput) {
 }
 
 export async function updateJob(id: string, input: UpdateJobInput) {
-  const existing = await prisma.job.findUnique({ where: { id }, include: { company: true } });
+  const existing = await prisma.job.findUnique({
+    where: { id },
+    include: { company: { select: { name: true } } },
+  });
   if (!existing) return null;
 
   const { company, categorySlug, status, benefits, ...fields } = input;
@@ -200,5 +204,26 @@ export async function updateJob(id: string, input: UpdateJobInput) {
       }),
     },
     include: jobInclude,
+  });
+}
+
+/** Saves an uploaded logo on the company and points logoUrl at it. */
+export async function setCompanyLogo(companyId: string, bytes: Uint8Array, mime: string) {
+  const updatedAt = new Date();
+  await prisma.company.update({
+    where: { id: companyId },
+    data: {
+      logoData: Buffer.from(bytes),
+      logoMime: mime,
+      logoUpdatedAt: updatedAt,
+      logoUrl: companyLogoPath(companyId, updatedAt),
+    },
+  });
+}
+
+export async function clearCompanyLogo(companyId: string) {
+  await prisma.company.update({
+    where: { id: companyId },
+    data: { logoData: null, logoMime: null, logoUpdatedAt: null, logoUrl: null },
   });
 }

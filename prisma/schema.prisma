@@ -43,6 +43,11 @@ model Company {
   name      String   @unique
   logoColor String   @default("#2A2E33")
   logoUrl   String?
+  /// Uploaded logo bytes (PNG, JPEG or WEBP), served from /api/companies/[id]/logo.
+  /// Kept here until object storage (S3) is set up; pages only read logoUrl.
+  logoData      Bytes?
+  logoMime      String?
+  logoUpdatedAt DateTime?
   verified  Boolean  @default(false)
   rating    Float?
   /// Public company profile shown on job pages.

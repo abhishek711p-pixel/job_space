@@ -22,7 +22,7 @@ export async function getAdminStats() {
     prisma.job.findMany({
       orderBy: { updatedAt: "desc" },
       take: 5,
-      include: { company: { select: { name: true, logoColor: true } } },
+      include: { company: { select: { name: true, logoColor: true, logoUrl: true } } },
     }),
   ]);
 
@@ -56,7 +56,7 @@ export async function listAdminJobs({ status, search, page }: AdminJobFilters) {
       skip: (page - 1) * ADMIN_PAGE_SIZE,
       take: ADMIN_PAGE_SIZE,
       include: {
-        company: { select: { name: true, logoColor: true } },
+        company: { select: { name: true, logoColor: true, logoUrl: true } },
         category: { select: { name: true } },
       },
     }),

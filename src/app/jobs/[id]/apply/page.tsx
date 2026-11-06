@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Hammer } from "lucide-react";
 import AccountShell from "@/components/account/AccountShell";
 import ApplySteps from "@/components/auth/ApplySteps";
+import CompanyLogo from "@/components/jobs/CompanyLogo";
 import { requireUser } from "@/lib/auth/session";
 import { getJobDetail } from "@/lib/services/job-detail";
 import { formatLpa, formatStipend } from "@/lib/format";
@@ -30,13 +31,11 @@ async function Apply({ params }: { params: Params }) {
       <ApplySteps current={2} />
 
       <section className="border-line bg-surface mt-6 flex items-center gap-4 rounded-2xl border p-4">
-        <span
-          aria-hidden
-          className="grid h-12 w-12 shrink-0 place-items-center rounded-xl text-lg font-semibold text-white"
-          style={{ backgroundColor: job.company.logoColor }}
-        >
-          {job.company.name.charAt(0)}
-        </span>
+        <CompanyLogo
+          name={job.company.name}
+          color={job.company.logoColor}
+          logoUrl={job.company.logoUrl}
+        />
         <div className="min-w-0">
           <p className="text-subtle text-sm">Applying to</p>
           <p className="text-fg truncate text-[17px] font-semibold">{job.title}</p>
