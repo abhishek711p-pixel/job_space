@@ -3,46 +3,53 @@ import Link from "next/link";
 import { BadgeCheck } from "lucide-react";
 import AccountShell from "@/components/account/AccountShell";
 import EmptyState from "@/components/account/EmptyState";
-import { requireUser } from "@/lib/auth/session";
-import { LEVEL_INFO, type LevelValue } from "@/lib/constants";
+import PassportCard from "@/components/passport/PassportCard";
+import PassportActions from "@/components/passport/PassportActions";
+import { LevelsGuide, PassportSummary } from "@/components/passport/PassportDetails";
+import SamplePassportView from "@/components/passport/SamplePassportView";
+import { getSessionUser } from "@/lib/auth/session";
+import { getUserPassport } from "@/lib/services/passport";
 
-export const metadata: Metadata = { title: "Passport | Job Space", robots: { index: false } };
+export const metadata: Metadata = { title: "Passport | Job Space" };
 
-const LEVELS: LevelValue[] = [1, 2, 3];
-
+/**
+ * Signed out: the sample passport, so people see what they're working towards.
+ * Signed in with a round result: their own passport. Signed in without one: first round.
+ */
 async function Passport() {
-  await requireUser("/passport");
-  // Qualification rounds and scores are not stored yet, so nobody has a passport.
+  const user = await getSessionUser();
+  if (!user) return <SamplePassportView />;
+
+  const passport = await getUserPassport(user.id);
+  if (passport) {
+    return (
+      <>
+        <h1 className="text-fg mt-4 text-[32px] font-bold tracking-tight">Passport</h1>
+        <div className="mt-6">
+          <PassportCard passport={passport} />
+        </div>
+        <PassportActions hunterId={passport.hunterId} name={passport.name}>
+          <PassportCard passport={passport} />
+        </PassportActions>
+        <PassportSummary passport={passport} />
+        <LevelsGuide current={passport.level} />
+      </>
+    );
+  }
+
+  const firstName = user.name?.split(" ")[0];
   return (
     <>
-      <h1 className="text-fg mt-4 text-[28px] font-bold tracking-tight">PW JOB Passport</h1>
+      <h1 className="text-fg mt-4 text-[32px] font-bold tracking-tight">Passport</h1>
       <p className="text-subtle mt-1 text-[15px]">
-        Prove it once, apply with proof. Your best score sets your level.
+        {firstName ? `${firstName}, prove` : "Prove"} it once and apply with proof. Your best score
+        sets your level.
       </p>
       <EmptyState
         icon={BadgeCheck}
-        title="No passport yet"
-        body="Clear one Qualification round to get your passport. It unlocks every job at your level."
+        title="Take your first Qualification round"
+        body="One proctored round, online or at a PW centre. Clear it and your passport appears here with your level, scores and skills."
       >
-        <ul className="border-line mt-5 divide-y rounded-xl border text-left">
-          {LEVELS.map((level) => {
-            const info = LEVEL_INFO[level];
-            return (
-              <li
-                key={level}
-                className="border-line flex items-center justify-between gap-3 px-4 py-3"
-              >
-                <span>
-                  <span className="text-fg block text-[15px] font-semibold">Level {level}</span>
-                  <span className="text-subtle block text-sm">
-                    {info.where} · {info.roundMinutes} min
-                  </span>
-                </span>
-                <span className="text-fg text-[15px] font-semibold">{info.minScore}%+</span>
-              </li>
-            );
-          })}
-        </ul>
         <p className="text-subtle mt-4 text-sm">Round booking opens soon.</p>
         <Link
           href="/passport/sample"
@@ -51,13 +58,14 @@ async function Passport() {
           See what a passport looks like
         </Link>
       </EmptyState>
+      <LevelsGuide />
     </>
   );
 }
 
 export default function PassportPage() {
   return (
-    <AccountShell>
+    <AccountShell narrow>
       <Passport />
     </AccountShell>
   );

@@ -71,3 +71,21 @@ export function getCategoryOptions() {
     select: { slug: true, name: true },
   });
 }
+
+/** Returns the category for this slug, creating it at the end of the list if it's new. */
+export async function ensureCategory(name: string, slug: string) {
+  const existing = await prisma.category.findUnique({ where: { slug }, select: { slug: true } });
+  if (existing) return existing.slug;
+
+  const last = await prisma.category.findFirst({
+    orderBy: { sortOrder: "desc" },
+    select: { sortOrder: true },
+  });
+  const created = await prisma.category.upsert({
+    where: { slug },
+    create: { slug, name, sortOrder: (last?.sortOrder ?? 0) + 1 },
+    update: {},
+    select: { slug: true },
+  });
+  return created.slug;
+}
