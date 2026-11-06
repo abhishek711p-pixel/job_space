@@ -13,7 +13,11 @@ const steps = [
 
 export default function HowItWorksMobile() {
   return (
-    <section aria-labelledby="how-heading" className="mt-10 px-4 md:hidden">
+    <section
+      id="how-it-works"
+      aria-labelledby="how-heading"
+      className="mt-10 scroll-mt-20 px-4 md:hidden"
+    >
       <h2 id="how-heading" className="text-fg text-[22px] font-bold tracking-tight">
         How Job Space works
       </h2>
