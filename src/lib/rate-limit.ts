@@ -24,19 +24,27 @@ export async function hitRateLimit(
   { limit, windowSeconds }: { limit: number; windowSeconds: number },
 ): Promise<RateLimitResult> {
   // Times are UTC to match how Prisma stores DateTime columns.
-  const rows = await prisma.$queryRaw<{ count: number; windowStart: Date }[]>`
-    INSERT INTO "RateLimit" ("key", "windowStart", "count")
-    VALUES (${key}, timezone('utc', now()), 1)
-    ON CONFLICT ("key") DO UPDATE SET
-      "count" = CASE
-        WHEN "RateLimit"."windowStart" <= timezone('utc', now()) - (${windowSeconds}::int * interval '1 second') THEN 1
-        ELSE "RateLimit"."count" + 1
-      END,
-      "windowStart" = CASE
-        WHEN "RateLimit"."windowStart" <= timezone('utc', now()) - (${windowSeconds}::int * interval '1 second') THEN timezone('utc', now())
-        ELSE "RateLimit"."windowStart"
-      END
-    RETURNING "count", "windowStart"`;
+  let rows: { count: number; windowStart: Date }[];
+  try {
+    rows = await prisma.$queryRaw<{ count: number; windowStart: Date }[]>`
+      INSERT INTO "RateLimit" ("key", "windowStart", "count")
+      VALUES (${key}, timezone('utc', now()), 1)
+      ON CONFLICT ("key") DO UPDATE SET
+        "count" = CASE
+          WHEN "RateLimit"."windowStart" <= timezone('utc', now()) - (${windowSeconds}::int * interval '1 second') THEN 1
+          ELSE "RateLimit"."count" + 1
+        END,
+        "windowStart" = CASE
+          WHEN "RateLimit"."windowStart" <= timezone('utc', now()) - (${windowSeconds}::int * interval '1 second') THEN timezone('utc', now())
+          ELSE "RateLimit"."windowStart"
+        END
+      RETURNING "count", "windowStart"`;
+  } catch (err) {
+    // A broken limiter must not take sign in or booking down with it. Let the
+    // request through and log loudly so it gets fixed.
+    console.error("[rate-limit] check failed, allowing request", err);
+    return { ok: true };
+  }
 
   // Now and then, clear windows that ended long ago so the table stays small.
   if (Math.random() < 0.01) {
