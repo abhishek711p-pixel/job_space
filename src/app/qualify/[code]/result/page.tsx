@@ -47,14 +47,10 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
 
   return (
     <>
-      {job && (
-        <>
-          <div className="pt-4">
-            <ApplySteps current={4} />
-          </div>
-          <ApplyJobCard job={job} />
-        </>
-      )}
+      <div className="pt-4">
+        <ApplySteps current={4} />
+      </div>
+      {job && <ApplyJobCard job={job} />}
 
       <span className="bg-accent-soft text-accent mt-7 grid h-12 w-12 place-items-center rounded-2xl">
         <Hourglass size={22} aria-hidden />

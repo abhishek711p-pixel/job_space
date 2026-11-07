@@ -62,14 +62,10 @@ async function Book({ searchParams }: { searchParams: SearchParams }) {
 
   const header = (
     <>
-      {job && (
-        <>
-          <div className="pt-4">
-            <ApplySteps current={3} />
-          </div>
-          <ApplyJobCard job={job} />
-        </>
-      )}
+      <div className="pt-4">
+        <ApplySteps current={3} />
+      </div>
+      {job && <ApplyJobCard job={job} />}
     </>
   );
 

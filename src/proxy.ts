@@ -23,5 +23,6 @@ export const config = {
     "/jobs/:id/apply",
     "/jobs/:id/apply/:path*",
     "/qualify/:path*",
+    "/welcome",
   ],
 };

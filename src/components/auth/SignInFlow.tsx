@@ -96,7 +96,8 @@ export default function SignInFlow({ nextPath, applying, initialStep = "phone" }
   const resendIn = Math.max(0, Math.ceil((resendAt - now) / 1000));
 
   function finish() {
-    router.replace(nextPath);
+    // /welcome sends first-time users to build their profile, everyone else to nextPath.
+    router.replace(`/welcome?next=${encodeURIComponent(nextPath)}`);
     router.refresh();
   }
 

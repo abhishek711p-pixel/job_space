@@ -44,12 +44,12 @@ async function Booked({ params, searchParams }: { params: Params; searchParams: 
   const phase = roundPhase(booking.slotAt, booking.durationMin, new Date());
   const opensAt = new Date(booking.slotAt.getTime() - LINK_OPENS_EARLY_MINUTES * 60_000);
 
-  const header = job && (
+  const header = (
     <>
       <div className="pt-4">
         <ApplySteps current={3} />
       </div>
-      <ApplyJobCard job={job} />
+      {job && <ApplyJobCard job={job} />}
     </>
   );
 
