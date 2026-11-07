@@ -238,7 +238,9 @@ model LearnerProfile {
   noticePeriod     NoticePeriod?
   workModes        WorkMode[]     @default([])
   portfolioUrl     String?
-  /// The uploaded resume (PDF or DOCX). Kept here until object storage is set up.
+  /// The uploaded resume (PDF or DOCX). In S3 when S3_BUCKET is set (resumeKey),
+  /// otherwise here in resumeData.
+  resumeKey        String?
   resumeData       Bytes?
   resumeMime       String?
   resumeName       String?
@@ -316,4 +318,14 @@ model Passport {
   validTo           DateTime
 
   @@index([userId, validTo(sort: Desc)])
+}
+
+/// Fixed window counters for rate limits (sign in codes per IP, uploads, bookings).
+/// Move to Redis once traffic needs it; the helper in src/lib/rate-limit.ts is the only caller.
+model RateLimit {
+  key         String   @id
+  windowStart DateTime @default(now())
+  count       Int      @default(0)
+
+  @@index([windowStart])
 }

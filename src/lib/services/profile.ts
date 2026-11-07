@@ -3,6 +3,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db";
 import type { SessionUser } from "@/lib/auth/session";
 import type { ParsedResume } from "@/lib/resume/parse";
+import { deletePrivateFile, putPrivateFile, resumeKey, s3Enabled } from "@/lib/storage";
 import { addSkill } from "@/lib/profile/strength";
 import {
   lpaToRupees,
@@ -111,6 +112,22 @@ export async function applyParsedResume(
           institution: e.institution.slice(0, 120),
         }));
 
+  // On AWS the file goes to S3 and only its key is stored; locally the bytes stay here.
+  const previous = await prisma.learnerProfile.findUnique({
+    where: { userId: user.id },
+    select: { resumeKey: true },
+  });
+  let stored:
+    | { resumeKey: string; resumeData: null }
+    | { resumeKey: null; resumeData: Uint8Array<ArrayBuffer> };
+  if (s3Enabled) {
+    const key = resumeKey(user.id, file.name.split(".").pop() ?? "pdf");
+    await putPrivateFile(key, file.bytes, file.mime);
+    stored = { resumeKey: key, resumeData: null };
+  } else {
+    stored = { resumeKey: null, resumeData: new Uint8Array(file.bytes) };
+  }
+
   const data = {
     source,
     skills: skills.slice(0, 30),
@@ -119,7 +136,7 @@ export async function applyParsedResume(
     totalExpYears: draft.totalExpYears ?? parsed.totalExpYears,
     portfolioUrl:
       draft.portfolioUrl || parsed.portfolio || parsed.github || parsed.linkedin || null,
-    resumeData: Buffer.from(file.bytes),
+    ...stored,
     resumeMime: file.mime,
     resumeName: file.name,
     resumeUploadedAt: new Date(),
@@ -135,6 +152,11 @@ export async function applyParsedResume(
       ? [prisma.user.update({ where: { id: user.id }, data: { city: parsed.city } })]
       : []),
   ]);
+
+  // The replaced file isn't needed any more. A failed delete only leaves an orphan.
+  if (previous?.resumeKey && previous.resumeKey !== stored.resumeKey) {
+    await deletePrivateFile(previous.resumeKey).catch(() => undefined);
+  }
 }
 
 export async function startManualProfile(userId: string) {

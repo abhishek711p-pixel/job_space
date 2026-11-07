@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db";
+import { clientIp } from "@/lib/client-ip";
+import { hitRateLimit, LIMITS, retryText } from "@/lib/rate-limit";
 import { showDevOtp } from "@/lib/env";
 import { normalizeIndianMobile } from "@/lib/auth/phone";
 import { endSession, getSessionUser, startSession } from "@/lib/auth/session";
@@ -19,6 +21,15 @@ export type SendCodeResult =
 export async function sendCodeAction(rawPhone: string): Promise<SendCodeResult> {
   const phone = normalizeIndianMobile(String(rawPhone ?? ""));
   if (!phone) return { ok: false, error: "Enter a valid 10 digit Indian mobile number." };
+
+  const limited = await hitRateLimit(`otp-send:${await clientIp()}`, LIMITS.otpSendPerIp);
+  if (!limited.ok) {
+    return {
+      ok: false,
+      error: `Too many codes from this network. ${retryText(limited.retryInSeconds)}`,
+      retryInSeconds: limited.retryInSeconds,
+    };
+  }
 
   const result = await requestOtp(phone);
   if (!result.ok) return result;
@@ -42,6 +53,14 @@ export async function verifyCodeAction(
   const code = codeSchema.safeParse(String(rawCode ?? "").trim());
   if (!phone) return { ok: false, error: "Enter a valid mobile number." };
   if (!code.success) return { ok: false, error: `Enter the ${OTP_LENGTH}-digit code.` };
+
+  const limited = await hitRateLimit(`otp-verify:${await clientIp()}`, LIMITS.otpVerifyPerIp);
+  if (!limited.ok) {
+    return {
+      ok: false,
+      error: `Too many tries from this network. ${retryText(limited.retryInSeconds)}`,
+    };
+  }
 
   const result = await verifyOtp(phone, code.data);
   if (!result.ok) return result;

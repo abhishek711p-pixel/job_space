@@ -13,6 +13,8 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     "src/generated/**",
+    // k6 scripts run in k6, not Node or the browser.
+    "loadtest/**",
   ]),
 ]);
 

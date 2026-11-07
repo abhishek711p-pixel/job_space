@@ -156,28 +156,53 @@ export async function createBooking(input: {
   const centreId = input.mode === "CENTRE" ? input.centreId : null;
   if (input.mode === "CENTRE" && !findCentre(centreId)) return { ok: false, error: "BAD_CENTRE" };
 
-  const taken = await prisma.qualificationBooking.count({
-    where: {
-      mode: input.mode,
-      status: "BOOKED",
-      slotAt: input.slotAt,
-      ...(input.mode === "CENTRE" ? { centreId } : {}),
-    },
-  });
-  if (!isBookableSlot(input.mode, input.slotAt, now, taken))
-    return { ok: false, error: "SLOT_GONE" };
-
   const jobId = input.jobId
     ? ((await prisma.job.findUnique({ where: { id: input.jobId }, select: { id: true } }))?.id ??
       null)
     : null;
 
   const format = ROUND_FORMAT[input.mode];
-  for (let attempt = 0; attempt < 5; attempt++) {
-    try {
-      const booking = await prisma.qualificationBooking.create({
+  const slotKey = `booking-slot:${input.mode}:${centreId ?? "online"}:${input.slotAt.toISOString()}`;
+
+  // The checks above give friendly errors. These run again under locks, so two
+  // clicks (or two people on the last seat) can't both get through.
+  return prisma.$transaction(
+    async (tx) => {
+      // Always user first, then slot, so two transactions never wait on each other.
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`booking-user:${input.userId}`}))`;
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${slotKey}))`;
+
+      const active = await tx.qualificationBooking.count({
+        where: { userId: input.userId, status: "BOOKED" },
+      });
+      if (active > 0) return { ok: false as const, error: "ALREADY_BOOKED" as const };
+
+      const taken = await tx.qualificationBooking.count({
+        where: {
+          mode: input.mode,
+          status: "BOOKED",
+          slotAt: input.slotAt,
+          ...(input.mode === "CENTRE" ? { centreId } : {}),
+        },
+      });
+      if (!isBookableSlot(input.mode, input.slotAt, now, taken)) {
+        return { ok: false as const, error: "SLOT_GONE" as const };
+      }
+
+      // A unique code: check first, because a failed insert would end the transaction.
+      let passCode = makePassCode(randomInt);
+      for (let i = 0; i < 5; i++) {
+        const clash = await tx.qualificationBooking.findUnique({
+          where: { passCode },
+          select: { id: true },
+        });
+        if (!clash) break;
+        passCode = makePassCode(randomInt);
+      }
+
+      const booking = await tx.qualificationBooking.create({
         data: {
-          passCode: makePassCode(randomInt),
+          passCode,
           userId: input.userId,
           jobId,
           mode: input.mode,
@@ -188,13 +213,10 @@ export async function createBooking(input: {
         },
         select: bookingSelect,
       });
-      return { ok: true, booking };
-    } catch (err) {
-      const clash = err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002";
-      if (!clash) throw err;
-    }
-  }
-  throw new Error("Could not create a unique booking code");
+      return { ok: true as const, booking };
+    },
+    { timeout: 10_000 },
+  );
 }
 
 export async function getBookingByCode(userId: string, passCode: string): Promise<Booking | null> {
@@ -267,7 +289,9 @@ export async function hasExpiredPassport(userId: string, now = new Date()): Prom
 
 export type AdminBookingFilter = "awaiting" | "upcoming" | "done";
 
-export async function listBookingsForAdmin(filter: AdminBookingFilter, now = new Date()) {
+export const ADMIN_PAGE_SIZE = 50;
+
+export async function listBookingsForAdmin(filter: AdminBookingFilter, page = 1, now = new Date()) {
   // A round that hasn't started yet is "upcoming". Everything else still BOOKED awaits a result.
   const where: Prisma.QualificationBookingWhereInput =
     filter === "upcoming"
@@ -276,16 +300,22 @@ export async function listBookingsForAdmin(filter: AdminBookingFilter, now = new
         ? { status: "BOOKED", slotAt: { lte: now } }
         : { status: { in: ["RESULT_DECLARED", "ABSENT", "CANCELLED"] } };
 
-  return prisma.qualificationBooking.findMany({
-    where,
-    orderBy: { slotAt: filter === "done" ? "desc" : "asc" },
-    take: 100,
-    select: {
-      ...bookingSelect,
-      user: { select: { name: true, phone: true, email: true } },
-      passport: { select: { hunterId: true, validTo: true } },
-    },
-  });
+  const safePage = Math.max(1, Math.floor(page));
+  const [total, rows] = await Promise.all([
+    prisma.qualificationBooking.count({ where }),
+    prisma.qualificationBooking.findMany({
+      where,
+      orderBy: [{ slotAt: filter === "done" ? "desc" : "asc" }, { id: "asc" }],
+      skip: (safePage - 1) * ADMIN_PAGE_SIZE,
+      take: ADMIN_PAGE_SIZE,
+      select: {
+        ...bookingSelect,
+        user: { select: { name: true, phone: true, email: true } },
+        passport: { select: { hunterId: true, validTo: true } },
+      },
+    }),
+  ]);
+  return { rows, total, page: safePage, pages: Math.max(1, Math.ceil(total / ADMIN_PAGE_SIZE)) };
 }
 
 export type DeclareResult =
@@ -313,10 +343,12 @@ export async function declareResult(
   if (booking.status !== "BOOKED") return { ok: false, error: "ALREADY_DECLARED" };
 
   if ("absent" in outcome) {
-    await prisma.qualificationBooking.update({
-      where: { id: booking.id },
+    // Only if still BOOKED, so two admins saving at once can't both win.
+    const { count } = await prisma.qualificationBooking.updateMany({
+      where: { id: booking.id, status: "BOOKED" },
       data: { status: "ABSENT", resultAt: now },
     });
+    if (count === 0) return { ok: false, error: "ALREADY_DECLARED" };
     return { ok: true, level: null, score: 0 };
   }
 
@@ -329,9 +361,10 @@ export async function declareResult(
   const track = booking.user.profile?.targetRole?.trim() || booking.job?.title?.trim() || "General";
   const skills = booking.user.profile?.skills ?? [];
 
-  await prisma.$transaction(async (tx) => {
-    await tx.qualificationBooking.update({
-      where: { id: booking.id },
+  const saved = await prisma.$transaction(async (tx) => {
+    // Only if still BOOKED, so two admins saving at once can't both issue a passport.
+    const { count } = await tx.qualificationBooking.updateMany({
+      where: { id: booking.id, status: "BOOKED" },
       data: {
         status: "RESULT_DECLARED",
         scorePercent: score,
@@ -340,7 +373,8 @@ export async function declareResult(
         resultAt: now,
       },
     });
-    if (level === null) return;
+    if (count === 0) return false;
+    if (level === null) return true;
     for (let attempt = 0; attempt < 5; attempt++) {
       const hunterId = makeHunterId(track, now, randomInt);
       const clash = await tx.passport.findUnique({ where: { hunterId }, select: { id: true } });
@@ -361,10 +395,11 @@ export async function declareResult(
           validTo: addMonths(now, PASSPORT_VALID_MONTHS),
         },
       });
-      return;
+      return true;
     }
     throw new Error("Could not create a unique Hunter ID");
   });
 
+  if (!saved) return { ok: false, error: "ALREADY_DECLARED" };
   return { ok: true, level, score };
 }

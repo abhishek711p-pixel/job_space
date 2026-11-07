@@ -1,6 +1,7 @@
 "use server";
 
 import { getSessionUser } from "@/lib/auth/session";
+import { hitRateLimit, LIMITS, retryText } from "@/lib/rate-limit";
 import { appOrigin } from "@/lib/app-url";
 import { sendEmail } from "@/lib/email";
 import { env } from "@/lib/env";
@@ -61,6 +62,10 @@ export async function bookRoundAction(input: {
   const user = await getSessionUser();
   if (!user) return { ok: false, error: "Your session ended. Sign in again." };
 
+  const limited = await hitRateLimit(`booking:${user.id}`, LIMITS.bookingPerUser);
+  if (!limited.ok)
+    return { ok: false, error: `Too many tries. ${retryText(limited.retryInSeconds)}` };
+
   const mode: RoundModeValue = input.mode === "CENTRE" ? "CENTRE" : "ONLINE";
   const slotAt = new Date(String(input.slotAt));
   if (Number.isNaN(slotAt.getTime())) return { ok: false, error: "Pick a time." };
@@ -91,6 +96,9 @@ export async function emailTestLinkAction(passCode: string): Promise<EmailResult
   const user = await getSessionUser();
   if (!user) return { ok: false, error: "Your session ended. Sign in again." };
   if (!user.email) return { ok: false, error: "Add an email to your profile first." };
+  const limited = await hitRateLimit(`email:${user.id}`, LIMITS.emailPerUser);
+  if (!limited.ok)
+    return { ok: false, error: `Too many emails. ${retryText(limited.retryInSeconds)}` };
   const booking = await getBookingByCode(user.id, String(passCode));
   if (!booking || booking.mode !== "ONLINE") return { ok: false, error: "Booking not found." };
 
@@ -112,6 +120,9 @@ export async function emailMockLinkAction(): Promise<EmailResult> {
   if (!user) return { ok: false, error: "Your session ended. Sign in again." };
   if (!user.email) return { ok: false, error: "Add an email to your profile first." };
   if (!env.LINEUPX_MOCK_URL) return { ok: false, error: "Mock rounds open soon." };
+  const limited = await hitRateLimit(`email:${user.id}`, LIMITS.emailPerUser);
+  if (!limited.ok)
+    return { ok: false, error: `Too many emails. ${retryText(limited.retryInSeconds)}` };
   try {
     await sendEmail({
       to: user.email,

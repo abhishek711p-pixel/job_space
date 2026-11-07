@@ -1,6 +1,7 @@
 "use server";
 
 import { getSessionUser } from "@/lib/auth/session";
+import { hitRateLimit, LIMITS, retryText } from "@/lib/rate-limit";
 import { extractResumeText } from "@/lib/resume/extract";
 import { checkResumeFile, cleanFileName, RESUME_MIME } from "@/lib/resume/file";
 import { isReadableText, parseResume } from "@/lib/resume/parse";
@@ -23,6 +24,15 @@ export async function readResumeAction(formData: FormData): Promise<ReadResumeRe
   const user = await getSessionUser();
   if (!user) return { ok: false, reason: "signin", error: "Your session ended. Sign in again." };
 
+  const limited = await hitRateLimit(`resume:${user.id}`, LIMITS.resumeUploadPerUser);
+  if (!limited.ok) {
+    return {
+      ok: false,
+      reason: "invalid",
+      error: `You've uploaded a lot of files in a short time. ${retryText(limited.retryInSeconds)}`,
+    };
+  }
+
   const source = formData.get("source") === "linkedin" ? "LINKEDIN" : "RESUME";
   const file = formData.get("file");
   if (!(file instanceof File))
@@ -36,7 +46,15 @@ export async function readResumeAction(formData: FormData): Promise<ReadResumeRe
   );
   if (!check.ok) return { ok: false, reason: "invalid", error: check.error };
 
-  const text = await extractResumeText(bytes, check.kind);
+  const extracted = await extractResumeText(bytes, check.kind);
+  if (!extracted.ok && extracted.reason === "busy") {
+    return {
+      ok: false,
+      reason: "invalid",
+      error: "Lots of people are uploading right now. Try again in a minute.",
+    };
+  }
+  const text = extracted.ok ? extracted.text : "";
   if (!isReadableText(text)) {
     return {
       ok: false,

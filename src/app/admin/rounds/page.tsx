@@ -49,10 +49,16 @@ export default function AdminRoundsPage({ searchParams }: { searchParams: Search
 
 async function Rounds({ searchParams }: { searchParams: SearchParams }) {
   await connection();
-  const raw = (await searchParams).tab;
-  const tab = TABS.find((t) => t.key === raw)?.key ?? "awaiting";
+  const sp = await searchParams;
+  const tab = TABS.find((t) => t.key === sp.tab)?.key ?? "awaiting";
+  const requested = Number(typeof sp.page === "string" ? sp.page : 1);
   const now = new Date();
-  const rows = await listBookingsForAdmin(tab, now);
+  const { rows, total, page, pages } = await listBookingsForAdmin(
+    tab,
+    Number.isFinite(requested) ? requested : 1,
+    now,
+  );
+  const pageHref = (p: number) => `/admin/rounds?tab=${tab}${p > 1 ? `&page=${p}` : ""}`;
 
   return (
     <>
@@ -130,6 +136,35 @@ async function Rounds({ searchParams }: { searchParams: SearchParams }) {
             );
           })}
         </ul>
+      )}
+
+      {total > 0 && (
+        <nav
+          aria-label="Pages"
+          className="text-subtle mt-6 flex items-center justify-between gap-3 text-sm"
+        >
+          <span>
+            {total} {total === 1 ? "booking" : "bookings"} · page {page} of {pages}
+          </span>
+          <span className="flex gap-2">
+            {page > 1 && (
+              <Link
+                href={pageHref(page - 1)}
+                className="border-line text-fg hover:bg-canvas rounded-xl border px-3 py-2 font-semibold"
+              >
+                Previous
+              </Link>
+            )}
+            {page < pages && (
+              <Link
+                href={pageHref(page + 1)}
+                className="border-line text-fg hover:bg-canvas rounded-xl border px-3 py-2 font-semibold"
+              >
+                Next
+              </Link>
+            )}
+          </span>
+        </nav>
       )}
     </>
   );

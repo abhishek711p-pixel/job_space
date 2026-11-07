@@ -40,3 +40,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 /src/generated
+
+# Template with key names only, safe to commit.
+!.env.example

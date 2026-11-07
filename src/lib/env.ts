@@ -18,6 +18,9 @@ const envSchema = z.object({
   LINEUPX_TEST_URL: z.url().optional(),
   /** LineupX link for the free mock round. */
   LINEUPX_MOCK_URL: z.url().optional(),
+  /** Private S3 bucket for resumes. Unset means files stay in Postgres (local development). */
+  S3_BUCKET: z.string().min(3).optional(),
+  S3_REGION: z.string().default("ap-south-1"),
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
 });
 
