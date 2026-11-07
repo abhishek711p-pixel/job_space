@@ -7,6 +7,7 @@ import PassportCard from "@/components/passport/PassportCard";
 import PassportActions from "@/components/passport/PassportActions";
 import { AddSkillRow, LevelsGuide, PassportSummary } from "@/components/passport/PassportDetails";
 import SamplePassportView from "@/components/passport/SamplePassportView";
+import { SAMPLE_PASSPORT } from "@/lib/passport/sample";
 import { getSessionUser } from "@/lib/auth/session";
 import { getQualifyState } from "@/lib/services/qualify";
 import { formatIstDate, formatIstDay, formatIstTime, ROUND_FORMAT } from "@/lib/qualify/rules";
@@ -105,11 +106,12 @@ async function Passport() {
         {heading}
         <EmptyState
           icon={Hourglass}
-          title="Your test results are yet to be declared"
+          title="Your test results are yet to be announced"
           body={`You took the ${ROUND_FORMAT[b.mode].title.toLowerCase()} round on ${formatIstDay(b.slotAt)}${centre ? ` at ${centre.name}` : ""}. Results usually come in 3 to 5 working days. Your passport appears here the moment they're in.`}
         >
           <p className="text-subtle mt-4 text-sm">Booking pass {b.passCode}</p>
         </EmptyState>
+        <PassportPreview />
         <LevelsGuide />
       </>
     );
@@ -126,6 +128,7 @@ async function Passport() {
           body={`${formatIstDay(b.slotAt)}, ${formatIstTime(b.slotAt)} IST · ${ROUND_FORMAT[b.mode].title}. Your passport appears here once results are declared.`}
           action={{ href: `/qualify/${b.passCode}`, label: "View booking pass" }}
         />
+        <PassportPreview />
         <LevelsGuide />
       </>
     );
@@ -190,6 +193,21 @@ async function Passport() {
       </EmptyState>
       <LevelsGuide />
     </>
+  );
+}
+
+/** The sample card, so people waiting on a result see what they'll get. */
+function PassportPreview() {
+  return (
+    <section className="mt-8" aria-labelledby="preview-heading">
+      <h2 id="preview-heading" className="text-fg text-[18px] font-bold">
+        How your passport will look
+      </h2>
+      <p className="text-subtle mt-1 text-[15px]">A sample. Yours shows your own scores.</p>
+      <div className="mt-5 pb-3">
+        <PassportCard passport={SAMPLE_PASSPORT} sample />
+      </div>
+    </section>
   );
 }
 

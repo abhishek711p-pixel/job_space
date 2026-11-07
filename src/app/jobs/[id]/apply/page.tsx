@@ -1,16 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { BadgeCheck } from "lucide-react";
+import { BadgeCheck, CircleAlert } from "lucide-react";
 import ApplyShell from "@/components/apply/ApplyShell";
 import ApplyJobCard from "@/components/apply/ApplyJobCard";
 import BuildProfile from "@/components/apply/BuildProfile";
 import ApplySteps from "@/components/auth/ApplySteps";
+import PassportCard from "@/components/passport/PassportCard";
 import { requireUser } from "@/lib/auth/session";
 import { signInHref } from "@/lib/auth/next-path";
+import { LEVEL_INFO } from "@/lib/constants";
 import { getApplyJob } from "@/lib/services/apply-job";
 import { isLearnerProfileComplete } from "@/lib/services/profile";
 import { getQualifyState } from "@/lib/services/qualify";
+import { jobEligibility } from "@/lib/qualify/eligibility";
+import { formatIstDate } from "@/lib/qualify/rules";
 
 export const metadata: Metadata = { title: "Apply | Job Space", robots: { index: false } };
 
@@ -18,8 +22,11 @@ type Params = Promise<{ id: string }>;
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 /**
- * The apply journey's front door. It sends each learner to the step they're on:
- * profile, then the Qualification round, then applying with their passport.
+ * Where Apply lands:
+ * - First time: build the profile (then book the round).
+ * - Round booked, no passport yet: the booking pass.
+ * - No round booked, no passport: the booking page.
+ * - Passport: checked against the job's level.
  */
 async function Apply({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   const { id } = await params;
@@ -45,37 +52,88 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
   }
 
   const state = await getQualifyState(user.id);
-  const booking = state.upcoming ?? state.awaitingResult;
-  if (booking) redirect(`/qualify/${booking.passCode}?job=${job.id}`);
-  if (!state.passport) redirect(`${here}/ready`);
+  const { passport } = state;
+  if (!passport) {
+    const booking = state.upcoming ?? state.awaitingResult;
+    redirect(
+      booking ? `/qualify/${booking.passCode}?job=${job.id}` : `/qualify/book?job=${job.id}`,
+    );
+  }
 
-  // Qualified. Sending applications is the next piece being built.
-  const passport = state.passport;
+  const fit = jobEligibility(job.level, passport.level);
+
+  if (!fit.eligible) {
+    const pending = state.upcoming ?? state.awaitingResult;
+    return (
+      <>
+        <div className="pt-4">
+          <ApplySteps current={4} />
+        </div>
+        <ApplyJobCard job={job} />
+        <span className="bg-accent-soft text-accent mt-7 grid h-12 w-12 place-items-center rounded-2xl">
+          <CircleAlert size={22} aria-hidden />
+        </span>
+        <h1 className="text-fg mt-4 text-[28px] leading-tight font-bold tracking-tight">
+          This job needs Level {fit.need}
+        </h1>
+        <p className="text-subtle mt-2 text-[16px] leading-relaxed">
+          Your passport is Level {fit.have} ({passport.score}%). {job.companyName} takes Level{" "}
+          {fit.need} and above, which needs {LEVEL_INFO[fit.need].minScore}%
+          {fit.need === 3 ? " in a PW centre round" : ""}.
+        </p>
+
+        {pending ? (
+          <Link
+            href={`/qualify/${pending.passCode}?job=${job.id}`}
+            className="bg-fg text-canvas mt-6 block rounded-2xl py-3.5 text-center text-[16px] font-semibold"
+          >
+            View your booked round
+          </Link>
+        ) : state.nextBookableAt ? (
+          <p className="border-line bg-surface text-fg mt-6 rounded-2xl border p-4 text-[15px]">
+            You can book your next round from {formatIstDate(state.nextBookableAt)}.
+          </p>
+        ) : (
+          <Link
+            href={`/qualify/book?job=${job.id}`}
+            className="bg-fg text-canvas mt-6 block rounded-2xl py-3.5 text-center text-[16px] font-semibold"
+          >
+            Book a round to reach Level {fit.need}
+          </Link>
+        )}
+        <Link
+          href="/jobs"
+          className="border-line text-fg hover:bg-canvas mt-3 block rounded-2xl border py-3.5 text-center text-[16px] font-semibold"
+        >
+          See other jobs
+        </Link>
+      </>
+    );
+  }
+
   return (
     <>
       <div className="pt-4">
         <ApplySteps current={4} />
       </div>
       <ApplyJobCard job={job} />
-      <section className="bg-ink text-ink-fg mt-6 rounded-2xl p-5">
-        <p className="flex items-center gap-2 text-sm font-semibold text-white/70">
-          <BadgeCheck size={16} aria-hidden />
-          Passport {passport.hunterId}
-        </p>
-        <p className="mt-2 text-[22px] leading-tight font-bold text-white">
-          You&apos;re Level {passport.level}, valid to {passport.validTo}
-        </p>
-        <p className="mt-2 text-[15px] leading-relaxed text-white/75">
-          Your profile and passport are ready. Sending the application to {job.companyName} opens
-          here soon. Nothing else is needed from you.
-        </p>
-        <Link
-          href="/passport"
-          className="bg-accent mt-5 block rounded-xl py-3.5 text-center text-[16px] font-semibold text-white"
-        >
-          See your passport
-        </Link>
-      </section>
+      <span className="bg-success-soft text-success mt-7 grid h-12 w-12 place-items-center rounded-2xl">
+        <BadgeCheck size={24} aria-hidden />
+      </span>
+      <h1 className="text-fg mt-4 text-[28px] leading-tight font-bold tracking-tight">
+        You can apply to this job
+      </h1>
+      <p className="text-subtle mt-2 text-[16px] leading-relaxed">
+        {job.companyName} takes Level {fit.need} and above. Your passport is Level {fit.have} (
+        {passport.score}%), valid to {passport.validTo}.
+      </p>
+      <div className="mx-auto mt-6 max-w-md pb-3">
+        <PassportCard passport={passport} />
+      </div>
+      <p className="bg-canvas text-fg mt-6 rounded-2xl p-4 text-[15px] leading-relaxed">
+        Sending the application to {job.companyName} opens here soon. Your profile and passport are
+        ready, so nothing else is needed from you.
+      </p>
       <Link
         href={`${here}/profile?from=edit`}
         className="border-line text-fg hover:bg-canvas mt-3 block rounded-2xl border py-3.5 text-center text-[16px] font-semibold"

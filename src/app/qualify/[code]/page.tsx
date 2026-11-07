@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { CalendarPlus, Hourglass, LifeBuoy, Mail } from "lucide-react";
+import { ArrowRight, CalendarPlus, LifeBuoy, Mail } from "lucide-react";
 import ApplyShell from "@/components/apply/ApplyShell";
 import ApplyJobCard from "@/components/apply/ApplyJobCard";
 import ApplySteps from "@/components/auth/ApplySteps";
@@ -74,31 +74,9 @@ async function Booked({ params, searchParams }: { params: Params; searchParams: 
     );
   }
 
-  if (phase === "ended") {
-    return (
-      <>
-        {header}
-        <span className="bg-accent-soft text-accent mt-7 grid h-12 w-12 place-items-center rounded-2xl">
-          <Hourglass size={22} aria-hidden />
-        </span>
-        <h1 className="text-fg mt-4 text-[28px] leading-tight font-bold tracking-tight">
-          Your results are yet to be declared
-        </h1>
-        <p className="text-subtle mt-2 text-[16px] leading-relaxed">
-          You took the round on {formatIstDay(booking.slotAt)}. Results usually come in 3 to 5
-          working days. We&apos;ll email {user.email ?? "you"} and your passport appears on the
-          Passport tab.
-        </p>
-        <BookingTicket booking={booking} centre={centre} stamp="TAKEN" />
-        <Link
-          href="/passport"
-          className="bg-fg text-canvas mt-6 block rounded-2xl py-3.5 text-center text-[16px] font-semibold"
-        >
-          Go to passport
-        </Link>
-      </>
-    );
-  }
+  const jobQuery = job ? `?job=${job.id}` : "";
+  // The round is over: step 4, where results are awaited.
+  if (phase === "ended") redirect(`/qualify/${booking.passCode}/result${jobQuery}`);
 
   return (
     <>
@@ -183,6 +161,22 @@ async function Booked({ params, searchParams }: { params: Params; searchParams: 
           This centre is no longer listed. Contact support.
         </p>
       )}
+
+      <div className="border-line bg-surface/95 fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur">
+        <div className="mx-auto flex max-w-2xl items-center gap-3 px-4 py-3">
+          <p className="text-subtle min-w-0 flex-1 text-sm leading-snug">
+            <span className="text-fg block font-semibold">Booking confirmed</span>
+            Next: step 4, your result
+          </p>
+          <Link
+            href={`/qualify/${booking.passCode}/result${jobQuery}`}
+            className="bg-fg text-canvas flex h-12 shrink-0 items-center gap-2 rounded-2xl px-5 text-[16px] font-semibold"
+          >
+            Next stage
+            <ArrowRight size={18} aria-hidden />
+          </Link>
+        </div>
+      </div>
     </>
   );
 }
