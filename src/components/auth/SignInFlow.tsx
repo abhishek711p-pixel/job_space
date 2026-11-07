@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Globe, Link2 } from "lucide-react";
 import ApplySteps from "@/components/auth/ApplySteps";
 import DetailsForm from "@/components/auth/DetailsForm";
+import { SYNC_FLAG } from "@/lib/saved-jobs";
 import OtpInput from "@/components/auth/OtpInput";
 import { sendCodeAction, verifyCodeAction } from "@/app/signin/actions";
 import { formatPhone, formatTypedMobile } from "@/lib/auth/phone";
@@ -96,6 +97,12 @@ export default function SignInFlow({ nextPath, applying, initialStep = "phone" }
   const resendIn = Math.max(0, Math.ceil((resendAt - now) / 1000));
 
   function finish() {
+    // Pull this account's saved jobs on the next page.
+    try {
+      sessionStorage.removeItem(SYNC_FLAG);
+    } catch {
+      // ignore
+    }
     // /welcome sends first-time users to build their profile, everyone else to nextPath.
     router.replace(`/welcome?next=${encodeURIComponent(nextPath)}`);
     router.refresh();

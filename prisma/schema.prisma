@@ -133,6 +133,8 @@ model Job {
   applicantsCount Int             @default(0)
   /// Qualification rounds booked while applying to this job.
   bookings        QualificationBooking[]
+  /// Learners who bookmarked this job.
+  savedBy         SavedJob[]
   deadline        DateTime?
   publishedAt     DateTime?
   createdAt       DateTime        @default(now())
@@ -188,6 +190,7 @@ model User {
   profile           LearnerProfile?
   bookings          QualificationBooking[]
   passports         Passport[]
+  savedJobs         SavedJob[]
 }
 
 /// One-time sign in codes. Only a hash of the code is stored.
@@ -328,4 +331,17 @@ model RateLimit {
   count       Int      @default(0)
 
   @@index([windowStart])
+}
+
+/// Bookmarked jobs of a signed in learner. Guests keep theirs in the browser,
+/// merged in here when they sign in.
+model SavedJob {
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jobId     String
+  job       Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, jobId])
+  @@index([userId, createdAt(sort: Desc)])
 }

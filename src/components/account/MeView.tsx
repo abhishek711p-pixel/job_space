@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useTheme } from "next-themes";
 import {
   BookOpen,
+  Bookmark,
   Briefcase,
   Building2,
   ChevronRight,
@@ -17,6 +18,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 import Switch from "@/components/ui/Switch";
 import { setWhatsappAction, signOutAction } from "@/app/signin/actions";
+import { clearSaved } from "@/lib/saved-jobs";
 
 type Props = {
   name: string;
@@ -105,8 +107,9 @@ export default function MeView({ name, initials, profileComplete, whatsappOptIn 
         <ChevronRight size={20} className="text-subtle shrink-0" aria-hidden />
       </Link>
 
-      <ul className={`${card} mt-3`}>
+      <ul className={`${card} ${divider} mt-3`}>
         <LinkRow href="/profile/career" icon={Briefcase} label="Career profile and resume" />
+        <LinkRow href="/saved" icon={Bookmark} label="Saved jobs" />
       </ul>
 
       <SectionLabel>Preferences</SectionLabel>
@@ -151,7 +154,7 @@ export default function MeView({ name, initials, profileComplete, whatsappOptIn 
         <LinkRow href="/terms" icon={FileText} label="Terms of Service" />
       </ul>
 
-      <form action={signOutAction} className="mt-8">
+      <form action={signOutAction} onSubmit={clearSaved} className="mt-8">
         <button
           type="submit"
           className={`${card} text-danger hover:bg-danger-soft w-full py-4 text-[17px] font-semibold transition-colors`}
