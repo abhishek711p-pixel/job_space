@@ -9,6 +9,7 @@ import { requireUser } from "@/lib/auth/session";
 import { safeNextPath, signInHref } from "@/lib/auth/next-path";
 import { formatPhone } from "@/lib/auth/phone";
 import { getProfileState } from "@/lib/services/profile";
+import { getProfileOptions } from "@/lib/services/profile-options";
 
 export const metadata: Metadata = { title: "Career profile | Job Space", robots: { index: false } };
 
@@ -25,7 +26,7 @@ async function CareerEdit({ searchParams }: { searchParams: SearchParams }) {
   const here = `/profile/career/edit?from=${from}&next=${encodeURIComponent(next)}`;
   const user = await requireUser(here);
   if (!user.name) redirect(signInHref(here));
-  const state = await getProfileState(user);
+  const [state, options] = await Promise.all([getProfileState(user), getProfileOptions()]);
 
   return (
     <>
@@ -47,6 +48,8 @@ async function CareerEdit({ searchParams }: { searchParams: SearchParams }) {
         uploadHref={`/profile/career?start=1&next=${encodeURIComponent(next)}`}
         companyName="Employers"
         jobSkills={[]}
+        roleOptions={options.roles}
+        skillOptions={options.skills}
         initial={state.draft}
         phone={formatPhone(user.phone)}
         from={from}

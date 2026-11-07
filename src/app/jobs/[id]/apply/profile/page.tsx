@@ -9,6 +9,7 @@ import { signInHref } from "@/lib/auth/next-path";
 import { formatPhone } from "@/lib/auth/phone";
 import { getApplyJob } from "@/lib/services/apply-job";
 import { getProfileState } from "@/lib/services/profile";
+import { getProfileOptions } from "@/lib/services/profile-options";
 
 export const metadata: Metadata = { title: "Your profile | Job Space", robots: { index: false } };
 
@@ -27,7 +28,7 @@ async function Profile({ params, searchParams }: { params: Params; searchParams:
 
   const job = await getApplyJob(id);
   if (!job) notFound();
-  const state = await getProfileState(user);
+  const [state, options] = await Promise.all([getProfileState(user), getProfileOptions()]);
 
   return (
     <>
@@ -40,6 +41,8 @@ async function Profile({ params, searchParams }: { params: Params; searchParams:
         uploadHref={`/jobs/${job.id}/apply?start=1`}
         companyName={job.companyName}
         jobSkills={job.skills.slice(0, 6)}
+        roleOptions={options.roles}
+        skillOptions={options.skills}
         initial={state.draft}
         phone={formatPhone(user.phone)}
         from={from}

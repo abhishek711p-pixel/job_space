@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Plus, X } from "lucide-react";
+import Combobox from "@/components/ui/Combobox";
 import Dropdown from "@/components/ui/Dropdown";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -169,11 +170,12 @@ export function MultiChipGroup<T extends string>({
   );
 }
 
-/** Skills as removable chips, a text box to add more, and suggestions from the job. */
+/** Skills as removable chips, a searchable box to add more, and suggestions from the job. */
 export function SkillsField({
   skills,
   onAdd,
   onRemove,
+  options,
   suggestions,
   suggestionsLabel,
   error,
@@ -181,18 +183,20 @@ export function SkillsField({
   skills: string[];
   onAdd: (skill: string) => void;
   onRemove: (skill: string) => void;
+  /** Everything the search box suggests. Typed skills not on the list are allowed too. */
+  options: readonly string[];
   suggestions: string[];
   suggestionsLabel: string;
   error?: string;
 }) {
   const [text, setText] = useState("");
 
-  function commit() {
-    const parts = text
+  function add(raw: string) {
+    raw
       .split(",")
       .map((p) => p.trim())
-      .filter(Boolean);
-    parts.forEach(onAdd);
+      .filter(Boolean)
+      .forEach(onAdd);
     setText("");
   }
 
@@ -203,14 +207,14 @@ export function SkillsField({
           {skills.map((skill) => (
             <li
               key={skill}
-              className="bg-canvas text-fg flex h-9 items-center gap-1 rounded-full pr-1 pl-3.5 text-[15px] font-medium"
+              className="border-line bg-surface text-fg flex h-9 items-center gap-0.5 rounded-full border pr-1 pl-3.5 text-[15px] font-medium"
             >
               {skill}
               <button
                 type="button"
                 onClick={() => onRemove(skill)}
                 aria-label={`Remove ${skill}`}
-                className="text-subtle hover:text-fg grid h-7 w-7 place-items-center rounded-full"
+                className="text-subtle hover:bg-canvas hover:text-fg grid h-7 w-7 place-items-center rounded-full"
               >
                 <X size={14} aria-hidden />
               </button>
@@ -222,24 +226,27 @@ export function SkillsField({
         <label htmlFor="skill-input" className="sr-only">
           Add a skill
         </label>
-        <input
-          id="skill-input"
-          className="ui-input h-12 flex-1 text-[16px]"
-          placeholder="Add a skill, for example SQL"
-          value={text}
-          maxLength={60}
-          onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === ",") {
-              e.preventDefault();
-              commit();
-            }
-          }}
-          aria-invalid={error ? true : undefined}
-        />
+        <div className="min-w-0 flex-1">
+          <Combobox
+            id="skill-input"
+            value={text}
+            onChange={(next) => {
+              // Typing a comma adds what came before it.
+              if (next.includes(",")) add(next);
+              else setText(next);
+            }}
+            onSelect={add}
+            options={options}
+            exclude={skills}
+            placeholder="Search or type a skill, for example SQL"
+            maxLength={40}
+            invalid={Boolean(error)}
+            addLabel={(t) => `Add "${t}"`}
+          />
+        </div>
         <button
           type="button"
-          onClick={commit}
+          onClick={() => add(text)}
           disabled={!text.trim()}
           className="border-line text-fg hover:bg-canvas h-12 rounded-xl border px-4 text-[15px] font-semibold disabled:opacity-50"
         >

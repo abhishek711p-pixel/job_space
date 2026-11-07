@@ -15,6 +15,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { saveProfileAction } from "@/app/jobs/[id]/apply/actions";
+import Combobox from "@/components/ui/Combobox";
 import Dropdown from "@/components/ui/Dropdown";
 import {
   ChipGroup,
@@ -54,6 +55,9 @@ type Props = {
   uploadHref: string;
   companyName: string;
   jobSkills: string[];
+  /** Suggestions for the role and skill boxes. */
+  roleOptions: string[];
+  skillOptions: string[];
   initial: ProfileDraft;
   phone: string;
   from: "resume" | "linkedin" | "manual" | "edit";
@@ -114,6 +118,8 @@ export default function ProfileForm({
   uploadHref,
   companyName,
   jobSkills,
+  roleOptions,
+  skillOptions,
   initial,
   phone,
   from,
@@ -359,6 +365,7 @@ export default function ProfileForm({
             onChange={(entry) => setEditing({ ...editing, entry })}
             onSave={saveEntry}
             onCancel={() => setEditing(null)}
+            roleOptions={roleOptions}
           />
         )}
         {draft.experiences.length === 0 && editing?.kind !== "experience" && (
@@ -464,6 +471,7 @@ export default function ProfileForm({
                 draft.skills.filter((s) => s !== skill),
               )
             }
+            options={skillOptions}
             suggestions={fit.missing}
             suggestionsLabel={`${companyName} also checks`}
             error={errors.skills}
@@ -478,14 +486,16 @@ export default function ProfileForm({
             <label htmlFor="pf-role" className={fieldLabel}>
               Target role
             </label>
-            <input
-              id="pf-role"
-              className={inputClass}
-              value={draft.targetRole}
-              onChange={(e) => set("targetRole", e.target.value)}
-              placeholder="For example, Frontend engineer"
-              maxLength={80}
-            />
+            <div className="mt-2">
+              <Combobox
+                id="pf-role"
+                value={draft.targetRole}
+                onChange={(v) => set("targetRole", v)}
+                options={roleOptions}
+                placeholder="Search or type a role, for example Frontend developer"
+                maxLength={80}
+              />
+            </div>
           </div>
           <div>
             <span className={fieldLabel}>Total experience</span>
@@ -776,6 +786,7 @@ function ExperienceEditor({
   onChange,
   onSave,
   onCancel,
+  roleOptions,
 }: {
   entry: ExperienceEntry;
   errors: Errors;
@@ -783,6 +794,7 @@ function ExperienceEditor({
   onChange: (entry: ExperienceEntry) => void;
   onSave: () => void;
   onCancel: () => void;
+  roleOptions: string[];
 }) {
   const set = <K extends keyof ExperienceEntry>(key: K, value: ExperienceEntry[K]) =>
     onChange({ ...entry, [key]: value });
@@ -792,16 +804,18 @@ function ExperienceEditor({
         <label htmlFor="ex-title" className={fieldLabel}>
           Role title
         </label>
-        <input
-          id="ex-title"
-          className={inputClass}
-          value={entry.title}
-          onChange={(e) => set("title", e.target.value)}
-          placeholder="For example, Frontend intern"
-          maxLength={80}
-          aria-invalid={errors.title ? true : undefined}
-          autoFocus
-        />
+        <div className="mt-2">
+          <Combobox
+            id="ex-title"
+            value={entry.title}
+            onChange={(v) => set("title", v)}
+            options={roleOptions}
+            placeholder="For example, Frontend intern"
+            maxLength={80}
+            invalid={Boolean(errors.title)}
+            autoFocus
+          />
+        </div>
         <FieldError message={errors.title} />
       </div>
       <div>
