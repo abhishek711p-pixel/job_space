@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { revalidateTag } from "next/cache";
 import { createJobSchema, jobQuerySchema } from "@/lib/validators/job";
-import { createJob, JOBS_CACHE_TAG, listJobs } from "@/lib/services/jobs";
+import { createJob, JOBS_CACHE_TAG, listJobsCached } from "@/lib/services/jobs";
 import { isAdminRequest } from "@/lib/auth/admin";
 import { searchParamsToObject } from "@/lib/utils";
 
@@ -13,7 +13,7 @@ export async function GET(req: NextRequest) {
       { status: 400 },
     );
   }
-  const result = await listJobs(parsed.data);
+  const result = await listJobsCached(parsed.data);
   // Public, identical for every visitor: let the CDN absorb repeat traffic.
   return NextResponse.json(result, {
     headers: { "Cache-Control": "public, s-maxage=30, stale-while-revalidate=120" },

@@ -26,9 +26,12 @@ async function Profile({ params, searchParams }: { params: Params; searchParams:
   const user = await requireUser(here);
   if (!user.name) redirect(signInHref(here));
 
-  const job = await getApplyJob(id);
+  const [job, state, options] = await Promise.all([
+    getApplyJob(id),
+    getProfileState(user),
+    getProfileOptions(),
+  ]);
   if (!job) notFound();
-  const [state, options] = await Promise.all([getProfileState(user), getProfileOptions()]);
 
   return (
     <>

@@ -49,14 +49,17 @@ async function Book({ searchParams }: { searchParams: SearchParams }) {
   const user = await requireUser(here);
   if (!user.name) redirect(signInHref(here));
 
-  const job = jobParam ? await getApplyJob(jobParam) : null;
+  const now = new Date();
+  const [job, profileDone, state] = await Promise.all([
+    jobParam ? getApplyJob(jobParam) : null,
+    isLearnerProfileComplete(user.id),
+    getQualifyState(user.id, now),
+  ]);
 
-  if (!(await isLearnerProfileComplete(user.id))) {
+  if (!profileDone) {
     redirect(job ? `/jobs/${job.id}/apply` : `/profile/career?next=${encodeURIComponent(here)}`);
   }
 
-  const now = new Date();
-  const state = await getQualifyState(user.id, now);
   const booking = state.upcoming ?? state.awaitingResult;
   if (booking) redirect(`/qualify/${booking.passCode}${job ? `?job=${job.id}` : ""}`);
 

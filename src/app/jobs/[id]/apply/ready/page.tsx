@@ -24,13 +24,14 @@ async function Ready({ params }: { params: Params }) {
   const user = await requireUser(here);
   if (!user.name) redirect(signInHref(here));
 
-  const job = await getApplyJob(id);
+  const [job, profile, state] = await Promise.all([
+    getApplyJob(id),
+    getProfileState(user),
+    getQualifyState(user.id),
+  ]);
   if (!job) notFound();
-
-  const profile = await getProfileState(user);
   if (!profile.completedAt) redirect(`/jobs/${id}/apply`);
 
-  const state = await getQualifyState(user.id);
   const booking = state.upcoming ?? state.awaitingResult;
   if (booking) redirect(`/qualify/${booking.passCode}?job=${id}`);
   if (state.passport) redirect(`/jobs/${id}/apply`);

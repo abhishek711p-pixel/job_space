@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
@@ -36,8 +37,11 @@ export type SessionUser = {
   createdAt: Date;
 };
 
-/** The signed in user, or null. The server is the authority: the token alone is never trusted. */
-export async function getSessionUser(): Promise<SessionUser | null> {
+/**
+ * The signed in user, or null. The server is the authority: the token alone is never trusted.
+ * Wrapped in cache() so one request looks the user up once, however many places ask.
+ */
+export const getSessionUser = cache(async function getSessionUser(): Promise<SessionUser | null> {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   const payload = readSessionToken(token, sessionSecret);
   if (!payload) return null;
@@ -59,7 +63,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     isInternalStudent: user.isInternalStudent,
     createdAt: user.createdAt,
   };
-}
+});
 
 /** For pages that need a signed in user. Signed out visitors go to sign in and come back here. */
 export async function requireUser(nextPath: string): Promise<SessionUser> {

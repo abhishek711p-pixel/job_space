@@ -35,10 +35,14 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
   const user = await requireUser(here);
   if (!user.name) redirect(signInHref(here));
 
-  const job = await getApplyJob(id);
+  // One round trip instead of three: these don't depend on each other.
+  const [job, profileDone, state] = await Promise.all([
+    getApplyJob(id),
+    isLearnerProfileComplete(user.id),
+    getQualifyState(user.id),
+  ]);
   if (!job) notFound();
 
-  const profileDone = await isLearnerProfileComplete(user.id);
   if (!profileDone || start === "1") {
     return (
       <>
@@ -51,7 +55,6 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
     );
   }
 
-  const state = await getQualifyState(user.id);
   const { passport } = state;
   if (!passport) {
     const booking = state.upcoming ?? state.awaitingResult;

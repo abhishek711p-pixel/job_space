@@ -1,10 +1,11 @@
 import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
 import { prisma, prismaRead } from "@/lib/db";
 import { Prisma } from "@/generated/prisma/client";
 import type { CreateJobInput, JobQuery, UpdateJobInput } from "@/lib/validators/job";
 import { buildSearchText } from "@/lib/search-text";
 import { companyLogoPath } from "@/lib/admin/logo";
-import { PUBLIC_JOB_WHERE } from "@/lib/services/job-scope";
+import { JOBS_CACHE_TAG, PUBLIC_JOB_WHERE } from "@/lib/services/job-scope";
 import { expandQuery } from "@/lib/search/smart-search";
 import { jobFilterSql, keysetSql, orderBySql } from "@/lib/services/job-sql";
 import { COUNT_CAP, encodeCursor, MAX_PAGE } from "@/lib/pagination";
@@ -39,6 +40,18 @@ type IdRow = { id: string; publishedAt: Date | string | null };
  * Public job feed and search. Two light queries do the heavy lifting in Postgres
  * (ids for one page, plus a capped count), then one indexed lookup loads the rows.
  */
+/**
+ * listJobs, cached per filter combination for a couple of minutes and cleared
+ * whenever an admin changes a job. Every visitor sees the same list, so one
+ * database trip serves everyone.
+ */
+export async function listJobsCached(query: JobQuery) {
+  "use cache";
+  cacheTag(JOBS_CACHE_TAG);
+  cacheLife("minutes");
+  return listJobs(query);
+}
+
 export async function listJobs(query: JobQuery) {
   const expanded = query.search ? expandQuery(query.search) : null;
   const sort: JobSortValue = query.sort ?? (expanded ? "relevance" : "recent");

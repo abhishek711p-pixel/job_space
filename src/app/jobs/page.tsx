@@ -7,7 +7,7 @@ import JobsList from "@/components/jobs/list/JobsList";
 import { JobsNavProvider } from "@/components/jobs/list/JobsNav";
 import { filtersQuery, pickFilters } from "@/lib/jobs/list-params";
 import { parseListQuery } from "@/lib/jobs/list-query";
-import { listJobs } from "@/lib/services/jobs";
+import { listJobsCached } from "@/lib/services/jobs";
 import { getJobFilterOptions } from "@/lib/services/job-filters";
 
 export const metadata: Metadata = {
@@ -20,7 +20,7 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 async function JobsResults({ searchParams }: { searchParams: SearchParams }) {
   const { query, filters } = parseListQuery(pickFilters(await searchParams));
-  const [result, options] = await Promise.all([listJobs(query), getJobFilterOptions()]);
+  const [result, options] = await Promise.all([listJobsCached(query), getJobFilterOptions()]);
   const queryKey = filtersQuery(filters);
 
   return (
