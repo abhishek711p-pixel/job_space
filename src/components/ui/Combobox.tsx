@@ -2,6 +2,7 @@
 
 import { useId, useMemo, useRef, useState } from "react";
 import { Check, Plus } from "lucide-react";
+import { menuHeight, placeMenu, type Placement } from "@/lib/popover";
 
 type Props = {
   id?: string;
@@ -66,6 +67,7 @@ export default function Combobox({
   const listId = `${inputId}-list`;
   const inputRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
+  const [placement, setPlacement] = useState<Placement>({ side: "down", maxHeight: 288 });
   const [active, setActive] = useState(-1);
 
   const excluded = useMemo(() => new Set(exclude.map((e) => e.toLowerCase())), [exclude]);
@@ -140,7 +142,11 @@ export default function Combobox({
           setOpen(true);
           setActive(-1);
         }}
-        onFocus={() => setOpen(true)}
+        onFocus={() => {
+          const rect = inputRef.current?.getBoundingClientRect();
+          if (rect) setPlacement(placeMenu(rect, window.innerHeight, menuHeight(limit + 1)));
+          setOpen(true);
+        }}
         onBlur={() => setOpen(false)}
         onKeyDown={onKey}
       />
@@ -148,7 +154,10 @@ export default function Combobox({
         <ul
           id={listId}
           role="listbox"
-          className="border-line bg-surface absolute top-full right-0 left-0 z-50 mt-2 max-h-72 overflow-y-auto overscroll-contain rounded-2xl border p-1.5 shadow-[0_12px_32px_-8px_rgb(0_0_0/0.18)]"
+          style={{ maxHeight: placement.maxHeight }}
+          className={`border-line bg-surface absolute right-0 left-0 z-50 overflow-y-auto ${
+            placement.side === "up" ? "bottom-full mb-2" : "top-full mt-2"
+          } overscroll-contain rounded-2xl border p-1.5 shadow-[0_12px_32px_-8px_rgb(0_0_0/0.18)]`}
         >
           {rows.map((row, index) => {
             const selected =

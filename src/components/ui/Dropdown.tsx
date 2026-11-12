@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { menuHeight, placeMenu, type Placement } from "@/lib/popover";
 
 export type DropdownOption = { value: string; label: string };
 
@@ -47,6 +48,7 @@ export default function Dropdown({
   const listRef = useRef<HTMLUListElement>(null);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
+  const [placement, setPlacement] = useState<Placement>({ side: "down", maxHeight: 288 });
 
   const selectedIndex = Math.max(
     0,
@@ -78,6 +80,8 @@ export default function Dropdown({
   }, [open, active]);
 
   function openMenu() {
+    const rect = buttonRef.current?.getBoundingClientRect();
+    if (rect) setPlacement(placeMenu(rect, window.innerHeight, menuHeight(options.length)));
     setActive(selectedIndex);
     setOpen(true);
   }
@@ -177,7 +181,10 @@ export default function Dropdown({
           aria-label={label}
           aria-activedescendant={`${id}-opt-${active}`}
           onKeyDown={onListKey}
-          className={`border-line bg-surface absolute top-full z-50 mt-2 max-h-72 min-w-[12rem] overflow-y-auto overscroll-contain rounded-2xl border p-1.5 shadow-[0_12px_32px_-8px_rgb(0_0_0/0.18)] focus:outline-none ${
+          style={{ maxHeight: placement.maxHeight }}
+          className={`border-line bg-surface absolute z-50 min-w-[12rem] overflow-y-auto ${
+            placement.side === "up" ? "bottom-full mb-2" : "top-full mt-2"
+          } overscroll-contain rounded-2xl border p-1.5 shadow-[0_12px_32px_-8px_rgb(0_0_0/0.18)] focus:outline-none ${
             align === "right" ? "right-0" : "left-0"
           } ${menuClassName}`}
         >

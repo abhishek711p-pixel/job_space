@@ -43,3 +43,7 @@ next-env.d.ts
 
 # Template with key names only, safe to commit.
 !.env.example
+
+# Playwright output
+/test-results/
+/playwright-report/
