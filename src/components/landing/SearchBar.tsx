@@ -26,10 +26,12 @@ function FilterSelect({
   value,
   onChange,
   options,
+  triggerClassName = "border-line bg-surface text-fg hover:bg-canvas rounded-xl border px-3.5 py-2 text-[15px] font-medium",
 }: {
+  triggerClassName?: string;
   name: string;
   label: string;
-  icon: LucideIcon;
+  icon?: LucideIcon;
   value: string;
   onChange: (v: string) => void;
   options: Option[];
@@ -42,14 +44,19 @@ function FilterSelect({
       value={value}
       onChange={onChange}
       options={options}
-      triggerClassName="border-line bg-surface text-fg hover:bg-canvas rounded-xl border px-3.5 py-2 text-[15px] font-medium"
+      triggerClassName={triggerClassName}
     />
   );
 }
 
-type Props = { initialCount: number; cities: string[] };
+type Props = {
+  initialCount: number;
+  cities: string[];
+  /** "card" shows the full What / Where / filters card on phones too. */
+  variant?: "compact" | "card";
+};
 
-export default function SearchBar({ initialCount, cities }: Props) {
+export default function SearchBar({ initialCount, cities, variant = "compact" }: Props) {
   const [search, setSearch] = useState("");
   const [location, setLocation] = useState("");
   const [experience, setExperience] = useState("");
@@ -105,46 +112,131 @@ export default function SearchBar({ initialCount, cities }: Props) {
   return (
     <>
       {/* Mobile */}
-      <Form action="/jobs" role="search" className="md:hidden">
-        <div className="border-line bg-surface shadow-search-sm flex items-center gap-2 rounded-2xl border p-2 pl-4">
-          <Search size={20} className="text-subtle shrink-0" aria-hidden />
-          <label htmlFor="search-mobile" className="sr-only">
-            Role, skill or company
-          </label>
-          <input
-            id="search-mobile"
-            name="search"
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Role, skill or company"
-            enterKeyHint="search"
-            autoComplete="off"
-            className="text-fg placeholder:text-muted min-w-0 flex-1 bg-transparent py-2 text-[16px] focus:outline-none"
-          />
-          <div className="shrink-0">
-            <Dropdown
-              name="location"
-              label="Location"
-              value={location}
-              onChange={setLocation}
-              options={[
-                { value: "", label: "Anywhere" },
-                { value: "Remote", label: "Remote" },
-                ...cities.map((c) => ({ value: c, label: c })),
-              ]}
-              icon={MapPin}
-              iconClassName="text-fg"
-              chevron="none"
-              align="right"
-              triggerClassName="bg-canvas text-fg max-w-[10rem] rounded-xl px-3.5 py-2.5 text-[15px] font-semibold"
+      {variant === "compact" ? (
+        <Form action="/jobs" role="search" className="md:hidden">
+          <div className="border-line bg-surface shadow-search-sm flex items-center gap-2 rounded-2xl border p-2 pl-4">
+            <Search size={20} className="text-subtle shrink-0" aria-hidden />
+            <label htmlFor="search-mobile" className="sr-only">
+              Role, skill or company
+            </label>
+            <input
+              id="search-mobile"
+              name="search"
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Role, skill or company"
+              enterKeyHint="search"
+              autoComplete="off"
+              className="text-fg placeholder:text-muted min-w-0 flex-1 bg-transparent py-2 text-[16px] focus:outline-none"
             />
+            <div className="shrink-0">
+              <Dropdown
+                name="location"
+                label="Location"
+                value={location}
+                onChange={setLocation}
+                options={[
+                  { value: "", label: "Anywhere" },
+                  { value: "Remote", label: "Remote" },
+                  ...cities.map((c) => ({ value: c, label: c })),
+                ]}
+                icon={MapPin}
+                iconClassName="text-fg"
+                chevron="none"
+                align="right"
+                triggerClassName="bg-canvas text-fg max-w-[10rem] rounded-xl px-3.5 py-2.5 text-[15px] font-semibold"
+              />
+            </div>
+            <button type="submit" className="sr-only">
+              Search jobs
+            </button>
           </div>
-          <button type="submit" className="sr-only">
-            Search jobs
-          </button>
-        </div>
-      </Form>
+        </Form>
+      ) : (
+        <Form action="/jobs" role="search" className="md:hidden">
+          <div className="border-line bg-surface shadow-search-sm rounded-3xl border p-2">
+            <div className="flex items-center gap-3 px-3 py-2">
+              <Search size={20} className="text-subtle shrink-0" aria-hidden />
+              <div className="min-w-0 flex-1">
+                <label htmlFor="search-card" className="text-subtle block text-[13px] font-medium">
+                  What
+                </label>
+                <input
+                  id="search-card"
+                  name="search"
+                  type="search"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Role, skill or company"
+                  enterKeyHint="search"
+                  autoComplete="off"
+                  className="text-fg placeholder:text-muted w-full bg-transparent text-[16px] focus:outline-none"
+                />
+              </div>
+            </div>
+            <div className="bg-line mx-3 h-px" aria-hidden />
+            <div className="flex items-center gap-3 px-3 py-2">
+              <MapPin size={20} className="text-subtle shrink-0" aria-hidden />
+              <div className="min-w-0 flex-1">
+                <label
+                  htmlFor="location-card"
+                  className="text-subtle block text-[13px] font-medium"
+                >
+                  Where
+                </label>
+                <input
+                  id="location-card"
+                  name="location"
+                  list="city-list-card"
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                  placeholder="Any city or remote"
+                  autoComplete="off"
+                  className="text-fg placeholder:text-muted w-full bg-transparent text-[16px] focus:outline-none"
+                />
+                <datalist id="city-list-card">
+                  <option value="Remote" />
+                  {cities.map((c) => (
+                    <option key={c} value={c} />
+                  ))}
+                </datalist>
+              </div>
+            </div>
+            <button
+              type="submit"
+              className="bg-accent shadow-accent focus-visible:ring-fg mt-1 w-full rounded-2xl py-3.5 text-[16px] font-semibold text-white transition hover:brightness-95 focus:outline-none focus-visible:ring-2"
+            >
+              Search jobs
+            </button>
+            <div className="border-line mt-2 flex flex-wrap items-center gap-2 border-t px-1 pt-2.5 pb-1">
+              <FilterSelect
+                name="experience"
+                label="Experience"
+                value={experience}
+                onChange={setExperience}
+                options={experienceOptions}
+                triggerClassName="border-line bg-surface text-fg hover:bg-canvas rounded-xl border px-2.5 py-2 text-[14px] font-medium"
+              />
+              <FilterSelect
+                name="type"
+                label="Job type"
+                value={type}
+                onChange={setType}
+                options={typeOptions}
+                triggerClassName="border-line bg-surface text-fg hover:bg-canvas rounded-xl border px-2.5 py-2 text-[14px] font-medium"
+              />
+              <p
+                className="text-subtle flex w-full items-center gap-2 px-1 pt-1 text-[15px]"
+                aria-live="polite"
+              >
+                <span className="bg-success h-2 w-2 rounded-full" aria-hidden />
+                <span className="text-fg font-bold">{count}</span> jobs match
+              </p>
+            </div>
+          </div>
+        </Form>
+      )}
 
       {/* Desktop */}
       <Form action="/jobs" role="search" className="hidden md:block">

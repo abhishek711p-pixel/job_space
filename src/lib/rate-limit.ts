@@ -12,6 +12,8 @@ export const LIMITS = {
   resumeUploadPerUser: { limit: 10, windowSeconds: 60 * 60 },
   bookingPerUser: { limit: 10, windowSeconds: 60 * 60 },
   emailPerUser: { limit: 5, windowSeconds: 60 * 60 },
+  /** Passport checks on the recruiters page. Stops scraping Hunter IDs. */
+  verifyPerIp: { limit: 60, windowSeconds: 60 * 60 },
 } as const;
 
 /**

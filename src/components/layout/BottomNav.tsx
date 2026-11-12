@@ -12,6 +12,9 @@ const items = [
   { href: "/profile", label: "Me", icon: User },
 ];
 
+/** Pages opened from the Me tab keep it highlighted. */
+const ALSO_ACTIVE: Record<string, string[]> = { "/profile": ["/recruiters"] };
+
 export default function BottomNav() {
   const pathname = usePathname();
 
@@ -22,7 +25,11 @@ export default function BottomNav() {
     >
       <ul className="mx-auto flex max-w-md items-center justify-around px-2 pt-2 pb-1.5">
         {items.map(({ href, label, icon: Icon }) => {
-          const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
+          const active =
+            href === "/"
+              ? pathname === "/"
+              : pathname.startsWith(href) ||
+                (ALSO_ACTIVE[href] ?? []).some((p) => pathname.startsWith(p));
           return (
             <li key={href}>
               <Link

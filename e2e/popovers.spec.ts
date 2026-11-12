@@ -6,7 +6,7 @@ import { expect, test, type Page } from "@playwright/test";
  * have caught the clipped location menu on the home page.
  */
 
-const PAGES = ["/", "/jobs", "/saved", "/passport", "/passport/sample"];
+const PAGES = ["/", "/jobs", "/saved", "/passport", "/passport/sample", "/recruiters"];
 
 async function hiddenCorners(page: Page): Promise<number> {
   return page.evaluate(() => {
