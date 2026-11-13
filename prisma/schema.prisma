@@ -191,6 +191,7 @@ model User {
   bookings          QualificationBooking[]
   passports         Passport[]
   savedJobs         SavedJob[]
+  oauthAccounts     OAuthAccount[]
 }
 
 /// One-time sign in codes. Only a hash of the code is stored.
@@ -344,4 +345,25 @@ model SavedJob {
 
   @@id([userId, jobId])
   @@index([userId, createdAt(sort: Desc)])
+}
+
+enum OAuthProvider {
+  GOOGLE
+  LINKEDIN
+}
+
+/// Google or LinkedIn identities linked to a user. Signing in with either finds the
+/// user here. The phone number stays the account's identity; this is another way in.
+model OAuthAccount {
+  provider          OAuthProvider
+  /// The provider's stable user id ("sub"), never the email.
+  providerAccountId String
+  userId            String
+  user              User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Email the provider verified when the account was linked.
+  email             String?
+  createdAt         DateTime      @default(now())
+
+  @@id([provider, providerAccountId])
+  @@index([userId])
 }

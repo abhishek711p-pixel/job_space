@@ -72,14 +72,24 @@ export async function requireUser(nextPath: string): Promise<SessionUser> {
   return user;
 }
 
+/** The session cookie for a user. Route handlers set it on their own response. */
+export function sessionCookie(userId: string, version: number) {
+  return {
+    name: SESSION_COOKIE,
+    value: createSessionToken(userId, version, sessionSecret),
+    options: {
+      httpOnly: true,
+      secure: env.NODE_ENV === "production",
+      sameSite: "lax" as const,
+      path: "/",
+      maxAge: SESSION_TTL_SECONDS,
+    },
+  };
+}
+
 export async function startSession(userId: string, version: number) {
-  (await cookies()).set(SESSION_COOKIE, createSessionToken(userId, version, sessionSecret), {
-    httpOnly: true,
-    secure: env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    maxAge: SESSION_TTL_SECONDS,
-  });
+  const cookie = sessionCookie(userId, version);
+  (await cookies()).set(cookie.name, cookie.value, cookie.options);
 }
 
 export async function endSession() {

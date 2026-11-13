@@ -3,31 +3,49 @@
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Globe, Link2 } from "lucide-react";
+import { Check, Globe, Link2 } from "lucide-react";
 import ApplySteps from "@/components/auth/ApplySteps";
 import DetailsForm from "@/components/auth/DetailsForm";
 import { SYNC_FLAG } from "@/lib/saved-jobs";
 import OtpInput from "@/components/auth/OtpInput";
-import { sendCodeAction, verifyCodeAction } from "@/app/signin/actions";
+import { cancelOAuthAction, sendCodeAction, verifyCodeAction } from "@/app/signin/actions";
 import { formatPhone, formatTypedMobile } from "@/lib/auth/phone";
 import { OTP_LENGTH } from "@/lib/auth/token";
 
 type Step = "phone" | "code" | "details";
+
+export type ConnectedAccount = { provider: string; email: string; name: string | null };
 
 type Props = {
   nextPath: string;
   applying: boolean;
   /** "details" when the user is signed in but hasn't added their name yet. */
   initialStep?: Step;
+  /** Which of Google and LinkedIn are set up on this server. */
+  providers?: { google: boolean; linkedin: boolean };
+  /** Google or LinkedIn verified, mobile number still needed. */
+  connected?: ConnectedAccount | null;
+  /** A message from a Google or LinkedIn attempt that didn't finish. */
+  notice?: string | null;
 };
 
 const primaryButton =
   "bg-fg text-canvas w-full rounded-2xl py-4 text-[17px] font-semibold transition-opacity disabled:opacity-60";
 
-function OtherOptions() {
+function OtherOptions({
+  nextPath,
+  providers,
+}: {
+  nextPath: string;
+  providers: { google: boolean; linkedin: boolean };
+}) {
   const [notice, setNotice] = useState("");
   const button =
     "border-line bg-surface text-fg hover:bg-canvas flex items-center justify-center gap-2.5 rounded-2xl border py-3.5 text-[16px] font-semibold transition-colors";
+  const options = [
+    { id: "google" as const, label: "Google", icon: Globe },
+    { id: "linkedin" as const, label: "LinkedIn", icon: Link2 },
+  ];
   return (
     <>
       <div className="mt-10 flex items-center gap-4" aria-hidden>
@@ -36,26 +54,31 @@ function OtherOptions() {
         <span className="bg-line h-px flex-1" />
       </div>
       <div className="mt-6 grid grid-cols-2 gap-3">
-        <button
-          type="button"
-          className={button}
-          onClick={() =>
-            setNotice("Google sign in is coming soon. Use your mobile number for now.")
-          }
-        >
-          <Globe size={18} aria-hidden />
-          Google
-        </button>
-        <button
-          type="button"
-          className={button}
-          onClick={() =>
-            setNotice("LinkedIn sign in is coming soon. Use your mobile number for now.")
-          }
-        >
-          <Link2 size={18} aria-hidden />
-          LinkedIn
-        </button>
+        {options.map(({ id, label, icon: Icon }) =>
+          providers[id] ? (
+            // A full page visit: the browser goes to Google or LinkedIn and comes back.
+            <a
+              key={id}
+              href={`/api/auth/${id}/start?next=${encodeURIComponent(nextPath)}`}
+              className={button}
+            >
+              <Icon size={18} aria-hidden />
+              {label}
+            </a>
+          ) : (
+            <button
+              key={id}
+              type="button"
+              className={button}
+              onClick={() =>
+                setNotice(`${label} sign in is coming soon. Use your mobile number for now.`)
+              }
+            >
+              <Icon size={18} aria-hidden />
+              {label}
+            </button>
+          ),
+        )}
       </div>
       <p aria-live="polite" className="text-subtle mt-3 text-sm empty:hidden">
         {notice}
@@ -75,7 +98,14 @@ function OtherOptions() {
   );
 }
 
-export default function SignInFlow({ nextPath, applying, initialStep = "phone" }: Props) {
+export default function SignInFlow({
+  nextPath,
+  applying,
+  initialStep = "phone",
+  providers = { google: false, linkedin: false },
+  connected: connectedProp = null,
+  notice = null,
+}: Props) {
   const router = useRouter();
   const [step, setStep] = useState<Step>(initialStep);
   const [typed, setTyped] = useState("");
@@ -86,6 +116,7 @@ export default function SignInFlow({ nextPath, applying, initialStep = "phone" }
   const [resendAt, setResendAt] = useState(0);
   const [now, setNow] = useState(() => Date.now());
   const [pending, startTransition] = useTransition();
+  const [connected, setConnected] = useState<ConnectedAccount | null>(connectedProp);
 
   // Ticks the resend countdown.
   useEffect(() => {
@@ -145,13 +176,19 @@ export default function SignInFlow({ nextPath, applying, initialStep = "phone" }
   }
 
   const heading = {
-    phone: applying ? "Sign in to apply" : "Sign in to Job Space",
+    phone: connected
+      ? "Add your mobile number"
+      : applying
+        ? "Sign in to apply"
+        : "Sign in to Job Space",
     code: "Check your messages",
     details: "Nice to meet you",
   }[step];
 
   const subheading = {
-    phone: "New or returning, it's the same step. We'll text you a 6-digit code.",
+    phone: connected
+      ? `We text round bookings and reminders here. ${connected.provider} doesn't share it.`
+      : "New or returning, it's the same step. We'll text you a 6-digit code.",
     code: "Enter the 6-digit code. It expires in 10 minutes.",
     details: "Two quick details and your account is ready. About 20 seconds.",
   }[step];
@@ -159,6 +196,40 @@ export default function SignInFlow({ nextPath, applying, initialStep = "phone" }
   return (
     <div className="pt-4">
       {applying && <ApplySteps current={1} />}
+
+      {notice && !connected && (
+        <p
+          role="alert"
+          className="border-danger/30 bg-danger-soft text-fg mt-6 rounded-xl border px-4 py-3 text-[15px]"
+        >
+          {notice}
+        </p>
+      )}
+
+      {connected && step !== "details" && (
+        <div className="bg-success-soft mt-6 flex items-center gap-3 rounded-xl px-4 py-3 text-[15px]">
+          <span className="bg-success grid h-6 w-6 shrink-0 place-items-center rounded-full text-white">
+            <Check size={14} strokeWidth={3} aria-hidden />
+          </span>
+          <span className="text-fg min-w-0 flex-1 truncate">
+            <span className="font-semibold">{connected.provider} connected</span> ·{" "}
+            {connected.email}
+          </span>
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() =>
+              startTransition(async () => {
+                await cancelOAuthAction();
+                setConnected(null);
+              })
+            }
+            className="text-subtle hover:text-fg shrink-0 text-sm underline underline-offset-2"
+          >
+            Use another way
+          </button>
+        </div>
+      )}
 
       <h1
         className={`text-fg text-[32px] leading-tight font-bold tracking-tight ${applying ? "mt-8" : "mt-4"}`}
@@ -209,7 +280,7 @@ export default function SignInFlow({ nextPath, applying, initialStep = "phone" }
               {pending ? "Sending…" : "Send code"}
             </button>
           </form>
-          <OtherOptions />
+          {!connected && <OtherOptions nextPath={nextPath} providers={providers} />}
         </>
       )}
 
@@ -293,13 +364,19 @@ export default function SignInFlow({ nextPath, applying, initialStep = "phone" }
               </button>
             )}
           </div>
-          <OtherOptions />
+          {!connected && <OtherOptions nextPath={nextPath} providers={providers} />}
         </>
       )}
 
       {step === "details" && (
         <div className="mt-8">
-          <DetailsForm submitLabel="Create account" onSaved={finish} />
+          <DetailsForm
+            submitLabel="Create account"
+            onSaved={finish}
+            initial={
+              connected ? { name: connected.name ?? undefined, email: connected.email } : undefined
+            }
+          />
         </div>
       )}
     </div>

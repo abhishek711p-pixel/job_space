@@ -6,6 +6,16 @@ import SignInFlow from "@/components/auth/SignInFlow";
 import SignInAside from "@/components/auth/SignInAside";
 import { getSessionUser } from "@/lib/auth/session";
 import { isApplyPath, safeNextPath } from "@/lib/auth/next-path";
+import { enabledProviders, PROVIDER_NAMES, readPendingOAuth } from "@/lib/auth/oauth";
+
+const OAUTH_ERRORS: Record<string, string> = {
+  oauth_unavailable: "That sign in option isn't available yet. Use your mobile number.",
+  oauth_busy: "Too many sign in attempts. Wait a few minutes and try again.",
+  oauth_cancelled: "Sign in was cancelled. Try again, or use your mobile number.",
+  oauth_failed: "We couldn't finish signing you in. Try again, or use your mobile number.",
+  oauth_unverified:
+    "That account has no verified email. Use your mobile number, or verify the email first.",
+};
 
 export const metadata: Metadata = {
   title: "Sign in | Job Space by PW Skills",
@@ -15,9 +25,16 @@ export const metadata: Metadata = {
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 async function SignInGate({ searchParams }: { searchParams: SearchParams }) {
-  const nextPath = safeNextPath((await searchParams).next);
+  const sp = await searchParams;
+  const nextPath = safeNextPath(sp.next);
+  const error = typeof sp.error === "string" ? (OAUTH_ERRORS[sp.error] ?? null) : null;
   const applying = isApplyPath(nextPath);
-  const user = await getSessionUser();
+  const [user, pending] = await Promise.all([getSessionUser(), readPendingOAuth()]);
+  // Signed in already, so a leftover Google or LinkedIn connection is ignored.
+  const connected =
+    pending && !user
+      ? { provider: PROVIDER_NAMES[pending.provider], email: pending.email, name: pending.name }
+      : null;
 
   if (user?.name) redirect(nextPath);
   return (
@@ -27,6 +44,9 @@ async function SignInGate({ searchParams }: { searchParams: SearchParams }) {
           nextPath={nextPath}
           applying={applying}
           initialStep={user ? "details" : "phone"}
+          providers={enabledProviders()}
+          connected={connected}
+          notice={error}
         />
       </div>
       <div className="hidden md:block md:pt-6">

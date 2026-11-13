@@ -25,6 +25,29 @@ const envSchema = z.object({
   SESSION_SECRET: z.string().min(32, "SESSION_SECRET must be at least 32 characters").optional(),
   /** Set to "true" only to show sign in codes on screen when no SMS provider is connected. */
   SHOW_DEV_OTP: z.enum(["true", "false"]).optional(),
+  /** Google sign in. Both set turns the Google button on. */
+  GOOGLE_CLIENT_ID: z
+    .string()
+    .optional()
+    .transform((v) => v || undefined),
+  GOOGLE_CLIENT_SECRET: z
+    .string()
+    .optional()
+    .transform((v) => v || undefined),
+  /** LinkedIn sign in (OpenID Connect). Both set turns the LinkedIn button on. */
+  LINKEDIN_CLIENT_ID: z
+    .string()
+    .optional()
+    .transform((v) => v || undefined),
+  LINKEDIN_CLIENT_SECRET: z
+    .string()
+    .optional()
+    .transform((v) => v || undefined),
+  /** Public site address, for example https://jobs.pwskills.com. Used for sign in redirect links. */
+  APP_URL: z
+    .union([z.url(), z.literal("")])
+    .optional()
+    .transform((v) => v || undefined),
   /** LineupX link for the online Qualification round. Shown only inside the round's time window. */
   LINEUPX_TEST_URL: z.url().optional(),
   /** LineupX link for the free mock round. */

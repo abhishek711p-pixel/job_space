@@ -16,6 +16,8 @@ export const LIMITS = {
   verifyPerIp: { limit: 60, windowSeconds: 60 * 60 },
   /** Admin password tries from one IP. */
   adminLoginPerIp: { limit: 10, windowSeconds: 15 * 60 },
+  /** Google and LinkedIn sign in starts from one IP. */
+  oauthStartPerIp: { limit: 30, windowSeconds: 60 * 60 },
 } as const;
 
 /**
