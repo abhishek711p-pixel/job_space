@@ -13,6 +13,9 @@ export type ApplyJob = {
   pay: string | null;
   skills: string[];
   level: number;
+  /** EXTERNAL jobs take applications on the company's own site. */
+  applicationMode: "IN_PORTAL" | "EXTERNAL";
+  externalUrl: string | null;
 };
 
 /** The few job fields the apply steps show. Cached with the job pages. */
@@ -33,6 +36,8 @@ export async function getApplyJob(id: string): Promise<ApplyJob | null> {
       stipendMax: true,
       skills: true,
       level: true,
+      applicationMode: true,
+      externalUrl: true,
       company: { select: { name: true, logoColor: true, logoUrl: true } },
     },
   });
@@ -51,5 +56,7 @@ export async function getApplyJob(id: string): Promise<ApplyJob | null> {
         : formatLpa(job.salaryMin, job.salaryMax),
     skills: job.skills,
     level: job.level,
+    applicationMode: job.applicationMode,
+    externalUrl: job.externalUrl,
   };
 }

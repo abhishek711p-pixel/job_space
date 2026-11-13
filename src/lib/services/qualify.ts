@@ -259,6 +259,7 @@ export async function getUserPassport(
       applicationsTotal: true,
       validTo: true,
       user: { select: { name: true } },
+      _count: { select: { applications: true } },
     },
   });
   const p = rows[0];
@@ -272,8 +273,7 @@ export async function getUserPassport(
     round: p.round === "CENTRE" ? "centre" : "online",
     areas: readAreaScores(p.areaScores),
     skills: p.skills.slice(0, 4),
-    // Applications aren't counted yet, so every pass shows its full allowance.
-    applicationsLeft: p.applicationsTotal,
+    applicationsLeft: Math.max(0, p.applicationsTotal - p._count.applications),
     applicationsTotal: p.applicationsTotal,
     validTo: formatIstDate(p.validTo),
     verified: true,

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { BadgeCheck, CircleAlert } from "lucide-react";
+import { BadgeCheck, CircleAlert, ExternalLink, Inbox } from "lucide-react";
 import ApplyShell from "@/components/apply/ApplyShell";
 import FlowAside from "@/components/apply/FlowAside";
 import ApplyJobCard from "@/components/apply/ApplyJobCard";
@@ -16,6 +16,9 @@ import { isLearnerProfileComplete } from "@/lib/services/profile";
 import { getQualifyState } from "@/lib/services/qualify";
 import { jobEligibility } from "@/lib/qualify/eligibility";
 import { formatIstDate } from "@/lib/qualify/rules";
+import ApplyForm from "@/components/applications/ApplyForm";
+import { getApplicationForJob, passportSlots } from "@/lib/services/applications";
+import { APPLICATION_STATUS_LABELS, pickPassport } from "@/lib/applications/status";
 
 export const metadata: Metadata = { title: "Apply | Job Space", robots: { index: false } };
 
@@ -36,13 +39,46 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
   const user = await requireUser(here);
   if (!user.name) redirect(signInHref(here));
 
-  // One round trip instead of three: these don't depend on each other.
-  const [job, profileDone, state] = await Promise.all([
+  // One round trip instead of four: these don't depend on each other.
+  const [job, profileDone, state, applied] = await Promise.all([
     getApplyJob(id),
     isLearnerProfileComplete(user.id),
     getQualifyState(user.id),
+    getApplicationForJob(user.id, id),
   ]);
   if (!job) notFound();
+
+  // Already applied: show where it stands instead of the steps again.
+  if (applied) {
+    return (
+      <>
+        <ApplyJobCard job={job} />
+        <span className="bg-success-soft text-success mt-7 grid h-12 w-12 place-items-center rounded-2xl">
+          <Inbox size={22} aria-hidden />
+        </span>
+        <h1 className="text-fg mt-4 text-[28px] leading-tight font-bold tracking-tight">
+          You applied on {formatIstDate(applied.createdAt)}
+        </h1>
+        <p className="text-subtle mt-2 text-[16px] leading-relaxed">
+          Status:{" "}
+          <span className="text-fg font-semibold">{APPLICATION_STATUS_LABELS[applied.status]}</span>
+          . Every update shows up in Applied.
+        </p>
+        <Link
+          href="/applications"
+          className="bg-fg text-canvas mt-6 block rounded-2xl py-3.5 text-center text-[16px] font-semibold"
+        >
+          See your applications
+        </Link>
+        <Link
+          href="/jobs"
+          className="border-line text-fg hover:bg-canvas mt-3 block rounded-2xl border py-3.5 text-center text-[16px] font-semibold"
+        >
+          See other jobs
+        </Link>
+      </>
+    );
+  }
 
   if (!profileDone || start === "1") {
     return (
@@ -115,6 +151,54 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
     );
   }
 
+  // Which passport this application would use, and how many it has left.
+  const slot = pickPassport(await passportSlots(user.id), job.level);
+  const sendStep =
+    job.applicationMode === "EXTERNAL" ? (
+      <section className="border-line bg-surface mt-6 rounded-2xl border p-5">
+        <h2 className="text-fg text-[18px] font-semibold">
+          Apply on {job.companyName}&apos;s site
+        </h2>
+        <p className="text-subtle mt-1 text-[15px] leading-relaxed">
+          This company takes applications on its own website. Mention your Hunter ID{" "}
+          <span className="text-fg font-semibold">{passport.hunterId}</span> so they can check your
+          scores.
+        </p>
+        {job.externalUrl && (
+          <a
+            href={job.externalUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="bg-accent mt-4 flex items-center justify-center gap-2 rounded-2xl py-3.5 text-[16px] font-semibold text-white"
+          >
+            Open the company&apos;s page
+            <ExternalLink size={17} aria-hidden />
+          </a>
+        )}
+      </section>
+    ) : slot ? (
+      <ApplyForm
+        jobId={job.id}
+        companyName={job.companyName}
+        applicationsLeft={slot.applicationsTotal - slot.used}
+        applicationsTotal={slot.applicationsTotal}
+      />
+    ) : (
+      <section className="border-line bg-surface mt-6 rounded-2xl border p-5">
+        <h2 className="text-fg text-[18px] font-semibold">No applications left</h2>
+        <p className="text-subtle mt-1 text-[15px] leading-relaxed">
+          You&apos;ve used all {passport.applicationsTotal} applications on this passport. A new
+          Qualification round gives you a new passport with fresh applications.
+        </p>
+        <Link
+          href="/applications"
+          className="bg-fg text-canvas mt-4 block rounded-2xl py-3.5 text-center text-[16px] font-semibold"
+        >
+          See your applications
+        </Link>
+      </section>
+    );
+
   return (
     <>
       <div className="pt-4">
@@ -134,10 +218,7 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
       <div className="mx-auto mt-6 max-w-md pb-3">
         <PassportCard passport={passport} />
       </div>
-      <p className="bg-canvas text-fg mt-6 rounded-2xl p-4 text-[15px] leading-relaxed">
-        Sending the application to {job.companyName} opens here soon. Your profile and passport are
-        ready, so nothing else is needed from you.
-      </p>
+      {sendStep}
       <Link
         href={`${here}/profile?from=edit`}
         className="border-line text-fg hover:bg-canvas mt-3 block rounded-2xl border py-3.5 text-center text-[16px] font-semibold"

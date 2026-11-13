@@ -39,26 +39,26 @@ enum JobStatus {
 }
 
 model Company {
-  id        String   @id @default(cuid())
-  name      String   @unique
-  logoColor String   @default("#2A2E33")
-  logoUrl   String?
+  id            String    @id @default(cuid())
+  name          String    @unique
+  logoColor     String    @default("#2A2E33")
+  logoUrl       String?
   /// Uploaded logo bytes (PNG, JPEG or WEBP), served from /api/companies/[id]/logo.
   /// Kept here until object storage (S3) is set up; pages only read logoUrl.
   logoData      Bytes?
   logoMime      String?
   logoUpdatedAt DateTime?
-  verified  Boolean  @default(false)
-  rating    Float?
+  verified      Boolean   @default(false)
+  rating        Float?
   /// Public company profile shown on job pages.
-  description String?
-  foundedYear Int?
-  teamSize    String?
-  stage       String?
-  website     String?
-  jobs      Job[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  description   String?
+  foundedYear   Int?
+  teamSize      String?
+  stage         String?
+  website       String?
+  jobs          Job[]
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 }
 
 model Category {
@@ -71,74 +71,76 @@ model Category {
 }
 
 model Job {
-  id              String          @id @default(cuid())
-  title           String
-  summary         String
-  description     String?
-  companyId       String
-  company         Company         @relation(fields: [companyId], references: [id])
-  categoryId      String
-  category        Category        @relation(fields: [categoryId], references: [id])
-  city            String
-  workMode        WorkMode
-  type            JobType
-  fresher         Boolean         @default(false)
-  expMin          Int             @default(0)
-  expMax          Int             @default(0)
+  id                  String                   @id @default(cuid())
+  title               String
+  summary             String
+  description         String?
+  companyId           String
+  company             Company                  @relation(fields: [companyId], references: [id])
+  categoryId          String
+  category            Category                 @relation(fields: [categoryId], references: [id])
+  city                String
+  workMode            WorkMode
+  type                JobType
+  fresher             Boolean                  @default(false)
+  expMin              Int                      @default(0)
+  expMax              Int                      @default(0)
   /// Annual CTC in INR. 800000 means ₹8 LPA.
-  salaryMin       Int?
+  salaryMin           Int?
   /// Annual CTC in INR.
-  salaryMax       Int?
+  salaryMax           Int?
   /// Monthly stipend in INR, internships only.
-  stipendMin      Int?
+  stipendMin          Int?
   /// Monthly stipend in INR, internships only.
-  stipendMax      Int?
-  level           Int             @default(1)
+  stipendMax          Int?
+  level               Int                      @default(1)
   /// How many people the company plans to hire for this role.
-  openings        Int?
-  skills          String[]        @default([])
+  openings            Int?
+  skills              String[]                 @default([])
   /// Annual fixed pay in INR (part of the CTC above).
-  fixedPayMin     Int?
-  fixedPayMax     Int?
+  fixedPayMin         Int?
+  fixedPayMax         Int?
   /// Free text, for example "Up to 10%".
-  variablePay     String?
+  variablePay         String?
   /// For example "Within 30 days".
-  joiningTimeline String?
+  joiningTimeline     String?
   /// Office days per week for hybrid roles.
-  officeDaysPerWeek Int?
-  teamDescription String?
-  reportsTo       String?
-  responsibilities String[]       @default([])
-  mustHaves       String[]        @default([])
-  goodToHaves     String[]        @default([])
-  tools           String[]        @default([])
-  education       String?
+  officeDaysPerWeek   Int?
+  teamDescription     String?
+  reportsTo           String?
+  responsibilities    String[]                 @default([])
+  mustHaves           String[]                 @default([])
+  goodToHaves         String[]                 @default([])
+  tools               String[]                 @default([])
+  education           String?
   /// Array of { title, detail }.
-  benefits        Json?
-  workDetails     String?
-  qualificationChecks String[]    @default([])
-  hiringProcess   String[]        @default([])
-  roleDetails     String?
-  postedByName    String?
-  postedByRole    String?
-  replyTimeDays   Int?
+  benefits            Json?
+  workDetails         String?
+  qualificationChecks String[]                 @default([])
+  hiringProcess       String[]                 @default([])
+  roleDetails         String?
+  postedByName        String?
+  postedByRole        String?
+  replyTimeDays       Int?
   /// Lowercased title, company, city and skills. Kept for admin substring search.
-  searchText      String          @default("")
+  searchText          String                   @default("")
   /// Weighted full text search vector. Filled by a database trigger, never written by the app.
-  searchVector    Unsupported("tsvector")?
-  audience        JobAudience     @default(PUBLIC)
-  applicationMode ApplicationMode @default(IN_PORTAL)
-  externalUrl     String?
-  status          JobStatus       @default(DRAFT)
-  applicantsCount Int             @default(0)
+  searchVector        Unsupported("tsvector")?
+  audience            JobAudience              @default(PUBLIC)
+  applicationMode     ApplicationMode          @default(IN_PORTAL)
+  externalUrl         String?
+  status              JobStatus                @default(DRAFT)
+  applicantsCount     Int                      @default(0)
   /// Qualification rounds booked while applying to this job.
-  bookings        QualificationBooking[]
+  bookings            QualificationBooking[]
   /// Learners who bookmarked this job.
-  savedBy         SavedJob[]
-  deadline        DateTime?
-  publishedAt     DateTime?
-  createdAt       DateTime        @default(now())
-  updatedAt       DateTime        @updatedAt
+  savedBy             SavedJob[]
+  /// Applications sent to this job through Job Space.
+  applications        Application[]
+  deadline            DateTime?
+  publishedAt         DateTime?
+  createdAt           DateTime                 @default(now())
+  updatedAt           DateTime                 @updatedAt
 
   /// Public feed: newest published jobs, keyset paginated.
   @@index([status, audience, publishedAt(sort: Desc), id(sort: Desc)], map: "Job_public_feed_idx")
@@ -167,31 +169,32 @@ enum UserRole {
 }
 
 model User {
-  id                String       @id @default(cuid())
+  id                String                 @id @default(cuid())
   /// E.164, for example "+919876543210". The join key with PW's LMS records.
-  phone             String       @unique
+  phone             String                 @unique
   phoneVerifiedAt   DateTime?
-  email             String?      @unique
+  email             String?                @unique
   emailVerifiedAt   DateTime?
   name              String?
   careerStage       CareerStage?
-  whatsappOptIn     Boolean      @default(false)
-  roles             UserRole[]   @default([LEARNER])
-  isInternalStudent Boolean      @default(false)
+  whatsappOptIn     Boolean                @default(false)
+  roles             UserRole[]             @default([LEARNER])
+  isInternalStudent Boolean                @default(false)
   /// Students only: where they study and when they graduate.
   college           String?
   gradYear          Int?
   /// Current city, from the profile step.
   city              String?
   /// Bump to sign the user out on every device.
-  sessionVersion    Int          @default(0)
-  createdAt         DateTime     @default(now())
-  updatedAt         DateTime     @updatedAt
+  sessionVersion    Int                    @default(0)
+  createdAt         DateTime               @default(now())
+  updatedAt         DateTime               @updatedAt
   profile           LearnerProfile?
   bookings          QualificationBooking[]
   passports         Passport[]
   savedJobs         SavedJob[]
   oauthAccounts     OAuthAccount[]
+  applications      Application[]
 }
 
 /// One-time sign in codes. Only a hash of the code is stored.
@@ -320,6 +323,8 @@ model Passport {
   applicationsTotal Int
   issuedAt          DateTime             @default(now())
   validTo           DateTime
+  /// Applications sent with this passport. Each one uses one of applicationsTotal.
+  applications      Application[]
 
   @@index([userId, validTo(sort: Desc)])
 }
@@ -366,4 +371,43 @@ model OAuthAccount {
 
   @@id([provider, providerAccountId])
   @@index([userId])
+}
+
+enum ApplicationStatus {
+  APPLIED
+  IN_REVIEW
+  SHORTLISTED
+  INTERVIEW
+  SELECTED
+  NOT_SELECTED
+}
+
+/// A learner's application to a job, sent with a PW JOB Passport.
+/// One per learner per job. Uses one of the passport's applications, for good.
+model Application {
+  id         String            @id @default(cuid())
+  userId     String
+  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jobId      String
+  job        Job               @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  passportId String
+  passport   Passport          @relation(fields: [passportId], references: [id], onDelete: Cascade)
+  status     ApplicationStatus @default(APPLIED)
+  /// What the employer saw when the learner applied. Later passports don't change it.
+  hunterId   String
+  level      Int
+  score      Int
+  /// Optional note to the employer, up to 500 characters.
+  note       String?
+  /// Shown to the learner with the status, for example interview details.
+  statusNote String?
+  statusAt   DateTime?
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+
+  @@unique([userId, jobId])
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([jobId, status, createdAt(sort: Desc)])
+  @@index([status, createdAt(sort: Desc)])
+  @@index([passportId])
 }

@@ -18,6 +18,8 @@ export const LIMITS = {
   adminLoginPerIp: { limit: 10, windowSeconds: 15 * 60 },
   /** Google and LinkedIn sign in starts from one IP. */
   oauthStartPerIp: { limit: 30, windowSeconds: 60 * 60 },
+  /** Application sends per learner. Passports cap the real number; this stops hammering. */
+  applyPerUser: { limit: 30, windowSeconds: 60 * 60 },
 } as const;
 
 /**

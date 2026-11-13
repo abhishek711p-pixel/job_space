@@ -6,6 +6,8 @@ import { extractResumeText } from "@/lib/resume/extract";
 import { checkResumeFile, cleanFileName, RESUME_MIME } from "@/lib/resume/file";
 import { isReadableText, parseResume } from "@/lib/resume/parse";
 import { applyParsedResume, saveProfile } from "@/lib/services/profile";
+import { submitApplication } from "@/lib/services/applications";
+
 import { profileFormSchema, type ProfileDraft } from "@/lib/validators/profile";
 
 export type ResumeFound = {
@@ -110,5 +112,43 @@ export async function saveProfileAction(input: ProfileDraft): Promise<SaveProfil
       fieldErrors: { email: "This email is already used by another account." },
     };
   }
+  return { ok: true };
+}
+
+export type SubmitApplicationResult =
+  { ok: true } | { ok: false; error: string; refresh?: boolean };
+
+const APPLY_ERRORS = {
+  job_closed: "This job isn't taking applications any more.",
+  external: "This company takes applications on its own website.",
+  profile: "Finish your profile first.",
+  no_passport: "You need a valid passport at this job's level to apply.",
+  used_up: "You've used every application on your passport.",
+  already: "You've already applied to this job.",
+  note_too_long: "Keep the note under 500 characters.",
+} as const;
+
+/** Sends the application. The service checks everything again inside a locked transaction. */
+export async function submitApplicationAction(
+  jobId: string,
+  note: string,
+): Promise<SubmitApplicationResult> {
+  const user = await getSessionUser();
+  if (!user) return { ok: false, error: "Your session ended. Sign in again." };
+
+  const limited = await hitRateLimit(`apply:${user.id}`, LIMITS.applyPerUser);
+  if (!limited.ok)
+    return { ok: false, error: `Too many tries. ${retryText(limited.retryInSeconds)}` };
+
+  const result = await submitApplication(user.id, String(jobId ?? ""), String(note ?? ""));
+  if (!result.ok) {
+    return {
+      ok: false,
+      error: APPLY_ERRORS[result.reason],
+      refresh: result.reason !== "note_too_long",
+    };
+  }
+  // The applicant count on job cards catches up when the jobs cache refreshes. Clearing the
+  // whole jobs cache on every application would hurt at scale, so it isn't done here.
   return { ok: true };
 }

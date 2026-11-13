@@ -45,3 +45,15 @@ export async function deletePrivateFile(key: string) {
   const { DeleteObjectCommand } = await import("@aws-sdk/client-s3");
   await (await s3()).send(new DeleteObjectCommand({ Bucket: env.S3_BUCKET, Key: key }));
 }
+
+/** Reads a private file back, for admin downloads. Null when S3 isn't set up or the key is gone. */
+export async function getPrivateFile(key: string): Promise<Uint8Array | null> {
+  if (!env.S3_BUCKET) return null;
+  const { GetObjectCommand } = await import("@aws-sdk/client-s3");
+  try {
+    const out = await (await s3()).send(new GetObjectCommand({ Bucket: env.S3_BUCKET, Key: key }));
+    return out.Body ? await out.Body.transformToByteArray() : null;
+  } catch {
+    return null;
+  }
+}

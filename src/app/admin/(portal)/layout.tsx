@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import {
   Briefcase,
   ClipboardCheck,
+  Inbox,
   ExternalLink,
   LayoutDashboard,
   LogOut,
@@ -23,6 +24,7 @@ const links = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/jobs", label: "Jobs", icon: Briefcase },
   { href: "/admin/jobs/new", label: "Post a job", icon: Plus },
+  { href: "/admin/applications", label: "Applications", icon: Inbox },
   { href: "/admin/rounds", label: "Rounds", icon: ClipboardCheck },
 ];
 

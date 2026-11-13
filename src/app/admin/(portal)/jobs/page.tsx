@@ -230,7 +230,14 @@ async function JobsTable({ searchParams }: { searchParams: SearchParams }) {
                     <td className="text-fg px-4 py-3">
                       {job.openings ?? <span className="text-subtle">Not set</span>}
                     </td>
-                    <td className="text-fg px-4 py-3">{job.applicantsCount}</td>
+                    <td className="text-fg px-4 py-3">
+                      <Link
+                        href={`/admin/applications?job=${job.id}`}
+                        className="underline underline-offset-2"
+                      >
+                        {job.applicantsCount}
+                      </Link>
+                    </td>
                     <td className="px-4 py-3">
                       <StatusBadge status={job.status} />
                     </td>
