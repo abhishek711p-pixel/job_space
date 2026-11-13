@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requireAdmin } from "@/lib/admin/auth";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { CheckCircle2, Plus, Search } from "lucide-react";
@@ -60,6 +61,7 @@ function hrefWith(params: { status?: string; search?: string; page?: number }) {
 
 async function JobsTable({ searchParams }: { searchParams: SearchParams }) {
   await connection();
+  await requireAdmin("/admin/jobs");
   const filters = filtersSchema.parse(await searchParams);
   const { jobs, total, totalPages } = await listAdminJobs(filters);
 

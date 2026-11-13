@@ -14,6 +14,8 @@ export const LIMITS = {
   emailPerUser: { limit: 5, windowSeconds: 60 * 60 },
   /** Passport checks on the recruiters page. Stops scraping Hunter IDs. */
   verifyPerIp: { limit: 60, windowSeconds: 60 * 60 },
+  /** Admin password tries from one IP. */
+  adminLoginPerIp: { limit: 10, windowSeconds: 15 * 60 },
 } as const;
 
 /**

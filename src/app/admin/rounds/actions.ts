@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { assertAdminPortalEnabled } from "@/lib/admin/guard";
+import { assertAdmin } from "@/lib/admin/auth";
 import { declareResult } from "@/lib/services/qualify";
 import { AREA_LABELS } from "@/lib/qualify/rules";
 
@@ -12,7 +12,7 @@ export async function declareResultAction(
   _prev: ResultFormState,
   formData: FormData,
 ): Promise<ResultFormState> {
-  assertAdminPortalEnabled();
+  await assertAdmin();
   const bookingId = String(formData.get("bookingId") ?? "");
   if (!bookingId) return { message: "Missing booking." };
 

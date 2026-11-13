@@ -1,9 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { Briefcase, ClipboardCheck, ExternalLink, LayoutDashboard, Plus } from "lucide-react";
+import { Suspense } from "react";
+import {
+  Briefcase,
+  ClipboardCheck,
+  ExternalLink,
+  LayoutDashboard,
+  LogOut,
+  Plus,
+} from "lucide-react";
 import ThemeToggle from "@/components/layout/ThemeToggle";
-import { isAdminPortalEnabled } from "@/lib/admin/guard";
+import { requireAdmin } from "@/lib/admin/auth";
+import { adminLogoutAction } from "@/app/admin/login/actions";
 import BrandLogo from "@/components/layout/BrandLogo";
 
 export const metadata: Metadata = {
@@ -18,9 +26,25 @@ const links = [
   { href: "/admin/rounds", label: "Rounds", icon: ClipboardCheck },
 ];
 
-export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  if (!isAdminPortalEnabled()) notFound();
+/**
+ * Every admin page renders inside this gate, so nothing is sent to a visitor
+ * who isn't signed in as admin. Pages and actions check again on their own.
+ */
+async function AdminGate({ children }: { children: React.ReactNode }) {
+  await requireAdmin();
+  return <>{children}</>;
+}
 
+function GateSkeleton() {
+  return (
+    <div className="animate-pulse" aria-busy="true" aria-label="Loading">
+      <div className="bg-line h-8 w-48 rounded-lg" />
+      <div className="border-line bg-surface mt-6 h-64 rounded-2xl border" />
+    </div>
+  );
+}
+
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="bg-canvas min-h-dvh">
       <header className="border-line bg-surface/90 sticky top-0 z-30 border-b backdrop-blur">
@@ -50,8 +74,17 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               View site
             </Link>
           </nav>
-          <div className="ml-auto md:ml-0">
+          <div className="ml-auto flex items-center gap-1 md:ml-0">
             <ThemeToggle />
+            <form action={adminLogoutAction}>
+              <button
+                type="submit"
+                className="text-subtle hover:bg-canvas hover:text-fg flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors"
+              >
+                <LogOut size={16} aria-hidden />
+                <span className="hidden sm:inline">Sign out</span>
+              </button>
+            </form>
           </div>
         </div>
         <nav
@@ -71,11 +104,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </nav>
       </header>
 
-      <p className="border-line bg-accent-soft text-fg border-b px-4 py-2 text-center text-xs font-medium">
-        Admin login isn&apos;t enabled yet. This portal only opens in local development.
-      </p>
-
-      <main className="mx-auto max-w-6xl px-4 py-6 md:py-10">{children}</main>
+      <main className="mx-auto max-w-6xl px-4 py-6 md:py-10">
+        <Suspense fallback={<GateSkeleton />}>
+          <AdminGate>{children}</AdminGate>
+        </Suspense>
+      </main>
     </div>
   );
 }

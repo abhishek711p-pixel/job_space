@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requireAdmin } from "@/lib/admin/auth";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { Plus } from "lucide-react";
@@ -32,6 +33,7 @@ export default function AdminDashboardPage() {
 
 async function DashboardContent() {
   await connection();
+  await requireAdmin("/admin");
   const stats = await getAdminStats();
 
   const cards = [

@@ -15,7 +15,7 @@ import { checkCategoryName } from "@/lib/admin/category";
 import { ensureCategory } from "@/lib/services/admin-jobs";
 import { createJobSchema, updateJobSchema } from "@/lib/validators/job";
 import { formDataToJobInput, formDataToValues } from "@/lib/admin/job-form";
-import { assertAdminPortalEnabled } from "@/lib/admin/guard";
+import { assertAdmin } from "@/lib/admin/auth";
 
 export type JobFormState = {
   message?: string;
@@ -76,7 +76,7 @@ export async function createJobAction(
   _prev: JobFormState,
   formData: FormData,
 ): Promise<JobFormState> {
-  assertAdminPortalEnabled();
+  await assertAdmin();
 
   const newCategory = readNewCategory(formData);
   if (!newCategory.ok) {
@@ -115,7 +115,7 @@ export async function updateJobAction(
   _prev: JobFormState,
   formData: FormData,
 ): Promise<JobFormState> {
-  assertAdminPortalEnabled();
+  await assertAdmin();
 
   const newCategory = readNewCategory(formData);
   if (!newCategory.ok) {
@@ -157,7 +157,7 @@ const statusArgs = z.object({
 });
 
 export async function setJobStatusAction(id: string, status: string): Promise<void> {
-  assertAdminPortalEnabled();
+  await assertAdmin();
 
   const args = statusArgs.parse({ id, status });
   await updateJob(args.id, { status: args.status });

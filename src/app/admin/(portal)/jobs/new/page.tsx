@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requireAdmin } from "@/lib/admin/auth";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { ArrowLeft } from "lucide-react";
@@ -44,6 +45,7 @@ export default function NewJobPage() {
 
 async function NewJobForm() {
   await connection();
+  await requireAdmin("/admin/jobs/new");
   const categories = await getCategoryOptions();
   return (
     <JobForm

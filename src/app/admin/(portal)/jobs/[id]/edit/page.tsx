@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requireAdmin } from "@/lib/admin/auth";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -37,6 +38,7 @@ export default function EditJobPage({ params }: { params: Params }) {
 
 async function EditJobForm({ params }: { params: Params }) {
   await connection();
+  await requireAdmin("/admin/jobs");
   const { id } = await params;
   const [job, categories] = await Promise.all([getJobById(id, true), getCategoryOptions()]);
   if (!job) notFound();

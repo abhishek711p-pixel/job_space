@@ -10,6 +10,17 @@ const envSchema = z.object({
   DB_POOL_MAX: z.coerce.number().int().min(1).max(100).default(10),
   DIRECT_URL: z.url().optional(),
   ADMIN_API_KEY: z.string().min(32, "ADMIN_API_KEY must be at least 32 characters"),
+  /** Admin portal sign in. Both must be set or the admin login stays closed. */
+  ADMIN_EMAIL: z
+    .union([z.email(), z.literal("")])
+    .optional()
+    .transform((v) => v || undefined),
+  /** From: npm run admin:password -- "your password". Never the password itself. */
+  ADMIN_PASSWORD_HASH: z
+    .string()
+    .regex(/^(scrypt:[\w-]+:[\w-]+)?$/, "ADMIN_PASSWORD_HASH must come from npm run admin:password")
+    .optional()
+    .transform((v) => v || undefined),
   /** Signs login sessions and one-time codes. Required in production. */
   SESSION_SECRET: z.string().min(32, "SESSION_SECRET must be at least 32 characters").optional(),
   /** Set to "true" only to show sign in codes on screen when no SMS provider is connected. */

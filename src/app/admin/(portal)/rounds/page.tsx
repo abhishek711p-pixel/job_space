@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requireAdmin } from "@/lib/admin/auth";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import ResultForm from "@/components/admin/ResultForm";
@@ -49,6 +50,7 @@ export default function AdminRoundsPage({ searchParams }: { searchParams: Search
 
 async function Rounds({ searchParams }: { searchParams: SearchParams }) {
   await connection();
+  await requireAdmin("/admin/rounds");
   const sp = await searchParams;
   const tab = TABS.find((t) => t.key === sp.tab)?.key ?? "awaiting";
   const requested = Number(typeof sp.page === "string" ? sp.page : 1);
