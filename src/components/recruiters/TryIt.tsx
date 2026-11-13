@@ -171,7 +171,7 @@ function DeviceCheck() {
   }, []);
 
   return (
-    <div className="bg-ink text-ink-fg rounded-2xl p-5 md:col-span-2">
+    <div className="bg-ink text-ink-fg rounded-2xl p-5 md:col-span-2 lg:col-span-1">
       <p className="text-[17px] font-semibold">Proctored on LineupX</p>
       <p className="text-ink-fg/65 mt-1 text-[14px]">
         Checking this device for the round. Nothing is turned on.
@@ -208,7 +208,7 @@ export default function TryIt() {
   return (
     <section aria-labelledby="try-heading" className="mt-16">
       <SectionTitle id="try-heading" title="Try the product." rest="These are live." />
-      <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 [&>*]:min-w-0">
+      <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 [&>*]:min-w-0">
         <SalaryCheck />
         <PrepOffer />
         <DeviceCheck />

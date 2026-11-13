@@ -1,5 +1,14 @@
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, Plus, RotateCcw, Search } from "lucide-react";
+import {
+  ArrowRight,
+  BadgeCheck,
+  Bookmark,
+  Inbox,
+  Plus,
+  RotateCcw,
+  Search,
+  ShieldCheck,
+} from "lucide-react";
 import SectionTitle from "./SectionTitle";
 import SearchBar from "@/components/landing/SearchBar";
 import CompanyLogo from "@/components/jobs/CompanyLogo";
@@ -17,7 +26,7 @@ const MONTHS = `${PASSPORT_VALID_MONTHS} months`;
 
 export function RecruiterHero({ totalJobs, cities }: { totalJobs: number; cities: string[] }) {
   return (
-    <section className="mx-auto max-w-4xl px-4 pt-4 pb-6 md:px-6 md:pt-14">
+    <section className="mx-auto max-w-6xl px-4 pt-4 pb-6 md:px-6 md:pt-14">
       <Link
         href="/passport"
         className="border-line bg-surface text-fg hover:bg-canvas inline-flex max-w-full items-center gap-2 rounded-full border py-1 pr-1 pl-3.5 text-[14px] font-medium shadow-sm transition-colors"
@@ -28,12 +37,12 @@ export function RecruiterHero({ totalJobs, cities }: { totalJobs: number; cities
         </span>
       </Link>
 
-      <h1 className="text-fg mt-5 text-[34px] leading-[1.08] font-bold tracking-[-0.035em] md:text-6xl">
+      <h1 className="text-fg mt-5 max-w-4xl text-[34px] leading-[1.08] font-bold tracking-[-0.035em] md:text-6xl">
         Jobs that hire on proof.{" "}
         <span className="text-muted">Qualify once, then skip the screening call.</span>
       </h1>
 
-      <div className="mt-6 md:mt-10">
+      <div className="mt-6 md:mt-10 md:max-w-4xl">
         <SearchBar initialCount={totalJobs} cities={cities} variant="card" />
       </div>
     </section>
@@ -42,57 +51,140 @@ export function RecruiterHero({ totalJobs, cities }: { totalJobs: number; cities
 
 // ── Jobs preview ──────────────────────────────────────────
 
+const PREVIEW_NAV = [
+  { href: "/jobs", label: "All jobs", icon: Search },
+  { href: "/saved", label: "Saved", icon: Bookmark },
+  { href: "/applications", label: "Applications", icon: Inbox },
+];
+
+/**
+ * A window onto the jobs page. Phones: the list. Laptops: side nav, list and the
+ * first job opened on the right, like the jobs page itself.
+ */
 export function JobsPreview({ jobs, total }: { jobs: JobCardData[]; total: number }) {
-  if (jobs.length === 0) return null;
+  const first = jobs[0];
+  if (!first) return null;
   const fadeLast = jobs.length > 3;
+  const firstView = buildJobCardView(first);
+  const firstPay = firstView.pay
+    ? `${firstView.pay.primary}${firstView.pay.unit ?? ""}`
+    : firstView.noPayLabel;
 
   return (
     <section
       aria-label="Newest jobs"
       className="border-line bg-surface overflow-hidden rounded-2xl border shadow-sm"
     >
-      <div className="border-line flex items-center gap-3 border-b px-4 py-3">
+      <div className="border-line bg-canvas flex items-center gap-3 border-b px-4 py-3">
         <span className="flex gap-1.5" aria-hidden>
           <span className="bg-line h-2.5 w-2.5 rounded-full" />
           <span className="bg-line h-2.5 w-2.5 rounded-full" />
           <span className="bg-line h-2.5 w-2.5 rounded-full" />
         </span>
-        <span className="text-subtle text-[13px] font-medium">Jobs / All</span>
+        <span className="text-subtle text-[13px] font-medium">
+          Jobs / <span className="text-fg">All</span>
+        </span>
       </div>
-      <div className="flex items-baseline justify-between gap-3 px-4 pt-3.5 pb-1">
-        <p className="text-fg text-[15px] font-semibold">
-          {total.toLocaleString("en-IN")} jobs · newest first
-        </p>
-        <p className="text-subtle shrink-0 text-[13px]">Type above to filter</p>
+
+      <div className="md:grid md:grid-cols-[170px_minmax(0,1fr)] lg:grid-cols-[170px_minmax(0,1fr)_280px]">
+        <nav
+          aria-label="Jobs sections"
+          className="border-line hidden space-y-1 border-r p-2 md:block"
+        >
+          {PREVIEW_NAV.map(({ href, label, icon: Icon }, i) => (
+            <Link
+              key={href}
+              href={href}
+              className={`flex items-center gap-2 rounded-lg px-3 py-2 text-[14px] font-medium transition-colors ${
+                i === 0 ? "bg-canvas text-fg" : "text-subtle hover:text-fg"
+              }`}
+            >
+              <Icon size={15} aria-hidden />
+              {label}
+              {i === 0 && (
+                <span className="text-subtle ml-auto text-[12px]">
+                  {total.toLocaleString("en-IN")}
+                </span>
+              )}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="lg:border-line min-w-0 lg:border-r">
+          <div className="border-line flex items-baseline justify-between gap-3 px-4 pt-3.5 pb-1 md:border-b md:py-2.5">
+            <p className="text-fg text-[15px] font-semibold md:text-[13px]">
+              {total.toLocaleString("en-IN")} jobs{" "}
+              <span className="text-subtle font-normal">· newest first</span>
+            </p>
+            <p className="text-subtle shrink-0 text-[13px]">Type above to filter</p>
+          </div>
+          <ul className="divide-line divide-y">
+            {jobs.map((job, i) => {
+              const view = buildJobCardView(job, { showFullTime: false });
+              const pay = view.pay ? `${view.pay.primary}${view.pay.unit ?? ""}` : "Not disclosed";
+              return (
+                <li
+                  key={job.id}
+                  className={`${fadeLast && i === jobs.length - 1 ? "opacity-45 md:opacity-100" : ""} ${
+                    i === 0 ? "lg:bg-accent-soft/60" : ""
+                  }`}
+                >
+                  <Link
+                    href={`/jobs/${job.id}`}
+                    className="hover:bg-canvas flex items-center gap-3 px-4 py-3 transition-colors"
+                  >
+                    <CompanyLogo
+                      name={job.companyName}
+                      color={job.logoColor}
+                      logoUrl={job.logoUrl}
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="text-fg block truncate text-[15px] font-semibold">
+                        {job.title}
+                      </span>
+                      <span className="text-subtle block truncate text-[13px]">
+                        {job.companyName} · {view.meta}
+                      </span>
+                    </span>
+                    <span className="shrink-0 text-right">
+                      <span className="text-fg block text-[14px] font-semibold">{pay}</span>
+                      <span className="text-subtle block text-[12px]">{view.postedLabel}</span>
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+
+        <div className="hidden space-y-4 p-5 lg:block">
+          <div className="flex items-center gap-3">
+            <CompanyLogo name={first.companyName} color={first.logoColor} logoUrl={first.logoUrl} />
+            <div className="min-w-0">
+              <p className="text-fg truncate text-[15px] font-semibold">{first.title}</p>
+              <p className="text-subtle truncate text-[13px]">{first.companyName}</p>
+            </div>
+          </div>
+          <p className="text-subtle text-[13px]">{firstView.meta}</p>
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="text-subtle text-[13px]">Salary</span>
+            <span className="text-fg text-[17px] font-bold">{firstPay}</span>
+          </div>
+          <p className="border-line bg-canvas text-subtle flex gap-2 rounded-xl border p-3 text-[13px] leading-snug">
+            <ShieldCheck size={16} className="text-accent mt-0.5 shrink-0" aria-hidden />
+            <span>
+              <span className="text-fg font-semibold">{firstView.levelLabel}.</span>{" "}
+              {firstView.qualifyLabel}, then apply with your passport.
+            </span>
+          </p>
+          <Link
+            href={`/jobs/${first.id}`}
+            className="border-line text-fg hover:bg-canvas block rounded-xl border py-2.5 text-center text-[14px] font-semibold transition-colors"
+          >
+            View job
+          </Link>
+        </div>
       </div>
-      <ul className="divide-line divide-y">
-        {jobs.map((job, i) => {
-          const view = buildJobCardView(job, { showFullTime: false });
-          const pay = view.pay ? `${view.pay.primary}${view.pay.unit ?? ""}` : "Not disclosed";
-          return (
-            <li key={job.id} className={fadeLast && i === jobs.length - 1 ? "opacity-45" : ""}>
-              <Link
-                href={`/jobs/${job.id}`}
-                className="hover:bg-canvas flex items-center gap-3 px-4 py-3 transition-colors"
-              >
-                <CompanyLogo name={job.companyName} color={job.logoColor} logoUrl={job.logoUrl} />
-                <span className="min-w-0 flex-1">
-                  <span className="text-fg block truncate text-[15px] font-semibold">
-                    {job.title}
-                  </span>
-                  <span className="text-subtle block truncate text-[13px]">
-                    {job.companyName} · {view.meta}
-                  </span>
-                </span>
-                <span className="shrink-0 text-right">
-                  <span className="text-fg block text-[14px] font-semibold">{pay}</span>
-                  <span className="text-subtle block text-[12px]">{view.postedLabel}</span>
-                </span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
     </section>
   );
 }
@@ -119,15 +211,17 @@ const VALUE_PROPS = [
 
 export function ValueProps() {
   return (
-    <ul className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3 [&>*]:min-w-0">
+    <ul className="divide-line border-line mt-10 grid grid-cols-1 gap-6 md:mt-8 md:grid-cols-3 md:gap-0 md:divide-x md:border-y [&>*]:min-w-0">
       {VALUE_PROPS.map(({ icon: Icon, title, text }) => (
-        <li key={title} className="flex gap-4 md:flex-col">
-          <span className="bg-accent-soft text-accent grid h-11 w-11 shrink-0 place-items-center rounded-xl">
+        <li key={title} className="flex gap-4 md:p-6">
+          <span className="bg-accent-soft text-accent grid h-11 w-11 shrink-0 place-items-center rounded-xl md:h-10 md:w-10">
             <Icon size={20} aria-hidden />
           </span>
           <span>
-            <span className="text-fg block text-[17px] font-semibold">{title}</span>
-            <span className="text-subtle mt-1 block text-[15px] leading-relaxed">{text}</span>
+            <span className="text-fg block text-[17px] font-semibold md:text-[15px]">{title}</span>
+            <span className="text-subtle mt-1 block text-[15px] leading-relaxed md:text-[14px]">
+              {text}
+            </span>
           </span>
         </li>
       ))}
@@ -239,39 +333,83 @@ export function LevelsTable() {
 // ── Hiring card ───────────────────────────────────────────
 
 const SHORTLIST = [
-  { id: "HNT-FE-26-0917", logic: 88, ui: 84 },
-  { id: "HNT-FE-26-1003", logic: 85, ui: 90 },
-  { id: "HNT-FE-26-1048", logic: 84, ui: 82 },
-  { id: "HNT-DA-26-0331", logic: 91, ui: 82 },
+  {
+    id: "HNT-FE-26-0917",
+    track: "Frontend Engineer",
+    logic: 88,
+    ui: 84,
+    a11y: 81,
+    comms: 86,
+    city: "Bengaluru",
+  },
+  {
+    id: "HNT-FE-26-1003",
+    track: "Frontend Engineer",
+    logic: 85,
+    ui: 90,
+    a11y: 80,
+    comms: 82,
+    city: "Remote",
+  },
+  {
+    id: "HNT-FE-26-1048",
+    track: "Frontend Engineer",
+    logic: 84,
+    ui: 82,
+    a11y: 83,
+    comms: 85,
+    city: "Bengaluru",
+  },
+  {
+    id: "HNT-DA-26-0331",
+    track: "Data Analyst",
+    logic: 91,
+    ui: 82,
+    a11y: 80,
+    comms: 84,
+    city: "Noida",
+  },
 ];
+
+function Score({ n }: { n: number }) {
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      {n}
+      <span className="bg-accent hidden h-[3px] w-5 rounded-full md:inline-block" aria-hidden />
+    </span>
+  );
+}
 
 export function HiringCard() {
   return (
     <section
+      id="recruiters"
       aria-labelledby="hiring-heading"
-      className="bg-ink text-ink-fg mt-16 rounded-3xl p-5 md:p-8"
+      className="bg-ink text-ink-fg mt-16 scroll-mt-24 rounded-3xl p-5 md:p-10 lg:grid lg:grid-cols-[1fr_1.3fr] lg:items-center lg:gap-10"
     >
-      <SectionTitle id="hiring-heading" title="Hiring?" rest="Start with proof." dark />
-      <p className="text-ink-fg/75 mt-3 text-[16px] leading-relaxed">
-        Every candidate arrives with a PW JOB Passport and scores against your pass mark, so you can
-        skip the screening round.
-      </p>
-      <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-        <a
-          href="mailto:support@pwskills.com?subject=Post%20a%20job%20on%20Job%20Space"
-          className="bg-accent rounded-xl px-5 py-3.5 text-center text-[16px] font-semibold text-white transition hover:brightness-95"
-        >
-          Post a job
-        </a>
-        <a
-          href="#sample-shortlist"
-          className="border-ink-fg/25 hover:bg-ink-fg/10 rounded-xl border px-5 py-3.5 text-center text-[16px] font-semibold transition-colors"
-        >
-          See a sample shortlist
-        </a>
+      <div>
+        <SectionTitle id="hiring-heading" title="Hiring?" rest="Start with proof." dark />
+        <p className="text-ink-fg/75 mt-3 text-[16px] leading-relaxed">
+          Every candidate arrives with a PW JOB Passport and scores against your pass mark, so you
+          can skip the screening round.
+        </p>
+        <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+          <a
+            href="mailto:support@pwskills.com?subject=Post%20a%20job%20on%20Job%20Space"
+            className="bg-accent rounded-xl px-5 py-3.5 text-center text-[16px] font-semibold text-white transition hover:brightness-95"
+          >
+            Post a job
+          </a>
+          <a
+            href="#sample-shortlist"
+            className="border-ink-fg/25 hover:bg-ink-fg/10 rounded-xl border px-5 py-3.5 text-center text-[16px] font-semibold transition-colors"
+          >
+            See a sample shortlist
+          </a>
+        </div>
       </div>
 
-      <div id="sample-shortlist" className="mt-6 scroll-mt-24 rounded-2xl bg-white/5 p-1">
+      <div id="sample-shortlist" className="mt-6 scroll-mt-24 rounded-2xl bg-white/5 p-1 lg:mt-0">
         <table className="w-full text-left">
           <caption className="text-ink-fg/55 px-3 pt-2 pb-1 text-left text-[12px] font-semibold tracking-[0.12em] uppercase">
             Sample shortlist
@@ -281,20 +419,45 @@ export function HiringCard() {
               <th scope="col" className="px-3 py-2 font-medium">
                 Candidate
               </th>
-              <th scope="col" className="px-3 py-2 text-right font-medium">
+              <th scope="col" className="px-3 py-2 text-right font-medium md:text-left">
                 Logic
               </th>
-              <th scope="col" className="px-3 py-2 text-right font-medium">
+              <th scope="col" className="px-3 py-2 text-right font-medium md:text-left">
                 UI
+              </th>
+              <th scope="col" className="hidden px-3 py-2 font-medium md:table-cell">
+                A11y
+              </th>
+              <th scope="col" className="hidden px-3 py-2 font-medium md:table-cell">
+                Comms
+              </th>
+              <th scope="col" className="hidden px-3 py-2 font-medium xl:table-cell">
+                City
               </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-white/10">
             {SHORTLIST.map((c) => (
               <tr key={c.id}>
-                <td className="px-3 py-3 font-mono text-[14px] tracking-wide">{c.id}</td>
-                <td className="px-3 py-3 text-right text-[15px] font-semibold">{c.logic}</td>
-                <td className="px-3 py-3 text-right text-[15px] font-semibold">{c.ui}</td>
+                <td className="px-3 py-3">
+                  <span className="block font-mono text-[14px] tracking-wide">{c.id}</span>
+                  <span className="text-ink-fg/55 hidden text-[12px] md:block">{c.track}</span>
+                </td>
+                <td className="px-3 py-3 text-right text-[15px] font-semibold md:text-left">
+                  <Score n={c.logic} />
+                </td>
+                <td className="px-3 py-3 text-right text-[15px] font-semibold md:text-left">
+                  <Score n={c.ui} />
+                </td>
+                <td className="hidden px-3 py-3 text-[15px] font-semibold md:table-cell">
+                  <Score n={c.a11y} />
+                </td>
+                <td className="hidden px-3 py-3 text-[15px] font-semibold md:table-cell">
+                  <Score n={c.comms} />
+                </td>
+                <td className="text-ink-fg/80 hidden px-3 py-3 text-[14px] xl:table-cell">
+                  {c.city}
+                </td>
               </tr>
             ))}
           </tbody>
@@ -335,12 +498,20 @@ const FAQ = [
 
 export function Faq() {
   return (
-    <section aria-labelledby="faq-heading" className="mt-16">
-      <SectionTitle id="faq-heading" title="Questions," rest="answered." />
-      <div className="border-line mt-5 border-t">
+    <section
+      aria-labelledby="faq-heading"
+      className="mt-16 lg:grid lg:grid-cols-[1fr_1.2fr] lg:gap-10"
+    >
+      <div>
+        <SectionTitle id="faq-heading" title="Questions," rest="answered." />
+        <p className="text-subtle mt-3 hidden text-[15px] lg:block">
+          Everything about the PW JOB Passport, levels and scoring.
+        </p>
+      </div>
+      <div className="border-line mt-5 border-t lg:mt-0">
         {FAQ.map(({ q, a }, i) => (
           <details key={q} open={i === 0} className="group border-line border-b">
-            <summary className="text-fg flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-[17px] font-semibold [&::-webkit-details-marker]:hidden">
+            <summary className="text-fg hover:text-accent flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-[17px] font-semibold transition-colors [&::-webkit-details-marker]:hidden">
               {q}
               <Plus
                 size={20}

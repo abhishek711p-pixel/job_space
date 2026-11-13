@@ -153,7 +153,7 @@ export default function PassportShowcase() {
 
   return (
     <section aria-labelledby="earn-heading" className="bg-ink text-ink-fg mt-16 py-12 md:py-16">
-      <div className="mx-auto grid max-w-5xl grid-cols-1 gap-10 px-4 md:grid-cols-2 md:px-6 [&>*]:min-w-0">
+      <div className="mx-auto grid max-w-5xl gap-10 px-4 md:grid-cols-2 md:px-6">
         <div>
           <div
             role="group"
@@ -217,7 +217,7 @@ export default function PassportShowcase() {
               Find a job to qualify for
             </Link>
             <a
-              href="#how-it-works"
+              href="#how"
               className="hover:bg-ink-fg/10 rounded-xl border border-white/25 px-5 py-3.5 text-center text-[16px] font-semibold transition-colors"
             >
               How qualifying works

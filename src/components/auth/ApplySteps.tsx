@@ -27,14 +27,24 @@ export default function ApplySteps({ current }: { current: 1 | 2 | 3 | 4 | 5 }) 
                 <span className="text-fg text-[15px] font-medium whitespace-nowrap">{label}</span>
               </span>
             ) : done ? (
-              <span className="bg-fg text-canvas grid h-6 w-6 shrink-0 place-items-center rounded-full">
-                <Check size={13} strokeWidth={3} aria-hidden />
-                <span className="sr-only">{label} done</span>
+              <span className="flex items-center gap-2">
+                <span className="bg-fg text-canvas grid h-6 w-6 shrink-0 place-items-center rounded-full">
+                  <Check size={13} strokeWidth={3} aria-hidden />
+                </span>
+                <span className="sr-only md:hidden">{label} done</span>
+                <span className="text-subtle hidden text-[14px] whitespace-nowrap md:inline">
+                  {label}
+                </span>
               </span>
             ) : (
-              <span className="border-line text-subtle grid h-6 w-6 shrink-0 place-items-center rounded-full border text-xs">
-                {step}
-                <span className="sr-only">{label}</span>
+              <span className="flex items-center gap-2">
+                <span className="border-line text-subtle grid h-6 w-6 shrink-0 place-items-center rounded-full border text-xs">
+                  {step}
+                </span>
+                <span className="sr-only md:hidden">{label}</span>
+                <span className="text-subtle hidden text-[14px] whitespace-nowrap md:inline">
+                  {label}
+                </span>
               </span>
             )}
           </li>

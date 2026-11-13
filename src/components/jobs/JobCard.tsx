@@ -11,13 +11,34 @@ type Props = {
   variant?: "list" | "carousel";
 };
 
+/**
+ * Phones: one column with the level strip at the bottom. Laptops (list only):
+ * details on the left, pay, level and the actions in a column on the right.
+ */
 export default function JobCard({ job, variant = "list" }: Props) {
   const isList = variant === "list";
   const view = buildJobCardView(job, { showFullTime: !isList });
+  const wide = isList ? "md:grid md:grid-cols-[minmax(0,1fr)_230px]" : "";
+
+  const pay = view.pay ? (
+    <>
+      <span className="text-fg text-2xl font-bold tracking-tight">{view.pay.primary}</span>
+      {view.pay.unit && <span className="text-subtle text-[15px]">{view.pay.unit}</span>}
+      {isList && view.pay.secondary && (
+        <span className="text-subtle text-sm">{view.pay.secondary}</span>
+      )}
+    </>
+  ) : (
+    <span className="text-subtle text-[17px] font-semibold">{view.noPayLabel}</span>
+  );
 
   return (
-    <article className="border-line bg-surface relative flex h-full flex-col overflow-hidden rounded-2xl border">
-      <div className="flex-1 p-4">
+    <article
+      className={`border-line bg-surface relative flex h-full flex-col overflow-hidden rounded-2xl border transition-shadow ${wide} ${
+        isList ? "md:hover:border-accent/40 md:hover:shadow-md" : ""
+      }`}
+    >
+      <div className={`flex-1 p-4 ${isList ? "md:p-6" : ""}`}>
         <div className="flex items-start gap-3">
           <CompanyLogo name={job.companyName} color={job.logoColor} logoUrl={job.logoUrl} />
           <div className="min-w-0 flex-1">
@@ -41,31 +62,26 @@ export default function JobCard({ job, variant = "list" }: Props) {
                   {Number.isInteger(job.rating) ? job.rating : job.rating.toFixed(1)}
                 </span>
               )}
+              {isList && (
+                <span className="text-subtle hidden shrink-0 md:inline">· {view.postedLabel}</span>
+              )}
             </p>
           </div>
           <div className="-mr-1 flex shrink-0 items-center">
-            <SaveJobButton jobId={job.id} title={job.title} />
+            <span className={isList ? "md:hidden" : ""}>
+              <SaveJobButton jobId={job.id} title={job.title} />
+            </span>
             {isList && (
               <JobCardMenu jobId={job.id} title={job.title} companyName={job.companyName} />
             )}
           </div>
         </div>
 
-        <p className="mt-4 flex flex-wrap items-baseline gap-x-2">
-          {view.pay ? (
-            <>
-              <span className="text-fg text-2xl font-bold tracking-tight">{view.pay.primary}</span>
-              {view.pay.unit && <span className="text-subtle text-[15px]">{view.pay.unit}</span>}
-              {isList && view.pay.secondary && (
-                <span className="text-subtle text-sm">{view.pay.secondary}</span>
-              )}
-            </>
-          ) : (
-            <span className="text-subtle text-[17px] font-semibold">{view.noPayLabel}</span>
-          )}
+        <p className={`mt-4 flex flex-wrap items-baseline gap-x-2 ${isList ? "md:hidden" : ""}`}>
+          {pay}
         </p>
 
-        <p className="text-fg/80 mt-2 text-[15px]">{view.meta}</p>
+        <p className={`text-fg/80 mt-2 text-[15px] ${isList ? "md:mt-4" : ""}`}>{view.meta}</p>
 
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px]">
           {view.signal?.kind === "new" && (
@@ -87,7 +103,11 @@ export default function JobCard({ job, variant = "list" }: Props) {
         </div>
       </div>
 
-      <div className="border-line bg-canvas flex items-center justify-between gap-3 border-t px-4 py-3">
+      <div
+        className={`border-line bg-canvas flex items-center justify-between gap-3 border-t px-4 py-3 ${
+          isList ? "md:hidden" : ""
+        }`}
+      >
         <span className="flex min-w-0 items-center gap-2.5">
           <BadgeCheck size={18} className="text-accent shrink-0" aria-hidden />
           <span className="min-w-0">
@@ -99,6 +119,32 @@ export default function JobCard({ job, variant = "list" }: Props) {
         </span>
         <span className="text-subtle shrink-0 text-[15px]">{view.postedLabel}</span>
       </div>
+
+      {isList && (
+        <div className="border-line bg-canvas/50 hidden flex-col justify-between gap-4 border-l border-dashed p-5 md:flex">
+          <div>
+            <p className="flex flex-wrap items-baseline gap-x-1.5 leading-tight">{pay}</p>
+            <div className="bg-accent-soft mt-4 flex items-start gap-2 rounded-xl p-3">
+              <BadgeCheck size={18} className="text-accent mt-0.5 shrink-0" aria-hidden />
+              <span className="min-w-0 text-[13px] leading-snug">
+                <span className="text-fg block font-semibold">{view.levelLabel}</span>
+                <span className="text-subtle">{view.qualifyLabel}</span>
+              </span>
+            </div>
+          </div>
+          <div className="relative z-10 flex items-center gap-2">
+            <span className="border-line bg-surface grid shrink-0 place-items-center rounded-xl border">
+              <SaveJobButton jobId={job.id} title={job.title} />
+            </span>
+            <Link
+              href={`/jobs/${job.id}/apply`}
+              className="bg-accent flex-1 rounded-xl py-2.5 text-center text-[15px] font-semibold text-white transition hover:brightness-95"
+            >
+              Apply
+            </Link>
+          </div>
+        </div>
+      )}
     </article>
   );
 }

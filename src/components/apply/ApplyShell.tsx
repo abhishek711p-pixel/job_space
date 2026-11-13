@@ -17,12 +17,34 @@ function ApplySkeleton() {
  * Focused layout for the apply and qualification steps: header, no bottom tabs,
  * room at the bottom for each step's sticky action bar.
  */
-export default function ApplyShell({ children }: { children: React.ReactNode }) {
+export default function ApplyShell({
+  children,
+  aside,
+}: {
+  children: React.ReactNode;
+  /** Right column on laptops (see FlowAside). Phones never render it. */
+  aside?: React.ReactNode;
+}) {
+  if (!aside) {
+    return (
+      <>
+        <MobileHeader />
+        <main className="mx-auto max-w-2xl px-4 pb-36 lg:pb-20">
+          <Suspense fallback={<ApplySkeleton />}>{children}</Suspense>
+        </main>
+      </>
+    );
+  }
   return (
     <>
       <MobileHeader />
-      <main className="mx-auto max-w-2xl px-4 pb-36">
-        <Suspense fallback={<ApplySkeleton />}>{children}</Suspense>
+      <main className="mx-auto max-w-2xl px-4 pb-36 lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-12 lg:px-6 lg:pb-20">
+        <div className="min-w-0">
+          <Suspense fallback={<ApplySkeleton />}>{children}</Suspense>
+        </div>
+        <aside aria-label="About this step" className="sticky top-24 hidden pt-6 lg:block">
+          <Suspense fallback={null}>{aside}</Suspense>
+        </aside>
       </main>
     </>
   );

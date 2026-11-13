@@ -240,13 +240,13 @@ export default function StepThrough() {
 
   return (
     <section
-      id="how-it-works"
-      aria-labelledby="how-heading"
+      id="how"
+      aria-labelledby="how-step-heading"
       onKeyDown={onKeyDown}
       className="mt-16 scroll-mt-20"
     >
       <SectionTitle
-        id="how-heading"
+        id="how-step-heading"
         title="How it works."
         rest="Five steps from search to result."
       />
@@ -258,7 +258,7 @@ export default function StepThrough() {
       <div
         role="tablist"
         aria-label="Steps"
-        className="-mx-4 mt-6 flex scroll-px-4 [scrollbar-width:none] gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden"
+        className="-mx-4 mt-6 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden"
       >
         {STEPS.map((s, i) => {
           const active = i === index;
@@ -305,7 +305,7 @@ export default function StepThrough() {
         id="step-panel"
         role="tabpanel"
         aria-labelledby={`step-tab-${index}`}
-        className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 [&>*]:min-w-0"
+        className="mt-4 grid gap-4 md:grid-cols-2"
       >
         <div className="border-line bg-surface rounded-2xl border p-5">
           <p className="text-subtle text-[14px] font-medium">
@@ -314,11 +314,11 @@ export default function StepThrough() {
           <h3 className="text-fg mt-1 text-[24px] font-bold tracking-tight">{step.title}</h3>
 
           <dl className="border-line divide-line mt-4 divide-y rounded-xl border">
-            <div className="grid grid-cols-[84px_1fr] gap-3 p-3.5">
+            <div className="grid grid-cols-[96px_1fr] gap-3 p-3.5">
               <dt className="text-subtle text-[14px] font-semibold">You</dt>
               <dd className="text-fg text-[15px] leading-relaxed">{step.you}</dd>
             </div>
-            <div className="grid grid-cols-[84px_1fr] gap-3 p-3.5">
+            <div className="grid grid-cols-[96px_1fr] gap-3 p-3.5">
               <dt className="text-subtle text-[14px] font-semibold">Job Space</dt>
               <dd className="text-fg text-[15px] leading-relaxed">{step.us}</dd>
             </div>
@@ -340,7 +340,7 @@ export default function StepThrough() {
                 onClick={() => go(index + 1)}
                 className="bg-fg text-canvas flex min-w-0 flex-1 items-center justify-center gap-2 rounded-xl px-4 py-3 text-[15px] font-semibold transition-opacity hover:opacity-90"
               >
-                <span className="text-center leading-snug">Next: {next.title}</span>
+                <span className="truncate">Next: {next.title}</span>
                 <ArrowRight size={16} className="shrink-0" aria-hidden />
               </button>
             ) : (
@@ -358,7 +358,7 @@ export default function StepThrough() {
           </p>
         </div>
 
-        <div className="bg-ink flex min-h-[400px] flex-col rounded-2xl p-5" aria-label="Preview">
+        <div className="bg-ink flex flex-col rounded-2xl p-5" aria-label="Preview">
           <div className="mb-4 flex justify-end">
             <Example />
           </div>

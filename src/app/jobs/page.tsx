@@ -4,6 +4,8 @@ import MobileHeader from "@/components/layout/MobileHeader";
 import BottomNav from "@/components/layout/BottomNav";
 import JobsToolbar from "@/components/jobs/list/JobsToolbar";
 import JobsList from "@/components/jobs/list/JobsList";
+import FilterSidebar from "@/components/jobs/list/FilterSidebar";
+import Link from "next/link";
 import { JobsNavProvider } from "@/components/jobs/list/JobsNav";
 import { filtersQuery, pickFilters } from "@/lib/jobs/list-params";
 import { parseListQuery } from "@/lib/jobs/list-query";
@@ -25,8 +27,14 @@ async function JobsResults({ searchParams }: { searchParams: SearchParams }) {
 
   return (
     <JobsNavProvider filters={filters}>
-      <JobsToolbar cities={options.cities} categories={options.categories} />
-      <JobsList key={queryKey} initial={result} queryKey={queryKey} />
+      {/* Laptops: filters on the left, results on the right. Phones: one column with a filter sheet. */}
+      <div className="lg:grid lg:grid-cols-[272px_minmax(0,1fr)] lg:items-start lg:gap-8">
+        <FilterSidebar categories={options.categories} />
+        <div className="min-w-0">
+          <JobsToolbar cities={options.cities} categories={options.categories} />
+          <JobsList key={queryKey} initial={result} queryKey={queryKey} />
+        </div>
+      </div>
     </JobsNavProvider>
   );
 }
@@ -77,8 +85,31 @@ export default function JobsPage({ searchParams }: { searchParams: SearchParams 
   return (
     <>
       <MobileHeader />
-      <main className="mx-auto max-w-2xl px-4 pb-32">
-        <h1 className="sr-only">Jobs</h1>
+      <main className="mx-auto max-w-2xl px-4 pb-32 md:max-w-3xl md:px-6 md:pb-20 lg:max-w-6xl">
+        <div className="hidden md:block md:pt-10 md:pb-6">
+          <h1 className="text-fg text-[44px] leading-tight font-bold tracking-[-0.035em] lg:text-[56px]">
+            Find your next job.
+          </h1>
+          <p className="text-subtle mt-2 text-[16px]">
+            Every job is verified by PW. Search freely, apply with your PW JOB Passport.
+          </p>
+          <nav aria-label="Job lists" className="mt-6 flex gap-2">
+            <Link
+              href="/jobs"
+              aria-current="page"
+              className="bg-fg text-canvas rounded-full px-4 py-1.5 text-[14px] font-semibold"
+            >
+              All jobs
+            </Link>
+            <Link
+              href="/saved"
+              className="border-line bg-surface text-subtle hover:text-fg rounded-full border px-4 py-1.5 text-[14px] font-semibold transition-colors"
+            >
+              Saved
+            </Link>
+          </nav>
+        </div>
+        <h1 className="sr-only md:hidden">Jobs</h1>
         <Suspense fallback={<JobsSkeleton />}>
           <JobsResults searchParams={searchParams} />
         </Suspense>

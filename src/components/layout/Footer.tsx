@@ -8,7 +8,7 @@ const columns = [
     links: [
       { label: "Browse jobs", href: "/jobs" },
       { label: "PW JOB Passport", href: "/passport" },
-      { label: "How it works", href: "/#how-heading" },
+      { label: "How it works", href: "/recruiters#how" },
       { label: "My space", href: "/profile" },
     ],
   },
@@ -42,7 +42,7 @@ export default async function Footer({ reserveBottomBar = false }: FooterProps) 
 
   return (
     <footer
-      className={`bg-ink text-ink-fg ${reserveBottomBar ? "pb-[calc(5.5rem+env(safe-area-inset-bottom))]" : ""}`}
+      className={`bg-ink text-ink-fg ${reserveBottomBar ? "pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-0" : ""}`}
     >
       <div className="mx-auto max-w-6xl px-4 py-14 md:px-6">
         <div className="flex items-center gap-2.5">

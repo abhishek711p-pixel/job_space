@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import ApplyShell from "@/components/apply/ApplyShell";
+import FlowAside from "@/components/apply/FlowAside";
 import ApplySteps from "@/components/auth/ApplySteps";
 import BuildProfile from "@/components/apply/BuildProfile";
 import { requireUser } from "@/lib/auth/session";
@@ -50,7 +51,7 @@ async function Career({ searchParams }: { searchParams: SearchParams }) {
 
 export default function CareerPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <ApplyShell>
+    <ApplyShell aside={<FlowAside kind="profile" searchParams={searchParams} />}>
       <Career searchParams={searchParams} />
     </ApplyShell>
   );

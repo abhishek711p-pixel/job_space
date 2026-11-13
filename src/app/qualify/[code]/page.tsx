@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowRight, CalendarPlus, LifeBuoy, Mail } from "lucide-react";
 import ApplyShell from "@/components/apply/ApplyShell";
+import FlowAside from "@/components/apply/FlowAside";
 import ApplyJobCard from "@/components/apply/ApplyJobCard";
 import ApplySteps from "@/components/auth/ApplySteps";
 import BookingTicket from "@/components/qualify/BookingTicket";
@@ -162,8 +163,8 @@ async function Booked({ params, searchParams }: { params: Params; searchParams: 
         </p>
       )}
 
-      <div className="border-line bg-surface/95 fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur">
-        <div className="mx-auto flex max-w-2xl items-center gap-3 px-4 py-3">
+      <div className="border-line bg-surface/95 fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur lg:static lg:mt-8 lg:rounded-2xl lg:border lg:pb-0">
+        <div className="mx-auto flex max-w-2xl items-center gap-3 px-4 py-3 lg:max-w-none lg:px-5 lg:py-4">
           <p className="text-subtle min-w-0 flex-1 text-sm leading-snug">
             <span className="text-fg block font-semibold">Booking confirmed</span>
             Next: step 4, your result
@@ -189,7 +190,7 @@ export default function BookedPage({
   searchParams: SearchParams;
 }) {
   return (
-    <ApplyShell>
+    <ApplyShell aside={<FlowAside kind="booked" params={params} searchParams={searchParams} />}>
       <Booked params={params} searchParams={searchParams} />
     </ApplyShell>
   );

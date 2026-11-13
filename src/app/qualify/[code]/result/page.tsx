@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Home, Hourglass } from "lucide-react";
 import ApplyShell from "@/components/apply/ApplyShell";
+import FlowAside from "@/components/apply/FlowAside";
 import ApplyJobCard from "@/components/apply/ApplyJobCard";
 import ApplySteps from "@/components/auth/ApplySteps";
 import PassportCard from "@/components/passport/PassportCard";
@@ -93,8 +94,8 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
         </div>
       </section>
 
-      <div className="border-line bg-surface/95 fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur">
-        <div className="mx-auto max-w-2xl px-4 py-3">
+      <div className="border-line bg-surface/95 fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur lg:static lg:mt-8 lg:rounded-2xl lg:border lg:pb-0">
+        <div className="mx-auto max-w-2xl px-4 py-3 lg:max-w-none lg:px-5 lg:py-4">
           <Link
             href="/"
             className="bg-fg text-canvas flex h-12 items-center justify-center gap-2 rounded-2xl text-[16px] font-semibold"
@@ -116,7 +117,7 @@ export default function ResultPage({
   searchParams: SearchParams;
 }) {
   return (
-    <ApplyShell>
+    <ApplyShell aside={<FlowAside kind="result" params={params} searchParams={searchParams} />}>
       <Result params={params} searchParams={searchParams} />
     </ApplyShell>
   );

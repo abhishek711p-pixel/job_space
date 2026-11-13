@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CalendarClock } from "lucide-react";
 import ApplyShell from "@/components/apply/ApplyShell";
+import FlowAside from "@/components/apply/FlowAside";
 import ApplyJobCard from "@/components/apply/ApplyJobCard";
 import BookingForm, { type DayOption, type SlotOption } from "@/components/qualify/BookingForm";
 import ApplySteps from "@/components/auth/ApplySteps";
@@ -138,7 +139,7 @@ async function Book({ searchParams }: { searchParams: SearchParams }) {
 
 export default function BookPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <ApplyShell>
+    <ApplyShell aside={<FlowAside kind="book" searchParams={searchParams} />}>
       <Book searchParams={searchParams} />
     </ApplyShell>
   );

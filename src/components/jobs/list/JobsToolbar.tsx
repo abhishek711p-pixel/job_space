@@ -154,7 +154,7 @@ export default function JobsToolbar({ cities, categories }: Props) {
           type="button"
           onClick={() => setSheetOpen(true)}
           aria-label={badge ? `Filters, ${badge} applied` : "Filters"}
-          className={`bg-surface text-fg hover:bg-canvas focus-visible:ring-accent-soft relative grid w-[3.75rem] shrink-0 place-items-center rounded-2xl border transition-colors focus:outline-none focus-visible:ring-[3px] ${
+          className={`bg-surface text-fg hover:bg-canvas focus-visible:ring-accent-soft relative grid w-[3.75rem] shrink-0 place-items-center rounded-2xl border transition-colors focus:outline-none focus-visible:ring-[3px] lg:hidden ${
             badge > 0 ? "border-fg" : "border-line"
           }`}
         >
@@ -169,7 +169,7 @@ export default function JobsToolbar({ cities, categories }: Props) {
 
       <ul
         aria-label="Filters"
-        className="-mx-4 mt-4 flex [scrollbar-width:none] gap-2 overflow-x-auto [mask-image:linear-gradient(to_right,black_calc(100%-2rem),transparent)] px-4 pb-1 [&::-webkit-scrollbar]:hidden"
+        className="-mx-4 mt-4 flex [scrollbar-width:none] gap-2 overflow-x-auto [mask-image:linear-gradient(to_right,black_calc(100%-2rem),transparent)] px-4 pb-1 empty:hidden md:mx-0 md:[mask-image:none] md:px-0 lg:flex-wrap [&::-webkit-scrollbar]:hidden"
       >
         {applied.map(({ key, label }) => (
           <li key={key} className="shrink-0">
@@ -187,7 +187,7 @@ export default function JobsToolbar({ cities, categories }: Props) {
           </li>
         ))}
         {suggestions.map(({ label, key, value }) => (
-          <li key={key} className="shrink-0">
+          <li key={key} className="shrink-0 lg:hidden">
             <button
               type="button"
               onClick={() => navigate({ [key]: value })}

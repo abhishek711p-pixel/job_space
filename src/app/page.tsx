@@ -6,6 +6,8 @@ import FreshJobs from "@/components/landing/FreshJobs";
 import HowItWorksMobile from "@/components/landing/HowItWorksMobile";
 import VerifiedCard from "@/components/landing/VerifiedCard";
 import BrowseByType from "@/components/landing/BrowseByType";
+import LandingBody from "@/components/recruiters/LandingBody";
+import Footer from "@/components/layout/Footer";
 import { getLandingData } from "@/lib/services/landing";
 
 export default async function HomePage() {
@@ -68,7 +70,14 @@ export default async function HomePage() {
             {data.total === 0 ? "Post the first job" : "Post a job on Job Space"}
           </Link>
         </p>
+        {/* Laptops get the full landing page from the desktop design. Phones keep the app home above. */}
+        <div className="hidden md:block">
+          <LandingBody jobs={data.freshJobs.slice(0, 5)} total={data.total} />
+        </div>
       </main>
+      <div className="mt-24 hidden md:block">
+        <Footer />
+      </div>
       <BottomNav />
     </>
   );

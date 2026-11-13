@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { BadgeCheck, CircleAlert } from "lucide-react";
 import ApplyShell from "@/components/apply/ApplyShell";
+import FlowAside from "@/components/apply/FlowAside";
 import ApplyJobCard from "@/components/apply/ApplyJobCard";
 import BuildProfile from "@/components/apply/BuildProfile";
 import ApplySteps from "@/components/auth/ApplySteps";
@@ -155,7 +156,7 @@ export default function ApplyPage({
   searchParams: SearchParams;
 }) {
   return (
-    <ApplyShell>
+    <ApplyShell aside={<FlowAside kind="profile" params={params} />}>
       <Apply params={params} searchParams={searchParams} />
     </ApplyShell>
   );

@@ -4,9 +4,22 @@ import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import SaveJobButton from "@/components/jobs/SaveJobButton";
 
-type Props = { jobId: string; title: string; companyName: string; applyHref: string };
+type Props = {
+  jobId: string;
+  title: string;
+  companyName: string;
+  applyHref: string;
+  /** Laptop header version: same buttons, not fixed to the bottom. */
+  inline?: boolean;
+};
 
-export default function JobActionBar({ jobId, title, companyName, applyHref }: Props) {
+export default function JobActionBar({
+  jobId,
+  title,
+  companyName,
+  applyHref,
+  inline = false,
+}: Props) {
   async function share() {
     const url = window.location.href.split("#")[0];
     const data = { title: `${title} at ${companyName}`, url };
@@ -18,8 +31,32 @@ export default function JobActionBar({ jobId, title, companyName, applyHref }: P
     }
   }
 
+  if (inline) {
+    return (
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={share}
+          aria-label={`Share ${title}`}
+          className="border-line bg-surface text-fg hover:bg-canvas grid h-11 w-11 shrink-0 place-items-center rounded-xl border transition-colors"
+        >
+          <ExternalLink size={18} aria-hidden />
+        </button>
+        <span className="border-line bg-surface grid h-11 w-11 place-items-center rounded-xl border">
+          <SaveJobButton jobId={jobId} title={title} />
+        </span>
+        <Link
+          href={applyHref}
+          className="bg-accent shadow-accent flex h-11 items-center rounded-xl px-7 text-[16px] font-semibold text-white transition hover:brightness-95"
+        >
+          Apply
+        </Link>
+      </div>
+    );
+  }
+
   return (
-    <div className="border-line bg-surface/95 fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur">
+    <div className="border-line bg-surface/95 fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
       <div className="mx-auto flex max-w-2xl items-center gap-3 px-4 py-3">
         <SaveJobButton jobId={jobId} title={title} size="lg" />
         <button

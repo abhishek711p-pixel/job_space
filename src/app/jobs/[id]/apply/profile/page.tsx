@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import ApplyShell from "@/components/apply/ApplyShell";
+import FlowAside from "@/components/apply/FlowAside";
 import ApplyJobCard from "@/components/apply/ApplyJobCard";
 import ProfileForm from "@/components/apply/ProfileForm";
 import ApplySteps from "@/components/auth/ApplySteps";
@@ -64,7 +65,7 @@ export default function ProfilePage({
   searchParams: SearchParams;
 }) {
   return (
-    <ApplyShell>
+    <ApplyShell aside={<FlowAside kind="profile" params={params} />}>
       <Profile params={params} searchParams={searchParams} />
     </ApplyShell>
   );

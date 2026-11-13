@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowRight, Check, MapPin, Pencil } from "lucide-react";
 import ApplyShell from "@/components/apply/ApplyShell";
+import FlowAside from "@/components/apply/FlowAside";
 import ApplyJobCard from "@/components/apply/ApplyJobCard";
 import ApplySteps from "@/components/auth/ApplySteps";
 import { requireUser } from "@/lib/auth/session";
@@ -154,7 +155,7 @@ async function Ready({ params }: { params: Params }) {
 
 export default function ReadyPage({ params }: { params: Params }) {
   return (
-    <ApplyShell>
+    <ApplyShell aside={<FlowAside kind="book" params={params} />}>
       <Ready params={params} />
     </ApplyShell>
   );
