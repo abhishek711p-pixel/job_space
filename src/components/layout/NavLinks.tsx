@@ -4,8 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const LINKS = [
-  { label: "Jobs", href: "/jobs", match: ["/jobs", "/saved", "/applications"] },
-  { label: "PW JOB Passport", href: "/passport", match: ["/passport", "/qualify"] },
+  { label: "Jobs", href: "/jobs", match: ["/jobs"] },
+  {
+    label: "PW JOB Passport",
+    href: "/passport",
+    match: ["/passport", "/qualify", "/qualification"],
+  },
   { label: "How it works", href: "/#how", match: [] },
   { label: "For recruiters", href: "/recruiters", match: ["/recruiters"] },
 ];

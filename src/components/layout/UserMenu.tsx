@@ -2,16 +2,26 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
-import { BadgeCheck, Bookmark, ChevronDown, FileText, Inbox, LogOut, User } from "lucide-react";
+import {
+  BadgeCheck,
+  Bookmark,
+  CalendarDays,
+  ChevronDown,
+  Home,
+  Inbox,
+  LogOut,
+  User,
+} from "lucide-react";
 import { signOutAction } from "@/app/signin/actions";
 import { clearSaved } from "@/lib/saved-jobs";
 
 const ITEMS = [
-  { href: "/profile", label: "My account", icon: User },
-  { href: "/profile/career", label: "Career profile and resume", icon: FileText },
+  { href: "/profile", label: "Overview", icon: Home },
   { href: "/applications", label: "Applications", icon: Inbox },
-  { href: "/saved", label: "Saved jobs", icon: Bookmark },
+  { href: "/saved", label: "Saved", icon: Bookmark },
+  { href: "/qualification", label: "Qualification", icon: CalendarDays },
   { href: "/passport", label: "Passport", icon: BadgeCheck },
+  { href: "/profile/edit", label: "Profile", icon: User },
 ];
 
 function formatPhone(e164: string): string {

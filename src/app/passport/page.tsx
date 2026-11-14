@@ -213,7 +213,7 @@ function PassportPreview() {
 
 export default function PassportPage() {
   return (
-    <AccountShell narrow>
+    <AccountShell narrow section="passport">
       <Passport />
     </AccountShell>
   );

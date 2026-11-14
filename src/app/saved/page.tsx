@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Saved jobs | Job Space", robots: { i
 /** Bookmarked jobs. Open to guests too: their saves live in this browser. */
 export default function SavedPage() {
   return (
-    <AccountShell>
+    <AccountShell section="saved">
       <MyJobsTabs current="saved" />
       <h1 className="text-fg mt-4 text-[28px] font-bold tracking-tight">Saved jobs</h1>
       <SavedJobsView />

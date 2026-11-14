@@ -9,7 +9,7 @@ export default function MyJobsTabs({ current }: { current: "applied" | "saved" }
   return (
     <nav
       aria-label="Your jobs"
-      className="bg-canvas border-line mt-4 inline-flex rounded-full border p-1"
+      className="bg-canvas border-line mt-4 inline-flex rounded-full border p-1 lg:hidden"
     >
       {tabs.map((tab) => {
         const on = tab.key === current;

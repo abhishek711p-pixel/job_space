@@ -105,7 +105,7 @@ async function Applications({ searchParams }: { searchParams: SearchParams }) {
 
 export default function ApplicationsPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <AccountShell>
+    <AccountShell section="applications">
       <Applications searchParams={searchParams} />
     </AccountShell>
   );

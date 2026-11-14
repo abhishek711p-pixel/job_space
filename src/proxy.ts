@@ -31,6 +31,7 @@ export const config = {
   // Passport is not here: signed out visitors see the sample passport there instead.
   matcher: [
     "/applications/:path*",
+    "/qualification",
     "/profile/:path*",
     "/jobs/:id/apply",
     "/jobs/:id/apply/:path*",
