@@ -4,7 +4,7 @@ import { ArrowRight } from "lucide-react";
 import BrandLogo from "./BrandLogo";
 import ThemeToggle from "./ThemeToggle";
 import NavLinks from "./NavLinks";
-import UserMenu from "./UserMenu";
+import AccountButton from "./AccountButton";
 import { getSessionUser } from "@/lib/auth/session";
 
 function GuestActions() {
@@ -31,7 +31,7 @@ function GuestActions() {
 async function NavAccount() {
   const user = await getSessionUser();
   if (!user) return <GuestActions />;
-  return <UserMenu name={user.name} phone={user.phone} />;
+  return <AccountButton name={user.name} />;
 }
 
 /** Top bar on tablets and laptops. Phones use the compact header and the bottom tabs. */
