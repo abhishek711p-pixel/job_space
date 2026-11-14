@@ -50,7 +50,7 @@ async function Edit() {
 
 export default function EditProfilePage() {
   return (
-    <AccountShell narrow section="profile">
+    <AccountShell narrow>
       <Edit />
     </AccountShell>
   );

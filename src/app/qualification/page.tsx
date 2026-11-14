@@ -163,7 +163,7 @@ async function Qualification() {
 
 export default function QualificationPage() {
   return (
-    <AccountShell section="qualification">
+    <AccountShell>
       <Qualification />
     </AccountShell>
   );

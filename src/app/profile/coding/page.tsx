@@ -163,7 +163,7 @@ async function Coding() {
 
 export default function CodingPage() {
   return (
-    <AccountShell section="overview">
+    <AccountShell>
       <Coding />
     </AccountShell>
   );

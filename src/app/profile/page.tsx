@@ -20,7 +20,7 @@ async function Me() {
 
 export default function ProfilePage() {
   return (
-    <AccountShell narrow section="overview">
+    <AccountShell narrow>
       <h1 className="sr-only">Me</h1>
       <Me />
     </AccountShell>

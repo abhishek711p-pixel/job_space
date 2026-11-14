@@ -1,15 +1,9 @@
 import "server-only";
 import { prisma } from "@/lib/db";
 
-/** Numbers beside Applications and Saved in the My space sidebar. */
-export async function mySpaceCounts(
-  userId: string,
-): Promise<{ applications: number; saved: number }> {
-  const [applications, saved] = await Promise.all([
-    prisma.application.count({ where: { userId } }),
-    prisma.savedJob.count({ where: { userId } }),
-  ]);
-  return { applications, saved };
+/** Number beside Applications in the My space rail. Uses the userId index. */
+export async function countMyApplications(userId: string): Promise<number> {
+  return prisma.application.count({ where: { userId } });
 }
 
 export type MyRound = {

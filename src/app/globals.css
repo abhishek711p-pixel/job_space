@@ -66,6 +66,27 @@
   --shadow-accent: 0 8px 20px rgb(217 115 90 / 0.35);
 }
 
+/*
+ * Signed in laptops: the My space rail sits on the left of every page. Pages
+ * shift right by its width and the top bar still runs edge to edge.
+ */
+@media (min-width: 64rem) {
+  body:has([data-app-rail]) {
+    --rail: 76px;
+  }
+}
+@media (min-width: 80rem) {
+  body:has([data-app-rail]) {
+    --rail: 248px;
+  }
+}
+.app-content {
+  padding-left: var(--rail, 0px);
+}
+.app-content .app-topbar {
+  margin-left: calc(var(--rail, 0px) * -1);
+}
+
 body {
   background: var(--canvas);
   color: var(--fg);

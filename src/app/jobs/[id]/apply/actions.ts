@@ -1,5 +1,6 @@
 "use server";
 
+import { refresh } from "next/cache";
 import { getSessionUser } from "@/lib/auth/session";
 import { hitRateLimit, LIMITS, retryText } from "@/lib/rate-limit";
 import { extractResumeText } from "@/lib/resume/extract";
@@ -150,5 +151,7 @@ export async function submitApplicationAction(
   }
   // The applicant count on job cards catches up when the jobs cache refreshes. Clearing the
   // whole jobs cache on every application would hurt at scale, so it isn't done here.
+  // refresh() only re-renders this learner's page, so the rail's count goes up.
+  refresh();
   return { ok: true };
 }

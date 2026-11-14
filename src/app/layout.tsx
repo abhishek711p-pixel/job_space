@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Inter } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import SavedJobsSync from "@/components/jobs/SavedJobsSync";
+import AppRail from "@/components/layout/AppRail";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
@@ -21,7 +23,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           enableSystem={false}
           storageKey="jobspace-theme"
         >
-          {children}
+          <Suspense fallback={null}>
+            <AppRail />
+          </Suspense>
+          <div className="app-content">{children}</div>
           <SavedJobsSync />
         </ThemeProvider>
       </body>

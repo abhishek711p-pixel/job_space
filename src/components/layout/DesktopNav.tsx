@@ -37,7 +37,7 @@ async function NavAccount() {
 /** Top bar on tablets and laptops. Phones use the compact header and the bottom tabs. */
 export default function DesktopNav() {
   return (
-    <header className="border-line bg-canvas/90 sticky top-0 z-40 hidden border-b backdrop-blur md:block">
+    <header className="app-topbar border-line bg-canvas/90 sticky top-0 z-40 hidden border-b backdrop-blur md:block">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-6">
         <div className="flex min-w-0 items-center gap-8">
           <Link href="/" className="flex shrink-0 items-center gap-2.5">
