@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { ArrowRight, Check } from "lucide-react";
 import SearchBar from "./SearchBar";
 import CategoryChips, { type Chip } from "./CategoryChips";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 
 /**
  * Signed in account button in the desktop header. Goes straight to My space;

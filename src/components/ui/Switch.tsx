@@ -5,17 +5,20 @@ type Props = {
   onChange: (checked: boolean) => void;
   /** id of the visible label text, so screen readers announce it. */
   labelledBy: string;
+  /** id of a line that explains the setting. */
+  describedBy?: string;
   disabled?: boolean;
 };
 
 /** On/off switch. A real button with role="switch", so it works with keyboard and screen readers. */
-export default function Switch({ checked, onChange, labelledBy, disabled }: Props) {
+export default function Switch({ checked, onChange, labelledBy, describedBy, disabled }: Props) {
   return (
     <button
       type="button"
       role="switch"
       aria-checked={checked}
       aria-labelledby={labelledBy}
+      aria-describedby={describedBy}
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={`focus-visible:ring-accent-soft relative h-8 w-[3.25rem] shrink-0 rounded-full transition-colors focus:outline-none focus-visible:ring-[3px] disabled:opacity-60 ${

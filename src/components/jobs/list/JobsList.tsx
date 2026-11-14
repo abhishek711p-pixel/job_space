@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { SearchX } from "lucide-react";
 import Dropdown from "@/components/ui/Dropdown";
 import JobCard from "@/components/jobs/JobCard";

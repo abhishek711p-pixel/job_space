@@ -87,6 +87,25 @@
   margin-left: calc(var(--rail, 0px) * -1);
 }
 
+/*
+ * Data saver (<html data-saver="on">): no animations, and images marked
+ * data-saver-hide are hidden. They are lazy loaded, so a hidden one is never
+ * downloaded. data-saver-show is the light stand-in shown only in this mode.
+ */
+html[data-saver="on"] *,
+html[data-saver="on"] *::before,
+html[data-saver="on"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+html[data-saver="on"] [data-saver-hide] {
+  display: none !important;
+}
+html:not([data-saver="on"]) [data-saver-show] {
+  display: none !important;
+}
+
 body {
   background: var(--canvas);
   color: var(--fg);

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import CompanyLogo from "@/components/jobs/CompanyLogo";
 import type { ApplyJob } from "@/lib/services/apply-job";
 

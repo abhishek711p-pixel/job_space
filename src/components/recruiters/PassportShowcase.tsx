@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { BadgeCheck, CircleAlert, Stamp } from "lucide-react";
 import PassportCard from "@/components/passport/PassportCard";
 import SectionTitle from "./SectionTitle";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { ArrowLeft, ArrowRight, Check, FileText, Ticket } from "lucide-react";
 import SectionTitle from "./SectionTitle";
 

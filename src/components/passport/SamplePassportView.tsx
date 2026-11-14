@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import PassportCard from "@/components/passport/PassportCard";
 import PassportActions from "@/components/passport/PassportActions";
 import {

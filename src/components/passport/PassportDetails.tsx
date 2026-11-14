@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { Check, ChevronRight, Plus } from "lucide-react";
 import { LEVEL_INFO, type LevelValue } from "@/lib/constants";
 import type { PassportView } from "@/lib/passport/types";

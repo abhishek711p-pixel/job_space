@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { Check, Globe, Link2 } from "lucide-react";
 import ApplySteps from "@/components/auth/ApplySteps";
 import DetailsForm from "@/components/auth/DetailsForm";

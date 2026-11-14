@@ -5,7 +5,7 @@ import BottomNav from "@/components/layout/BottomNav";
 import JobsToolbar from "@/components/jobs/list/JobsToolbar";
 import JobsList from "@/components/jobs/list/JobsList";
 import FilterSidebar from "@/components/jobs/list/FilterSidebar";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { JobsNavProvider } from "@/components/jobs/list/JobsNav";
 import { filtersQuery, pickFilters } from "@/lib/jobs/list-params";
 import { parseListQuery } from "@/lib/jobs/list-query";

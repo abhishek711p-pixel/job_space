@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { useActionState } from "react";
 import LogoField from "@/components/admin/LogoField";
 import CategoryCombobox from "@/components/admin/CategoryCombobox";

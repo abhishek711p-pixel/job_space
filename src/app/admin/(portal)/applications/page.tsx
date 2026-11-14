@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { connection } from "next/server";
 import { Download, Inbox } from "lucide-react";
 import { requireAdmin } from "@/lib/admin/auth";

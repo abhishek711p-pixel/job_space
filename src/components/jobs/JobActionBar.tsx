@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { ExternalLink } from "lucide-react";
 import SaveJobButton from "@/components/jobs/SaveJobButton";
 

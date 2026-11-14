@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { cacheLife } from "next/cache";
 import BrandLogo from "@/components/layout/BrandLogo";
 

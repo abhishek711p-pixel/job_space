@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import ThemeToggle from "./ThemeToggle";
 import BrandLogo from "./BrandLogo";
 import DesktopNav from "./DesktopNav";

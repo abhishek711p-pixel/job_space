@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { CATEGORY_ICONS, FALLBACK_ICON } from "@/lib/icons";
 
 export type BrowseItem = { label: string; href: string; icon: string; count: number };

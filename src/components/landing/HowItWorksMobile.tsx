@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { BadgeCheck, ClipboardCheck, Search } from "lucide-react";
 
 const steps = [

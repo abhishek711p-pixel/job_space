@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import BrandLogo from "@/components/layout/BrandLogo";
 import BottomNav from "@/components/layout/BottomNav";
 import SectionError from "@/components/feedback/SectionError";

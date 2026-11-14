@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore, useTransition } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { useTheme } from "next-themes";
 import {
   BookOpen,
@@ -15,11 +15,13 @@ import {
   MessageCircle,
   Moon,
   Smartphone,
+  Gauge,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import Switch from "@/components/ui/Switch";
 import { setWhatsappAction, signOutAction } from "@/app/signin/actions";
 import { clearSaved } from "@/lib/saved-jobs";
+import { setDataSaver, useDataSaver } from "@/lib/data-saver";
 
 type Props = {
   name: string;
@@ -70,6 +72,7 @@ export default function MeView({ name, initials, profileComplete, whatsappOptIn 
   const isDark = mounted && resolvedTheme === "dark";
 
   const [whatsapp, setWhatsapp] = useState(whatsappOptIn);
+  const dataSaver = useDataSaver();
   const [saveError, setSaveError] = useState("");
   const [pending, startTransition] = useTransition();
 
@@ -138,6 +141,25 @@ export default function MeView({ name, initials, profileComplete, whatsappOptIn 
             onChange={toggleWhatsapp}
             labelledBy="pref-whatsapp"
             disabled={pending}
+          />
+        </li>
+        <li className={row}>
+          <Gauge size={21} strokeWidth={1.7} className="text-fg shrink-0" aria-hidden />
+          <span className="min-w-0 flex-1">
+            <span id="pref-saver" className="text-fg block text-[17px]">
+              Data saver
+            </span>
+            <span id="pref-saver-help" className="text-subtle block text-[13px] leading-snug">
+              No logos, no animations, pages load only when you open them. Turns on by itself when
+              your phone saves data.
+            </span>
+          </span>
+          <Switch
+            checked={dataSaver}
+            onChange={setDataSaver}
+            labelledBy="pref-saver"
+            describedBy="pref-saver-help"
+            disabled={!mounted}
           />
         </li>
       </ul>

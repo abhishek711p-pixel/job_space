@@ -15,6 +15,7 @@ const userSelect = {
   name: true,
   careerStage: true,
   whatsappOptIn: true,
+  theme: true,
   college: true,
   gradYear: true,
   city: true,
@@ -30,6 +31,8 @@ export type SessionUser = {
   name: string | null;
   careerStage: "STUDENT" | "WORKING" | "BETWEEN_JOBS" | null;
   whatsappOptIn: boolean;
+  /** Saved dark mode choice, null until they pick one. */
+  theme: "LIGHT" | "DARK" | null;
   college: string | null;
   gradYear: number | null;
   city: string | null;
@@ -57,6 +60,7 @@ export const getSessionUser = cache(async function getSessionUser(): Promise<Ses
     name: user.name,
     careerStage: user.careerStage,
     whatsappOptIn: user.whatsappOptIn,
+    theme: user.theme,
     college: user.college,
     gradYear: user.gradYear,
     city: user.city,

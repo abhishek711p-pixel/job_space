@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { Briefcase } from "lucide-react";
 import JobCard from "@/components/jobs/JobCard";
 import type { JobCardData } from "@/lib/jobs/card";

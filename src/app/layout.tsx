@@ -4,6 +4,7 @@ import { Inter } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import SavedJobsSync from "@/components/jobs/SavedJobsSync";
 import AppRail from "@/components/layout/AppRail";
+import { DATA_SAVER_SCRIPT } from "@/lib/data-saver-script";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
@@ -17,6 +18,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${inter.variable} antialiased`}>
+        {/* Data saver must be on before the first paint, so no image starts loading. */}
+        <script dangerouslySetInnerHTML={{ __html: DATA_SAVER_SCRIPT }} />
         <ThemeProvider
           attribute="class"
           defaultTheme="light"

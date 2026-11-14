@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { BadgeCheck, Clock, Star, Users, Zap } from "lucide-react";
 import SaveJobButton from "@/components/jobs/SaveJobButton";
 import CompanyLogo from "@/components/jobs/CompanyLogo";
