@@ -25,6 +25,8 @@ export default function SavedJobsView() {
   const [closed, setClosed] = useState<string[]>([]);
   const [loaded, setLoaded] = useState<Set<string>>(new Set());
   const [error, setError] = useState(false);
+  // Bumped by "Try again" so the same ids are fetched once more.
+  const [attempt, setAttempt] = useState(0);
 
   // Fetch only ids we haven't loaded yet; unsaving just filters what's on screen.
   const missing = ids?.filter((id) => !loaded.has(id)) ?? [];
@@ -52,7 +54,7 @@ export default function SavedJobsView() {
     return () => {
       cancelled = true;
     };
-  }, [missingKey]);
+  }, [missingKey, attempt]);
 
   if (ids === null) return <Skeleton />;
 
@@ -69,12 +71,21 @@ export default function SavedJobsView() {
 
   if (error) {
     return (
-      <p
-        role="alert"
-        className="border-line bg-surface text-fg mt-6 rounded-2xl border p-5 text-[15px]"
-      >
-        We couldn&apos;t load your saved jobs. Check your connection and refresh.
-      </p>
+      <div role="alert" className="border-line bg-surface mt-6 rounded-2xl border p-5">
+        <p className="text-fg text-[15px]">
+          We couldn&apos;t load your saved jobs. Check your connection and try again.
+        </p>
+        <button
+          type="button"
+          onClick={() => {
+            setError(false);
+            setAttempt((n) => n + 1);
+          }}
+          className="bg-fg text-canvas mt-4 rounded-xl px-5 py-2.5 text-[15px] font-semibold"
+        >
+          Try again
+        </button>
+      </div>
     );
   }
 
