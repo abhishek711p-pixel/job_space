@@ -61,13 +61,13 @@ export default function Hero({ totalJobs, cities, chips }: Props) {
         </Link>
 
         <h1 className="text-fg font-bold tracking-[-0.035em] md:mt-8 md:max-w-4xl">
-          <span className="block text-[34px] leading-[1.08] md:text-6xl lg:text-[88px] lg:leading-[1.02]">
+          <span className="block text-[34px] leading-[1.08] md:text-6xl lg:text-[72px] lg:leading-[1.02]">
             Jobs that hire on proof.
           </span>
           <span className="text-accent block text-[34px] leading-[1.08] md:hidden">
             Qualify once.
           </span>
-          <span className="text-muted hidden md:block md:text-6xl lg:text-[88px] lg:leading-[1.02]">
+          <span className="text-muted hidden md:block md:text-6xl lg:text-[72px] lg:leading-[1.02]">
             Qualify once, then skip the screening call.
           </span>
         </h1>
