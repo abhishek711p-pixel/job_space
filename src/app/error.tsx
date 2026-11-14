@@ -1,8 +1,15 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect } from "react";
+import Link from "next/link";
+import BrandLogo from "@/components/layout/BrandLogo";
+import BottomNav from "@/components/layout/BottomNav";
+import SectionError from "@/components/feedback/SectionError";
 
+/**
+ * Last resort when a whole page fails (lists have their own SectionBoundary).
+ * Keeps a header and the phone tabs so the learner can still move around.
+ */
 export default function ErrorPage({
   error,
   reset,
@@ -15,26 +22,19 @@ export default function ErrorPage({
   }, [error]);
 
   return (
-    <main className="mx-auto flex min-h-[70vh] max-w-md flex-col items-center justify-center px-4 text-center">
-      <h1 className="text-fg text-2xl font-bold tracking-tight">Something went wrong</h1>
-      <p className="text-subtle mt-2 text-[15px]">
-        We couldn&apos;t load this page. Try again in a moment.
-      </p>
-      <div className="mt-6 flex gap-3">
-        <button
-          type="button"
-          onClick={reset}
-          className="bg-fg text-canvas rounded-xl px-5 py-3 text-[15px] font-semibold"
-        >
-          Try again
-        </button>
-        <Link
-          href="/"
-          className="border-line text-fg rounded-xl border px-5 py-3 text-[15px] font-semibold"
-        >
-          Go home
-        </Link>
-      </div>
-    </main>
+    <>
+      <header className="border-line bg-canvas/90 sticky top-0 z-40 border-b backdrop-blur">
+        <div className="mx-auto flex h-14 max-w-6xl items-center px-4 md:h-16 md:px-6">
+          <Link href="/" className="flex items-center gap-2.5">
+            <BrandLogo size={30} />
+            <span className="text-fg text-[16px] font-semibold tracking-tight">Job Space</span>
+          </Link>
+        </div>
+      </header>
+      <main className="mx-auto max-w-md px-4 pt-6 pb-32 md:pt-16">
+        <SectionError what="this page" reset={reset} showHome />
+      </main>
+      <BottomNav />
+    </>
   );
 }

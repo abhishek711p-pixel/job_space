@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import MobileHeader from "@/components/layout/MobileHeader";
 import BottomNav from "@/components/layout/BottomNav";
+import SectionBoundary from "@/components/feedback/SectionBoundary";
 
 function AccountSkeleton() {
   return (
@@ -32,7 +33,9 @@ export default function AccountShell({
           narrow ? "max-w-md lg:max-w-2xl" : "max-w-2xl lg:max-w-5xl"
         }`}
       >
-        <Suspense fallback={<AccountSkeleton />}>{children}</Suspense>
+        <Suspense fallback={<AccountSkeleton />}>
+          <SectionBoundary what="this page">{children}</SectionBoundary>
+        </Suspense>
       </main>
       <BottomNav />
     </>

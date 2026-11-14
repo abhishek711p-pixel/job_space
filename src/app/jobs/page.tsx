@@ -11,6 +11,7 @@ import { filtersQuery, pickFilters } from "@/lib/jobs/list-params";
 import { parseListQuery } from "@/lib/jobs/list-query";
 import { listJobsCached } from "@/lib/services/jobs";
 import { getJobFilterOptions } from "@/lib/services/job-filters";
+import SectionBoundary from "@/components/feedback/SectionBoundary";
 
 export const metadata: Metadata = {
   title: "Jobs | Job Space by PW Skills",
@@ -111,7 +112,9 @@ export default function JobsPage({ searchParams }: { searchParams: SearchParams 
         </div>
         <h1 className="sr-only md:hidden">Jobs</h1>
         <Suspense fallback={<JobsSkeleton />}>
-          <JobsResults searchParams={searchParams} />
+          <SectionBoundary what="jobs">
+            <JobsResults searchParams={searchParams} />
+          </SectionBoundary>
         </Suspense>
       </main>
       <BottomNav />

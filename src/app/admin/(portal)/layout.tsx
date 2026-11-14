@@ -14,6 +14,7 @@ import ThemeToggle from "@/components/layout/ThemeToggle";
 import { requireAdmin } from "@/lib/admin/auth";
 import { adminLogoutAction } from "@/app/admin/login/actions";
 import BrandLogo from "@/components/layout/BrandLogo";
+import SectionBoundary from "@/components/feedback/SectionBoundary";
 
 export const metadata: Metadata = {
   title: "Admin · Job Space",
@@ -108,7 +109,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
       <main className="mx-auto max-w-6xl px-4 py-6 md:py-10">
         <Suspense fallback={<GateSkeleton />}>
-          <AdminGate>{children}</AdminGate>
+          <SectionBoundary what="this page">
+            <AdminGate>{children}</AdminGate>
+          </SectionBoundary>
         </Suspense>
       </main>
     </div>
