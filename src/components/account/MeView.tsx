@@ -9,6 +9,7 @@ import {
   Briefcase,
   Building2,
   ChevronRight,
+  Code2,
   FileText,
   Lock,
   MessageCircle,
@@ -109,6 +110,7 @@ export default function MeView({ name, initials, profileComplete, whatsappOptIn 
 
       <ul className={`${card} ${divider} mt-3`}>
         <LinkRow href="/profile/career" icon={Briefcase} label="Career profile and resume" />
+        <LinkRow href="/profile/coding" icon={Code2} label="Coding profiles" />
         <LinkRow href="/saved" icon={Bookmark} label="Saved jobs" />
       </ul>
 

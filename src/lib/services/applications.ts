@@ -276,6 +276,7 @@ export async function listApplicationsForAdmin(filter: AdminApplicationFilter) {
                 resumeName: true,
                 resumeKey: true,
                 resumeUploadedAt: true,
+                codingScore: true,
               },
             },
           },

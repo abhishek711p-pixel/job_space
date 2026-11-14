@@ -254,8 +254,23 @@ model LearnerProfile {
   resumeUploadedAt DateTime?
   /// Set when the learner saves a complete profile.
   completedAt      DateTime?
-  createdAt        DateTime       @default(now())
-  updatedAt        DateTime       @updatedAt
+
+  // ── Coding profiles, synced to LineupX ──
+  /// What the learner entered: { leetcode, codeforces, codechef, hackerrank, hackerearth }.
+  codingLinks     Json      @default("{}")
+  /// LineupX's last answer for this learner: status, per site profiles or errors, message.
+  codingResult    Json?
+  /// Sum of the scores LineupX read successfully.
+  codingScore     Int?
+  codingSyncedAt  DateTime?
+  /// Waiting to be sent to LineupX. The worker picks these up.
+  codingQueued    Boolean   @default(false)
+  /// Don't try before this time (a site was busy, or LineupX asked to wait).
+  codingNextTryAt DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([codingQueued, codingNextTryAt])
 }
 
 // ── Qualification rounds ─────────────────────────────────

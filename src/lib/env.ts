@@ -50,6 +50,23 @@ const envSchema = z.object({
     .transform((v) => v || undefined),
   /** LineupX link for the online Qualification round. Shown only inside the round's time window. */
   LINEUPX_TEST_URL: z.url().optional(),
+  /**
+   * LineupX Coding Profiles Sync. The SSO key comes from LineupX Settings > SSO Integration.
+   * It can also sign students in on LineupX: keep it in the server's secrets only.
+   */
+  LINEUPX_SSO_KEY: z
+    .string()
+    .optional()
+    .transform((v) => v || undefined),
+  LINEUPX_AGENCY_ID: z.string().default("67ff9ec979997e26a6ab2d83"),
+  /** Point at LineupX's offline stub (http://127.0.0.1:8765) to test without touching LineupX. */
+  LINEUPX_API_URL: z.url().default("https://apiv4.lineupx.com"),
+  /** Bearer secret for scheduled jobs (/api/cron/*). Unset turns them off. */
+  CRON_SECRET: z
+    .string()
+    .min(32)
+    .optional()
+    .or(z.literal("").transform(() => undefined)),
   /** LineupX link for the free mock round. */
   LINEUPX_MOCK_URL: z.url().optional(),
   /** Private S3 bucket for resumes. Unset means files stay in Postgres (local development). */

@@ -20,6 +20,8 @@ export const LIMITS = {
   oauthStartPerIp: { limit: 30, windowSeconds: 60 * 60 },
   /** Application sends per learner. Passports cap the real number; this stops hammering. */
   applyPerUser: { limit: 30, windowSeconds: 60 * 60 },
+  /** Coding profile saves per learner; each one may send them to LineupX. */
+  codingSavePerUser: { limit: 20, windowSeconds: 60 * 60 },
 } as const;
 
 /**
