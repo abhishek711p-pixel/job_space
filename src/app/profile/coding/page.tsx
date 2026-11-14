@@ -85,7 +85,7 @@ async function Coding() {
             </div>
           )}
           {state.queued && verified && (
-            <p className="text-subtle mt-2 flex items-center gap-2 text-[14px]">
+            <p className="text-subtle mt-2 flex items-center gap-2 text-[14px] first:mt-0">
               <Clock size={15} aria-hidden />
               {on
                 ? "Sending to LineupX. Reading five sites can take up to a minute."
@@ -93,7 +93,7 @@ async function Coding() {
             </p>
           )}
           {issue && (
-            <p className="text-fg mt-2 flex items-start gap-2 text-[14px] leading-relaxed">
+            <p className="text-fg mt-2 flex items-start gap-2 text-[14px] leading-relaxed first:mt-0">
               <CircleAlert size={16} className="text-danger mt-0.5 shrink-0" aria-hidden />
               {issue}
             </p>
@@ -156,7 +156,7 @@ async function Coding() {
         </ul>
       )}
 
-      <CodingForm initial={initial} />
+      <CodingForm initial={initial} live={on} />
     </>
   );
 }

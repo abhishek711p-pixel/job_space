@@ -10,10 +10,14 @@ import {
   type CodingSite,
 } from "@/lib/lineupx/links";
 
-type Props = { initial: Partial<Record<CodingSite, string>> };
+type Props = {
+  initial: Partial<Record<CodingSite, string>>;
+  /** False until the LineupX key is set: links are only saved, nothing is sent. */
+  live: boolean;
+};
 
 /** The five coding profile links. A username or the full profile link both work. */
-export default function CodingForm({ initial }: Props) {
+export default function CodingForm({ initial, live }: Props) {
   const router = useRouter();
   const [values, setValues] = useState<Partial<Record<CodingSite, string>>>(initial);
   const [errors, setErrors] = useState<Partial<Record<CodingSite, string>>>({});
@@ -30,7 +34,7 @@ export default function CodingForm({ initial }: Props) {
         return;
       }
       setErrors({});
-      setMessage("Saved. Sending to LineupX…");
+      setMessage(live ? "Saved. Sending to LineupX…" : "Saved.");
       router.refresh();
     });
   }
@@ -80,7 +84,7 @@ export default function CodingForm({ initial }: Props) {
         disabled={pending}
         className="bg-accent shadow-accent w-full rounded-2xl py-3.5 text-[16px] font-semibold text-white transition hover:brightness-95 disabled:opacity-60"
       >
-        {pending ? "Saving…" : "Save and send to LineupX"}
+        {pending ? "Saving…" : live ? "Save and send to LineupX" : "Save"}
       </button>
       <p className="text-subtle text-[13px] leading-relaxed">
         Leave a box empty to remove that link. Profiles must be public for LineupX to read them.
