@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { randomInt } from "node:crypto";
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db";
@@ -219,13 +220,17 @@ export async function createBooking(input: {
   );
 }
 
-export async function getBookingByCode(userId: string, passCode: string): Promise<Booking | null> {
+/** Cached per request: the page and its side column both ask for the same booking. */
+export const getBookingByCode = cache(async function getBookingByCode(
+  userId: string,
+  passCode: string,
+): Promise<Booking | null> {
   const booking = await prisma.qualificationBooking.findUnique({
     where: { passCode: passCode.toUpperCase() },
     select: bookingSelect,
   });
   return booking && booking.userId === userId ? booking : null;
-}
+});
 
 export async function cancelBooking(userId: string, passCode: string, now = new Date()) {
   const booking = await getBookingByCode(userId, passCode);
@@ -239,31 +244,23 @@ export async function cancelBooking(userId: string, passCode: string, now = new 
 
 // ── Passport ─────────────────────────────────────────────
 
-/** The best passport that is still valid: highest level, then the newest. */
-export async function getUserPassport(
-  userId: string,
-  now = new Date(),
-): Promise<PassportView | null> {
-  const rows = await prisma.passport.findMany({
-    where: { userId, validTo: { gt: now } },
-    orderBy: [{ level: "desc" }, { issuedAt: "desc" }],
-    take: 1,
-    select: {
-      hunterId: true,
-      track: true,
-      level: true,
-      score: true,
-      round: true,
-      areaScores: true,
-      skills: true,
-      applicationsTotal: true,
-      validTo: true,
-      user: { select: { name: true } },
-      _count: { select: { applications: true } },
-    },
-  });
-  const p = rows[0];
-  if (!p) return null;
+const passportSelect = {
+  hunterId: true,
+  track: true,
+  level: true,
+  score: true,
+  round: true,
+  areaScores: true,
+  skills: true,
+  applicationsTotal: true,
+  validTo: true,
+  user: { select: { name: true } },
+  _count: { select: { applications: true } },
+} as const;
+
+type PassportRow = Prisma.PassportGetPayload<{ select: typeof passportSelect }>;
+
+function toPassportView(p: PassportRow): PassportView {
   return {
     hunterId: p.hunterId,
     name: p.user.name ?? "Learner",
@@ -277,6 +274,54 @@ export async function getUserPassport(
     applicationsTotal: p.applicationsTotal,
     validTo: formatIstDate(p.validTo),
     verified: true,
+  };
+}
+
+/** The best passport that is still valid: highest level, then the newest. */
+export async function getUserPassport(
+  userId: string,
+  now = new Date(),
+): Promise<PassportView | null> {
+  const rows = await prisma.passport.findMany({
+    where: { userId, validTo: { gt: now } },
+    orderBy: [{ level: "desc" }, { issuedAt: "desc" }],
+    take: 1,
+    select: passportSelect,
+  });
+  return rows[0] ? toPassportView(rows[0]) : null;
+}
+
+export type RoundResult = {
+  booking: Booking;
+  /** The passport this round issued. Null when not cleared, missed or not declared yet. */
+  passport: PassportView | null;
+  areas: AreaScore[];
+  /** Earliest time the learner can book their next round. Null means now. */
+  nextBookableAt: Date | null;
+};
+
+/** One round's result, as its owner sees it on /qualify/[code]/result. */
+export async function getRoundResult(
+  userId: string,
+  passCode: string,
+  now = new Date(),
+): Promise<RoundResult | null> {
+  const booking = await getBookingByCode(userId, passCode);
+  if (!booking) return null;
+  const declared = booking.status === "RESULT_DECLARED" || booking.status === "ABSENT";
+  const [passport, state] = declared
+    ? await Promise.all([
+        booking.level !== null
+          ? prisma.passport.findUnique({ where: { bookingId: booking.id }, select: passportSelect })
+          : null,
+        getQualifyState(userId, now),
+      ])
+    : [null, null];
+  return {
+    booking,
+    passport: passport ? toPassportView(passport) : null,
+    areas: readAreaScores(booking.areaScores),
+    nextBookableAt: state?.nextBookableAt ?? null,
   };
 }
 

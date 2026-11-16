@@ -72,7 +72,7 @@ function rowsFor(r: MyRound, now: Date): Row[] {
         tone: "bad",
         title: "Missed · Not marked present",
         detail: `${attempt}${when}`,
-        action: { href: "/qualify/book", label: "Book again" },
+        action: { href: `/qualify/${r.passCode}/result`, label: "View" },
       },
     ];
   }

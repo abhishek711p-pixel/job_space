@@ -58,8 +58,21 @@ async function resolveJobId({ params, searchParams }: Source): Promise<string | 
  * design: the job being applied to, then help for the step you're on.
  * Phones never see it; they show the job card at the top of the step.
  */
+/** True once this round's result is out and it issued a passport. */
+async function roundCleared({ params }: Source): Promise<boolean> {
+  const code = ((await params) ?? {}).code;
+  if (!code) return false;
+  const user = await getSessionUser();
+  if (!user) return false;
+  const booking = await getBookingByCode(user.id, code);
+  return booking?.status === "RESULT_DECLARED" && booking.level !== null;
+}
+
 export default async function FlowAside({ kind, ...source }: Source & { kind: FlowAsideKind }) {
-  const jobId = await resolveJobId(source);
+  const [jobId, cleared] = await Promise.all([
+    resolveJobId(source),
+    kind === "result" ? roundCleared(source) : false,
+  ]);
   const job = jobId ? await getApplyJob(jobId) : null;
 
   return (
@@ -100,7 +113,7 @@ export default async function FlowAside({ kind, ...source }: Source & { kind: Fl
         </div>
       )}
 
-      {(kind === "book" || kind === "result") && (
+      {(kind === "book" || (kind === "result" && !cleared)) && (
         <p className="border-line bg-canvas text-subtle flex gap-2.5 rounded-xl border p-4 text-[13px] leading-relaxed">
           <RotateCcw size={14} className="text-fg mt-0.5 shrink-0" aria-hidden />
           Not cleared? You see where you fell short and can book again after {REATTEMPT_DAYS} days.

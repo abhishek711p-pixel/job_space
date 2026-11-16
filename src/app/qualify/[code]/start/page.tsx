@@ -33,6 +33,8 @@ async function Start({ params }: { params: Params }) {
 
   const booking = await getBookingByCode(user.id, code);
   if (!booking) notFound();
+  if (booking.status === "RESULT_DECLARED" || booking.status === "ABSENT")
+    redirect(`/qualify/${booking.passCode}/result`);
   if (booking.mode !== "ONLINE" || booking.status !== "BOOKED")
     redirect(`/qualify/${booking.passCode}`);
 
@@ -40,6 +42,8 @@ async function Start({ params }: { params: Params }) {
   const link = `${await appOrigin()}${here}`;
   const now = new Date();
   const phase = roundPhase(booking.slotAt, booking.durationMin, now);
+  // Test over: the result page waits for the result and shows it once declared.
+  if (phase === "ended") redirect(`/qualify/${booking.passCode}/result`);
   const { opensAt, endsAt } = roundWindow(booking.slotAt, booking.durationMin);
 
   if (PHONE_UA.test(ua)) {
@@ -130,18 +134,6 @@ async function Start({ params }: { params: Params }) {
               booking pass and we&apos;ll get you in.
             </p>
           )}
-        </>
-      )}
-
-      {phase === "ended" && (
-        <>
-          <h1 className="text-fg mt-5 text-[28px] leading-tight font-bold tracking-tight">
-            This round has ended
-          </h1>
-          <p className="text-subtle mt-2 text-[16px] leading-relaxed">
-            Results are yet to be declared. They usually come in 3 to 5 working days, on your
-            Passport tab and by email.
-          </p>
         </>
       )}
 

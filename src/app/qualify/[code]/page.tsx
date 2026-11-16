@@ -55,7 +55,8 @@ async function Booked({ params, searchParams }: { params: Params; searchParams: 
   );
 
   if (booking.status === "RESULT_DECLARED" || booking.status === "ABSENT") {
-    redirect("/passport");
+    // The result is out: show it, not the booking pass.
+    redirect(`/qualify/${booking.passCode}/result${job ? `?job=${job.id}` : ""}`);
   }
   if (booking.status === "CANCELLED") {
     return (
