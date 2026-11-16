@@ -15,6 +15,7 @@ import { signInHref } from "@/lib/auth/next-path";
 import { LEVEL_INFO, type LevelValue } from "@/lib/constants";
 import { SAMPLE_PASSPORT } from "@/lib/passport/sample";
 import { getApplyJob } from "@/lib/services/apply-job";
+import { getApplicationForJob } from "@/lib/services/applications";
 import { getRoundResult } from "@/lib/services/qualify";
 import { findCentre } from "@/lib/qualify/centres";
 import { joinLabels, resultKind, weakAreas } from "@/lib/qualify/result";
@@ -114,6 +115,8 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
 
   if (kind === "cleared" && passport) {
     const level = Math.min(3, Math.max(1, booking.level ?? 1)) as LevelValue;
+    // Already applied with this passport: point to the application, not the form again.
+    const applied = job ? await getApplicationForJob(user.id, job.id) : null;
     return (
       <>
         {header}
@@ -158,7 +161,11 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
         </section>
 
         <Actions>
-          {job ? (
+          {job && applied ? (
+            <Link href="/applications" className={primary}>
+              View application
+            </Link>
+          ) : job ? (
             <Link href={`/jobs/${job.id}/apply`} className={primary}>
               Continue to apply
             </Link>
