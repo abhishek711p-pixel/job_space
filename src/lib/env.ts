@@ -72,6 +72,12 @@ const envSchema = z.object({
   /** Private S3 bucket for resumes. Unset means files stay in Postgres (local development). */
   S3_BUCKET: z.string().min(3).optional(),
   S3_REGION: z.string().default("ap-south-1"),
+  /**
+   * Proxies in front of the app that add to X-Forwarded-For: 1 for an AWS load
+   * balancer, 2 with CloudFront in front of it, 0 when reached directly. Per-IP
+   * rate limits read the visitor's IP from the entry these proxies added.
+   */
+  TRUSTED_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(1),
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
 });
 
