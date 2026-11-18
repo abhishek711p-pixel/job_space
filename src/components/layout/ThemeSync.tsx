@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useTheme } from "next-themes";
-import { setThemeAction } from "@/app/signin/actions";
+import { setThemeAction } from "@/app/profile/actions";
 
 type Pref = "LIGHT" | "DARK";
 

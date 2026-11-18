@@ -4,7 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "@/components/ui/Link";
 import { Check, Globe, Link2 } from "lucide-react";
-import ApplySteps from "@/components/auth/ApplySteps";
+import ApplySteps from "@/components/apply/ApplySteps";
 import DetailsForm from "@/components/auth/DetailsForm";
 import { SYNC_FLAG } from "@/lib/saved-jobs";
 import OtpInput from "@/components/auth/OtpInput";

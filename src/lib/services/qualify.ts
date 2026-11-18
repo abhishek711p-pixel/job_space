@@ -325,11 +325,6 @@ export async function getRoundResult(
   };
 }
 
-export async function hasExpiredPassport(userId: string, now = new Date()): Promise<boolean> {
-  const count = await prisma.passport.count({ where: { userId, validTo: { lte: now } } });
-  return count > 0;
-}
-
 // ── Results (admin) ──────────────────────────────────────
 
 export type AdminBookingFilter = "awaiting" | "upcoming" | "done";

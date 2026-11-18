@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import MobileHeader from "@/components/layout/MobileHeader";
+import SiteHeader from "@/components/layout/SiteHeader";
 import Footer from "@/components/layout/Footer";
 import JobDetail from "@/components/jobs/JobDetail";
 import { getJobDetail } from "@/lib/services/job-detail";
@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 export default function JobPage({ params }: { params: Params }) {
   return (
     <>
-      <MobileHeader />
+      <SiteHeader />
       <Suspense fallback={<JobDetailSkeleton />}>
         <JobDetailLoader params={params} />
       </Suspense>

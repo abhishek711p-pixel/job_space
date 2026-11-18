@@ -5,7 +5,7 @@ import { BadgeCheck, CalendarClock, CircleAlert, Home, Hourglass, UserX } from "
 import ApplyShell from "@/components/apply/ApplyShell";
 import FlowAside from "@/components/apply/FlowAside";
 import ApplyJobCard from "@/components/apply/ApplyJobCard";
-import ApplySteps from "@/components/auth/ApplySteps";
+import ApplySteps from "@/components/apply/ApplySteps";
 import PassportCard from "@/components/passport/PassportCard";
 import AreaScores from "@/components/qualify/AreaScores";
 import PrepCourseCard from "@/components/qualify/PrepCourseCard";

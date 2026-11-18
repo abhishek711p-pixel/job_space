@@ -1,36 +1,67 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Job Space by PW Skills
 
-## Getting Started
+A job portal where learners prove themselves once and then apply. A learner signs in
+with their phone, builds a profile (or uploads a resume), takes a Qualification round
+and gets a **PW JOB Passport** with a level (1 to 3). Jobs ask for a level, and the
+passport is what they apply with. Admins post jobs, enter round results and move
+applications through review.
 
-First, run the development server:
+Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Prisma 7 on Postgres · Zod 4.
+Mobile first; laptops get their own layouts from the same pages.
+
+## Run it locally
+
+You need Node 22 and a Postgres database (we use [Neon](https://neon.tech)).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm ci
+cp .env.example .env          # then fill it in, see below
+npx prisma migrate deploy     # create the tables
+npx prisma db seed            # optional: sample companies and jobs
+npm run dev                   # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+In `.env`, the app won't start without these:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Key                                  | What to put                                                                     |
+| ------------------------------------ | ------------------------------------------------------------------------------- |
+| `DATABASE_URL`, `DIRECT_URL`         | Postgres URLs (pooled for the app, direct for migrations)                       |
+| `SESSION_SECRET`, `ADMIN_API_KEY`    | 32+ random characters each: `openssl rand -hex 32`                              |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH` | Admin sign in. Make the hash with `npm run admin:password -- "a long password"` |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Everything else in `.env.example` is optional and explained there.
 
-## Learn More
+**Signing in locally.** No SMS provider is connected, so in development the sign in code
+is printed in the terminal and shown on screen. The admin panel is at `/admin/login`.
 
-To learn more about Next.js, take a look at the following resources:
+## Scripts
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Command                                                 | Does                                                          |
+| ------------------------------------------------------- | ------------------------------------------------------------- |
+| `npm run dev`                                           | Dev server                                                    |
+| `npm run typecheck` / `npm run lint` / `npm run format` | TypeScript, ESLint, Prettier                                  |
+| `npm test`                                              | Unit tests (Vitest), the rules in `src/lib/**`                |
+| `npm run test:e2e`                                      | Browser tests (Playwright): menus visible, no sideways scroll |
+| `npm run build`                                         | Production build                                              |
+| `npm run admin:password -- "…"`                         | Hash an admin password for `.env`                             |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Before you push: `npm run typecheck && npm run lint && npm test`.
 
-## Deploy on Vercel
+## Read next
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**: how the code is laid out, where a new
+  piece goes, and the rules that keep it working. Start here.
+- **[AGENTS.md](AGENTS.md)**: the checks every screen change goes through (phone and
+  laptop sizes, menus, dark mode).
+- **[docs/DEPLOY.md](docs/DEPLOY.md)**: AWS setup and the launch checklist.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Not connected yet
+
+The code is ready; these need a provider or details from someone else:
+
+- **SMS** for sign in codes (`src/lib/sms.ts`). Until then, sign in doesn't work in production.
+- **Email** (`src/lib/email.ts`), **WhatsApp** updates (only the opt-in is saved).
+- **LineupX**: the Qualification round link (`LINEUPX_TEST_URL`) and an automatic result
+  feed. Round results are entered by an admin for now. Coding profile sync is built and
+  needs `LINEUPX_SSO_KEY`.
+- **Centres** in `src/lib/qualify/centres.ts` are placeholders.

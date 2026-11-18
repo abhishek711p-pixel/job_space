@@ -28,7 +28,11 @@ What the app needs, and what PW DevOps sets up. The code side is ready; the AWS 
 - [ ] SES wired into `src/lib/email.ts`
 - [ ] `SESSION_SECRET` set (new, 32+ chars). Never reuse an old or shared key
 - [ ] S3 bucket created and `S3_BUCKET` set
-- [ ] Admin login added. The admin portal is switched off in production until then
+- [ ] Strong admin password set (`npm run admin:password`), not the development one
+- [ ] `TRUSTED_PROXY_HOPS` matches the proxies in front of the app (1 = load balancer, 2 = CloudFront too)
+- [ ] `CRON_SECRET` set and EventBridge calling `POST /api/cron/lineupx-sync` every 5 minutes
+- [ ] LineupX: `LINEUPX_SSO_KEY`, `LINEUPX_TEST_URL` and `LINEUPX_MOCK_URL` set
+- [ ] Real centres in `src/lib/qualify/centres.ts`
 - [ ] Privacy Policy and Terms approved by PW legal (they still say "prototype text")
 - [ ] Load test on staging: `k6 run -e BASE_URL=<staging> loadtest/browse.js`
 

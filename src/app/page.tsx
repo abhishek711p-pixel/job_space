@@ -1,12 +1,12 @@
 import Link from "@/components/ui/Link";
-import MobileHeader from "@/components/layout/MobileHeader";
+import SiteHeader from "@/components/layout/SiteHeader";
 import BottomNav from "@/components/layout/BottomNav";
 import Hero from "@/components/landing/Hero";
 import FreshJobs from "@/components/landing/FreshJobs";
 import HowItWorksMobile from "@/components/landing/HowItWorksMobile";
 import VerifiedCard from "@/components/landing/VerifiedCard";
 import BrowseByType from "@/components/landing/BrowseByType";
-import LandingBody from "@/components/recruiters/LandingBody";
+import LandingBody from "@/components/landing/LandingBody";
 import Footer from "@/components/layout/Footer";
 import { getLandingData } from "@/lib/services/landing";
 
@@ -57,7 +57,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <MobileHeader />
+      <SiteHeader />
       <main className="pb-28 md:pb-0">
         <Hero totalJobs={data.total} cities={data.cities} chips={chips} />
         <FreshJobs jobs={data.freshJobs} />

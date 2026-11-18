@@ -19,7 +19,8 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import Switch from "@/components/ui/Switch";
-import { setWhatsappAction, signOutAction } from "@/app/signin/actions";
+import { setWhatsappAction } from "@/app/profile/actions";
+import { signOutAction } from "@/app/signin/actions";
 import { clearSaved } from "@/lib/saved-jobs";
 import { setDataSaver, useDataSaver } from "@/lib/data-saver";
 

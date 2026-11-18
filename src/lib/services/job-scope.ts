@@ -1,3 +1,4 @@
+import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 
 export const JOBS_CACHE_TAG = "jobs";

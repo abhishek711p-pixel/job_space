@@ -159,14 +159,6 @@ export async function applyParsedResume(
   }
 }
 
-export async function startManualProfile(userId: string) {
-  await prisma.learnerProfile.upsert({
-    where: { userId },
-    create: { userId, source: "MANUAL" },
-    update: {},
-  });
-}
-
 export type SaveProfileError = "EMAIL_TAKEN";
 
 export async function saveProfile(

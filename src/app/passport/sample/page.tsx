@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import MobileHeader from "@/components/layout/MobileHeader";
+import SiteHeader from "@/components/layout/SiteHeader";
 import BottomNav from "@/components/layout/BottomNav";
 import SamplePassportView from "@/components/passport/SamplePassportView";
 
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function SamplePassportPage() {
   return (
     <>
-      <MobileHeader />
+      <SiteHeader />
       <main className="mx-auto max-w-md px-4 pb-32">
         <SamplePassportView />
       </main>

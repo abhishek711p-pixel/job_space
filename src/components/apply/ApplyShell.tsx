@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import MobileHeader from "@/components/layout/MobileHeader";
+import SiteHeader from "@/components/layout/SiteHeader";
 
 function ApplySkeleton() {
   return (
@@ -28,7 +28,7 @@ export default function ApplyShell({
   if (!aside) {
     return (
       <>
-        <MobileHeader />
+        <SiteHeader />
         <main className="mx-auto max-w-2xl px-4 pb-36 lg:pb-20">
           <Suspense fallback={<ApplySkeleton />}>{children}</Suspense>
         </main>
@@ -37,7 +37,7 @@ export default function ApplyShell({
   }
   return (
     <>
-      <MobileHeader />
+      <SiteHeader />
       <main className="mx-auto max-w-2xl px-4 pb-36 lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-12 lg:px-6 lg:pb-20">
         <div className="min-w-0">
           <Suspense fallback={<ApplySkeleton />}>{children}</Suspense>

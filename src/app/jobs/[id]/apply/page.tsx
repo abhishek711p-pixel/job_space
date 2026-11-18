@@ -6,7 +6,7 @@ import ApplyShell from "@/components/apply/ApplyShell";
 import FlowAside from "@/components/apply/FlowAside";
 import ApplyJobCard from "@/components/apply/ApplyJobCard";
 import BuildProfile from "@/components/apply/BuildProfile";
-import ApplySteps from "@/components/auth/ApplySteps";
+import ApplySteps from "@/components/apply/ApplySteps";
 import PassportCard from "@/components/passport/PassportCard";
 import { requireUser } from "@/lib/auth/session";
 import { signInHref } from "@/lib/auth/next-path";

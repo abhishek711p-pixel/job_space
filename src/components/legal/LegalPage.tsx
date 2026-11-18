@@ -1,4 +1,4 @@
-import MobileHeader from "@/components/layout/MobileHeader";
+import SiteHeader from "@/components/layout/SiteHeader";
 import BottomNav from "@/components/layout/BottomNav";
 
 export type LegalSection = { heading: string; body?: string; points?: string[] };
@@ -22,7 +22,7 @@ export default function LegalPage({
 }: Props) {
   return (
     <>
-      <MobileHeader />
+      <SiteHeader />
       <main className="mx-auto max-w-2xl px-4 pt-8 pb-32">
         <h1 className="text-fg text-[34px] leading-tight font-bold tracking-tight">{title}</h1>
         <p className="text-subtle mt-2 text-[17px]">Last updated {lastUpdated}</p>

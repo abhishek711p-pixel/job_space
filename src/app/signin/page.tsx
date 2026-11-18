@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import MobileHeader from "@/components/layout/MobileHeader";
+import SiteHeader from "@/components/layout/SiteHeader";
 import SignInFlow from "@/components/auth/SignInFlow";
 import SignInAside from "@/components/auth/SignInAside";
 import { getSessionUser } from "@/lib/auth/session";
@@ -70,7 +70,7 @@ function SignInSkeleton() {
 export default function SignInPage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <>
-      <MobileHeader />
+      <SiteHeader />
       <main className="mx-auto max-w-md px-4 pb-16 md:max-w-5xl md:px-6 md:pt-6">
         <Suspense fallback={<SignInSkeleton />}>
           <SignInGate searchParams={searchParams} />

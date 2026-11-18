@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import MobileHeader from "@/components/layout/MobileHeader";
+import SiteHeader from "@/components/layout/SiteHeader";
 import BottomNav from "@/components/layout/BottomNav";
 import Footer from "@/components/layout/Footer";
 import { RecruiterHero } from "@/components/recruiters/sections";
-import LandingBody from "@/components/recruiters/LandingBody";
+import LandingBody from "@/components/landing/LandingBody";
 import { getLandingData } from "@/lib/services/landing";
 
 export const metadata: Metadata = {
@@ -18,7 +18,7 @@ export default async function RecruitersPage() {
 
   return (
     <>
-      <MobileHeader />
+      <SiteHeader />
       <main className="pb-16">
         <RecruiterHero totalJobs={data.total} cities={data.cities} />
         <LandingBody jobs={data.freshJobs.slice(0, 4)} total={data.total} />

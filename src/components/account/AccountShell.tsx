@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import MobileHeader from "@/components/layout/MobileHeader";
+import SiteHeader from "@/components/layout/SiteHeader";
 import BottomNav from "@/components/layout/BottomNav";
 import SectionBoundary from "@/components/feedback/SectionBoundary";
 
@@ -27,7 +27,7 @@ export default function AccountShell({
 }) {
   return (
     <>
-      <MobileHeader />
+      <SiteHeader />
       <main
         className={`mx-auto w-full px-4 pb-32 lg:px-8 lg:pt-12 lg:pb-20 lg:[&>h1]:mt-0 lg:[&>h1]:text-[44px] lg:[&>h1]:leading-tight ${
           narrow ? "max-w-md lg:max-w-2xl" : "max-w-2xl lg:max-w-5xl"

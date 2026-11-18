@@ -5,7 +5,7 @@ import { ArrowRight, CalendarPlus, LifeBuoy, Mail } from "lucide-react";
 import ApplyShell from "@/components/apply/ApplyShell";
 import FlowAside from "@/components/apply/FlowAside";
 import ApplyJobCard from "@/components/apply/ApplyJobCard";
-import ApplySteps from "@/components/auth/ApplySteps";
+import ApplySteps from "@/components/apply/ApplySteps";
 import BookingTicket from "@/components/qualify/BookingTicket";
 import { CancelBookingButton, EmailLinkButton } from "@/components/qualify/TicketActions";
 import MockRoundCard from "@/components/qualify/MockRoundCard";

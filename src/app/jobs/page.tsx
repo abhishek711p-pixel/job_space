@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import MobileHeader from "@/components/layout/MobileHeader";
+import SiteHeader from "@/components/layout/SiteHeader";
 import BottomNav from "@/components/layout/BottomNav";
 import JobsToolbar from "@/components/jobs/list/JobsToolbar";
 import JobsList from "@/components/jobs/list/JobsList";
@@ -85,7 +85,7 @@ function JobsSkeleton() {
 export default function JobsPage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <>
-      <MobileHeader />
+      <SiteHeader />
       <main className="mx-auto max-w-2xl px-4 pb-32 md:max-w-3xl md:px-6 md:pb-20 lg:max-w-6xl">
         <div className="hidden md:block md:pt-10 md:pb-6">
           <h1 className="text-fg text-[44px] leading-tight font-bold tracking-[-0.035em] lg:text-[56px]">
