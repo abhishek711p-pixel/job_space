@@ -1,14 +1,12 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import Link from "@/components/ui/Link";
 import { useRouter } from "next/navigation";
 import {
   BadgeCheck,
   Briefcase,
   Check,
   Circle,
-  FileText,
   GraduationCap,
   Pencil,
   Plus,
@@ -16,6 +14,7 @@ import {
 } from "lucide-react";
 import { saveProfileAction } from "@/app/jobs/[id]/apply/actions";
 import Combobox from "@/components/ui/Combobox";
+import ResumeCard from "@/components/apply/ResumeCard";
 import Dropdown from "@/components/ui/Dropdown";
 import {
   ChipGroup,
@@ -62,6 +61,8 @@ type Props = {
   phone: string;
   from: "resume" | "linkedin" | "manual" | "edit";
   resumeName: string | null;
+  /** Display date of the upload, for example "18 Nov 2026". */
+  resumeUploaded: string | null;
   hasResume: boolean;
 };
 
@@ -124,6 +125,7 @@ export default function ProfileForm({
   phone,
   from,
   resumeName,
+  resumeUploaded,
   hasResume,
 }: Props) {
   const router = useRouter();
@@ -576,21 +578,12 @@ export default function ProfileForm({
         </div>
       </Section>
 
-      {/* Resume */}
-      <section className="border-line bg-surface mt-6 flex items-center gap-3 rounded-2xl border p-4">
-        <span className="bg-canvas text-fg grid h-10 w-10 shrink-0 place-items-center rounded-xl">
-          <FileText size={18} aria-hidden />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="text-fg block text-[15px] font-semibold">Resume</span>
-          <span className="text-subtle block truncate text-sm">
-            {hasResume ? (resumeName ?? "Uploaded") : "Not uploaded"}
-          </span>
-        </span>
-        <Link href={uploadHref} className="text-accent shrink-0 text-[15px] font-semibold">
-          {hasResume ? "Replace" : "Upload"}
-        </Link>
-      </section>
+      <ResumeCard
+        hasResume={hasResume}
+        name={resumeName}
+        uploaded={resumeUploaded}
+        uploadHref={uploadHref}
+      />
 
       {formError && (
         <p role="alert" className="text-danger mt-5 text-[15px]">

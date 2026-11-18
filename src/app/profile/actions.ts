@@ -2,12 +2,61 @@
 
 import { prisma } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth/session";
-import { hitRateLimit, LIMITS } from "@/lib/rate-limit";
+import { hitRateLimit, LIMITS, retryText } from "@/lib/rate-limit";
+import { extractResumeText } from "@/lib/resume/extract";
+import { checkResumeFile, cleanFileName, RESUME_MIME } from "@/lib/resume/file";
+import { isReadableText } from "@/lib/resume/parse";
+import { setCurrentResume } from "@/lib/services/resume";
 
 /*
- * Preferences on the Me page. Both are saved on the account, so they follow the
- * learner to every device. Data saver is not here: it is per device (src/lib/data-saver.ts).
+ * Profile actions outside the profile form: the resume file, and the preferences on
+ * the Me page (saved on the account, so they follow the learner to every device;
+ * Data saver is per device, see src/lib/data-saver.ts).
  */
+
+export type ReplaceResumeResult = { ok: true; name: string } | { ok: false; error: string };
+
+/**
+ * Swaps the resume file and nothing else: the profile details stay as the learner
+ * wrote them. Applications already sent keep the file they were sent with.
+ */
+export async function replaceResumeAction(formData: FormData): Promise<ReplaceResumeResult> {
+  const user = await getSessionUser();
+  if (!user) return { ok: false, error: "Your session ended. Sign in again." };
+
+  const limited = await hitRateLimit(`resume:${user.id}`, LIMITS.resumeUploadPerUser);
+  if (!limited.ok) {
+    return {
+      ok: false,
+      error: `You've uploaded a lot of files in a short time. ${retryText(limited.retryInSeconds)}`,
+    };
+  }
+
+  const file = formData.get("file");
+  if (!(file instanceof File)) return { ok: false, error: "Choose a file first." };
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const check = checkResumeFile(bytes, file.size, ["pdf", "docx"]);
+  if (!check.ok) return { ok: false, error: check.error };
+
+  // Employers must be able to read it: no scans or photos of a page.
+  const extracted = await extractResumeText(bytes, check.kind);
+  if (!extracted.ok && extracted.reason === "busy") {
+    return { ok: false, error: "Lots of people are uploading right now. Try again in a minute." };
+  }
+  if (!isReadableText(extracted.ok ? extracted.text : "")) {
+    return {
+      ok: false,
+      error:
+        check.kind === "pdf"
+          ? "This PDF has no text we can read. It's usually a scan or a photo of a page."
+          : "This file has no text we can read.",
+    };
+  }
+
+  const name = cleanFileName(file.name, check.kind);
+  await setCurrentResume(user.id, { bytes, mime: RESUME_MIME[check.kind], name });
+  return { ok: true, name };
+}
 
 export async function setWhatsappAction(on: boolean): Promise<{ ok: boolean }> {
   const user = await getSessionUser();

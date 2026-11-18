@@ -129,6 +129,13 @@ export async function submitApplication(
       }
       const passport = passports.find((p) => p.id === slot.id)!;
 
+      // The resume goes with the application as it is now. Read under the lock, so a
+      // resume being replaced at this moment can't be deleted from under it.
+      const profile = await tx.learnerProfile.findUnique({
+        where: { userId },
+        select: { resumeFileId: true },
+      });
+
       const application = await tx.application.create({
         data: {
           userId,
@@ -138,6 +145,7 @@ export async function submitApplication(
           level: passport.level,
           score: passport.score,
           note,
+          resumeFileId: profile?.resumeFileId ?? null,
         },
         select: { id: true },
       });
@@ -162,6 +170,8 @@ export type MyApplication = {
   createdAt: Date;
   hunterId: string;
   level: number;
+  /** File name of the resume sent with it, if one was. */
+  resumeName: string | null;
   job: {
     id: string;
     title: string;
@@ -187,6 +197,7 @@ export async function listMyApplications(userId: string): Promise<MyApplication[
       createdAt: true,
       hunterId: true,
       level: true,
+      resumeFile: { select: { name: true } },
       job: {
         select: {
           id: true,
@@ -213,6 +224,7 @@ export async function listMyApplications(userId: string): Promise<MyApplication[
       createdAt: r.createdAt,
       hunterId: r.hunterId,
       level: r.level,
+      resumeName: r.resumeFile?.name ?? null,
       job: {
         id: r.job.id,
         title: r.job.title,
@@ -273,14 +285,12 @@ export async function listApplicationsForAdmin(filter: AdminApplicationFilter) {
                 targetRole: true,
                 totalExpYears: true,
                 skills: true,
-                resumeName: true,
-                resumeKey: true,
-                resumeUploadedAt: true,
                 codingScore: true,
               },
             },
           },
         },
+        resumeFile: { select: { name: true } },
         job: {
           select: { id: true, title: true, level: true, company: { select: { name: true } } },
         },
@@ -318,18 +328,3 @@ export async function setApplicationStatus(
 }
 
 /** The learner's resume for an application, for the admin download. */
-export async function applicationResume(id: string) {
-  return prisma.application.findUnique({
-    where: { id },
-    select: {
-      user: {
-        select: {
-          name: true,
-          profile: {
-            select: { resumeKey: true, resumeData: true, resumeMime: true, resumeName: true },
-          },
-        },
-      },
-    },
-  });
-}

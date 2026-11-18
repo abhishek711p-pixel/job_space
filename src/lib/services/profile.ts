@@ -3,7 +3,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db";
 import type { SessionUser } from "@/lib/auth/session";
 import type { ParsedResume } from "@/lib/resume/parse";
-import { deletePrivateFile, putPrivateFile, resumeKey, s3Enabled } from "@/lib/storage";
+import { setCurrentResume } from "@/lib/services/resume";
 import { addSkill } from "@/lib/profile/strength";
 import {
   lpaToRupees,
@@ -20,6 +20,7 @@ export type ProfileState = {
   draft: ProfileDraft;
   hasResume: boolean;
   resumeName: string | null;
+  resumeUploadedAt: Date | null;
   source: ProfileSourceValue | null;
   completedAt: Date | null;
 };
@@ -36,8 +37,7 @@ const profileSelect = {
   noticePeriod: true,
   workModes: true,
   portfolioUrl: true,
-  resumeName: true,
-  resumeUploadedAt: true,
+  resumeFile: { select: { name: true, createdAt: true } },
   completedAt: true,
 } as const;
 
@@ -64,8 +64,9 @@ export async function getProfileState(user: SessionUser): Promise<ProfileState> 
       workModes: profile?.workModes ?? [],
       portfolioUrl: profile?.portfolioUrl ?? "",
     },
-    hasResume: Boolean(profile?.resumeUploadedAt),
-    resumeName: profile?.resumeName ?? null,
+    hasResume: Boolean(profile?.resumeFile),
+    resumeName: profile?.resumeFile?.name ?? null,
+    resumeUploadedAt: profile?.resumeFile?.createdAt ?? null,
     source: profile?.source ?? null,
     completedAt: profile?.completedAt ?? null,
   };
@@ -112,22 +113,6 @@ export async function applyParsedResume(
           institution: e.institution.slice(0, 120),
         }));
 
-  // On AWS the file goes to S3 and only its key is stored; locally the bytes stay here.
-  const previous = await prisma.learnerProfile.findUnique({
-    where: { userId: user.id },
-    select: { resumeKey: true },
-  });
-  let stored:
-    | { resumeKey: string; resumeData: null }
-    | { resumeKey: null; resumeData: Uint8Array<ArrayBuffer> };
-  if (s3Enabled) {
-    const key = resumeKey(user.id, file.name.split(".").pop() ?? "pdf");
-    await putPrivateFile(key, file.bytes, file.mime);
-    stored = { resumeKey: key, resumeData: null };
-  } else {
-    stored = { resumeKey: null, resumeData: new Uint8Array(file.bytes) };
-  }
-
   const data = {
     source,
     skills: skills.slice(0, 30),
@@ -136,26 +121,12 @@ export async function applyParsedResume(
     totalExpYears: draft.totalExpYears ?? parsed.totalExpYears,
     portfolioUrl:
       draft.portfolioUrl || parsed.portfolio || parsed.github || parsed.linkedin || null,
-    ...stored,
-    resumeMime: file.mime,
-    resumeName: file.name,
-    resumeUploadedAt: new Date(),
   };
 
-  await prisma.$transaction([
-    prisma.learnerProfile.upsert({
-      where: { userId: user.id },
-      create: { userId: user.id, ...data },
-      update: data,
-    }),
-    ...(!user.city && parsed.city
-      ? [prisma.user.update({ where: { id: user.id }, data: { city: parsed.city } })]
-      : []),
-  ]);
-
-  // The replaced file isn't needed any more. A failed delete only leaves an orphan.
-  if (previous?.resumeKey && previous.resumeKey !== stored.resumeKey) {
-    await deletePrivateFile(previous.resumeKey).catch(() => undefined);
+  // The file becomes the current resume and the profile fills in, in one transaction.
+  await setCurrentResume(user.id, file, data);
+  if (!user.city && parsed.city) {
+    await prisma.user.update({ where: { id: user.id }, data: { city: parsed.city } });
   }
 }
 

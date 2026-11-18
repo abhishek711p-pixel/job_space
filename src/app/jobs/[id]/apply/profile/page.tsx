@@ -11,6 +11,7 @@ import { formatPhone } from "@/lib/auth/phone";
 import { getApplyJob } from "@/lib/services/apply-job";
 import { getProfileState } from "@/lib/services/profile";
 import { getProfileOptions } from "@/lib/services/profile-options";
+import { formatIstDate } from "@/lib/qualify/rules";
 
 export const metadata: Metadata = { title: "Your profile | Job Space", robots: { index: false } };
 
@@ -51,6 +52,7 @@ async function Profile({ params, searchParams }: { params: Params; searchParams:
         phone={formatPhone(user.phone)}
         from={from}
         resumeName={state.resumeName}
+        resumeUploaded={state.resumeUploadedAt ? formatIstDate(state.resumeUploadedAt) : null}
         hasResume={state.hasResume}
       />
     </>

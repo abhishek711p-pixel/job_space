@@ -11,6 +11,7 @@ import { safeNextPath, signInHref } from "@/lib/auth/next-path";
 import { formatPhone } from "@/lib/auth/phone";
 import { getProfileState } from "@/lib/services/profile";
 import { getProfileOptions } from "@/lib/services/profile-options";
+import { formatIstDate } from "@/lib/qualify/rules";
 
 export const metadata: Metadata = { title: "Career profile | Job Space", robots: { index: false } };
 
@@ -55,6 +56,7 @@ async function CareerEdit({ searchParams }: { searchParams: SearchParams }) {
         phone={formatPhone(user.phone)}
         from={from}
         resumeName={state.resumeName}
+        resumeUploaded={state.resumeUploadedAt ? formatIstDate(state.resumeUploadedAt) : null}
         hasResume={state.hasResume}
       />
     </>

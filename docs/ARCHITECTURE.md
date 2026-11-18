@@ -117,7 +117,7 @@ The rules are in `lib/qualify/rules.ts`.
 | Service                 | Code                                                              | State                                                       |
 | ----------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------- |
 | LineupX coding profiles | `lib/lineupx/`, `lib/services/coding.ts`, `api/cron/lineupx-sync` | Built, needs `LINEUPX_SSO_KEY`                              |
-| S3 for resumes          | `lib/storage.ts`                                                  | Built, needs `S3_BUCKET`; local dev keeps files in Postgres |
+| S3 for resumes          | `lib/storage.ts`, `lib/services/resume.ts`                        | Built, needs `S3_BUCKET`; local dev keeps files in Postgres |
 | SMS, email              | `lib/sms.ts`, `lib/email.ts`                                      | Not connected: log in development, refuse in production     |
 
 ## Security in one place
@@ -126,7 +126,12 @@ The rules are in `lib/qualify/rules.ts`.
   (`TRUSTED_PROXY_HOPS`), never from what the visitor sends.
 - Security headers (no framing, nosniff, permissions, HSTS) are set in `next.config.ts`.
 - Redirects after sign in only go to paths inside the app (`lib/auth/next-path.ts`).
-- Resumes are private: only an admin can download one, through the app.
+- Resumes are private. A learner opens only their own (`/profile/resume`); an admin
+  downloads the one sent with an application. Both go through the app, never a public link.
+- Every resume upload is its own `ResumeFile` row that never changes. The profile points at
+  the current one and each application at the one it was sent with, so replacing a resume
+  never changes what an employer already has. A replaced file is deleted only once no
+  application uses it.
 
 ## Files to split when you next touch them
 

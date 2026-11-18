@@ -122,7 +122,6 @@ async function ApplicationsTable({ searchParams }: { searchParams: SearchParams 
         <ul className="mt-4 space-y-3">
           {rows.map((a) => {
             const profile = a.user.profile;
-            const hasResume = Boolean(profile?.resumeName);
             return (
               <li
                 key={a.id}
@@ -164,16 +163,16 @@ async function ApplicationsTable({ searchParams }: { searchParams: SearchParams 
                       {a.note}
                     </p>
                   )}
-                  {hasResume ? (
+                  {a.resumeFile ? (
                     <a
                       href={`/admin/applications/${a.id}/resume`}
                       className="text-accent mt-2 inline-flex items-center gap-1.5 text-sm font-semibold"
                     >
                       <Download size={15} aria-hidden />
-                      Resume ({profile?.resumeName})
+                      Resume sent ({a.resumeFile.name})
                     </a>
                   ) : (
-                    <p className="text-subtle mt-2 text-sm">No resume uploaded</p>
+                    <p className="text-subtle mt-2 text-sm">No resume sent</p>
                   )}
                 </div>
                 <ApplicationStatusForm id={a.id} status={a.status} note={a.statusNote} />

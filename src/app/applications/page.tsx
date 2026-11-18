@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "@/components/ui/Link";
-import { CheckCircle2, Inbox } from "lucide-react";
+import { CheckCircle2, FileText, Inbox } from "lucide-react";
 import AccountShell from "@/components/account/AccountShell";
 import EmptyState from "@/components/account/EmptyState";
 import MyJobsTabs from "@/components/account/MyJobsTabs";
@@ -95,6 +95,20 @@ async function Applications({ searchParams }: { searchParams: SearchParams }) {
                 Applied {formatIstDate(a.createdAt)} with {a.hunterId} · Level {a.level}
                 {a.statusAt ? ` · Updated ${formatIstDate(a.statusAt)}` : ""}
               </p>
+              {a.resumeName && (
+                <p className="text-subtle mt-1.5 flex min-w-0 items-center gap-1.5 text-[13px]">
+                  <FileText size={14} className="shrink-0" aria-hidden />
+                  <span className="truncate">Resume sent: {a.resumeName}</span>
+                  <a
+                    href={`/profile/resume?application=${encodeURIComponent(a.id)}`}
+                    target="_blank"
+                    rel="noopener"
+                    className="text-accent shrink-0 font-semibold"
+                  >
+                    View
+                  </a>
+                </p>
+              )}
             </li>
           ))}
         </ul>
