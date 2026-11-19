@@ -567,68 +567,71 @@ export default function JobForm({ mode, action, categories, centres, initialValu
         <div className="md:col-span-2">
           <LevelBox level={level} />
         </div>
-        <Field
-          label="Min salary (LPA)"
-          name="salaryMinLpa"
-          hint="8.5 means ₹8.5 LPA"
-          error={error("salaryMin")}
-        >
-          <input
-            id="salaryMinLpa"
-            name="salaryMinLpa"
-            type="number"
-            step="0.1"
-            min="0"
-            defaultValue={value("salaryMinLpa")}
-            className="ui-input"
-            placeholder="8"
-            {...a11y("salaryMin")}
-          />
-        </Field>
-        <Field label="Max salary (LPA)" name="salaryMaxLpa" error={error("salaryMax")}>
-          <input
-            id="salaryMaxLpa"
-            name="salaryMaxLpa"
-            type="number"
-            step="0.1"
-            min="0"
-            defaultValue={value("salaryMaxLpa")}
-            className="ui-input"
-            placeholder="10"
-            {...a11y("salaryMax")}
-          />
-        </Field>
-        <Field
-          label="Min stipend (₹ per month)"
-          name="stipendMin"
-          hint="Internships only"
-          error={error("stipendMin")}
-        >
-          <input
-            id="stipendMin"
-            name="stipendMin"
-            type="number"
-            step="500"
-            min="0"
-            defaultValue={value("stipendMin")}
-            className="ui-input"
-            placeholder="20000"
-            {...a11y("stipendMin")}
-          />
-        </Field>
-        <Field label="Max stipend (₹ per month)" name="stipendMax" error={error("stipendMax")}>
-          <input
-            id="stipendMax"
-            name="stipendMax"
-            type="number"
-            step="500"
-            min="0"
-            defaultValue={value("stipendMax")}
-            className="ui-input"
-            placeholder="25000"
-            {...a11y("stipendMax")}
-          />
-        </Field>
+        {!internship && (
+          <>
+            <Field
+              label="Min salary (LPA)"
+              name="salaryMinLpa"
+              hint="8.5 means ₹8.5 LPA"
+              error={error("salaryMin")}
+            >
+              <input
+                id="salaryMinLpa"
+                name="salaryMinLpa"
+                type="number"
+                step="0.1"
+                min="0"
+                defaultValue={value("salaryMinLpa")}
+                className="ui-input"
+                placeholder="8"
+                {...a11y("salaryMin")}
+              />
+            </Field>
+            <Field label="Max salary (LPA)" name="salaryMaxLpa" error={error("salaryMax")}>
+              <input
+                id="salaryMaxLpa"
+                name="salaryMaxLpa"
+                type="number"
+                step="0.1"
+                min="0"
+                defaultValue={value("salaryMaxLpa")}
+                className="ui-input"
+                placeholder="10"
+                {...a11y("salaryMax")}
+              />
+            </Field>
+          </>
+        )}
+        {internship && (
+          <>
+            <Field label="Min stipend (₹ per month)" name="stipendMin" error={error("stipendMin")}>
+              <input
+                id="stipendMin"
+                name="stipendMin"
+                type="number"
+                step="500"
+                min="0"
+                defaultValue={value("stipendMin")}
+                className="ui-input"
+                placeholder="20000"
+                {...a11y("stipendMin")}
+              />
+            </Field>
+            <Field label="Max stipend (₹ per month)" name="stipendMax" error={error("stipendMax")}>
+              <input
+                id="stipendMax"
+                name="stipendMax"
+                type="number"
+                step="500"
+                min="0"
+                defaultValue={value("stipendMax")}
+                className="ui-input"
+                placeholder="25000"
+                {...a11y("stipendMax")}
+              />
+            </Field>
+          </>
+        )}
         {internship && (
           <>
             <Field
