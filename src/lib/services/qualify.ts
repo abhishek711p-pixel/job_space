@@ -159,6 +159,7 @@ export type BookError =
   | "ALREADY_BOOKED"
   | "TOO_SOON"
   | "BAD_CENTRE"
+  | "CENTRE_ONLY"
   | "SLOT_GONE"
   | "HAS_TOP_LEVEL";
 
@@ -183,10 +184,13 @@ export async function createBooking(input: {
   if (state.passport?.level === 3) return { ok: false, error: "HAS_TOP_LEVEL" };
   if (state.nextBookableAt) return { ok: false, error: "TOO_SOON", until: state.nextBookableAt };
 
-  const jobId = input.jobId
-    ? ((await prisma.job.findUnique({ where: { id: input.jobId }, select: { id: true } }))?.id ??
-      null)
+  const job = input.jobId
+    ? await prisma.job.findUnique({ where: { id: input.jobId }, select: { id: true, level: true } })
     : null;
+  const jobId = job?.id ?? null;
+
+  // A Level 3 job needs a Level 3 passport, which only a centre round can give.
+  if (job?.level === 3 && input.mode !== "CENTRE") return { ok: false, error: "CENTRE_ONLY" };
 
   // Only the centres the job picked (any active centre when booking without a job).
   const centreId = input.mode === "CENTRE" ? input.centreId : null;

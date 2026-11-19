@@ -27,6 +27,7 @@ const BOOK_ERRORS = {
   ALREADY_BOOKED: "You already have a round booked.",
   TOO_SOON: "You can book your next round 14 days after the last one.",
   BAD_CENTRE: "Choose a PW centre.",
+  CENTRE_ONLY: "This job needs Level 3, which is given only at a PW centre. Book a centre round.",
   SLOT_GONE: "That slot just filled up or closed. Pick another time.",
   HAS_TOP_LEVEL: "You already hold a Level 3 passport.",
 } as const;

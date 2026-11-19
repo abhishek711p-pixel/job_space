@@ -46,6 +46,8 @@ type Props = {
   userCity: string | null;
   hasPassportLevel: number | null;
   lastScore: number | null;
+  /** Level 3 jobs: an online round can't reach the level, so only the centre is offered. */
+  centreOnly?: boolean;
 };
 
 const REASON: Record<string, string> = { full: "Full", soon: "Closed", closed: "Closed" };
@@ -65,11 +67,12 @@ export default function BookingForm({
   userCity,
   hasPassportLevel,
   lastScore,
+  centreOnly = false,
 }: Props) {
   const router = useRouter();
   const noCentres = centres.length === 0;
   const [mode, setMode] = useState<RoundModeValue>(
-    hasPassportLevel === 2 && !noCentres ? "CENTRE" : "ONLINE",
+    (centreOnly || hasPassportLevel === 2) && !noCentres ? "CENTRE" : "ONLINE",
   );
   // Where the learner is, only in this browser tab: never sent to the server.
   const [here, setHere] = useState<LatLng | null>(null);
@@ -158,18 +161,32 @@ export default function BookingForm({
       </p>
 
       {/* Mode */}
-      <h2 className="text-fg mt-7 text-[19px] font-bold">How do you want to take it?</h2>
-      <div className="mt-3 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Round type">
-        <ModeCard
-          icon={Home}
-          title={ROUND_FORMAT.ONLINE.title}
-          level="Up to Level 2"
-          meta={`${ROUND_FORMAT.ONLINE.questions} questions · ${ROUND_FORMAT.ONLINE.minutes} min · ${ROUND_FORMAT.ONLINE.areas} areas`}
-          selected={mode === "ONLINE"}
-          disabled={hasPassportLevel === 2}
-          disabledNote="You're already Level 2. Level 3 needs a centre round."
-          onSelect={() => pickMode("ONLINE")}
-        />
+      <h2 className="text-fg mt-7 text-[19px] font-bold">
+        {centreOnly ? "Where you'll take it" : "How do you want to take it?"}
+      </h2>
+      {centreOnly && (
+        <p className="bg-accent-soft text-fg mt-3 flex items-start gap-2 rounded-xl px-4 py-3 text-sm leading-relaxed">
+          <Info size={15} className="text-accent mt-0.5 shrink-0" aria-hidden />
+          This job needs Level 3, which is given only at a PW centre. So this round is at a centre.
+        </p>
+      )}
+      <div
+        className={`mt-3 grid gap-3 ${centreOnly ? "" : "sm:grid-cols-2"}`}
+        role="radiogroup"
+        aria-label="Round type"
+      >
+        {!centreOnly && (
+          <ModeCard
+            icon={Home}
+            title={ROUND_FORMAT.ONLINE.title}
+            level="Up to Level 2"
+            meta={`${ROUND_FORMAT.ONLINE.questions} questions · ${ROUND_FORMAT.ONLINE.minutes} min · ${ROUND_FORMAT.ONLINE.areas} areas`}
+            selected={mode === "ONLINE"}
+            disabled={hasPassportLevel === 2}
+            disabledNote="You're already Level 2. Level 3 needs a centre round."
+            onSelect={() => pickMode("ONLINE")}
+          />
+        )}
         <ModeCard
           icon={Building2}
           title={ROUND_FORMAT.CENTRE.title}
@@ -179,7 +196,7 @@ export default function BookingForm({
           disabled={noCentres}
           disabledNote="This job's round is online only. No PW centre was picked for it."
           onSelect={() => pickMode("CENTRE")}
-          recommended={!noCentres}
+          recommended={!noCentres && !centreOnly}
         />
       </div>
       <p className="text-subtle mt-3 flex items-start gap-2 text-sm leading-relaxed">

@@ -123,6 +123,8 @@ The rules are in `lib/qualify/rules.ts`.
   their location, otherwise their city first (`lib/qualify/centres.ts`, `sortCentres`).
   The browser does the distance maths, so the location never reaches the server.
 - `createBooking` checks the centre again on the server (`canBookAt`).
+- A Level 3 job's round is centre only: the booking page hides the online option and
+  `createBooking` refuses an online booking for it (`CENTRE_ONLY`).
 - A centre with bookings can't be deleted (the foreign key is RESTRICT), only turned off.
 
 ## Outside services

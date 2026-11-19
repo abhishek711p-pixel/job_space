@@ -113,6 +113,31 @@ async function Book({ searchParams }: { searchParams: SearchParams }) {
     ),
   ]);
 
+  // Every centre this Level 3 job picked has been turned off since.
+  if (job?.level === 3 && centres.length === 0) {
+    return (
+      <>
+        {header}
+        <section className="border-line bg-surface mt-6 rounded-2xl border p-6 text-center">
+          <span className="bg-accent-soft text-accent mx-auto grid h-12 w-12 place-items-center rounded-xl">
+            <CalendarClock size={22} aria-hidden />
+          </span>
+          <h1 className="text-fg mt-3 text-[22px] font-bold">No centre is open for this job yet</h1>
+          <p className="text-subtle mx-auto mt-2 max-w-sm text-[15px] leading-relaxed">
+            This job needs Level 3, which is given only at a PW centre. The team is adding centres
+            for it. Check back in a few days.
+          </p>
+          <Link
+            href={`/jobs/${job.id}`}
+            className="bg-fg text-canvas mt-5 block rounded-xl py-3 text-[15px] font-semibold"
+          >
+            Back to the job
+          </Link>
+        </section>
+      </>
+    );
+  }
+
   const days: DayOption[] = dayKeys.map((key) => {
     const noon = istInstant(key, "12:00");
     return {
@@ -137,6 +162,7 @@ async function Book({ searchParams }: { searchParams: SearchParams }) {
         userCity={user.city}
         hasPassportLevel={state.passport?.level ?? null}
         lastScore={state.lastResult?.scorePercent ?? null}
+        centreOnly={job?.level === 3}
       />
     </>
   );
