@@ -42,6 +42,7 @@ async function Profile({ params, searchParams }: { params: Params; searchParams:
       </div>
       <ApplyJobCard job={job} />
       <ProfileForm
+        forApply
         doneHref={`/jobs/${job.id}/apply/ready`}
         uploadHref={`/jobs/${job.id}/apply?start=1`}
         companyName={job.companyName}

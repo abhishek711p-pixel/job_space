@@ -7,7 +7,11 @@ import { NOTICE_LABELS, type ProfileDraft } from "@/lib/validators/profile";
 
 export type StrengthItem = { key: string; label: string; done: boolean; hint: string };
 
-export function profileStrength(draft: ProfileDraft, hasResume: boolean) {
+/**
+ * `forApply`: the job details asked only when applying (expected CTC, notice period,
+ * work mode) count too. Signing up and the profile page leave them out.
+ */
+export function profileStrength(draft: ProfileDraft, hasResume: boolean, forApply = false) {
   const items: StrengthItem[] = [
     {
       key: "basics",
@@ -33,17 +37,16 @@ export function profileStrength(draft: ProfileDraft, hasResume: boolean) {
       done: draft.skills.length >= 3,
       hint: "At least 3 skills",
     },
-    {
-      key: "looking",
-      label: "What you're looking for",
-      done: Boolean(
-        draft.targetRole.trim() &&
-        draft.expectedCtcLpa &&
-        draft.noticePeriod &&
-        draft.workModes.length > 0,
-      ),
-      hint: "Role, CTC, notice period and work mode",
-    },
+    ...(forApply
+      ? [
+          {
+            key: "looking",
+            label: "For this application",
+            done: Boolean(draft.expectedCtcLpa && draft.noticePeriod && draft.workModes.length > 0),
+            hint: "Expected CTC, notice period and work mode",
+          },
+        ]
+      : []),
     {
       key: "proof",
       label: "Resume or portfolio",
@@ -62,17 +65,18 @@ export function hasExperienceAnswer(draft: Pick<ProfileDraft, "experiences" | "t
 
 /**
  * Required before saving, in the order the form shows them. Signing up needs a
- * resume, skills and experience (Fresher counts), so these are required too.
+ * resume, skills and experience (Fresher counts). Applying to a job also needs the
+ * expected CTC and notice period.
  */
-export function missingToSave(draft: ProfileDraft, hasResume: boolean): string[] {
+export function missingToSave(draft: ProfileDraft, hasResume: boolean, forApply = false): string[] {
   const missing: string[] = [];
   if (draft.name.trim().length < 2) missing.push("your name");
   if (!draft.email.trim()) missing.push("email");
   if (draft.city.trim().length < 2) missing.push("city");
-  if (!hasExperienceAnswer(draft)) missing.push("experience (a role, or Fresher)");
+  if (!hasExperienceAnswer(draft)) missing.push("experience (a role, or tick Fresher)");
   if (draft.skills.length === 0) missing.push("a skill");
-  if (!draft.expectedCtcLpa) missing.push("expected CTC");
-  if (!draft.noticePeriod) missing.push("notice period");
+  if (forApply && !draft.expectedCtcLpa) missing.push("expected CTC");
+  if (forApply && !draft.noticePeriod) missing.push("notice period");
   if (!hasResume) missing.push("your resume");
   return missing;
 }

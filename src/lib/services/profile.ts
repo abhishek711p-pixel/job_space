@@ -31,7 +31,6 @@ const profileSelect = {
   experiences: true,
   education: true,
   skills: true,
-  targetRole: true,
   totalExpYears: true,
   expectedCtc: true,
   currentCtc: true,
@@ -57,7 +56,6 @@ export async function getProfileState(user: SessionUser): Promise<ProfileState> 
       experiences: readExperiences(profile?.experiences),
       education: readEducation(profile?.education),
       skills: profile?.skills ?? [],
-      targetRole: profile?.targetRole ?? "",
       totalExpYears: profile?.totalExpYears ?? null,
       expectedCtcLpa: rupeesToLpa(profile?.expectedCtc),
       currentCtcLpa: rupeesToLpa(profile?.currentCtc),
@@ -71,6 +69,26 @@ export async function getProfileState(user: SessionUser): Promise<ProfileState> 
     source: profile?.source ?? null,
     completedAt: profile?.completedAt ?? null,
   };
+}
+
+/**
+ * Ready to send an application: signed up fully, plus the details asked only when
+ * applying (expected CTC and notice period).
+ */
+export async function isReadyToApply(userId: string): Promise<boolean> {
+  return (await applyProfileStatus(userId)).ready;
+}
+
+/** `done`: signed up fully. `ready`: also has the details an application needs. */
+export async function applyProfileStatus(
+  userId: string,
+): Promise<{ done: boolean; ready: boolean }> {
+  const profile = await prisma.learnerProfile.findUnique({
+    where: { userId },
+    select: { completedAt: true, expectedCtc: true, noticePeriod: true },
+  });
+  const done = Boolean(profile?.completedAt);
+  return { done, ready: done && profile?.expectedCtc != null && Boolean(profile?.noticePeriod) };
 }
 
 export async function isLearnerProfileComplete(userId: string): Promise<boolean> {
@@ -149,9 +167,8 @@ export async function saveProfile(
     experiences: form.experiences as unknown as Prisma.InputJsonValue,
     education: form.education as unknown as Prisma.InputJsonValue,
     skills: form.skills,
-    targetRole: form.targetRole || null,
     totalExpYears: form.totalExpYears,
-    expectedCtc: lpaToRupees(form.expectedCtcLpa),
+    expectedCtc: form.expectedCtcLpa == null ? null : lpaToRupees(form.expectedCtcLpa),
     currentCtc: form.currentCtcLpa == null ? null : lpaToRupees(form.currentCtcLpa),
     noticePeriod: form.noticePeriod,
     workModes: form.workModes,

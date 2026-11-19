@@ -57,11 +57,12 @@ export const profileFormSchema = z.object({
     .array(z.string().trim().min(1).max(40))
     .min(1, "Add at least one skill")
     .max(30, "Up to 30 skills"),
-  targetRole: z.string().trim().max(80),
   totalExpYears: z.number().int().min(0).max(40).nullable(),
-  expectedCtcLpa: lpa("Add your expected CTC"),
+  /** Asked only when applying to a job, so it can be empty in the profile. */
+  expectedCtcLpa: lpa("Add your expected CTC").nullable(),
   currentCtcLpa: lpa("Enter a number").nullable(),
-  noticePeriod: z.enum(NOTICE_PERIODS, { error: "Choose your notice period" }),
+  /** Asked only when applying to a job, so it can be empty in the profile. */
+  noticePeriod: z.enum(NOTICE_PERIODS, { error: "Choose your notice period" }).nullable(),
   workModes: z.array(z.enum(WORK_MODES)).max(3),
   portfolioUrl: z
     .string()
@@ -75,11 +76,8 @@ export const profileFormSchema = z.object({
 
 export type ProfileForm = z.infer<typeof profileFormSchema>;
 
-/** The form before validation: numbers may be blank. */
-export type ProfileDraft = Omit<ProfileForm, "expectedCtcLpa" | "noticePeriod"> & {
-  expectedCtcLpa: number | null;
-  noticePeriod: NoticePeriodValue | null;
-};
+/** The form before validation. */
+export type ProfileDraft = ProfileForm;
 
 export function lpaToRupees(value: number): number {
   return Math.round(value * 100000);

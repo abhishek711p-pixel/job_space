@@ -2,7 +2,7 @@ import "server-only";
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db";
 import { PUBLIC_JOB_WHERE } from "@/lib/services/job-scope";
-import { isLearnerProfileComplete } from "@/lib/services/profile";
+import { isReadyToApply } from "@/lib/services/profile";
 import { formatLpa, formatStipend } from "@/lib/format";
 import {
   NOTE_MAX,
@@ -78,7 +78,7 @@ export async function submitApplication(
 ): Promise<ApplyResult> {
   const note = rawNote?.trim() || null;
   if (note && note.length > NOTE_MAX) return { ok: false, reason: "note_too_long" };
-  if (!(await isLearnerProfileComplete(userId))) return { ok: false, reason: "profile" };
+  if (!(await isReadyToApply(userId))) return { ok: false, reason: "profile" };
 
   try {
     return await prisma.$transaction(async (tx) => {
@@ -282,7 +282,6 @@ export async function listApplicationsForAdmin(filter: AdminApplicationFilter) {
             city: true,
             profile: {
               select: {
-                targetRole: true,
                 totalExpYears: true,
                 skills: true,
                 codingScore: true,

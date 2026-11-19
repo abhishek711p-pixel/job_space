@@ -12,7 +12,7 @@ import { requireUser } from "@/lib/auth/session";
 import { signInHref } from "@/lib/auth/next-path";
 import { LEVEL_INFO } from "@/lib/constants";
 import { getApplyJob } from "@/lib/services/apply-job";
-import { isLearnerProfileComplete } from "@/lib/services/profile";
+import { applyProfileStatus } from "@/lib/services/profile";
 import { getQualifyState } from "@/lib/services/qualify";
 import { jobEligibility } from "@/lib/qualify/eligibility";
 import { formatIstDate } from "@/lib/qualify/rules";
@@ -40,9 +40,9 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
   if (!user.name) redirect(signInHref(here));
 
   // One round trip instead of four: these don't depend on each other.
-  const [job, profileDone, state, applied] = await Promise.all([
+  const [job, { done: profileDone, ready: readyToApply }, state, applied] = await Promise.all([
     getApplyJob(id),
-    isLearnerProfileComplete(user.id),
+    applyProfileStatus(user.id),
     getQualifyState(user.id),
     getApplicationForJob(user.id, id),
   ]);
@@ -91,6 +91,9 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
       </>
     );
   }
+
+  // Signed up, but the job details (expected CTC, notice period) are asked only now.
+  if (!readyToApply) redirect(`${here}/profile?from=edit`);
 
   const { passport } = state;
   if (!passport) {

@@ -145,7 +145,6 @@ async function ApplicationsTable({ searchParams }: { searchParams: SearchParams 
                   {profile && (
                     <p className="text-subtle mt-1 text-sm">
                       {[
-                        profile.targetRole,
                         profile.totalExpYears != null
                           ? `${profile.totalExpYears} yrs experience`
                           : null,

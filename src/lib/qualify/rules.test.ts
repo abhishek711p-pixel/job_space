@@ -112,7 +112,6 @@ const empty: ProfileDraft = {
   experiences: [],
   education: [],
   skills: [],
-  targetRole: "",
   totalExpYears: null,
   expectedCtcLpa: null,
   currentCtcLpa: null,
@@ -122,7 +121,7 @@ const empty: ProfileDraft = {
 };
 
 describe("profile strength", () => {
-  it("counts six parts", () => {
+  it("counts the parts", () => {
     expect(profileStrength(empty, false).percent).toBe(0);
     const full: ProfileDraft = {
       ...empty,
@@ -134,19 +133,24 @@ describe("profile strength", () => {
         { degree: "B.Tech", institution: "VIT", startYear: 2019, endYear: 2023, grade: "" },
       ],
       skills: ["React", "CSS", "HTML"],
-      targetRole: "Frontend",
       expectedCtcLpa: 6,
       noticePeriod: "IMMEDIATE",
       workModes: ["REMOTE"],
     };
+    // Signing up: five parts. Applying adds the job details as a sixth.
     expect(profileStrength(full, true).percent).toBe(100);
-    expect(profileStrength(full, false).done).toBe(5);
+    expect(profileStrength(full, false).done).toBe(4);
+    expect(profileStrength(full, true, true).items).toHaveLength(6);
+    expect(profileStrength({ ...full, expectedCtcLpa: null }, true, true).done).toBe(5);
   });
 
   it("says what's missing to save", () => {
     const draft = { ...empty, name: "Aarav", email: "a@b.co", city: "Pune", skills: ["React"] };
     expect(missingSentence(missingToSave(draft, true))).toBe(
-      "Add experience (a role, or Fresher), expected CTC and notice period to save",
+      "Add experience (a role, or tick Fresher) to save",
+    );
+    expect(missingSentence(missingToSave(draft, true, true))).toBe(
+      "Add experience (a role, or tick Fresher), expected CTC and notice period to save",
     );
     const fresher = {
       ...draft,

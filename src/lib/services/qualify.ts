@@ -412,7 +412,7 @@ export async function declareResult(
       mode: true,
       status: true,
       job: { select: { title: true, skills: true } },
-      user: { select: { profile: { select: { targetRole: true, skills: true } } } },
+      user: { select: { profile: { select: { skills: true } } } },
     },
   });
   if (!booking) return { ok: false, error: "NOT_FOUND" };
@@ -434,7 +434,7 @@ export async function declareResult(
   }));
   const score = overallScore(areas.map((a) => a.score));
   const level = levelForScore(score, booking.mode);
-  const track = booking.user.profile?.targetRole?.trim() || booking.job?.title?.trim() || "General";
+  const track = booking.job?.title?.trim() || "General";
   const skills = booking.user.profile?.skills ?? [];
 
   const saved = await prisma.$transaction(async (tx) => {

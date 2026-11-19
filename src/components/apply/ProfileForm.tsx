@@ -64,6 +64,11 @@ type Props = {
   /** Display date of the upload, for example "18 Nov 2026". */
   resumeUploaded: string | null;
   hasResume: boolean;
+  /**
+   * Applying to a job: also asks expected CTC, notice period, experience in years and
+   * work mode. Signing up and the profile page leave these out.
+   */
+  forApply?: boolean;
 };
 
 type Errors = Record<string, string>;
@@ -127,6 +132,7 @@ export default function ProfileForm({
   resumeName,
   resumeUploaded,
   hasResume,
+  forApply = false,
 }: Props) {
   const router = useRouter();
   const [draft, setDraft] = useState<ProfileDraft>(initial);
@@ -144,15 +150,18 @@ export default function ProfileForm({
   const set = <K extends keyof ProfileDraft>(key: K, value: ProfileDraft[K]) =>
     setDraft((d) => ({ ...d, [key]: value }));
 
-  const strength = useMemo(() => profileStrength(draft, hasResume), [draft, hasResume]);
-  const missing = missingToSave(draft, hasResume);
+  const strength = useMemo(
+    () => profileStrength(draft, hasResume, forApply),
+    [draft, hasResume, forApply],
+  );
+  const missing = missingToSave(draft, hasResume, forApply);
   const fit = skillFit(jobSkills, draft.skills);
   const reviewing = from === "resume" || from === "linkedin";
 
   function save() {
     setFormError("");
     startTransition(async () => {
-      const result = await saveProfileAction(draft);
+      const result = await saveProfileAction(draft, forApply);
       if (result.ok) {
         router.push(doneHref);
         router.refresh();
@@ -371,10 +380,21 @@ export default function ProfileForm({
           />
         )}
         {draft.experiences.length === 0 && editing?.kind !== "experience" && (
-          <p className="text-subtle text-[15px]">
-            No roles yet. Add internships and freelance work too. Freshers can skip this and set
-            experience to Fresher below.
-          </p>
+          <div data-has-error={errors.totalExpYears ? "" : undefined}>
+            <p className="text-subtle text-[15px]">
+              No roles yet. Add internships and freelance work too.
+            </p>
+            <label className="border-line bg-surface text-fg mt-3 flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-[15px]">
+              <input
+                type="checkbox"
+                className="ui-checkbox"
+                checked={draft.totalExpYears === 0}
+                onChange={(e) => set("totalExpYears", e.target.checked ? 0 : null)}
+              />
+              I&apos;m a fresher, no work experience yet
+            </label>
+            <FieldError message={errors.totalExpYears} />
+          </div>
         )}
         <ul className="space-y-3">
           {draft.experiences.map((entry, index) =>
@@ -481,101 +501,92 @@ export default function ProfileForm({
         </div>
       </Section>
 
-      {/* Looking for */}
-      <Section title="What you're looking for">
-        <div className="space-y-5">
-          <div>
-            <label htmlFor="pf-role" className={fieldLabel}>
-              Target role
-            </label>
-            <div className="mt-2">
-              <Combobox
-                id="pf-role"
-                value={draft.targetRole}
-                onChange={(v) => set("targetRole", v)}
-                options={roleOptions}
-                placeholder="Search or type a role, for example Frontend developer"
-                maxLength={80}
+      {forApply && (
+        <>
+          {/* Asked only when applying to a job */}
+          <Section title="For this application">
+            <div className="space-y-5">
+              <div>
+                <span className={fieldLabel}>Total experience</span>
+                <Dropdown
+                  label="Total experience"
+                  value={draft.totalExpYears == null ? "" : String(draft.totalExpYears)}
+                  onChange={(v) => set("totalExpYears", v === "" ? null : Number(v))}
+                  options={EXPERIENCE_OPTIONS}
+                  triggerClassName={`${dropdownTrigger} ${draft.totalExpYears == null ? "text-subtle" : ""}`}
+                  menuClassName="w-full"
+                />
+              </div>
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div data-has-error={errors.expectedCtcLpa ? "" : undefined}>
+                  <label htmlFor="pf-expected" className={fieldLabel}>
+                    Expected CTC
+                  </label>
+                  <LpaInput
+                    id="pf-expected"
+                    value={expectedText}
+                    onChange={(text) => {
+                      setExpectedText(text);
+                      set("expectedCtcLpa", parseLpa(text));
+                    }}
+                    invalid={Boolean(errors.expectedCtcLpa)}
+                  />
+                  <FieldError message={errors.expectedCtcLpa} />
+                </div>
+                <div>
+                  <label htmlFor="pf-current" className={fieldLabel}>
+                    Current CTC <span className="text-subtle font-normal">(optional)</span>
+                  </label>
+                  <LpaInput
+                    id="pf-current"
+                    value={currentText}
+                    onChange={(text) => {
+                      setCurrentText(text);
+                      set("currentCtcLpa", parseLpa(text));
+                    }}
+                    invalid={Boolean(errors.currentCtcLpa)}
+                  />
+                  <FieldError message={errors.currentCtcLpa} />
+                </div>
+              </div>
+              <div data-has-error={errors.noticePeriod ? "" : undefined}>
+                <ChipGroup<NoticePeriodValue>
+                  label="Notice period"
+                  options={NOTICE_PERIODS.map((value) => ({ value, label: NOTICE_LABELS[value] }))}
+                  value={draft.noticePeriod ? [draft.noticePeriod] : []}
+                  onChange={([value]) => set("noticePeriod", value ?? null)}
+                  error={errors.noticePeriod}
+                />
+              </div>
+              <MultiChipGroup<WorkModeValue>
+                label="Work mode"
+                hint="Pick all that work for you"
+                options={WORK_MODES.map((value) => ({ value, label: WORK_MODE_LABELS[value] }))}
+                value={draft.workModes}
+                onChange={(value) => set("workModes", value)}
               />
             </div>
-          </div>
-          <div>
-            <span className={fieldLabel}>Total experience</span>
-            <Dropdown
-              label="Total experience"
-              value={draft.totalExpYears == null ? "" : String(draft.totalExpYears)}
-              onChange={(v) => set("totalExpYears", v === "" ? null : Number(v))}
-              options={EXPERIENCE_OPTIONS}
-              triggerClassName={`${dropdownTrigger} ${draft.totalExpYears == null ? "text-subtle" : ""}`}
-              menuClassName="w-full"
-            />
-            <FieldError message={errors.totalExpYears} />
-          </div>
-          <div className="grid gap-5 sm:grid-cols-2">
-            <div data-has-error={errors.expectedCtcLpa ? "" : undefined}>
-              <label htmlFor="pf-expected" className={fieldLabel}>
-                Expected CTC
-              </label>
-              <LpaInput
-                id="pf-expected"
-                value={expectedText}
-                onChange={(text) => {
-                  setExpectedText(text);
-                  set("expectedCtcLpa", parseLpa(text));
-                }}
-                invalid={Boolean(errors.expectedCtcLpa)}
-              />
-              <FieldError message={errors.expectedCtcLpa} />
-            </div>
-            <div>
-              <label htmlFor="pf-current" className={fieldLabel}>
-                Current CTC <span className="text-subtle font-normal">(optional)</span>
-              </label>
-              <LpaInput
-                id="pf-current"
-                value={currentText}
-                onChange={(text) => {
-                  setCurrentText(text);
-                  set("currentCtcLpa", parseLpa(text));
-                }}
-                invalid={Boolean(errors.currentCtcLpa)}
-              />
-              <FieldError message={errors.currentCtcLpa} />
-            </div>
-          </div>
-          <div data-has-error={errors.noticePeriod ? "" : undefined}>
-            <ChipGroup<NoticePeriodValue>
-              label="Notice period"
-              options={NOTICE_PERIODS.map((value) => ({ value, label: NOTICE_LABELS[value] }))}
-              value={draft.noticePeriod ? [draft.noticePeriod] : []}
-              onChange={([value]) => set("noticePeriod", value ?? null)}
-              error={errors.noticePeriod}
-            />
-          </div>
-          <MultiChipGroup<WorkModeValue>
-            label="Work mode"
-            hint="Pick all that work for you"
-            options={WORK_MODES.map((value) => ({ value, label: WORK_MODE_LABELS[value] }))}
-            value={draft.workModes}
-            onChange={(value) => set("workModes", value)}
+          </Section>
+        </>
+      )}
+
+      <Section title="Links">
+        <div>
+          <label htmlFor="pf-link" className={fieldLabel}>
+            Portfolio or GitHub <span className="text-subtle font-normal">(optional)</span>
+          </label>
+          <input
+            id="pf-link"
+            type="url"
+            inputMode="url"
+            className={inputClass}
+            value={draft.portfolioUrl}
+            onChange={(e) => set("portfolioUrl", e.target.value)}
+            placeholder="https://github.com/you"
+            maxLength={200}
+            aria-invalid={errors.portfolioUrl ? true : undefined}
           />
-          <div>
-            <label htmlFor="pf-link" className={fieldLabel}>
-              Portfolio or GitHub <span className="text-subtle font-normal">(optional)</span>
-            </label>
-            <input
-              id="pf-link"
-              type="url"
-              inputMode="url"
-              className={inputClass}
-              value={draft.portfolioUrl}
-              onChange={(e) => set("portfolioUrl", e.target.value)}
-              placeholder="https://github.com/you"
-              maxLength={200}
-              aria-invalid={errors.portfolioUrl ? true : undefined}
-            />
-            <FieldError message={errors.portfolioUrl} />
-          </div>
+          <FieldError message={errors.portfolioUrl} />
         </div>
       </Section>
 

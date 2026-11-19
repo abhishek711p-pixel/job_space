@@ -38,11 +38,10 @@ async function Ready({ params }: { params: Params }) {
   if (state.passport) redirect(`/jobs/${id}/apply`);
 
   const d = profile.draft;
-  const strength = profileStrength(d, profile.hasResume);
+  const strength = profileStrength(d, profile.hasResume, true);
   const fit = skillFit(job.skills.slice(0, 6), d.skills);
   const first = user.name.split(" ")[0];
   const facts = [
-    d.targetRole,
     d.totalExpYears === 0
       ? "Fresher"
       : d.totalExpYears

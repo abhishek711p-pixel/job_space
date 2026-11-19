@@ -91,7 +91,11 @@ export async function readResumeAction(formData: FormData): Promise<ReadResumeRe
 export type SaveProfileResult =
   { ok: true } | { ok: false; error: string; fieldErrors?: Record<string, string> };
 
-export async function saveProfileAction(input: ProfileDraft): Promise<SaveProfileResult> {
+/** `forApply`: saved from an application, which also needs expected CTC and notice period. */
+export async function saveProfileAction(
+  input: ProfileDraft,
+  forApply = false,
+): Promise<SaveProfileResult> {
   const user = await getSessionUser();
   if (!user) return { ok: false, error: "Your session ended. Sign in again." };
 
@@ -103,6 +107,16 @@ export async function saveProfileAction(input: ProfileDraft): Promise<SaveProfil
       fieldErrors[key] ??= issue.message;
     }
     return { ok: false, error: "Check the highlighted fields.", fieldErrors };
+  }
+  if (forApply && (parsed.data.expectedCtcLpa == null || parsed.data.noticePeriod == null)) {
+    return {
+      ok: false,
+      error: "Check the highlighted fields.",
+      fieldErrors: {
+        ...(parsed.data.expectedCtcLpa == null ? { expectedCtcLpa: "Add your expected CTC" } : {}),
+        ...(parsed.data.noticePeriod == null ? { noticePeriod: "Choose your notice period" } : {}),
+      },
+    };
   }
 
   const result = await saveProfile(user.id, parsed.data);
