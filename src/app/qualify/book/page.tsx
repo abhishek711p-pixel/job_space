@@ -11,8 +11,8 @@ import { requireUser } from "@/lib/auth/session";
 import { signInHref } from "@/lib/auth/next-path";
 import { getApplyJob } from "@/lib/services/apply-job";
 import { isLearnerProfileComplete } from "@/lib/services/profile";
-import { getQualifyState, seatsTaken } from "@/lib/services/qualify";
-import { centresFor } from "@/lib/qualify/centres";
+import { centreSeatsTaken, getQualifyState, seatsTaken } from "@/lib/services/qualify";
+import { centresForBooking } from "@/lib/services/centres";
 import {
   bookableDays,
   formatIstDate,
@@ -102,11 +102,15 @@ async function Book({ searchParams }: { searchParams: SearchParams }) {
     );
   }
 
-  const centres = centresFor(user.city);
+  // A job's offline round runs only at the centres the job picked.
+  const centres = await centresForBooking(job?.id ?? null);
   const dayKeys = bookableDays(now);
-  const [onlineTaken, ...centreTaken] = await Promise.all([
+  const [onlineTaken, centreTaken] = await Promise.all([
     seatsTaken("ONLINE", null, now),
-    ...centres.map((c) => seatsTaken("CENTRE", c.id, now)),
+    centreSeatsTaken(
+      centres.map((c) => c.id),
+      now,
+    ),
   ]);
 
   const days: DayOption[] = dayKeys.map((key) => {
@@ -127,9 +131,10 @@ async function Book({ searchParams }: { searchParams: SearchParams }) {
         days={days}
         onlineSlots={toOptions("ONLINE", dayKeys, now, onlineTaken ?? {})}
         centreSlots={Object.fromEntries(
-          centres.map((c, i) => [c.id, toOptions("CENTRE", dayKeys, now, centreTaken[i] ?? {})]),
+          centres.map((c) => [c.id, toOptions("CENTRE", dayKeys, now, centreTaken[c.id] ?? {})]),
         )}
         centres={centres}
+        userCity={user.city}
         hasPassportLevel={state.passport?.level ?? null}
         lastScore={state.lastResult?.scorePercent ?? null}
       />

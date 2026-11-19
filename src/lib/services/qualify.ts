@@ -24,7 +24,7 @@ import {
   roundWindow,
   type RoundModeValue,
 } from "@/lib/qualify/rules";
-import { findCentre } from "@/lib/qualify/centres";
+import { canBookAt, centreSelect } from "@/lib/services/centres";
 
 const bookingSelect = {
   id: true,
@@ -43,6 +43,7 @@ const bookingSelect = {
   resultAt: true,
   createdAt: true,
   job: { select: { id: true, title: true, company: { select: { name: true } } } },
+  centre: { select: centreSelect },
 } as const;
 
 export type Booking = Prisma.QualificationBookingGetPayload<{ select: typeof bookingSelect }>;
@@ -125,6 +126,34 @@ export async function seatsTaken(
   return Object.fromEntries(rows.map((r) => [r.slotAt.toISOString(), r._count._all]));
 }
 
+/** Seats taken per centre and slot start (ISO), in one query however many centres. */
+export async function centreSeatsTaken(
+  centreIds: string[],
+  now = new Date(),
+): Promise<Record<string, Record<string, number>>> {
+  if (centreIds.length === 0) return {};
+  const days = bookableDays(now);
+  const rows = await prisma.qualificationBooking.groupBy({
+    by: ["centreId", "slotAt"],
+    where: {
+      mode: "CENTRE",
+      status: "BOOKED",
+      centreId: { in: centreIds },
+      slotAt: {
+        gte: istInstant(days[0] ?? "", "00:00"),
+        lte: istInstant(days.at(-1) ?? "", "23:59"),
+      },
+    },
+    _count: { _all: true },
+  });
+  const out: Record<string, Record<string, number>> = {};
+  for (const r of rows) {
+    if (!r.centreId) continue;
+    (out[r.centreId] ??= {})[r.slotAt.toISOString()] = r._count._all;
+  }
+  return out;
+}
+
 export type BookError =
   | "PROFILE_INCOMPLETE"
   | "ALREADY_BOOKED"
@@ -154,13 +183,16 @@ export async function createBooking(input: {
   if (state.passport?.level === 3) return { ok: false, error: "HAS_TOP_LEVEL" };
   if (state.nextBookableAt) return { ok: false, error: "TOO_SOON", until: state.nextBookableAt };
 
-  const centreId = input.mode === "CENTRE" ? input.centreId : null;
-  if (input.mode === "CENTRE" && !findCentre(centreId)) return { ok: false, error: "BAD_CENTRE" };
-
   const jobId = input.jobId
     ? ((await prisma.job.findUnique({ where: { id: input.jobId }, select: { id: true } }))?.id ??
       null)
     : null;
+
+  // Only the centres the job picked (any active centre when booking without a job).
+  const centreId = input.mode === "CENTRE" ? input.centreId : null;
+  if (input.mode === "CENTRE" && (!centreId || !(await canBookAt(centreId, jobId)))) {
+    return { ok: false, error: "BAD_CENTRE" };
+  }
 
   const format = ROUND_FORMAT[input.mode];
   const slotKey = `booking-slot:${input.mode}:${centreId ?? "online"}:${input.slotAt.toISOString()}`;

@@ -112,6 +112,19 @@ A cleared round issues a **Passport** (`Passport` table) with a level and a numb
 applications (3 online, 10 at a centre), valid for 3 months. Applying uses one.
 The rules are in `lib/qualify/rules.ts`.
 
+### Test centres
+
+- Admins keep the list at `/admin/centres` (add, edit, turn off, CSV import). Each centre
+  has a brand, an address and exact latitude and longitude.
+- Every job picks its centres in the job form. Level 3 jobs need at least one
+  (`services/jobs.ts`, `resolveCentres`). Level 1 and 2 jobs may have none: then the round
+  is online only.
+- The booking page lists only the job's centres, nearest first when the learner shares
+  their location, otherwise their city first (`lib/qualify/centres.ts`, `sortCentres`).
+  The browser does the distance maths, so the location never reaches the server.
+- `createBooking` checks the centre again on the server (`canBookAt`).
+- A centre with bookings can't be deleted (the foreign key is RESTRICT), only turned off.
+
 ## Outside services
 
 | Service                 | Code                                                              | State                                                       |

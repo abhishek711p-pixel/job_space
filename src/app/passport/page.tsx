@@ -11,7 +11,6 @@ import { SAMPLE_PASSPORT } from "@/lib/passport/sample";
 import { getSessionUser } from "@/lib/auth/session";
 import { getQualifyState } from "@/lib/services/qualify";
 import { formatIstDate, formatIstDay, formatIstTime, ROUND_FORMAT } from "@/lib/qualify/rules";
-import { findCentre } from "@/lib/qualify/centres";
 
 export const metadata: Metadata = { title: "Passport | Job Space" };
 
@@ -100,7 +99,7 @@ async function Passport() {
 
   if (state.awaitingResult) {
     const b = state.awaitingResult;
-    const centre = findCentre(b.centreId);
+    const centre = b.centre;
     return (
       <>
         {heading}

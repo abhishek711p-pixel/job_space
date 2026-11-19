@@ -9,7 +9,8 @@ export async function countMyApplications(userId: string): Promise<number> {
 export type MyRound = {
   passCode: string;
   mode: "ONLINE" | "CENTRE";
-  centreId: string | null;
+  /** Name of the PW centre for offline rounds. */
+  centreName: string | null;
   slotAt: Date;
   durationMin: number;
   status: "BOOKED" | "CANCELLED" | "ABSENT" | "RESULT_DECLARED";
@@ -30,7 +31,7 @@ export async function listMyRounds(userId: string): Promise<MyRound[]> {
     select: {
       passCode: true,
       mode: true,
-      centreId: true,
+      centre: { select: { name: true } },
       slotAt: true,
       durationMin: true,
       status: true,
@@ -47,7 +48,7 @@ export async function listMyRounds(userId: string): Promise<MyRound[]> {
     return {
       passCode: r.passCode,
       mode: r.mode,
-      centreId: r.centreId,
+      centreName: r.centre?.name ?? null,
       slotAt: r.slotAt,
       durationMin: r.durationMin,
       status: r.status,

@@ -5,7 +5,6 @@ import type { LucideIcon } from "lucide-react";
 import AccountShell from "@/components/account/AccountShell";
 import { requireUser } from "@/lib/auth/session";
 import { listMyRounds, type MyRound } from "@/lib/services/my-space";
-import { findCentre } from "@/lib/qualify/centres";
 import { formatIstDate, formatIstTime, roundPhase } from "@/lib/qualify/rules";
 
 export const metadata: Metadata = { title: "Qualification | Job Space", robots: { index: false } };
@@ -31,9 +30,8 @@ type Row = {
 
 /** One booking can show as two rows: the round itself and, once out, its result. */
 function rowsFor(r: MyRound, now: Date): Row[] {
-  const centre = findCentre(r.centreId);
   const where = r.mode === "ONLINE" ? "Online" : "PW centre";
-  const place = r.mode === "ONLINE" ? "Online on LineupX" : (centre?.name ?? "PW centre");
+  const place = r.mode === "ONLINE" ? "Online on LineupX" : (r.centreName ?? "PW centre");
   const round: Row = {
     key: `${r.passCode}-round`,
     icon: r.status === "CANCELLED" ? CalendarX : CalendarDays,

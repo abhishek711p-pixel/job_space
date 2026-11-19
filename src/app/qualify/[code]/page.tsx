@@ -14,7 +14,6 @@ import { requireUser } from "@/lib/auth/session";
 import { signInHref } from "@/lib/auth/next-path";
 import { getApplyJob } from "@/lib/services/apply-job";
 import { getBookingByCode } from "@/lib/services/qualify";
-import { findCentre } from "@/lib/qualify/centres";
 import {
   formatIstDay,
   formatIstTime,
@@ -41,7 +40,7 @@ async function Booked({ params, searchParams }: { params: Params; searchParams: 
   const jobId = typeof rawJob === "string" ? rawJob : booking.jobId;
   const job = jobId ? await getApplyJob(jobId) : null;
   const first = user.name.split(" ")[0];
-  const centre = findCentre(booking.centreId);
+  const centre = booking.centre;
   const phase = roundPhase(booking.slotAt, booking.durationMin, new Date());
   const opensAt = new Date(booking.slotAt.getTime() - LINK_OPENS_EARLY_MINUTES * 60_000);
 

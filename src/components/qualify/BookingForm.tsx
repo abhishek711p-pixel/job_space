@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
   Building2,
@@ -9,6 +9,7 @@ import {
   IdCard,
   Info,
   Laptop,
+  LocateFixed,
   MapPin,
   Navigation,
   RotateCcw,
@@ -21,7 +22,14 @@ import { bookRoundAction } from "@/app/qualify/actions";
 import Dropdown from "@/components/ui/Dropdown";
 import PrepCourseCard from "@/components/qualify/PrepCourseCard";
 import { LEVEL_INFO } from "@/lib/constants";
-import { directionsUrl, type Centre } from "@/lib/qualify/centres";
+import {
+  CENTRE_BRAND_LABELS,
+  formatKm,
+  mapsUrl,
+  sortCentres,
+  type Centre,
+  type LatLng,
+} from "@/lib/qualify/centres";
 import { REATTEMPT_DAYS, ROUND_FORMAT, type RoundModeValue } from "@/lib/qualify/rules";
 
 export type DayOption = { key: string; weekday: string; day: string; month: string };
@@ -32,7 +40,10 @@ type Props = {
   days: DayOption[];
   onlineSlots: Record<string, SlotOption[]>;
   centreSlots: Record<string, Record<string, SlotOption[]>>;
+  /** The centres this booking can use: the job's picks, or every active centre. */
   centres: Centre[];
+  /** Fallback order when the browser can't share a location: their city first. */
+  userCity: string | null;
   hasPassportLevel: number | null;
   lastScore: number | null;
 };
@@ -51,18 +62,55 @@ export default function BookingForm({
   onlineSlots,
   centreSlots,
   centres,
+  userCity,
   hasPassportLevel,
   lastScore,
 }: Props) {
   const router = useRouter();
-  const [mode, setMode] = useState<RoundModeValue>(hasPassportLevel === 2 ? "CENTRE" : "ONLINE");
-  const [centreId, setCentreId] = useState(centres[0]?.id ?? "");
+  const noCentres = centres.length === 0;
+  const [mode, setMode] = useState<RoundModeValue>(
+    hasPassportLevel === 2 && !noCentres ? "CENTRE" : "ONLINE",
+  );
+  // Where the learner is, only in this browser tab: never sent to the server.
+  const [here, setHere] = useState<LatLng | null>(null);
+  const [locating, setLocating] = useState<"idle" | "asking" | "denied" | "unavailable">("idle");
+  const [pickedCentre, setPickedCentre] = useState<string | null>(null);
+  const sorted = useMemo(() => sortCentres(centres, here, userCity), [centres, here, userCity]);
+  // Nearest first, and the nearest is chosen until the learner picks another.
+  const centreId = pickedCentre ?? sorted[0]?.id ?? "";
   const [day, setDay] = useState(days[0]?.key ?? "");
   const [slotAt, setSlotAt] = useState("");
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
 
-  const centre = centres.find((c) => c.id === centreId) ?? null;
+  const centre = sorted.find((c) => c.id === centreId) ?? null;
+
+  function locate() {
+    if (!("geolocation" in navigator)) {
+      setLocating("unavailable");
+      return;
+    }
+    setLocating("asking");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setHere({ latitude: pos.coords.latitude, longitude: pos.coords.longitude });
+        setLocating("idle");
+      },
+      (err) => setLocating(err.code === err.PERMISSION_DENIED ? "denied" : "unavailable"),
+      { enableHighAccuracy: false, timeout: 10_000, maximumAge: 10 * 60_000 },
+    );
+  }
+
+  // Location already allowed for this site: sort by distance straight away, no prompt.
+  useEffect(() => {
+    if (noCentres || !navigator.permissions) return;
+    navigator.permissions
+      .query({ name: "geolocation" })
+      .then((p) => {
+        if (p.state === "granted") locate();
+      })
+      .catch(() => undefined);
+  }, [noCentres]);
   const slotsByDay = mode === "ONLINE" ? onlineSlots : (centreSlots[centreId] ?? {});
   const slots = slotsByDay[day] ?? [];
   const chosen =
@@ -75,6 +123,8 @@ export default function BookingForm({
     setMode(next);
     setSlotAt("");
     setError("");
+    // Asking only when they choose a centre round, so the prompt makes sense.
+    if (next === "CENTRE" && !here && locating === "idle") locate();
   }
 
   function book() {
@@ -126,8 +176,10 @@ export default function BookingForm({
           level="Up to Level 3"
           meta={`${ROUND_FORMAT.CENTRE.questions} questions · ${ROUND_FORMAT.CENTRE.minutes} min · ${ROUND_FORMAT.CENTRE.areas} areas`}
           selected={mode === "CENTRE"}
+          disabled={noCentres}
+          disabledNote="This job's round is online only. No PW centre was picked for it."
           onSelect={() => pickMode("CENTRE")}
-          recommended
+          recommended={!noCentres}
         />
       </div>
       <p className="text-subtle mt-3 flex items-start gap-2 text-sm leading-relaxed">
@@ -143,14 +195,45 @@ export default function BookingForm({
           <h2 id="centre-heading" className="text-fg text-[19px] font-bold">
             Choose your centre
           </h2>
+          <p className="text-subtle mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+            {here ? (
+              <>
+                <LocateFixed size={14} className="text-success" aria-hidden />
+                Nearest first, by distance from you.
+              </>
+            ) : locating === "asking" ? (
+              "Finding your location to show the nearest centres first…"
+            ) : (
+              <>
+                {locating === "denied"
+                  ? `Location is off for this site, so ${userCity ? `centres in ${userCity} come first` : "centres are A to Z by city"}.`
+                  : userCity
+                    ? `Centres in ${userCity} first.`
+                    : "Centres A to Z by city."}
+                {locating !== "denied" && (
+                  <button
+                    type="button"
+                    onClick={locate}
+                    className="text-accent inline-flex items-center gap-1 font-semibold"
+                  >
+                    <LocateFixed size={14} aria-hidden />
+                    Use my location
+                  </button>
+                )}
+              </>
+            )}
+          </p>
           <Dropdown
             label="Centre"
             value={centreId}
             onChange={(id) => {
-              setCentreId(id);
+              setPickedCentre(id);
               setSlotAt("");
             }}
-            options={centres.map((c) => ({ value: c.id, label: c.name }))}
+            options={sorted.map((c) => ({
+              value: c.id,
+              label: `${c.name} · ${c.km !== null ? formatKm(c.km) : c.city}`,
+            }))}
             icon={MapPin}
             triggerClassName="ui-input mt-3 h-13 w-full justify-between text-[16px]"
             menuClassName="w-full"
@@ -160,16 +243,22 @@ export default function BookingForm({
             <div className="flex items-start gap-3 p-4">
               <span className="min-w-0 flex-1">
                 <span className="text-fg block text-[16px] font-semibold">{centre.name}</span>
-                <span className="text-subtle block text-[15px]">{centre.address}</span>
+                <span className="text-subtle block text-[15px]">
+                  {[centre.address, centre.city, centre.pincode].filter(Boolean).join(", ")}
+                </span>
+                <span className="text-subtle mt-1 block text-[13px]">
+                  {CENTRE_BRAND_LABELS[centre.brand]}
+                  {centre.km !== null ? ` · ${formatKm(centre.km)} away` : ""}
+                </span>
               </span>
               <a
-                href={directionsUrl(centre)}
+                href={mapsUrl(centre)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="border-line text-fg hover:bg-canvas flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-semibold"
               >
                 <Navigation size={14} aria-hidden />
-                Directions
+                Google Maps
               </a>
             </div>
           </div>

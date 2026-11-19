@@ -42,6 +42,12 @@ export async function POST(req: NextRequest) {
     if (err instanceof Error && err.message === "CATEGORY_NOT_FOUND") {
       return NextResponse.json({ error: "Category not found" }, { status: 400 });
     }
+    if (err instanceof Error && err.message === "CENTRES_REQUIRED") {
+      return NextResponse.json(
+        { error: "Level 3 jobs need at least one active centre in centreIds" },
+        { status: 400 },
+      );
+    }
     throw err;
   }
 }

@@ -1,6 +1,5 @@
 import { getSessionUser } from "@/lib/auth/session";
 import { appOrigin } from "@/lib/app-url";
-import { findCentre } from "@/lib/qualify/centres";
 import { buildIcs } from "@/lib/qualify/ics";
 import { ROUND_FORMAT } from "@/lib/qualify/rules";
 import { getBookingByCode } from "@/lib/services/qualify";
@@ -14,7 +13,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ code: s
   const booking = await getBookingByCode(user.id, code);
   if (!booking || booking.status !== "BOOKED") return new Response("Not found", { status: 404 });
 
-  const centre = findCentre(booking.centreId);
+  const centre = booking.centre;
   const link = `${await appOrigin()}/qualify/${booking.passCode}/start`;
   const ics = buildIcs({
     uid: `${booking.id}@jobspace.pwskills`,

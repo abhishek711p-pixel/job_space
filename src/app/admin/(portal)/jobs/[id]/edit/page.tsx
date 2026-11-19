@@ -9,6 +9,7 @@ import { updateJobAction } from "@/app/admin/actions";
 import { getCategoryOptions } from "@/lib/services/admin-jobs";
 import { getJobById } from "@/lib/services/jobs";
 import { jobToFormValues } from "@/lib/admin/job-form";
+import { activeCentres, jobCentreIds } from "@/lib/services/centres";
 
 type Params = Promise<{ id: string }>;
 
@@ -40,7 +41,12 @@ async function EditJobForm({ params }: { params: Params }) {
   await connection();
   await requireAdmin("/admin/jobs");
   const { id } = await params;
-  const [job, categories] = await Promise.all([getJobById(id, true), getCategoryOptions()]);
+  const [job, categories, centres, picked] = await Promise.all([
+    getJobById(id, true),
+    getCategoryOptions(),
+    activeCentres(),
+    jobCentreIds(id),
+  ]);
   if (!job) notFound();
 
   return (
@@ -48,7 +54,8 @@ async function EditJobForm({ params }: { params: Params }) {
       mode="edit"
       action={updateJobAction.bind(null, job.id)}
       categories={categories}
-      initialValues={jobToFormValues(job)}
+      centres={centres}
+      initialValues={{ ...jobToFormValues(job), centreIds: picked.join(",") }}
     />
   );
 }

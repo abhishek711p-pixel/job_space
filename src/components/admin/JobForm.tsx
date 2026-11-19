@@ -4,6 +4,8 @@ import Link from "@/components/ui/Link";
 import { useActionState } from "react";
 import LogoField from "@/components/admin/LogoField";
 import CategoryCombobox from "@/components/admin/CategoryCombobox";
+import CentrePicker from "@/components/admin/CentrePicker";
+import type { Centre } from "@/lib/qualify/centres";
 import type { JobFormState } from "@/app/admin/actions";
 import Select from "@/components/ui/Select";
 import { JOB_TYPE_LABELS, JOB_TYPES, WORK_MODE_LABELS, WORK_MODES } from "@/lib/constants";
@@ -12,6 +14,8 @@ type Props = {
   mode: "create" | "edit";
   action: (prev: JobFormState, formData: FormData) => Promise<JobFormState>;
   categories: { slug: string; name: string }[];
+  /** Every active test centre, for the centre picker. */
+  centres: Centre[];
   initialValues: Record<string, string>;
 };
 
@@ -66,7 +70,7 @@ function Checkbox({ name, label, checked }: { name: string; label: string; check
   );
 }
 
-export default function JobForm({ mode, action, categories, initialValues }: Props) {
+export default function JobForm({ mode, action, categories, centres, initialValues }: Props) {
   const [state, formAction, pending] = useActionState(action, {});
 
   const value = (name: string) =>
@@ -351,6 +355,17 @@ export default function JobForm({ mode, action, categories, initialValues }: Pro
             {...a11y("skills")}
           />
         </Field>
+      </Section>
+
+      <Section title="Qualification round centres">
+        <div className="md:col-span-2">
+          <CentrePicker
+            key={state.submittedAt ?? 0}
+            centres={centres}
+            initial={value("centreIds").split(",").filter(Boolean)}
+            error={error("centreIds")}
+          />
+        </div>
       </Section>
 
       <Section title="Team and joining">

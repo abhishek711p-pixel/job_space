@@ -137,6 +137,8 @@ model Job {
   savedBy             SavedJob[]
   /// Applications sent to this job through Job Space.
   applications        Application[]
+  /// Centres where this job's offline Qualification round can be taken. Required for Level 3.
+  centres             JobCentre[]
   deadline            DateTime?
   publishedAt         DateTime?
   createdAt           DateTime                 @default(now())
@@ -287,6 +289,48 @@ enum RoundMode {
   CENTRE
 }
 
+/// Which PW brand runs the centre.
+enum CentreBrand {
+  PW_SKILLS
+  PW_IOI
+  PW_PATHSHALA
+  PW_VIDYAPEETH
+}
+
+/// A PW centre where offline Qualification rounds can be taken. Admins manage the
+/// list; a job picks the centres its round can be taken at. Never deleted once
+/// booked: turn it off (active = false) instead.
+model Centre {
+  id        String                 @id @default(cuid())
+  name      String
+  brand     CentreBrand
+  address   String
+  city      String
+  state     String
+  pincode   String?
+  /// Exact spot, for the Google Maps link and for sorting by distance.
+  latitude  Float
+  longitude Float
+  active    Boolean                @default(true)
+  createdAt DateTime               @default(now())
+  updatedAt DateTime               @updatedAt
+  jobs      JobCentre[]
+  bookings  QualificationBooking[]
+
+  @@index([active, state, city])
+}
+
+/// The centres a job's offline round can be taken at.
+model JobCentre {
+  jobId    String
+  job      Job    @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  centreId String
+  centre   Centre @relation(fields: [centreId], references: [id], onDelete: Cascade)
+
+  @@id([jobId, centreId])
+  @@index([centreId])
+}
+
 enum BookingStatus {
   BOOKED
   CANCELLED
@@ -304,8 +348,9 @@ model QualificationBooking {
   jobId        String?
   job          Job?          @relation(fields: [jobId], references: [id], onDelete: SetNull)
   mode         RoundMode
-  /// Centre id from src/lib/qualify/centres.ts. Null for online rounds.
+  /// Null for online rounds.
   centreId     String?
+  centre       Centre?       @relation(fields: [centreId], references: [id], onDelete: Restrict)
   slotAt       DateTime
   durationMin  Int
   questions    Int

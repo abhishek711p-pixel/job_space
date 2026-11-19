@@ -17,6 +17,9 @@ import { createJobSchema, updateJobSchema } from "@/lib/validators/job";
 import { formDataToJobInput, formDataToValues } from "@/lib/admin/job-form";
 import { assertAdmin } from "@/lib/admin/auth";
 
+const CENTRES_REQUIRED =
+  "Level 3 rounds are taken only at a PW centre. Pick at least one centre, or choose Level 1 or 2.";
+
 export type JobFormState = {
   message?: string;
   fieldErrors?: Record<string, string[] | undefined>;
@@ -103,6 +106,9 @@ export async function createJobAction(
     if (err instanceof Error && err.message === "CATEGORY_NOT_FOUND") {
       return failed(formData, "That category doesn't exist.");
     }
+    if (err instanceof Error && err.message === "CENTRES_REQUIRED") {
+      return failed(formData, "Fix the highlighted fields.", { centreIds: [CENTRES_REQUIRED] });
+    }
     throw err;
   }
 
@@ -141,6 +147,9 @@ export async function updateJobAction(
   } catch (err) {
     if (err instanceof Error && err.message === "CATEGORY_NOT_FOUND") {
       return failed(formData, "That category doesn't exist.");
+    }
+    if (err instanceof Error && err.message === "CENTRES_REQUIRED") {
+      return failed(formData, "Fix the highlighted fields.", { centreIds: [CENTRES_REQUIRED] });
     }
     throw err;
   }

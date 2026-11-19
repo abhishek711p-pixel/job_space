@@ -32,7 +32,8 @@ What the app needs, and what PW DevOps sets up. The code side is ready; the AWS 
 - [ ] `TRUSTED_PROXY_HOPS` matches the proxies in front of the app (1 = load balancer, 2 = CloudFront too)
 - [ ] `CRON_SECRET` set and EventBridge calling `POST /api/cron/lineupx-sync` every 5 minutes
 - [ ] LineupX: `LINEUPX_SSO_KEY`, `LINEUPX_TEST_URL` and `LINEUPX_MOCK_URL` set
-- [ ] Real centres in `src/lib/qualify/centres.ts`
+- [ ] Import the real centre list at `/admin/centres` (CSV from PW ops), then turn off the
+      5 placeholder centres and pick real ones on each job
 - [ ] Privacy Policy and Terms approved by PW legal (they still say "prototype text")
 - [ ] Load test on staging: `k6 run -e BASE_URL=<staging> loadtest/browse.js`
 

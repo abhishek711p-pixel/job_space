@@ -4,7 +4,6 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import ResultForm from "@/components/admin/ResultForm";
 import { formatPhone } from "@/lib/auth/phone";
-import { findCentre } from "@/lib/qualify/centres";
 import { formatIstDate, formatIstDay, formatIstTime, ROUND_FORMAT } from "@/lib/qualify/rules";
 import {
   listBookingsForAdmin,
@@ -86,7 +85,7 @@ async function Rounds({ searchParams }: { searchParams: SearchParams }) {
       ) : (
         <ul className="mt-6 space-y-3">
           {rows.map((b) => {
-            const centre = findCentre(b.centreId);
+            const centre = b.centre;
             const areas = readAreaScores(b.areaScores);
             return (
               <li key={b.id} className="border-line bg-surface rounded-2xl border p-4">

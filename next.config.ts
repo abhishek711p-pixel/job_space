@@ -14,11 +14,11 @@ const securityHeaders = [
   // Browsers must not guess file types (an uploaded file can't turn into a script).
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  // Camera and microphone only for our own device check; nothing else asks.
+  // Camera and microphone for our own device check, location to sort test centres by distance.
   {
     key: "Permissions-Policy",
     value:
-      "camera=(self), microphone=(self), geolocation=(), payment=(), usb=(), interest-cohort=()",
+      "camera=(self), microphone=(self), geolocation=(self), payment=(), usb=(), interest-cohort=()",
   },
   // HTTPS only, once live. Browsers ignore it on http://localhost.
   ...(process.env.NODE_ENV === "production"

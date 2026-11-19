@@ -6,6 +6,7 @@ import { ArrowLeft } from "lucide-react";
 import JobForm from "@/components/admin/JobForm";
 import { createJobAction } from "@/app/admin/actions";
 import { getCategoryOptions } from "@/lib/services/admin-jobs";
+import { activeCentres } from "@/lib/services/centres";
 
 const DEFAULTS: Record<string, string> = {
   logoColor: "#2A2E33",
@@ -46,12 +47,13 @@ export default function NewJobPage() {
 async function NewJobForm() {
   await connection();
   await requireAdmin("/admin/jobs/new");
-  const categories = await getCategoryOptions();
+  const [categories, centres] = await Promise.all([getCategoryOptions(), activeCentres()]);
   return (
     <JobForm
       mode="create"
       action={createJobAction}
       categories={categories}
+      centres={centres}
       initialValues={DEFAULTS}
     />
   );

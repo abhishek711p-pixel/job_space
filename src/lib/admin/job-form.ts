@@ -122,6 +122,10 @@ export function formDataToJobInput(fd: FormData) {
     postedByName: clearableText(fd, "postedByName"),
     postedByRole: clearableText(fd, "postedByRole"),
     replyTimeDays: clearableNumber(fd, "replyTimeDays"),
+    // Only when the form had the picker: absent means "leave the centres as they are".
+    centreIds: fd.has("centresField")
+      ? fd.getAll("centreIds").filter((v): v is string => typeof v === "string" && v !== "")
+      : undefined,
   };
 }
 
@@ -131,6 +135,11 @@ export function formDataToValues(fd: FormData): Record<string, string> {
   fd.forEach((value, key) => {
     if (typeof value === "string" && !key.startsWith("$ACTION")) values[key] = value;
   });
+  // Many values under one name: kept as a comma list so the picker gets them all back.
+  values.centreIds = fd
+    .getAll("centreIds")
+    .filter((v) => typeof v === "string")
+    .join(",");
   return values;
 }
 

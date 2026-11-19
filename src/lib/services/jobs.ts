@@ -1,4 +1,5 @@
 import "server-only";
+import { existingActiveCentreIds, jobCentreIds } from "@/lib/services/centres";
 import { cacheLife, cacheTag } from "next/cache";
 import { prisma, prismaRead } from "@/lib/db";
 import { Prisma } from "@/generated/prisma/client";
@@ -149,8 +150,29 @@ function benefitsValue(benefits: CreateJobInput["benefits"]) {
   return benefits;
 }
 
+/**
+ * The centres a job will use, checked: only active centres count, and a Level 3 job
+ * (centre only) needs at least one. Throws CENTRES_REQUIRED otherwise.
+ * `ids` undefined means "keep what the job has", which still has to satisfy Level 3.
+ */
+async function resolveCentres(
+  level: number,
+  ids: string[] | undefined,
+  jobId?: string,
+): Promise<string[] | undefined> {
+  const chosen =
+    ids !== undefined
+      ? await existingActiveCentreIds([...new Set(ids)])
+      : jobId
+        ? await existingActiveCentreIds(await jobCentreIds(jobId))
+        : [];
+  if (level === 3 && chosen.length === 0) throw new Error("CENTRES_REQUIRED");
+  return ids !== undefined ? chosen : undefined;
+}
+
 export async function createJob(input: CreateJobInput) {
-  const { company, categorySlug, benefits, ...fields } = input;
+  const { company, categorySlug, benefits, centreIds, ...fields } = input;
+  const centres = (await resolveCentres(fields.level ?? 1, centreIds)) ?? [];
 
   const category = await prisma.category.findUnique({
     where: { slug: categorySlug },
@@ -174,6 +196,7 @@ export async function createJob(input: CreateJobInput) {
       publishedAt: new Date(),
       category: { connect: { id: category.id } },
       company: { connect: { id: companyRow.id } },
+      centres: { create: centres.map((centreId) => ({ centreId })) },
     },
     include: jobInclude,
   });
@@ -186,7 +209,12 @@ export async function updateJob(id: string, input: UpdateJobInput) {
   });
   if (!existing) return null;
 
-  const { company, categorySlug, status, benefits, ...fields } = input;
+  const { company, categorySlug, status, benefits, centreIds, ...fields } = input;
+  // Checked only when the level or the centres change, so closing an old job always works.
+  const centres =
+    centreIds !== undefined || fields.level !== undefined
+      ? await resolveCentres(fields.level ?? existing.level, centreIds, id)
+      : undefined;
 
   let categoryId: string | undefined;
   if (categorySlug) {
@@ -209,6 +237,10 @@ export async function updateJob(id: string, input: UpdateJobInput) {
       ...(status === "PUBLISHED" && !existing.publishedAt ? { publishedAt: new Date() } : {}),
       ...(categoryId ? { category: { connect: { id: categoryId } } } : {}),
       ...(companyRow ? { company: { connect: { id: companyRow.id } } } : {}),
+      // Replaced as a whole, in the same write as the rest of the job.
+      ...(centres !== undefined
+        ? { centres: { deleteMany: {}, create: centres.map((centreId) => ({ centreId })) } }
+        : {}),
       searchText: buildSearchText({
         title: fields.title ?? existing.title,
         companyName: companyRow?.name ?? existing.company.name,

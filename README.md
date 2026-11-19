@@ -64,4 +64,6 @@ The code is ready; these need a provider or details from someone else:
 - **LineupX**: the Qualification round link (`LINEUPX_TEST_URL`) and an automatic result
   feed. Round results are entered by an admin for now. Coding profile sync is built and
   needs `LINEUPX_SSO_KEY`.
-- **Centres** in `src/lib/qualify/centres.ts` are placeholders.
+- **Centres**: the 5 old placeholder centres are in the database. The real PW Skills, PW IOI,
+  PW Pathshala and PW Vidyapeeth list must come from PW ops, imported as a CSV at
+  `/admin/centres`.

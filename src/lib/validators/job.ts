@@ -106,6 +106,8 @@ const jobBase = z.object({
   postedByName: text(80),
   postedByRole: text(80),
   replyTimeDays: z.number().int().min(1).max(60).nullish(),
+  /** PW centres for the offline round. Required (at least one) for Level 3 jobs. */
+  centreIds: z.array(z.string().min(1).max(40)).max(1000).optional(),
 });
 
 type JobBase = z.infer<typeof jobBase>;

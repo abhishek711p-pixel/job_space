@@ -5,7 +5,6 @@ import { hitRateLimit, LIMITS, retryText } from "@/lib/rate-limit";
 import { appOrigin } from "@/lib/app-url";
 import { sendEmail } from "@/lib/email";
 import { env } from "@/lib/env";
-import { findCentre } from "@/lib/qualify/centres";
 import {
   formatIstDate,
   formatIstDay,
@@ -34,7 +33,7 @@ const BOOK_ERRORS = {
 
 function bookingEmail(booking: Booking, link: string): { subject: string; text: string } {
   const when = `${formatIstDay(booking.slotAt)}, ${formatIstTime(booking.slotAt)} IST`;
-  const centre = findCentre(booking.centreId);
+  const centre = booking.centre;
   const format = ROUND_FORMAT[booking.mode];
   const lines = [
     `Your Qualification round is booked: ${when}.`,

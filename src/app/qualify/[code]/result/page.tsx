@@ -17,7 +17,6 @@ import { SAMPLE_PASSPORT } from "@/lib/passport/sample";
 import { getApplyJob } from "@/lib/services/apply-job";
 import { getApplicationForJob } from "@/lib/services/applications";
 import { getRoundResult } from "@/lib/services/qualify";
-import { findCentre } from "@/lib/qualify/centres";
 import { joinLabels, resultKind, weakAreas } from "@/lib/qualify/result";
 import {
   formatIstDate,
@@ -100,7 +99,7 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
 
   const jobId = typeof rawJob === "string" ? rawJob : booking.jobId;
   const job = jobId ? await getApplyJob(jobId) : null;
-  const centre = findCentre(booking.centreId);
+  const centre = booking.centre;
   const where = centre ? ` at ${centre.name}` : " online";
   const roundDay = formatIstDay(booking.slotAt);
 

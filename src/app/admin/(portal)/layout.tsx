@@ -8,6 +8,7 @@ import {
   ExternalLink,
   LayoutDashboard,
   LogOut,
+  MapPin,
   Plus,
 } from "lucide-react";
 import ThemeToggle from "@/components/layout/ThemeToggle";
@@ -27,6 +28,7 @@ const links = [
   { href: "/admin/jobs/new", label: "Post a job", icon: Plus },
   { href: "/admin/applications", label: "Applications", icon: Inbox },
   { href: "/admin/rounds", label: "Rounds", icon: ClipboardCheck },
+  { href: "/admin/centres", label: "Centres", icon: MapPin },
 ];
 
 /**
@@ -54,16 +56,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
           <Link href="/admin" className="flex items-center gap-2">
             <BrandLogo size={30} />
-            <span className="text-fg font-semibold">
+            <span className="text-fg font-semibold whitespace-nowrap">
               Job Space <span className="text-subtle font-normal">Admin</span>
             </span>
           </Link>
-          <nav aria-label="Admin" className="ml-auto hidden items-center gap-1 md:flex">
+          <nav aria-label="Admin" className="ml-auto hidden items-center gap-0.5 lg:flex">
             {links.map(({ href, label, icon: Icon }) => (
               <Link
                 key={href}
                 href={href}
-                className="text-fg hover:bg-canvas flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors"
+                className="text-fg hover:bg-canvas flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-medium whitespace-nowrap transition-colors xl:px-3"
               >
                 <Icon size={16} aria-hidden />
                 {label}
@@ -71,28 +73,29 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             ))}
             <Link
               href="/"
-              className="text-subtle hover:bg-canvas flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors"
+              className="text-subtle hover:bg-canvas flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-medium whitespace-nowrap transition-colors xl:px-3"
             >
               <ExternalLink size={16} aria-hidden />
-              View site
+              <span className="sr-only xl:not-sr-only">View site</span>
             </Link>
           </nav>
-          <div className="ml-auto flex items-center gap-1 md:ml-0">
+          <div className="ml-auto flex items-center gap-1 lg:ml-0">
             <ThemeToggle />
             <form action={adminLogoutAction}>
               <button
                 type="submit"
+                aria-label="Sign out"
                 className="text-subtle hover:bg-canvas hover:text-fg flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors"
               >
                 <LogOut size={16} aria-hidden />
-                <span className="hidden sm:inline">Sign out</span>
+                <span className="hidden sm:inline lg:hidden xl:inline">Sign out</span>
               </button>
             </form>
           </div>
         </div>
         <nav
           aria-label="Admin mobile"
-          className="flex [scrollbar-width:none] gap-1 overflow-x-auto px-4 pb-2 md:hidden [&::-webkit-scrollbar]:hidden"
+          className="flex [scrollbar-width:none] gap-1 overflow-x-auto px-4 pb-2 lg:hidden [&::-webkit-scrollbar]:hidden"
         >
           {links.map(({ href, label, icon: Icon }) => (
             <Link
