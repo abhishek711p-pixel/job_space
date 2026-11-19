@@ -90,7 +90,8 @@ export function formDataToJobInput(fd: FormData) {
     salaryMax: lpaToRupees(clearableNumber(fd, "salaryMaxLpa")),
     stipendMin: clearableNumber(fd, "stipendMin"),
     stipendMax: clearableNumber(fd, "stipendMax"),
-    level: optionalNumber(fd, "level"),
+    ppoCtcMin: lpaToRupees(clearableNumber(fd, "ppoCtcMinLpa")),
+    ppoCtcMax: lpaToRupees(clearableNumber(fd, "ppoCtcMaxLpa")),
     openings: clearableNumber(fd, "openings"),
     skills: text(fd, "skills")
       .split(",")
@@ -170,7 +171,8 @@ export type JobFormSource = {
   salaryMax: number | null;
   stipendMin: number | null;
   stipendMax: number | null;
-  level: number;
+  ppoCtcMin: number | null;
+  ppoCtcMax: number | null;
   openings: number | null;
   skills: string[];
   audience: string;
@@ -223,7 +225,8 @@ export function jobToFormValues(job: JobFormSource): Record<string, string> {
     salaryMaxLpa: job.salaryMax == null ? "" : String(job.salaryMax / LAKH),
     stipendMin: str(job.stipendMin),
     stipendMax: str(job.stipendMax),
-    level: String(job.level),
+    ppoCtcMinLpa: job.ppoCtcMin == null ? "" : String(job.ppoCtcMin / LAKH),
+    ppoCtcMaxLpa: job.ppoCtcMax == null ? "" : String(job.ppoCtcMax / LAKH),
     openings: str(job.openings),
     skills: job.skills.join(", "),
     audience: job.audience,

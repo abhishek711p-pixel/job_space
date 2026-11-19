@@ -238,8 +238,11 @@ const LEVEL_ROWS: { label: string; values: [string, string, string] }[] = [
     label: "Roles",
     values: ["Entry roles and internships", "Roles up to ₹6 LPA", "Every role, any salary"],
   },
-  { label: "Pay", values: ["₹2.5–3.5 LPA", "Up to ₹6 LPA", "Any salary"] },
-  { label: "Internship stipend", values: ["~₹10k a month", "~₹20k a month", "Any stipend"] },
+  { label: "Pay", values: ["Up to ₹3.5 LPA", "₹3.5–6 LPA", "Above ₹6 LPA"] },
+  {
+    label: "Internship stipend",
+    values: ["Up to ₹10k a month", "₹10k–20k a month", "Above ₹20k a month"],
+  },
   { label: "Partner drives", values: ["Level 1 drives", "Level 1 and 2 drives", "Every drive"] },
   {
     label: "Where you qualify",
@@ -248,11 +251,7 @@ const LEVEL_ROWS: { label: string; values: [string, string, string] }[] = [
   {
     // Soft hyphen: the label column is narrow on phones.
     label: "Applica\u00ADtions",
-    values: [
-      `${apps.ONLINE} online, ${apps.CENTRE} at a centre`,
-      `${apps.ONLINE} online, ${apps.CENTRE} at a centre`,
-      `${apps.CENTRE}`,
-    ],
+    values: [`${apps}`, `${apps}`, `${apps}`],
   },
 ];
 

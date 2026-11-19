@@ -1,4 +1,5 @@
 import "server-only";
+import { hasExperienceAnswer } from "@/lib/profile/strength";
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db";
 import type { SessionUser } from "@/lib/auth/session";
@@ -130,13 +131,19 @@ export async function applyParsedResume(
   }
 }
 
-export type SaveProfileError = "EMAIL_TAKEN";
+export type SaveProfileError = "EMAIL_TAKEN" | "RESUME_REQUIRED" | "EXPERIENCE_REQUIRED";
 
 export async function saveProfile(
   userId: string,
   form: ProfileForm,
 ): Promise<{ ok: true } | { ok: false; error: SaveProfileError }> {
-  const current = await prisma.user.findUnique({ where: { id: userId }, select: { email: true } });
+  const current = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { email: true, profile: { select: { resumeFileId: true } } },
+  });
+  // Signing up needs a resume and an experience answer, checked here as well as in the form.
+  if (!current?.profile?.resumeFileId) return { ok: false, error: "RESUME_REQUIRED" };
+  if (!hasExperienceAnswer(form)) return { ok: false, error: "EXPERIENCE_REQUIRED" };
 
   const profileData = {
     experiences: form.experiences as unknown as Prisma.InputJsonValue,

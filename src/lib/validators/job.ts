@@ -76,7 +76,9 @@ const jobBase = z.object({
   salaryMax: annualSalary.nullish(),
   stipendMin: monthlyStipend.nullish(),
   stipendMax: monthlyStipend.nullish(),
-  level: z.number().int().min(1).max(3).optional(),
+  /** Pre-placement offer, annual CTC. Internships only. */
+  ppoCtcMin: annualSalary.nullish(),
+  ppoCtcMax: annualSalary.nullish(),
   /** Number of people to hire. */
   openings: z.number().int().min(1).max(100_000).nullish(),
   skills: z.array(z.string().trim().min(1).max(40)).max(20).optional(),
@@ -130,6 +132,20 @@ function checkRanges(d: Partial<JobBase>, ctx: z.RefinementCtx) {
       path: ["stipendMax"],
     });
   }
+  if (d.ppoCtcMin != null && d.ppoCtcMax != null && d.ppoCtcMax < d.ppoCtcMin) {
+    ctx.addIssue({
+      code: "custom",
+      message: "ppoCtcMax must be at least ppoCtcMin",
+      path: ["ppoCtcMax"],
+    });
+  }
+  if (
+    d.type !== undefined &&
+    d.type !== "INTERNSHIP" &&
+    (d.ppoCtcMin != null || d.ppoCtcMax != null)
+  ) {
+    ctx.addIssue({ code: "custom", message: "A PPO is only for internships", path: ["ppoCtcMax"] });
+  }
   if (d.fixedPayMin != null && d.fixedPayMax != null && d.fixedPayMax < d.fixedPayMin) {
     ctx.addIssue({
       code: "custom",
@@ -146,7 +162,29 @@ function checkRanges(d: Partial<JobBase>, ctx: z.RefinementCtx) {
   }
 }
 
-export const createJobSchema = jobBase.superRefine(checkRanges);
+/** The level is set from the pay, so a new job must say what it pays. */
+function checkPayGiven(d: JobBase, ctx: z.RefinementCtx) {
+  if (d.type === "INTERNSHIP") {
+    if (d.stipendMin == null && d.stipendMax == null) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Give the stipend. The job's level is set from it.",
+        path: ["stipendMax"],
+      });
+    }
+  } else if (d.salaryMin == null && d.salaryMax == null) {
+    ctx.addIssue({
+      code: "custom",
+      message: "Give the salary. The job's level is set from it.",
+      path: ["salaryMax"],
+    });
+  }
+}
+
+export const createJobSchema = jobBase.superRefine((d, ctx) => {
+  checkRanges(d, ctx);
+  checkPayGiven(d, ctx);
+});
 
 export const updateJobSchema = jobBase
   .partial()

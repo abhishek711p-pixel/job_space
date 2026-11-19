@@ -107,6 +107,16 @@ export async function saveProfileAction(input: ProfileDraft): Promise<SaveProfil
 
   const result = await saveProfile(user.id, parsed.data);
   if (!result.ok) {
+    if (result.error === "RESUME_REQUIRED") {
+      return { ok: false, error: "Upload your resume to save your profile." };
+    }
+    if (result.error === "EXPERIENCE_REQUIRED") {
+      return {
+        ok: false,
+        error: "Check the highlighted fields.",
+        fieldErrors: { totalExpYears: "Add a role, or choose Fresher." },
+      };
+    }
     return {
       ok: false,
       error: "Check the highlighted fields.",

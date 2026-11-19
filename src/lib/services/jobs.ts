@@ -1,4 +1,5 @@
 import "server-only";
+import { jobLevel, type JobPay } from "@/lib/jobs/level";
 import { existingActiveCentreIds, jobCentreIds } from "@/lib/services/centres";
 import { cacheLife, cacheTag } from "next/cache";
 import { prisma, prismaRead } from "@/lib/db";
@@ -170,9 +171,27 @@ async function resolveCentres(
   return ids !== undefined ? chosen : undefined;
 }
 
+/** The level for this pay. Throws PAY_REQUIRED when the pay the type needs is missing. */
+function levelFromPay(pay: JobPay): number {
+  const result = jobLevel(pay);
+  if (!result) throw new Error("PAY_REQUIRED");
+  return result.level;
+}
+
+const PAY_FIELDS = [
+  "type",
+  "salaryMin",
+  "salaryMax",
+  "stipendMin",
+  "stipendMax",
+  "ppoCtcMin",
+  "ppoCtcMax",
+] as const;
+
 export async function createJob(input: CreateJobInput) {
   const { company, categorySlug, benefits, centreIds, ...fields } = input;
-  const centres = (await resolveCentres(fields.level ?? 1, centreIds)) ?? [];
+  const level = levelFromPay(fields);
+  const centres = (await resolveCentres(level, centreIds)) ?? [];
 
   const category = await prisma.category.findUnique({
     where: { slug: categorySlug },
@@ -185,6 +204,7 @@ export async function createJob(input: CreateJobInput) {
   return prisma.job.create({
     data: {
       ...fields,
+      level,
       benefits: benefitsValue(benefits),
       searchText: buildSearchText({
         title: fields.title,
@@ -210,10 +230,23 @@ export async function updateJob(id: string, input: UpdateJobInput) {
   if (!existing) return null;
 
   const { company, categorySlug, status, benefits, centreIds, ...fields } = input;
+  // The level follows the pay: worked out again whenever the type or any pay changes.
+  const payChanged = PAY_FIELDS.some((k) => fields[k] !== undefined);
+  const level = payChanged
+    ? levelFromPay({
+        type: fields.type ?? existing.type,
+        salaryMin: fields.salaryMin !== undefined ? fields.salaryMin : existing.salaryMin,
+        salaryMax: fields.salaryMax !== undefined ? fields.salaryMax : existing.salaryMax,
+        stipendMin: fields.stipendMin !== undefined ? fields.stipendMin : existing.stipendMin,
+        stipendMax: fields.stipendMax !== undefined ? fields.stipendMax : existing.stipendMax,
+        ppoCtcMin: fields.ppoCtcMin !== undefined ? fields.ppoCtcMin : existing.ppoCtcMin,
+        ppoCtcMax: fields.ppoCtcMax !== undefined ? fields.ppoCtcMax : existing.ppoCtcMax,
+      })
+    : existing.level;
   // Checked only when the level or the centres change, so closing an old job always works.
   const centres =
-    centreIds !== undefined || fields.level !== undefined
-      ? await resolveCentres(fields.level ?? existing.level, centreIds, id)
+    centreIds !== undefined || level !== existing.level
+      ? await resolveCentres(level, centreIds, id)
       : undefined;
 
   let categoryId: string | undefined;
@@ -232,6 +265,7 @@ export async function updateJob(id: string, input: UpdateJobInput) {
     where: { id },
     data: {
       ...fields,
+      level,
       ...(benefits !== undefined ? { benefits: benefitsValue(benefits) } : {}),
       ...(status ? { status } : {}),
       ...(status === "PUBLISHED" && !existing.publishedAt ? { publishedAt: new Date() } : {}),

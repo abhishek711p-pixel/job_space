@@ -466,7 +466,7 @@ export async function declareResult(
           round: booking.mode,
           areaScores: areas,
           skills,
-          applicationsTotal: APPLICATIONS_PER_PASSPORT[booking.mode],
+          applicationsTotal: APPLICATIONS_PER_PASSPORT,
           issuedAt: now,
           validTo: addMonths(now, PASSPORT_VALID_MONTHS),
         },

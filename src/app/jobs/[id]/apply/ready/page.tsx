@@ -22,7 +22,7 @@ type Params = Promise<{ id: string }>;
 async function Ready({ params }: { params: Params }) {
   const { id } = await params;
   const here = `/jobs/${id}/apply/ready`;
-  const user = await requireUser(here);
+  const user = await requireUser(here, { allowUnfinished: true });
   if (!user.name) redirect(signInHref(here));
 
   const [job, profile, state] = await Promise.all([

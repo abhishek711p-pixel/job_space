@@ -21,7 +21,7 @@ async function Career({ searchParams }: { searchParams: SearchParams }) {
   // First sign in: profile, then booking. Shown as the same 5 steps as applying.
   const onboarding = next.startsWith("/qualify/book");
   const here = `/profile/career?next=${encodeURIComponent(next)}`;
-  const user = await requireUser(here);
+  const user = await requireUser(here, { allowUnfinished: true });
   if (!user.name) redirect(signInHref(here));
 
   const editHref = `/profile/career/edit?next=${encodeURIComponent(next)}`;
@@ -31,7 +31,11 @@ async function Career({ searchParams }: { searchParams: SearchParams }) {
 
   return (
     <>
-      {onboarding ? (
+      {!user.profileDone ? (
+        <p className="text-accent mt-5 text-sm font-semibold tracking-wide uppercase">
+          Last step to finish signing up
+        </p>
+      ) : onboarding ? (
         <div className="pt-4">
           <ApplySteps current={2} />
         </div>

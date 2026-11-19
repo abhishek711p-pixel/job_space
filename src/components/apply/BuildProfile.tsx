@@ -236,7 +236,7 @@ export default function BuildProfile({ profileHref }: Props) {
           <ul className="text-subtle mt-2 space-y-1.5 text-[15px] leading-relaxed">
             <li>Upload the original PDF or Word file, not a scan or photo.</li>
             <li>Export it again from Google Docs, Word or Canva as PDF.</li>
-            <li>Or skip the file and fill it in yourself. It takes 2 minutes.</li>
+            <li>Or fill it in yourself, then upload your resume before saving.</li>
           </ul>
         </div>
 
@@ -267,8 +267,8 @@ export default function BuildProfile({ profileHref }: Props) {
         Build your profile in 2 minutes
       </h1>
       <p className="text-subtle mt-2 text-[16px] leading-relaxed">
-        Companies you apply to see this with your passport. Start from a file and we&apos;ll fill in
-        what we can.
+        Companies you apply to see this with your passport. It needs your resume, skills and
+        experience (Fresher is fine). Start from your resume and we&apos;ll fill in what we can.
       </p>
 
       {stage.error && (
@@ -323,7 +323,7 @@ export default function BuildProfile({ profileHref }: Props) {
         <OptionCard
           icon={PencilLine}
           title="Fill it in yourself"
-          detail="Type your roles, education and skills"
+          detail="Type it in. You'll still upload a resume to save."
           href={reviewHref("manual")}
         />
       </div>

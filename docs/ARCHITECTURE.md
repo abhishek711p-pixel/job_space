@@ -109,7 +109,9 @@ Sign in ─► Profile ─► Qualify ─► Apply ─► Done
 ```
 
 A cleared round issues a **Passport** (`Passport` table) with a level and a number of
-applications (3 online, 10 at a centre), valid for 3 months. Applying uses one.
+applications (3, online or centre), valid for 3 months. Applying uses one. A passport covers
+jobs at its level and below. A job's level is set from its pay (`lib/jobs/level.ts`), never
+typed in.
 The rules are in `lib/qualify/rules.ts`.
 
 ### Test centres

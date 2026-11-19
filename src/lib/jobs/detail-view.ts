@@ -225,7 +225,7 @@ export function buildJobDetailView(job: JobDetailSource, postedDaysAgo: number) 
         detail: `${company.name} decides. You see the result here`,
       },
     ],
-    pathNote: `Score ${levelInfo.minScore}% or more to reach Level ${level}. Every passport gives you 3 applications for 1 month. You can reattempt after 14 days.`,
+    pathNote: `Score ${levelInfo.minScore}% or more to reach Level ${level}. Every passport gives you 3 applications for 3 months. You can reattempt after 14 days.`,
     postedBy: {
       name: job.postedByName ?? "Hiring team",
       role: job.postedByRole ?? `Recruiter · ${company.name}`,

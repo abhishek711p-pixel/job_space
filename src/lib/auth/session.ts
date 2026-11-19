@@ -22,6 +22,7 @@ const userSelect = {
   isInternalStudent: true,
   sessionVersion: true,
   createdAt: true,
+  profile: { select: { completedAt: true } },
 } as const;
 
 export type SessionUser = {
@@ -38,6 +39,8 @@ export type SessionUser = {
   city: string | null;
   isInternalStudent: boolean;
   createdAt: Date;
+  /** Signed up fully: resume, skills and experience saved. */
+  profileDone: boolean;
 };
 
 /**
@@ -66,13 +69,28 @@ export const getSessionUser = cache(async function getSessionUser(): Promise<Ses
     city: user.city,
     isInternalStudent: user.isInternalStudent,
     createdAt: user.createdAt,
+    profileDone: Boolean(user.profile?.completedAt),
   };
 });
 
-/** For pages that need a signed in user. Signed out visitors go to sign in and come back here. */
-export async function requireUser(nextPath: string): Promise<SessionUser> {
+/** Where someone who hasn't finished signing up builds their profile, then comes back. */
+export function finishSignUpHref(nextPath: string): string {
+  return `/profile/career?next=${encodeURIComponent(nextPath)}`;
+}
+
+/**
+ * For pages that need a signed in user. Signed out visitors go to sign in and come back here.
+ * Signing up isn't finished until the profile (resume, skills, experience) is saved, so
+ * everyone else goes to the profile builder first. The few pages that are part of signing
+ * up, or that let someone leave (Me, account details), pass `allowUnfinished`.
+ */
+export async function requireUser(
+  nextPath: string,
+  { allowUnfinished = false }: { allowUnfinished?: boolean } = {},
+): Promise<SessionUser> {
   const user = await getSessionUser();
   if (!user) redirect(signInHref(nextPath));
+  if (!allowUnfinished && user.name && !user.profileDone) redirect(finishSignUpHref(nextPath));
   return user;
 }
 

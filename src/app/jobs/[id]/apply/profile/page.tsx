@@ -25,7 +25,7 @@ async function Profile({ params, searchParams }: { params: Params; searchParams:
   const raw = (await searchParams).from;
   const from = FROM.find((f) => f === raw) ?? "manual";
   const here = `/jobs/${id}/apply/profile?from=${from}`;
-  const user = await requireUser(here);
+  const user = await requireUser(here, { allowUnfinished: true });
   if (!user.name) redirect(signInHref(here));
 
   const [job, state, options] = await Promise.all([

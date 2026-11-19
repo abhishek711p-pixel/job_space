@@ -7,7 +7,7 @@ import { initialsOf, isProfileComplete } from "@/lib/auth/profile";
 export const metadata: Metadata = { title: "Me | Job Space", robots: { index: false } };
 
 async function Me() {
-  const user = await requireUser("/profile");
+  const user = await requireUser("/profile", { allowUnfinished: true });
   return (
     <MeView
       name={user.name ?? "Your profile"}

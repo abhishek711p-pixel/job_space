@@ -5,6 +5,7 @@ import { Check, CircleAlert, Loader2 } from "lucide-react";
 import SectionTitle from "./SectionTitle";
 import { LEVEL_INFO, type LevelValue } from "@/lib/constants";
 import { APPLICATIONS_PER_PASSPORT, PASSPORT_VALID_MONTHS } from "@/lib/qualify/rules";
+import { jobLevel } from "@/lib/jobs/level";
 
 /** From the design. Confirm the price with PW Skills before launch. */
 const PREP_COURSE = {
@@ -18,18 +19,16 @@ const PREP_COURSE = {
   ],
 };
 
-/** Matches the Pay row in the levels table. */
+/** The same rule that sets a job's level from its salary. */
 function levelForSalary(lpa: number): LevelValue {
-  if (lpa <= 3.5) return 1;
-  if (lpa <= 6) return 2;
-  return 3;
+  return jobLevel({ type: "FULL_TIME", salaryMax: Math.round(lpa * 100_000) })?.level ?? 1;
 }
 
 function SalaryCheck() {
   const [lpa, setLpa] = useState(4);
   const level = levelForSalary(lpa);
   const online = LEVEL_INFO[level].online;
-  const apps = online ? APPLICATIONS_PER_PASSPORT.ONLINE : APPLICATIONS_PER_PASSPORT.CENTRE;
+  const apps = APPLICATIONS_PER_PASSPORT;
 
   return (
     <div className="border-line bg-surface rounded-2xl border p-5">

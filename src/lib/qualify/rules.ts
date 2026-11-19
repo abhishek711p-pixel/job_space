@@ -3,7 +3,7 @@
  *
  * - Level 1 and 2: online from home or at a PW centre.
  * - Level 3: PW centre only. An online round tops out at Level 2.
- * - The passport is valid for 3 months from the result.
+ * - The passport is valid for 3 months from the result, for 3 applications.
  * - A new round can be booked 14 days after the last one.
  * - The round runs on a laptop or desktop only.
  */
@@ -24,8 +24,8 @@ export const AREA_LABELS = ["Aptitude", "Role skills", "Problem solving", "Commu
 
 export const REATTEMPT_DAYS = 14;
 export const PASSPORT_VALID_MONTHS = 3;
-/** Applications a passport allows, per round type. */
-export const APPLICATIONS_PER_PASSPORT: Record<RoundModeValue, number> = { ONLINE: 3, CENTRE: 10 };
+/** Applications a passport allows, online or centre. Then a new round is needed. */
+export const APPLICATIONS_PER_PASSPORT = 3;
 
 /** Days ahead a learner can book, starting tomorrow. */
 export const BOOKING_DAYS = 7;

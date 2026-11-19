@@ -93,6 +93,11 @@ model Job {
   stipendMin          Int?
   /// Monthly stipend in INR, internships only.
   stipendMax          Int?
+  /// Annual CTC in INR of the pre-placement offer, internships only. Empty: no PPO.
+  ppoCtcMin           Int?
+  /// Annual CTC in INR of the pre-placement offer, internships only.
+  ppoCtcMax           Int?
+  /// Set from the pay by lib/jobs/level.ts on every save. Never typed in.
   level               Int                      @default(1)
   /// How many people the company plans to hire for this role.
   openings            Int?

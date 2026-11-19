@@ -78,7 +78,7 @@ export const LEVEL_INFO: Record<
     where: "Online or PW centre",
     online: true,
     name: "Entry",
-    pay: "₹2.5–3.5 LPA · ~₹10k stipend",
+    pay: "Up to ₹3.5 LPA · stipend up to ₹10k",
     perks: ["Entry level roles and internships", "Partner company drives at Level 1"],
   },
   2: {
@@ -87,7 +87,7 @@ export const LEVEL_INFO: Record<
     where: "Online or PW centre",
     online: true,
     name: "Intermediate",
-    pay: "Up to ₹6 LPA · ~₹20k stipend",
+    pay: "₹3.5–6 LPA · stipend up to ₹20k",
     perks: ["Roles up to ₹6 LPA", "Partner company drives at Level 1 and 2"],
   },
   3: {
@@ -96,7 +96,7 @@ export const LEVEL_INFO: Record<
     where: "PW centre only",
     online: false,
     name: "Advanced",
-    pay: "Every salary",
+    pay: "Above ₹6 LPA · stipend above ₹20k",
     perks: [
       "Every partner company drive",
       "Premium interview pipelines",

@@ -15,8 +15,8 @@ const BLANK: PassportView = {
   ...SAMPLE_PASSPORT,
   level: 1,
   score: 0,
-  applicationsLeft: APPLICATIONS_PER_PASSPORT.ONLINE,
-  applicationsTotal: APPLICATIONS_PER_PASSPORT.ONLINE,
+  applicationsLeft: APPLICATIONS_PER_PASSPORT,
+  applicationsTotal: APPLICATIONS_PER_PASSPORT,
   validTo: `${PASSPORT_VALID_MONTHS} months`,
   verified: false,
 };

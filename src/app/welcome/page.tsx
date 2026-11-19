@@ -1,24 +1,22 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { requireUser } from "@/lib/auth/session";
+import { finishSignUpHref, requireUser } from "@/lib/auth/session";
 import { isApplyPath, safeNextPath } from "@/lib/auth/next-path";
-import { isLearnerProfileComplete } from "@/lib/services/profile";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 /**
- * Right after sign in. Anyone without a career profile builds it first, then
- * books their Qualification round. People who came from Apply already get the
- * same steps on the apply page, so they go straight back there.
+ * Right after sign in. Signing up asks for a resume, skills and experience, so anyone
+ * without a saved profile builds it first and then goes where they were going. People
+ * who came from Apply get the same step on the apply page, so they go straight back.
  */
 async function Welcome({ searchParams }: { searchParams: SearchParams }): Promise<null> {
   const next = safeNextPath((await searchParams).next, "/");
-  const user = await requireUser(next);
+  const user = await requireUser(next, { allowUnfinished: true });
   if (!user.name) redirect(`/signin?next=${encodeURIComponent(next)}`);
 
-  if (!isApplyPath(next) && !(await isLearnerProfileComplete(user.id))) {
-    redirect(`/profile/career?next=${encodeURIComponent("/qualify/book")}`);
-  }
+  // Signing up isn't finished until the profile is saved. Apply has the same step built in.
+  if (!isApplyPath(next) && !user.profileDone) redirect(finishSignUpHref(next));
   redirect(next);
   return null;
 }

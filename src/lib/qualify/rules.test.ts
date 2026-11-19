@@ -145,9 +145,17 @@ describe("profile strength", () => {
 
   it("says what's missing to save", () => {
     const draft = { ...empty, name: "Aarav", email: "a@b.co", city: "Pune", skills: ["React"] };
-    expect(missingSentence(missingToSave(draft))).toBe(
-      "Add expected CTC and notice period to save",
+    expect(missingSentence(missingToSave(draft, true))).toBe(
+      "Add experience (a role, or Fresher), expected CTC and notice period to save",
     );
+    const fresher = {
+      ...draft,
+      totalExpYears: 0,
+      expectedCtcLpa: 4,
+      noticePeriod: "IMMEDIATE" as const,
+    };
+    expect(missingToSave(fresher, true)).toEqual([]);
+    expect(missingSentence(missingToSave(fresher, false))).toBe("Add your resume to save");
     expect(missingSentence([])).toBe("");
   });
 

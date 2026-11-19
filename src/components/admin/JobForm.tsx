@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "@/components/ui/Link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import LogoField from "@/components/admin/LogoField";
 import CategoryCombobox from "@/components/admin/CategoryCombobox";
 import CentrePicker from "@/components/admin/CentrePicker";
@@ -9,6 +9,37 @@ import type { Centre } from "@/lib/qualify/centres";
 import type { JobFormState } from "@/app/admin/actions";
 import Select from "@/components/ui/Select";
 import { JOB_TYPE_LABELS, JOB_TYPES, WORK_MODE_LABELS, WORK_MODES } from "@/lib/constants";
+import { jobLevel } from "@/lib/jobs/level";
+
+/** Form fields that decide the level, as typed (salary and PPO in LPA). */
+const PAY_INPUTS = [
+  "type",
+  "salaryMinLpa",
+  "salaryMaxLpa",
+  "stipendMin",
+  "stipendMax",
+  "ppoCtcMinLpa",
+  "ppoCtcMaxLpa",
+] as const;
+type PayInputs = Record<(typeof PAY_INPUTS)[number], string>;
+
+function num(v: string, scale = 1): number | null {
+  const n = Number(v);
+  return v.trim() === "" || !Number.isFinite(n) ? null : Math.round(n * scale);
+}
+
+/** The same rule the server uses, on what is typed right now. */
+function levelOf(p: PayInputs) {
+  return jobLevel({
+    type: p.type,
+    salaryMin: num(p.salaryMinLpa, 100_000),
+    salaryMax: num(p.salaryMaxLpa, 100_000),
+    stipendMin: num(p.stipendMin),
+    stipendMax: num(p.stipendMax),
+    ppoCtcMin: num(p.ppoCtcMinLpa, 100_000),
+    ppoCtcMax: num(p.ppoCtcMaxLpa, 100_000),
+  });
+}
 
 type Props = {
   mode: "create" | "edit";
@@ -79,8 +110,36 @@ export default function JobForm({ mode, action, categories, centres, initialValu
   const a11y = (name: string) =>
     error(name) ? { "aria-invalid": true, "aria-describedby": `${name}-error` } : {};
 
+  // Follows the pay fields as they are typed, so the level box is always current.
+  const initialPay = () =>
+    Object.fromEntries(
+      PAY_INPUTS.map((k) => [k, k === "type" ? value(k) || JOB_TYPES[0] : value(k)]),
+    ) as PayInputs;
+  const [pay, setPay] = useState<PayInputs>(initialPay);
+  const [payKey, setPayKey] = useState(state.submittedAt);
+  if (payKey !== state.submittedAt) {
+    setPayKey(state.submittedAt);
+    setPay(initialPay());
+  }
+  const level = levelOf(pay);
+  const internship = pay.type === "INTERNSHIP";
+
   return (
-    <form key={state.submittedAt ?? 0} action={formAction} className="space-y-6" noValidate>
+    <form
+      key={state.submittedAt ?? 0}
+      action={formAction}
+      className="space-y-6"
+      noValidate
+      onChange={(e) => {
+        const t: EventTarget = e.target;
+        if (
+          (t instanceof HTMLInputElement || t instanceof HTMLSelectElement) &&
+          (PAY_INPUTS as readonly string[]).includes(t.name)
+        ) {
+          setPay((p) => ({ ...p, [t.name]: t.value }));
+        }
+      }}
+    >
       {state.message && (
         <p
           role="alert"
@@ -326,18 +385,6 @@ export default function JobForm({ mode, action, categories, centres, initialValu
             {...a11y("openings")}
           />
         </Field>
-        <Field
-          label="Level"
-          name="level"
-          hint="Level 1 up to ₹3.5 LPA, Level 2 up to ₹6 LPA, Level 3 above."
-          error={error("level")}
-        >
-          <Select id="level" name="level" defaultValue={value("level") || "1"} {...a11y("level")}>
-            <option value="1">Level 1</option>
-            <option value="2">Level 2</option>
-            <option value="3">Level 3</option>
-          </Select>
-        </Field>
         <Checkbox name="fresher" label="Open to freshers" checked={value("fresher") === "on"} />
         <Field
           label="Skills"
@@ -358,6 +405,9 @@ export default function JobForm({ mode, action, categories, centres, initialValu
       </Section>
 
       <Section title="Qualification round centres">
+        <div className="md:col-span-2">
+          <LevelBox level={level} />
+        </div>
         <div className="md:col-span-2">
           <CentrePicker
             key={state.submittedAt ?? 0}
@@ -514,6 +564,9 @@ export default function JobForm({ mode, action, categories, centres, initialValu
       </Section>
 
       <Section title="Pay">
+        <div className="md:col-span-2">
+          <LevelBox level={level} />
+        </div>
         <Field
           label="Min salary (LPA)"
           name="salaryMinLpa"
@@ -576,6 +629,41 @@ export default function JobForm({ mode, action, categories, centres, initialValu
             {...a11y("stipendMax")}
           />
         </Field>
+        {internship && (
+          <>
+            <Field
+              label="PPO salary min (LPA)"
+              name="ppoCtcMinLpa"
+              hint="Pre-placement offer after the internship. Leave empty if there is none."
+              error={error("ppoCtcMin")}
+            >
+              <input
+                id="ppoCtcMinLpa"
+                name="ppoCtcMinLpa"
+                type="number"
+                step="0.1"
+                min="0"
+                defaultValue={value("ppoCtcMinLpa")}
+                className="ui-input"
+                placeholder="6"
+                {...a11y("ppoCtcMin")}
+              />
+            </Field>
+            <Field label="PPO salary max (LPA)" name="ppoCtcMaxLpa" error={error("ppoCtcMax")}>
+              <input
+                id="ppoCtcMaxLpa"
+                name="ppoCtcMaxLpa"
+                type="number"
+                step="0.1"
+                min="0"
+                defaultValue={value("ppoCtcMaxLpa")}
+                className="ui-input"
+                placeholder="8"
+                {...a11y("ppoCtcMax")}
+              />
+            </Field>
+          </>
+        )}
         <Field label="Fixed pay min (LPA)" name="fixedPayMinLpa" error={error("fixedPayMin")}>
           <input
             id="fixedPayMinLpa"
@@ -796,5 +884,40 @@ export default function JobForm({ mode, action, categories, centres, initialValu
         </button>
       </div>
     </form>
+  );
+}
+
+/** The level this job gets from its pay. Read only: nobody picks it. */
+function LevelBox({ level }: { level: ReturnType<typeof levelOf> }) {
+  return (
+    <div className="border-line bg-canvas flex items-start gap-3 rounded-xl border px-4 py-3">
+      <span
+        className={`grid h-9 min-w-9 place-items-center rounded-lg px-2 text-sm font-bold ${
+          level ? "bg-accent text-white" : "bg-line text-subtle"
+        }`}
+        aria-hidden
+      >
+        {level ? `L${level.level}` : "?"}
+      </span>
+      <p className="text-fg text-sm leading-relaxed" aria-live="polite">
+        {level ? (
+          <>
+            <span className="font-semibold">Level {level.level}</span>, set from the pay:{" "}
+            {level.reason}.
+            {level.level === 3 && " The round is at a PW centre, so pick at least one centre."}
+          </>
+        ) : (
+          <>
+            The level is set from the pay. Fill the salary (or the stipend for an internship) to see
+            it.
+          </>
+        )}
+        <span className="text-subtle block text-xs">
+          Full time: up to ₹3.5 LPA is L1, up to ₹6 LPA is L2, above is L3. Internship: up to
+          ₹10,000 a month is L1, up to ₹20,000 is L2, above is L3. With a PPO, the higher level
+          wins.
+        </span>
+      </p>
+    </div>
   );
 }

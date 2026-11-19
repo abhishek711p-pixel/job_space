@@ -36,7 +36,7 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
   const { id } = await params;
   const { start } = await searchParams;
   const here = `/jobs/${id}/apply`;
-  const user = await requireUser(here);
+  const user = await requireUser(here, { allowUnfinished: true });
   if (!user.name) redirect(signInHref(here));
 
   // One round trip instead of four: these don't depend on each other.

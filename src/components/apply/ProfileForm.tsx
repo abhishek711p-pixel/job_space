@@ -145,7 +145,7 @@ export default function ProfileForm({
     setDraft((d) => ({ ...d, [key]: value }));
 
   const strength = useMemo(() => profileStrength(draft, hasResume), [draft, hasResume]);
-  const missing = missingToSave(draft);
+  const missing = missingToSave(draft, hasResume);
   const fit = skillFit(jobSkills, draft.skills);
   const reviewing = from === "resume" || from === "linkedin";
 
@@ -509,6 +509,7 @@ export default function ProfileForm({
               triggerClassName={`${dropdownTrigger} ${draft.totalExpYears == null ? "text-subtle" : ""}`}
               menuClassName="w-full"
             />
+            <FieldError message={errors.totalExpYears} />
           </div>
           <div className="grid gap-5 sm:grid-cols-2">
             <div data-has-error={errors.expectedCtcLpa ? "" : undefined}>

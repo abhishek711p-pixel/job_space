@@ -9,7 +9,7 @@ import { formatPhone } from "@/lib/auth/phone";
 export const metadata: Metadata = { title: "Edit profile | Job Space", robots: { index: false } };
 
 async function Edit() {
-  const user = await requireUser("/profile/edit");
+  const user = await requireUser("/profile/edit", { allowUnfinished: true });
   return (
     <>
       <Link

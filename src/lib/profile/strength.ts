@@ -55,15 +55,25 @@ export function profileStrength(draft: ProfileDraft, hasResume: boolean) {
   return { items, done, percent: Math.round((done / items.length) * 100) };
 }
 
-/** Required before saving, in the order the form shows them. */
-export function missingToSave(draft: ProfileDraft): string[] {
+/** Experience is answered: at least one role, or a number of years (0 is Fresher). */
+export function hasExperienceAnswer(draft: Pick<ProfileDraft, "experiences" | "totalExpYears">) {
+  return draft.experiences.length > 0 || draft.totalExpYears !== null;
+}
+
+/**
+ * Required before saving, in the order the form shows them. Signing up needs a
+ * resume, skills and experience (Fresher counts), so these are required too.
+ */
+export function missingToSave(draft: ProfileDraft, hasResume: boolean): string[] {
   const missing: string[] = [];
   if (draft.name.trim().length < 2) missing.push("your name");
   if (!draft.email.trim()) missing.push("email");
   if (draft.city.trim().length < 2) missing.push("city");
+  if (!hasExperienceAnswer(draft)) missing.push("experience (a role, or Fresher)");
   if (draft.skills.length === 0) missing.push("a skill");
   if (!draft.expectedCtcLpa) missing.push("expected CTC");
   if (!draft.noticePeriod) missing.push("notice period");
+  if (!hasResume) missing.push("your resume");
   return missing;
 }
 

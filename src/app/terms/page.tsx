@@ -25,8 +25,8 @@ const sections: LegalSection[] = [
     points: [
       "Rounds run on LineupX. Online rounds are proctored by camera, microphone and screen sharing. Centre rounds are supervised in person.",
       "Outside help, sharing questions or impersonation voids the attempt and may close your account.",
-      "A PW JOB Passport is issued when you score 80 or more in every area.",
-      "An online round earns an Online pass: up to 3 applications to jobs paying up to ₹5 LPA, valid for 1 month. A centre round earns a Centre pass: 10 applications to jobs at any salary, valid for 1 year.",
+      "A PW JOB Passport is issued when your overall score reaches the level's minimum: 40% for Level 1, 50% for Level 2 and 70% for Level 3. Level 1 and 2 can be earned online, Level 3 only at a PW centre.",
+      "Every passport allows 3 applications and is valid for 3 months, whichever ends first. It covers jobs at its level and below. A job's level is set from its pay.",
       "You can reattempt 14 days after an attempt. Reattempts never require a purchase.",
     ],
   },
