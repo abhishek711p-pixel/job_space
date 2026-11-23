@@ -14,6 +14,9 @@ import { requireUser } from "@/lib/auth/session";
 import { signInHref } from "@/lib/auth/next-path";
 import { getApplyJob } from "@/lib/services/apply-job";
 import { getBookingByCode } from "@/lib/services/qualify";
+import { lineupxRound } from "@/lib/services/lineupx-rounds";
+import { prisma } from "@/lib/db";
+import EmailVerify from "@/components/coding/EmailVerify";
 import {
   formatIstDay,
   formatIstTime,
@@ -43,6 +46,16 @@ async function Booked({ params, searchParams }: { params: Params; searchParams: 
   const centre = booking.centre;
   const phase = roundPhase(booking.slotAt, booking.durationMin, new Date());
   const opensAt = new Date(booking.slotAt.getTime() - LINK_OPENS_EARLY_MINUTES * 60_000);
+  // On LineupX, each learner gets their own link, found by their verified email.
+  const onLineupx = booking.status === "BOOKED" && lineupxRound(booking.mode) !== null;
+  const account = onLineupx
+    ? await prisma.user.findUnique({
+        where: { id: user.id },
+        select: { email: true, emailVerifiedAt: true },
+      })
+    : null;
+  const needsEmail = account !== null && !(account.email && account.emailVerifiedAt);
+  const showLink = booking.mode === "ONLINE" || onLineupx;
 
   const header = (
     <>
@@ -112,13 +125,24 @@ async function Booked({ params, searchParams }: { params: Params; searchParams: 
         </a>
       </div>
 
-      {booking.mode === "ONLINE" && (
+      {showLink && (
         <section className="border-line bg-surface mt-6 rounded-2xl border p-4">
           <p className="text-fg text-[16px] font-semibold">Your test link</p>
           <p className="text-subtle mt-1 text-[15px] leading-relaxed">
-            Open it on a laptop or desktop. It works from {formatIstTime(opensAt)} on{" "}
-            {formatIstDay(booking.slotAt)}.
+            {booking.mode === "CENTRE"
+              ? "At the centre, sign in on the computer you're given and open this page."
+              : "Open it on a laptop or desktop."}{" "}
+            It works from {formatIstTime(opensAt)} on {formatIstDay(booking.slotAt)}.
           </p>
+          {needsEmail && (
+            <div className="mt-4">
+              <p className="text-fg text-[15px] font-semibold">Verify your email before the day</p>
+              <p className="text-subtle mt-1 mb-3 text-[15px] leading-relaxed">
+                LineupX opens your round with the email of your LineupX account in PW IOI.
+              </p>
+              <EmailVerify email={account?.email ?? null} verified={false} />
+            </div>
+          )}
           <div className="mt-3 flex flex-wrap gap-2">
             <Link
               href={`/qualify/${booking.passCode}/start`}

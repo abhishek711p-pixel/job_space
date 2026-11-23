@@ -33,8 +33,9 @@ export default function AdminRoundsPage({ searchParams }: { searchParams: Search
         Qualification rounds
       </h1>
       <p className="text-subtle mt-1 text-[15px]">
-        Enter scores after each round. 40% gives Level 1, 50% Level 2, 70% Level 3 (centre rounds
-        only). A qualifying score issues a passport valid for 3 months.
+        Rounds with a LineupX test id get their results from LineupX automatically. Enter scores
+        here for the rest, or when LineupX leaves a note. 40% gives Level 1, 50% Level 2, 70% Level
+        3 (centre rounds only). A qualifying score issues a passport valid for 3 months.
       </p>
       <Suspense
         fallback={
@@ -130,6 +131,14 @@ async function Rounds({ searchParams }: { searchParams: SearchParams }) {
                           · {b.passport.hunterId}, valid to {formatIstDate(b.passport.validTo)}
                         </span>
                       )}
+                    </p>
+                  )}
+                  {(b.resultNote || b.violations) && (
+                    <p className="text-subtle mt-2 text-sm">
+                      LineupX: {b.resultNote ?? ""}
+                      {b.violations && !b.resultNote?.includes("violations")
+                        ? ` · ${b.violations} proctoring violations`
+                        : ""}
                     </p>
                   )}
                 </div>

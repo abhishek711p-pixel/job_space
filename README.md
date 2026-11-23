@@ -61,9 +61,10 @@ The code is ready; these need a provider or details from someone else:
 
 - **SMS** for sign in codes (`src/lib/sms.ts`). Until then, sign in doesn't work in production.
 - **Email** (`src/lib/email.ts`), **WhatsApp** updates (only the opt-in is saved).
-- **LineupX**: the Qualification round link (`LINEUPX_TEST_URL`) and an automatic result
-  feed. Round results are entered by an admin for now. Coding profile sync is built and
-  needs `LINEUPX_SSO_KEY`.
+- **LineupX**: coding profile sync and the Assessments API (a test link per learner and
+  slot, results read back) are built. They need `LINEUPX_SSO_KEY`, and the rounds need
+  `LINEUPX_ONLINE_TEST_ID` and `LINEUPX_CENTRE_TEST_ID`. Without a test id that round uses
+  `LINEUPX_TEST_URL` and results typed in by an admin.
 - **Centres**: the 5 old placeholder centres are in the database. The real PW Skills, PW IOI,
   PW Pathshala and PW Vidyapeeth list must come from PW ops, imported as a CSV at
   `/admin/centres`.

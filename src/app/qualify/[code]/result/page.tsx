@@ -17,6 +17,7 @@ import { SAMPLE_PASSPORT } from "@/lib/passport/sample";
 import { getApplyJob } from "@/lib/services/apply-job";
 import { getApplicationForJob } from "@/lib/services/applications";
 import { getRoundResult } from "@/lib/services/qualify";
+import { checkOwnResultSoon } from "@/lib/services/lineupx-rounds";
 import { joinLabels, resultKind, weakAreas } from "@/lib/qualify/result";
 import {
   formatIstDate,
@@ -91,6 +92,14 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
   const user = await requireUser(here);
   if (!user.name) redirect(signInHref(here));
 
+  // Back from LineupX after submitting: ask for the result now instead of waiting for
+  // the scheduled run. Never holds the page for long.
+  await Promise.race([
+    checkOwnResultSoon(user.id, code).catch((err) =>
+      console.error(`[lineupx] result check for ${code}:`, err),
+    ),
+    new Promise((resolve) => setTimeout(resolve, 6_000)),
+  ]);
   const result = await getRoundResult(user.id, code);
   if (!result) notFound();
   const { booking, passport, areas, nextBookableAt } = result;

@@ -386,6 +386,8 @@ export async function listBookingsForAdmin(filter: AdminBookingFilter, page = 1,
       take: ADMIN_PAGE_SIZE,
       select: {
         ...bookingSelect,
+        resultNote: true,
+        violations: true,
         user: { select: { name: true, phone: true, email: true } },
         passport: { select: { hunterId: true, validTo: true } },
       },

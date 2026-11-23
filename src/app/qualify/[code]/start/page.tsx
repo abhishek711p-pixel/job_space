@@ -10,6 +10,9 @@ import { signInHref } from "@/lib/auth/next-path";
 import { appOrigin } from "@/lib/app-url";
 import { env } from "@/lib/env";
 import { getBookingByCode } from "@/lib/services/qualify";
+import { getTestLink, lineupxRound, type TestLinkView } from "@/lib/services/lineupx-rounds";
+import { prisma } from "@/lib/db";
+import EmailVerify from "@/components/coding/EmailVerify";
 import { formatIstDay, formatIstTime, roundPhase, roundWindow } from "@/lib/qualify/rules";
 
 export const metadata: Metadata = {
@@ -35,7 +38,10 @@ async function Start({ params }: { params: Params }) {
   if (!booking) notFound();
   if (booking.status === "RESULT_DECLARED" || booking.status === "ABSENT")
     redirect(`/qualify/${booking.passCode}/result`);
-  if (booking.mode !== "ONLINE" || booking.status !== "BOOKED")
+  // Centre rounds get this page too once their LineupX test is set: the learner opens
+  // it on the centre's computer.
+  const onLineupx = lineupxRound(booking.mode) !== null;
+  if ((booking.mode !== "ONLINE" && !onLineupx) || booking.status !== "BOOKED")
     redirect(`/qualify/${booking.passCode}`);
 
   const ua = (await headers()).get("user-agent") ?? "";
@@ -45,6 +51,20 @@ async function Start({ params }: { params: Params }) {
   // Test over: the result page waits for the result and shows it once declared.
   if (phase === "ended") redirect(`/qualify/${booking.passCode}/result`);
   const { opensAt, endsAt } = roundWindow(booking.slotAt, booking.durationMin);
+  // The learner's own LineupX link, asked for only once the round is open.
+  const testLink: TestLinkView | null =
+    onLineupx && phase === "open" && !PHONE_UA.test(ua)
+      ? await getTestLink(user.id, booking.id, now)
+      : null;
+  // Before the slot: make sure the email LineupX will look for is verified.
+  const account =
+    onLineupx && phase === "upcoming"
+      ? await prisma.user.findUnique({
+          where: { id: user.id },
+          select: { email: true, emailVerifiedAt: true },
+        })
+      : null;
+  const needsEmail = account !== null && !(account.email && account.emailVerifiedAt);
 
   if (PHONE_UA.test(ua)) {
     return (
@@ -106,6 +126,16 @@ async function Start({ params }: { params: Params }) {
             <li>Keep your webcam on and sit somewhere quiet.</li>
             <li>Have {booking.durationMin} minutes free without breaks.</li>
           </ul>
+          {needsEmail && (
+            <div className="mt-6">
+              <p className="text-fg text-[15px] font-semibold">Verify your email first</p>
+              <p className="text-subtle mt-1 mb-3 text-[15px] leading-relaxed">
+                LineupX opens your round with the email of your LineupX account in PW IOI. Verify
+                that email now, so your link works on the day.
+              </p>
+              <EmailVerify email={account?.email ?? null} verified={false} />
+            </div>
+          )}
         </>
       )}
 
@@ -118,7 +148,9 @@ async function Start({ params }: { params: Params }) {
             {booking.questions} questions, {booking.durationMin} minutes. It closes at{" "}
             {formatIstTime(endsAt)}. Booking pass {booking.passCode}.
           </p>
-          {env.LINEUPX_TEST_URL ? (
+          {testLink ? (
+            <TestLinkBlock link={testLink} />
+          ) : env.LINEUPX_TEST_URL ? (
             <a
               href={`${env.LINEUPX_TEST_URL}${env.LINEUPX_TEST_URL.includes("?") ? "&" : "?"}ref=${encodeURIComponent(booking.passCode)}`}
               target="_blank"
@@ -144,6 +176,54 @@ async function Start({ params }: { params: Params }) {
         Back to booking
       </Link>
     </section>
+  );
+}
+
+const SUPPORT = "support@pwskills.com";
+
+/** The learner's own LineupX link, or what stops it, in the open window. */
+function TestLinkBlock({ link }: { link: TestLinkView }) {
+  if (link.kind === "ok") {
+    return (
+      <>
+        <a
+          href={link.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          referrerPolicy="no-referrer"
+          className="bg-accent mt-6 flex h-13 items-center justify-center gap-2 rounded-2xl text-[17px] font-semibold text-white"
+        >
+          Start on LineupX
+          <ArrowUpRight size={18} aria-hidden />
+        </a>
+        <p className="text-subtle mt-3 text-sm leading-relaxed">
+          This link signs you in to LineupX, so don&apos;t share it. After you submit, LineupX
+          brings you back here for your result.
+        </p>
+      </>
+    );
+  }
+  if (link.kind === "verify_email") {
+    return (
+      <div className="mt-6">
+        <p className="text-fg text-[15px] font-semibold">Verify your email to start</p>
+        <p className="text-subtle mt-1 mb-3 text-[15px] leading-relaxed">
+          LineupX opens your round with the email of your LineupX account in PW IOI.
+        </p>
+        <EmailVerify email={link.email} verified={false} />
+      </div>
+    );
+  }
+  const text =
+    link.kind === "no_account"
+      ? `LineupX has no PW IOI account with ${link.email}, or its profile isn't complete. Finish your LineupX profile with this email, or write to ${SUPPORT} with your booking pass.`
+      : link.kind === "error"
+        ? `${link.message} If it keeps failing, write to ${SUPPORT} with your booking pass.`
+        : `The LineupX link isn't connected yet. Write to ${SUPPORT} with your booking pass.`;
+  return (
+    <p role="alert" className="bg-canvas text-fg mt-6 rounded-2xl p-4 text-[15px] leading-relaxed">
+      {text}
+    </p>
   );
 }
 

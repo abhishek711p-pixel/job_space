@@ -30,8 +30,11 @@ What the app needs, and what PW DevOps sets up. The code side is ready; the AWS 
 - [ ] S3 bucket created and `S3_BUCKET` set
 - [ ] Strong admin password set (`npm run admin:password`), not the development one
 - [ ] `TRUSTED_PROXY_HOPS` matches the proxies in front of the app (1 = load balancer, 2 = CloudFront too)
-- [ ] `CRON_SECRET` set and EventBridge calling `POST /api/cron/lineupx-sync` every 5 minutes
-- [ ] LineupX: `LINEUPX_SSO_KEY`, `LINEUPX_TEST_URL` and `LINEUPX_MOCK_URL` set
+- [ ] `CRON_SECRET` set and EventBridge calling `POST /api/cron/lineupx-sync` and
+      `POST /api/cron/lineupx-results` every 5 minutes
+- [ ] LineupX: `LINEUPX_SSO_KEY` (a fresh one: the first was sent by email), `LINEUPX_ONLINE_TEST_ID`,
+      `LINEUPX_CENTRE_TEST_ID` and `LINEUPX_MOCK_URL` set; `APP_URL` is https so LineupX can send
+      learners back to their result page
 - [ ] Import the real centre list at `/admin/centres` (CSV from PW ops), then turn off the
       5 placeholder centres and pick real ones on each job
 - [ ] Privacy Policy and Terms approved by PW legal (they still say "prototype text")

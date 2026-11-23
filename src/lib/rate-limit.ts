@@ -22,6 +22,10 @@ export const LIMITS = {
   applyPerUser: { limit: 30, windowSeconds: 60 * 60 },
   /** Coding profile saves per learner; each one may send them to LineupX. */
   codingSavePerUser: { limit: 20, windowSeconds: 60 * 60 },
+  /** LineupX test link requests per booking, when LineupX refuses or is busy. */
+  testLinkPerBooking: { limit: 12, windowSeconds: 10 * 60 },
+  /** Result checks a learner's own page can start, per booking. */
+  resultCheckPerBooking: { limit: 10, windowSeconds: 60 * 60 },
   /** Preference switches (dark mode, WhatsApp updates) per learner. */
   prefsPerUser: { limit: 60, windowSeconds: 60 * 60 },
 } as const;

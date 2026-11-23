@@ -59,6 +59,21 @@ const envSchema = z.object({
     .optional()
     .transform((v) => v || undefined),
   LINEUPX_AGENCY_ID: z.string().default("67ff9ec979997e26a6ab2d83"),
+  /**
+   * LineupX test ids for the Qualification rounds (24 hex characters, from the LineupX admin
+   * address bar after /assessmentsV4/detail/). Set one and that round gets a test link per
+   * learner and its result from LineupX. Unset, LINEUPX_TEST_URL and admin results are used.
+   */
+  LINEUPX_ONLINE_TEST_ID: z
+    .string()
+    .regex(/^[a-f0-9]{24}$/i, "A LineupX test id is 24 hex characters")
+    .optional()
+    .or(z.literal("").transform(() => undefined)),
+  LINEUPX_CENTRE_TEST_ID: z
+    .string()
+    .regex(/^[a-f0-9]{24}$/i, "A LineupX test id is 24 hex characters")
+    .optional()
+    .or(z.literal("").transform(() => undefined)),
   /** Point at LineupX's offline stub (http://127.0.0.1:8765) to test without touching LineupX. */
   LINEUPX_API_URL: z.url().default("https://apiv4.lineupx.com"),
   /** Bearer secret for scheduled jobs (/api/cron/*). Unset turns them off. */

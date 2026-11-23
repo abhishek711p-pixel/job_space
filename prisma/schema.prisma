@@ -344,31 +344,40 @@ enum BookingStatus {
 }
 
 model QualificationBooking {
-  id           String        @id @default(cuid())
+  id              String        @id @default(cuid())
   /// Printed on the booking pass, for example "QR-7K2P-4M9X".
-  passCode     String        @unique
-  userId       String
-  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  passCode        String        @unique
+  userId          String
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   /// The job the learner was applying to when they booked, if any.
-  jobId        String?
-  job          Job?          @relation(fields: [jobId], references: [id], onDelete: SetNull)
-  mode         RoundMode
+  jobId           String?
+  job             Job?          @relation(fields: [jobId], references: [id], onDelete: SetNull)
+  mode            RoundMode
   /// Null for online rounds.
-  centreId     String?
-  centre       Centre?       @relation(fields: [centreId], references: [id], onDelete: Restrict)
-  slotAt       DateTime
-  durationMin  Int
-  questions    Int
-  status       BookingStatus @default(BOOKED)
+  centreId        String?
+  centre          Centre?       @relation(fields: [centreId], references: [id], onDelete: Restrict)
+  slotAt          DateTime
+  durationMin     Int
+  /// This learner's LineupX link for this slot. Shown only to them, after sign in.
+  testUrl         String?
+  testUrlUntil    DateTime?
+  /// Last time the LineupX Results API was asked about this booking.
+  resultCheckedAt DateTime?
+  /// What LineupX last said, for admins: "being evaluated", "no LineupX account"...
+  resultNote      String?
+  /// Proctoring violations LineupX counted in the attempt that was scored.
+  violations      Int?
+  questions       Int
+  status          BookingStatus @default(BOOKED)
   /// Entered by an admin after the round. 0 to 100.
-  scorePercent Int?
+  scorePercent    Int?
   /// Array of { label, score }.
-  areaScores   Json?
-  level        Int?
-  resultAt     DateTime?
-  passport     Passport?
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
+  areaScores      Json?
+  level           Int?
+  resultAt        DateTime?
+  passport        Passport?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
 
   @@index([userId, slotAt(sort: Desc)])
   @@index([status, slotAt])

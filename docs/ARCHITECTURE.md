@@ -104,7 +104,7 @@ Sign in ─► Profile ─► Qualify ─► Apply ─► Done
             │           │
             │           ├─ book a round (online or at a centre): /qualify/book
             │           ├─ take it on LineupX at the slot time:   /qualify/[code]/start
-            │           └─ result, entered by an admin:          /qualify/[code]/result
+            │           └─ result, read from LineupX (or admin):  /qualify/[code]/result
             └─ resume upload fills it in: lib/resume/
 ```
 
@@ -129,13 +129,26 @@ The rules are in `lib/qualify/rules.ts`.
   `createBooking` refuses an online booking for it (`CENTRE_ONLY`).
 - A centre with bookings can't be deleted (the foreign key is RESTRICT), only turned off.
 
+### Rounds on LineupX
+
+- The start page asks LineupX once for the learner's own link (`getTestLink`) and keeps it on
+  the booking. LineupX finds the learner by email, so only a verified email is sent: the link
+  signs in whoever opens it.
+- Results: `api/cron/lineupx-results` asks LineupX about every finished slot still waiting
+  (every 5 minutes for 6 hours, then hourly for 3 days). The result page also asks once when
+  the learner comes back from LineupX. Only an attempt started inside the slot counts.
+  Sections named like our four areas give the area scores; otherwise every area gets the
+  overall percentage. No attempt 30 minutes after the slot: absent. Anything unclear is left
+  for an admin, with a note on `/admin/rounds`.
+
 ## Outside services
 
-| Service                 | Code                                                              | State                                                       |
-| ----------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------- |
-| LineupX coding profiles | `lib/lineupx/`, `lib/services/coding.ts`, `api/cron/lineupx-sync` | Built, needs `LINEUPX_SSO_KEY`                              |
-| S3 for resumes          | `lib/storage.ts`, `lib/services/resume.ts`                        | Built, needs `S3_BUCKET`; local dev keeps files in Postgres |
-| SMS, email              | `lib/sms.ts`, `lib/email.ts`                                      | Not connected: log in development, refuse in production     |
+| Service                 | Code                                                                                       | State                                                       |
+| ----------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
+| LineupX coding profiles | `lib/lineupx/`, `lib/services/coding.ts`, `api/cron/lineupx-sync`                          | Built, needs `LINEUPX_SSO_KEY`                              |
+| LineupX rounds          | `lib/lineupx/assessments.ts`, `lib/services/lineupx-rounds.ts`, `api/cron/lineupx-results` | Built, needs the key and the two test ids                   |
+| S3 for resumes          | `lib/storage.ts`, `lib/services/resume.ts`                                                 | Built, needs `S3_BUCKET`; local dev keeps files in Postgres |
+| SMS, email              | `lib/sms.ts`, `lib/email.ts`                                                               | Not connected: log in development, refuse in production     |
 
 ## Security in one place
 
