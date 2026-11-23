@@ -1,7 +1,15 @@
 import type { Metadata } from "next";
 import Link from "@/components/ui/Link";
 import { notFound, redirect } from "next/navigation";
-import { BadgeCheck, CalendarClock, CircleAlert, Home, Hourglass, UserX } from "lucide-react";
+import {
+  ArrowRight,
+  BadgeCheck,
+  CalendarClock,
+  CircleAlert,
+  Home,
+  Hourglass,
+  UserX,
+} from "lucide-react";
 import ApplyShell from "@/components/apply/ApplyShell";
 import FlowAside from "@/components/apply/FlowAside";
 import ApplyJobCard from "@/components/apply/ApplyJobCard";
@@ -125,6 +133,28 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
     const level = Math.min(3, Math.max(1, booking.level ?? 1)) as LevelValue;
     // Already applied with this passport: point to the application, not the form again.
     const applied = job ? await getApplicationForJob(user.id, job.id) : null;
+    // What to do next: shown under the score on laptops, and in the bottom bar.
+    const next = (
+      <>
+        {job && applied ? (
+          <Link href="/applications" className={primary}>
+            View application
+          </Link>
+        ) : job ? (
+          <Link href={`/jobs/${job.id}/apply`} className={primary}>
+            Continue to apply
+            <ArrowRight size={18} aria-hidden />
+          </Link>
+        ) : (
+          <Link href="/jobs" className={primary}>
+            Find jobs for your level
+          </Link>
+        )}
+        <Link href="/passport" className={`${secondary} max-w-[40%]`}>
+          View passport
+        </Link>
+      </>
+    );
     return (
       <>
         {header}
@@ -143,6 +173,7 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
           . Your PW JOB Passport is ready, valid till {passport.validTo}, with{" "}
           {passport.applicationsLeft} applications.
         </p>
+        <div className="mt-5 hidden max-w-lg gap-3 lg:flex">{next}</div>
 
         <section
           aria-labelledby="areas-heading"
@@ -168,24 +199,7 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
           </div>
         </section>
 
-        <Actions>
-          {job && applied ? (
-            <Link href="/applications" className={primary}>
-              View application
-            </Link>
-          ) : job ? (
-            <Link href={`/jobs/${job.id}/apply`} className={primary}>
-              Continue to apply
-            </Link>
-          ) : (
-            <Link href="/jobs" className={primary}>
-              Find jobs for your level
-            </Link>
-          )}
-          <Link href="/passport" className={`${secondary} max-w-[40%]`}>
-            View passport
-          </Link>
-        </Actions>
+        <Actions>{next}</Actions>
       </>
     );
   }
