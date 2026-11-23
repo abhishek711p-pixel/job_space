@@ -82,6 +82,18 @@ const envSchema = z.object({
     .min(32)
     .optional()
     .or(z.literal("").transform(() => undefined)),
+  /**
+   * Local testing only: adds an online round slot this many minutes from now, and lets an
+   * account book it even with a Level 3 passport or inside the 14 day wait. Ignored in
+   * production builds.
+   */
+  QUICK_TEST_SLOT_MINUTES: z.coerce
+    .number()
+    .int()
+    .min(2)
+    .max(60)
+    .optional()
+    .or(z.literal("").transform(() => undefined)),
   /** LineupX link for the free mock round. */
   LINEUPX_MOCK_URL: z.url().optional(),
   /** Private S3 bucket for resumes. Unset means files stay in Postgres (local development). */
@@ -120,3 +132,7 @@ export const sessionSecret: string =
 
 /** Codes appear on screen only in development, or when explicitly turned on. */
 export const showDevOtp = env.NODE_ENV !== "production" || env.SHOW_DEV_OTP === "true";
+
+/** Minutes ahead of the test slot, or undefined. Never on in a production build. */
+export const quickTestSlotMinutes =
+  env.NODE_ENV === "production" ? undefined : env.QUICK_TEST_SLOT_MINUTES;

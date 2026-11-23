@@ -3,6 +3,7 @@ import { cache } from "react";
 import { randomInt } from "node:crypto";
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db";
+import { quickTestSlotMinutes } from "@/lib/env";
 import type { LevelValue } from "@/lib/constants";
 import type { PassportView } from "@/lib/passport/types";
 import {
@@ -13,6 +14,7 @@ import {
   bookableDays,
   formatIstDate,
   isBookableSlot,
+  isQuickSlot,
   istInstant,
   levelForScore,
   makeHunterId,
@@ -179,10 +181,18 @@ export async function createBooking(input: {
   });
   if (!profile?.completedAt) return { ok: false, error: "PROFILE_INCOMPLETE" };
 
+  // Local testing: an online slot minutes away, bookable whatever the account's history.
+  const quick =
+    quickTestSlotMinutes !== undefined &&
+    input.mode === "ONLINE" &&
+    isQuickSlot(input.slotAt, now, quickTestSlotMinutes);
+
   const state = await getQualifyState(input.userId, now);
   if (state.upcoming || state.awaitingResult) return { ok: false, error: "ALREADY_BOOKED" };
-  if (state.passport?.level === 3) return { ok: false, error: "HAS_TOP_LEVEL" };
-  if (state.nextBookableAt) return { ok: false, error: "TOO_SOON", until: state.nextBookableAt };
+  if (!quick && state.passport?.level === 3) return { ok: false, error: "HAS_TOP_LEVEL" };
+  if (!quick && state.nextBookableAt) {
+    return { ok: false, error: "TOO_SOON", until: state.nextBookableAt };
+  }
 
   const job = input.jobId
     ? await prisma.job.findUnique({ where: { id: input.jobId }, select: { id: true, level: true } })
@@ -222,7 +232,7 @@ export async function createBooking(input: {
           ...(input.mode === "CENTRE" ? { centreId } : {}),
         },
       });
-      if (!isBookableSlot(input.mode, input.slotAt, now, taken)) {
+      if (!quick && !isBookableSlot(input.mode, input.slotAt, now, taken)) {
         return { ok: false as const, error: "SLOT_GONE" as const };
       }
 

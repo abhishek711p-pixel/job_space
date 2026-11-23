@@ -144,6 +144,21 @@ export function isBookableSlot(
   return Boolean(slot?.open);
 }
 
+// ── Local testing ────────────────────────────────────────
+
+const FIVE_MINUTES = 5 * 60_000;
+
+/** The test slot: `minutes` from now, on the next 5 minute mark. */
+export function quickSlotAt(now: Date, minutes: number): Date {
+  return new Date(Math.ceil((now.getTime() + minutes * 60_000) / FIVE_MINUTES) * FIVE_MINUTES);
+}
+
+/** A test slot the booking page could have shown a little while ago. */
+export function isQuickSlot(at: Date, now: Date, minutes: number): boolean {
+  const ahead = at.getTime() - now.getTime();
+  return at.getTime() % FIVE_MINUTES === 0 && ahead >= 60_000 && ahead <= (minutes + 10) * 60_000;
+}
+
 /** When the test link works, and when the round is over. */
 export function roundWindow(slotAt: Date, durationMin: number) {
   return {

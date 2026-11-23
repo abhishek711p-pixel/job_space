@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { buildIcs } from "@/lib/qualify/ics";
 import {
+  isQuickSlot,
+  quickSlotAt,
   addMonths,
   bookableDays,
   isBookableSlot,
@@ -187,5 +189,19 @@ describe("calendar file", () => {
     expect(ics.includes("DTEND:20261109T053000Z")).toBe(true);
     expect(ics.includes("LOCATION:Sector 62\\, Noida")).toBe(true);
     expect(ics.includes("DESCRIPTION:Line one\\nLine two")).toBe(true);
+  });
+});
+
+describe("quick test slot", () => {
+  it("lands on the next 5 minute mark at least N minutes away", () => {
+    const now = new Date("2026-11-23T17:52:30Z");
+    expect(quickSlotAt(now, 10).toISOString()).toBe("2026-11-23T18:05:00.000Z");
+  });
+  it("accepts only near future 5 minute marks", () => {
+    const now = new Date("2026-11-23T17:52:30Z");
+    expect(isQuickSlot(new Date("2026-11-23T18:05:00Z"), now, 10)).toBe(true);
+    expect(isQuickSlot(new Date("2026-11-23T18:06:00Z"), now, 10)).toBe(false);
+    expect(isQuickSlot(new Date("2026-11-23T17:50:00Z"), now, 10)).toBe(false);
+    expect(isQuickSlot(new Date("2026-11-23T19:00:00Z"), now, 10)).toBe(false);
   });
 });

@@ -17,10 +17,13 @@ import {
   bookableDays,
   formatIstDate,
   formatIstTime,
+  istDayKey,
   istInstant,
+  quickSlotAt,
   slotsForDay,
   type RoundModeValue,
 } from "@/lib/qualify/rules";
+import { quickTestSlotMinutes } from "@/lib/env";
 
 export const metadata: Metadata = {
   title: "Book your Qualification round | Job Space",
@@ -41,6 +44,19 @@ function toOptions(mode: RoundModeValue, days: string[], now: Date, taken: Recor
       })),
     ]),
   );
+}
+
+/** Puts the local test slot first on its day. */
+function withQuickSlot(slots: Record<string, SlotOption[]>, at: Date | null) {
+  if (!at) return slots;
+  const day = istDayKey(at);
+  const quick: SlotOption = {
+    at: at.toISOString(),
+    label: `${formatIstTime(at)} (test)`,
+    open: true,
+    reason: "",
+  };
+  return { ...slots, [day]: [quick, ...(slots[day] ?? []).filter((s) => s.at !== quick.at)] };
 }
 
 async function Book({ searchParams }: { searchParams: SearchParams }) {
@@ -73,7 +89,11 @@ async function Book({ searchParams }: { searchParams: SearchParams }) {
     </>
   );
 
-  if (state.passport?.level === 3 || state.nextBookableAt) {
+  // Local testing: an online slot a few minutes away (QUICK_TEST_SLOT_MINUTES).
+  const quickAt =
+    quickTestSlotMinutes !== undefined ? quickSlotAt(now, quickTestSlotMinutes) : null;
+
+  if (!quickAt && (state.passport?.level === 3 || state.nextBookableAt)) {
     return (
       <>
         {header}
@@ -105,6 +125,7 @@ async function Book({ searchParams }: { searchParams: SearchParams }) {
   // A job's offline round runs only at the centres the job picked.
   const centres = await centresForBooking(job?.id ?? null);
   const dayKeys = bookableDays(now);
+  if (quickAt && !dayKeys.includes(istDayKey(quickAt))) dayKeys.unshift(istDayKey(quickAt));
   const [onlineTaken, centreTaken] = await Promise.all([
     seatsTaken("ONLINE", null, now),
     centreSeatsTaken(
@@ -154,7 +175,7 @@ async function Book({ searchParams }: { searchParams: SearchParams }) {
       <BookingForm
         jobId={job?.id ?? null}
         days={days}
-        onlineSlots={toOptions("ONLINE", dayKeys, now, onlineTaken ?? {})}
+        onlineSlots={withQuickSlot(toOptions("ONLINE", dayKeys, now, onlineTaken ?? {}), quickAt)}
         centreSlots={Object.fromEntries(
           centres.map((c) => [c.id, toOptions("CENTRE", dayKeys, now, centreTaken[c.id] ?? {})]),
         )}
