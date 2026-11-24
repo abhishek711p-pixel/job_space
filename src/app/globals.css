@@ -89,7 +89,7 @@
 
 /*
  * Signed in laptops: the My space rail sits on the left of every page. Pages
- * shift right by its width and the top bar still runs edge to edge. The menu
+ * shift right by its width. The top bar is fixed and runs edge to edge. The menu
  * button in the top bar sets <html data-rail> to expand or collapse it.
  */
 @media (min-width: 64rem) {
@@ -108,8 +108,11 @@
 .app-content {
   padding-left: var(--rail, 0px);
 }
-.app-content .app-topbar {
-  margin-left: calc(var(--rail, 0px) * -1);
+
+/* No rubber-band bounce at the page edges, so the top bar and rail never drift. */
+html,
+body {
+  overscroll-behavior-y: none;
 }
 
 /*
