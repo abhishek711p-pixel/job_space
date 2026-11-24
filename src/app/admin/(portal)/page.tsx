@@ -57,7 +57,7 @@ async function DashboardContent() {
         ))}
       </ul>
 
-      <div className="grid gap-6 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
         <section className="border-line bg-surface rounded-2xl border p-4 md:p-5">
           <h2 className="text-fg text-[17px] font-semibold">Live jobs by category</h2>
           <ul className="divide-line mt-3 divide-y">

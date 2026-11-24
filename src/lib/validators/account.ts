@@ -1,4 +1,5 @@
 import { z } from "zod";
+import "@/lib/validators/messages";
 
 export const CAREER_STAGES = ["STUDENT", "WORKING", "BETWEEN_JOBS"] as const;
 export type CareerStageValue = (typeof CAREER_STAGES)[number];

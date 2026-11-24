@@ -39,13 +39,14 @@ export default function FreshJobs({ jobs }: { jobs: JobCardData[] }) {
             New openings land here every week
           </p>
           <p className="text-subtle mt-1 text-[15px] leading-relaxed">
-            Verified companies are adding jobs. Set an alert and we&apos;ll tell you first.
+            Verified companies are adding jobs. Get your PW JOB Passport now and apply the day they
+            open.
           </p>
           <Link
-            href="/signin?next=/alerts"
+            href="/qualify/book"
             className="bg-fg text-canvas mt-4 block rounded-xl py-3 text-[15px] font-semibold transition-opacity active:opacity-90"
           >
-            Get job alerts
+            Get your PW JOB Passport
           </Link>
         </div>
       )}

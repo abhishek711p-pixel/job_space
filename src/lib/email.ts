@@ -7,6 +7,9 @@ export type Email = { to: string; subject: string; text: string };
 // "logged" means no SMTP server is set, so the email was only printed (development).
 export type EmailOutcome = "sent" | "logged";
 
+// Pages only offer or promise an email when it can really be sent.
+export const emailEnabled = Boolean(env.SMTP_HOST && env.EMAIL_FROM);
+
 let transport: Transporter | null = null;
 
 async function smtp(): Promise<Transporter | null> {

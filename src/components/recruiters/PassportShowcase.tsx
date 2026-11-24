@@ -151,7 +151,7 @@ export default function PassportShowcase() {
 
   return (
     <section aria-labelledby="earn-heading" className="bg-ink text-ink-fg mt-16 py-12 md:py-16">
-      <div className="mx-auto grid max-w-5xl gap-10 px-4 md:grid-cols-2 md:px-6">
+      <div className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-10 px-4 md:grid-cols-2 md:px-6">
         <div>
           <div
             role="group"

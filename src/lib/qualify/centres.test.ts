@@ -62,10 +62,24 @@ describe("sortCentres", () => {
     expect(sorted[0].km).toBeLessThan(5);
   });
 
-  it("without a location, uses their city, then their state, then A to Z", () => {
-    const sorted = sortCentres([del, pune, mys, blr], null, "Bengaluru");
-    expect(sorted.map((c) => c.id)).toEqual(["blr", "mys", "del", "pune"]);
+  it("without a location, puts centres nearest their city first, without a distance", () => {
+    const sorted = sortCentres([del, pune, mys, blr], null, "Bangalore");
+    expect(sorted.map((c) => c.id)).toEqual(["blr", "mys", "pune", "del"]);
     expect(sorted.every((c) => c.km === null)).toBe(true);
+    expect(sortCentres([blr, pune, del], null, "Noida").map((c) => c.id)).toEqual([
+      "del",
+      "pune",
+      "blr",
+    ]);
+  });
+
+  it("with a city it doesn't know, lists centres A to Z by city", () => {
+    expect(sortCentres([del, pune, mys, blr], null, "Hosur").map((c) => c.id)).toEqual([
+      "blr",
+      "mys",
+      "del",
+      "pune",
+    ]);
     expect(sortCentres([pune, del], null, null).map((c) => c.id)).toEqual(["del", "pune"]);
   });
 });

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import "@/lib/validators/messages";
 import { WORK_MODES } from "@/lib/constants";
 
 export const NOTICE_PERIODS = ["IMMEDIATE", "DAYS_15", "DAYS_30", "DAYS_60", "DAYS_90"] as const;

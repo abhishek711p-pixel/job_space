@@ -24,6 +24,7 @@ import {
   roundPhase,
 } from "@/lib/qualify/rules";
 import { env } from "@/lib/env";
+import { emailEnabled } from "@/lib/email";
 
 export const metadata: Metadata = { title: "Your booking | Job Space", robots: { index: false } };
 
@@ -96,7 +97,7 @@ async function Booked({ params, searchParams }: { params: Params; searchParams: 
         You&apos;re booked, {first}
       </h1>
       <p className="text-subtle mt-2 text-[16px] leading-relaxed">
-        {user.email
+        {user.email && emailEnabled
           ? `We've sent the details to ${user.email}.`
           : "Keep this pass handy on the day."}{" "}
         {booking.mode === "ONLINE"
@@ -147,12 +148,15 @@ async function Booked({ params, searchParams }: { params: Params; searchParams: 
             >
               {phase === "open" ? "Start the round" : "Open test page"}
             </Link>
-            {user.email && <EmailLinkButton passCode={booking.passCode} />}
+            {user.email && emailEnabled && <EmailLinkButton passCode={booking.passCode} />}
           </div>
         </section>
       )}
 
-      <MockRoundCard available={Boolean(env.LINEUPX_MOCK_URL)} hasEmail={Boolean(user.email)} />
+      <MockRoundCard
+        url={env.LINEUPX_MOCK_URL ?? null}
+        hasEmail={Boolean(user.email) && emailEnabled}
+      />
 
       <section className="bg-canvas mt-4 rounded-2xl p-4">
         <p className="text-fg flex items-center gap-2 text-[16px] font-semibold">

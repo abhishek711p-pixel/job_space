@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { ArrowUpRight, Clock3, Laptop, MonitorCheck } from "lucide-react";
 import ApplyShell from "@/components/apply/ApplyShell";
+import { emailEnabled } from "@/lib/email";
 import { CopyLinkButton, EmailLinkButton } from "@/components/qualify/TicketActions";
 import { requireUser } from "@/lib/auth/session";
 import { signInHref } from "@/lib/auth/next-path";
@@ -74,7 +75,7 @@ async function Start({ params }: { params: Params }) {
           <p className="text-subtle text-sm font-semibold">Your link</p>
           <p className="text-fg mt-1 font-mono text-[15px] break-all">{link}</p>
           <div className="mt-4 flex flex-wrap items-start gap-2">
-            {user.email && <EmailLinkButton passCode={booking.passCode} />}
+            {user.email && emailEnabled && <EmailLinkButton passCode={booking.passCode} />}
             <CopyLinkButton url={link} />
           </div>
         </div>

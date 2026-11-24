@@ -214,9 +214,9 @@ export default function BookingForm({
             ) : (
               <>
                 {locating === "denied"
-                  ? `Location is off for this site, so ${userCity ? `centres in ${userCity} come first` : "centres are A to Z by city"}.`
+                  ? `Location is off for this site, so ${userCity ? `centres near ${userCity} come first` : "centres are A to Z by city"}.`
                   : userCity
-                    ? `Centres in ${userCity} first.`
+                    ? `Centres near ${userCity} first.`
                     : "Centres A to Z by city."}
                 {locating !== "denied" && (
                   <button

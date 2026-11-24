@@ -2,6 +2,7 @@ import "dotenv/config";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { buildSearchText } from "../src/lib/search-text";
+import { jobLevel } from "../src/lib/jobs/level";
 
 const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DIRECT_URL! }),
@@ -33,7 +34,6 @@ type SeedJob = {
   salaryMax: number;
   stipendMin?: number;
   stipendMax?: number;
-  level: number;
   daysAgo: number;
   skills: string[];
   summary: string;
@@ -54,7 +54,6 @@ const seedJobs: SeedJob[] = [
     salaryMax: 300000,
     stipendMin: 20000,
     stipendMax: 25000,
-    level: 1,
     daysAgo: 0,
     skills: ["React Native", "JavaScript", "Git"],
     summary: "Build and ship features in our learning app with a senior mentor.",
@@ -71,7 +70,6 @@ const seedJobs: SeedJob[] = [
     expMax: 2,
     salaryMin: 400000,
     salaryMax: 500000,
-    level: 2,
     daysAgo: 1,
     skills: ["SQL", "Excel", "Power BI"],
     summary: "Turn finance data into weekly dashboards for the ops team.",
@@ -88,7 +86,6 @@ const seedJobs: SeedJob[] = [
     expMax: 5,
     salaryMin: 1000000,
     salaryMax: 1400000,
-    level: 3,
     daysAgo: 1,
     skills: ["Figma", "UX research", "Design systems"],
     summary: "Design patient facing flows for a fast growing health app.",
@@ -105,7 +102,6 @@ const seedJobs: SeedJob[] = [
     expMax: 3,
     salaryMin: 800000,
     salaryMax: 1000000,
-    level: 3,
     daysAgo: 2,
     skills: ["React", "TypeScript", "Accessibility", "REST APIs"],
     summary: "Own reusable UI for a small product team. Ship responsive, accessible screens.",
@@ -122,7 +118,6 @@ const seedJobs: SeedJob[] = [
     expMax: 3,
     salaryMin: 300000,
     salaryMax: 400000,
-    level: 2,
     daysAgo: 2,
     skills: ["Inventory", "Team handling", "Excel"],
     summary: "Run daily store operations and keep stock and staff on track.",
@@ -139,7 +134,6 @@ const seedJobs: SeedJob[] = [
     expMax: 3,
     salaryMin: 600000,
     salaryMax: 800000,
-    level: 3,
     daysAgo: 3,
     skills: ["Node.js", "PostgreSQL", "REST APIs"],
     summary: "Build and scale the APIs behind our payments product.",
@@ -156,7 +150,6 @@ const seedJobs: SeedJob[] = [
     expMax: 2,
     salaryMin: 350000,
     salaryMax: 500000,
-    level: 2,
     daysAgo: 3,
     skills: ["Manual testing", "Selenium", "SQL"],
     summary: "Test web and mobile releases before they reach customers.",
@@ -173,7 +166,6 @@ const seedJobs: SeedJob[] = [
     expMax: 4,
     salaryMin: 900000,
     salaryMax: 1200000,
-    level: 3,
     daysAgo: 4,
     skills: ["Next.js", "Node.js", "PostgreSQL"],
     summary: "Ship features end to end across a modern TypeScript stack.",
@@ -190,7 +182,6 @@ const seedJobs: SeedJob[] = [
     expMax: 1,
     salaryMin: 300000,
     salaryMax: 450000,
-    level: 2,
     daysAgo: 1,
     skills: ["Communication", "CRM", "Negotiation"],
     summary: "Find and close new school partners across North India.",
@@ -207,7 +198,6 @@ const seedJobs: SeedJob[] = [
     expMax: 2,
     salaryMin: 300000,
     salaryMax: 400000,
-    level: 2,
     daysAgo: 5,
     skills: ["Communication", "Zendesk", "Email support"],
     summary: "Help customers get value from our product in their first 90 days.",
@@ -224,7 +214,6 @@ const seedJobs: SeedJob[] = [
     expMax: 3,
     salaryMin: 450000,
     salaryMax: 600000,
-    level: 2,
     daysAgo: 6,
     skills: ["Excel", "SQL", "Process mapping"],
     summary: "Find delays in our delivery network and fix them with data.",
@@ -241,7 +230,6 @@ const seedJobs: SeedJob[] = [
     expMax: 0,
     salaryMin: 250000,
     salaryMax: 350000,
-    level: 1,
     daysAgo: 7,
     skills: ["Communication", "Hindi", "English"],
     summary: "Talk to learners, understand their goals and guide them to the right course.",
@@ -258,11 +246,15 @@ async function main() {
     return;
   }
 
+  // Like jobs posted in admin: the level comes from the pay, and every centre is open.
+  const centres = await prisma.centre.findMany({ where: { active: true }, select: { id: true } });
   for (const j of seedJobs) {
     const { company, category, daysAgo, ...fields } = j;
     await prisma.job.create({
       data: {
         ...fields,
+        level: jobLevel(fields)?.level ?? 1,
+        centres: { create: centres.map((c) => ({ centreId: c.id })) },
         searchText: buildSearchText({
           title: fields.title,
           companyName: company.name,

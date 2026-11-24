@@ -1,4 +1,5 @@
 import { z } from "zod";
+import "@/lib/validators/messages";
 import { EXPERIENCE_BANDS, JOB_SORTS, JOB_TYPES, WORK_MODES } from "@/lib/constants";
 import { decodeCursor, MAX_PAGE } from "@/lib/pagination";
 

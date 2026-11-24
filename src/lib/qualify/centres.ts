@@ -1,3 +1,5 @@
+import { cityPoint } from "@/lib/qualify/city-points";
+
 type CentreBrandValue = "PW_SKILLS" | "PW_IOI" | "PW_PATHSHALA" | "PW_VIDYAPEETH";
 
 export const CENTRE_BRANDS: CentreBrandValue[] = [
@@ -57,6 +59,14 @@ export function sortCentres<T extends Centre>(
     return centres
       .map((c) => ({ ...c, km: distanceKm(from, c) }))
       .sort((a, b) => a.km - b.km || a.name.localeCompare(b.name));
+  }
+  // No location shared: nearest to the learner's city, without showing a distance.
+  const near = cityPoint(city);
+  if (near) {
+    return centres
+      .map((c) => ({ c, d: distanceKm(near, c) }))
+      .sort((a, b) => a.d - b.d || a.c.name.localeCompare(b.c.name))
+      .map(({ c }) => ({ ...c, km: null }));
   }
   const home = (city ?? "").trim().toLowerCase();
   const homeState =
