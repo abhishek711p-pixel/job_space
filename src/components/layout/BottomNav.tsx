@@ -12,7 +12,10 @@ const items = [
   { href: "/profile", label: "Me", icon: User },
 ];
 
-const ALSO_ACTIVE: Record<string, string[]> = { "/profile": ["/recruiters"] };
+const ALSO_ACTIVE: Record<string, string[]> = {
+  "/profile": ["/recruiters"],
+  "/applications": ["/for-you", "/saved"],
+};
 
 export default function BottomNav() {
   const pathname = usePathname();

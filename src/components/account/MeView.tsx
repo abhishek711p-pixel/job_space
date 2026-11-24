@@ -29,6 +29,8 @@ type Props = {
   initials: string;
   profileComplete: boolean;
   whatsappOptIn: boolean;
+  /** Jobs matched to the profile, rendered on the server. */
+  picks?: React.ReactNode;
 };
 
 const card = "border-line bg-surface overflow-hidden rounded-2xl border";
@@ -63,7 +65,7 @@ function LinkRow({ href, icon: Icon, label }: { href: string; icon: LucideIcon; 
   );
 }
 
-export default function MeView({ name, initials, profileComplete, whatsappOptIn }: Props) {
+export default function MeView({ name, initials, profileComplete, whatsappOptIn, picks }: Props) {
   const { resolvedTheme, setTheme } = useTheme();
   const mounted = useSyncExternalStore(
     () => () => {},
@@ -117,6 +119,8 @@ export default function MeView({ name, initials, profileComplete, whatsappOptIn 
         <LinkRow href="/profile/coding" icon={Code2} label="Coding profiles" />
         <LinkRow href="/saved" icon={Bookmark} label="Saved jobs" />
       </ul>
+
+      {picks}
 
       <SectionLabel>Preferences</SectionLabel>
       <ul className={`${card} ${divider}`}>

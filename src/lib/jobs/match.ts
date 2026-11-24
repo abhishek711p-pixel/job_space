@@ -1,0 +1,221 @@
+import { SKILL_DICTIONARY, canonicalSkill } from "@/lib/resume/skills";
+import { expandQuery, normalize, type ExpandedQuery } from "@/lib/search/smart-search";
+import type { WorkModeValue } from "@/lib/constants";
+
+/** What the recommender knows about one learner. Plain data, so it can be a cache key. */
+export type MatchSignals = {
+  /** Canonical skill names from the profile and the passport that matching uses. */
+  skills: string[];
+  /** Lower case spellings of those skills, aliases included, for matching job skills. */
+  skillKeys: string[];
+  /** Roles the learner wants or has done, for matching job titles. */
+  roles: string[];
+  /** Phrases that find candidate jobs through the full text index. */
+  phrases: string[];
+  years: number | null;
+  fresher: boolean;
+  passportLevel: number | null;
+  /** Annual CTC in INR. */
+  expectedCtc: number | null;
+  workModes: WorkModeValue[];
+  city: string | null;
+  /** Jobs already applied to. Never recommended again. */
+  appliedJobIds: string[];
+};
+
+export type SignalInput = {
+  profileSkills: string[];
+  passportSkills: string[];
+  targetRole: string | null;
+  experienceTitles: string[];
+  totalExpYears: number | null;
+  careerStage: "STUDENT" | "WORKING" | "BETWEEN_JOBS" | null;
+  passportLevel: number | null;
+  expectedCtc: number | null;
+  workModes: WorkModeValue[];
+  city: string | null;
+  appliedJobIds: string[];
+};
+
+const MAX_SKILLS = 30;
+const MAX_ROLES = 3;
+const MAX_PHRASES = 40;
+
+const ALIASES = new Map<string, string[]>(
+  SKILL_DICTIONARY.map(([name, ...aliases]) => [name, [name.toLowerCase(), ...aliases]]),
+);
+
+/** Words that say how someone works, not what they do. Matching on them alone is noise. */
+const ROLE_NOISE = new Set(["intern", "internship", "trainee", "fresher"]);
+
+/** Grade words in a title. "Software Engineer II" is still a software engineer. */
+const SENIORITY = new Set([
+  "i",
+  "ii",
+  "iii",
+  "iv",
+  "sr",
+  "sr.",
+  "jr",
+  "jr.",
+  "senior",
+  "junior",
+  "lead",
+  "principal",
+  "staff",
+]);
+
+/** Search terms for one role, minus the generic ones. Null when nothing specific is left. */
+export function roleTerms(role: string): ExpandedQuery | null {
+  const expanded = expandQuery(
+    normalize(role)
+      .split(" ")
+      .filter((w) => !SENIORITY.has(w))
+      .join(" "),
+  );
+  if (!expanded) return null;
+  const phrases = expanded.phrases.filter((p) => !ROLE_NOISE.has(p));
+  const tokens = expanded.tokens.filter((t) => !ROLE_NOISE.has(t));
+  if (phrases.length === 0 && tokens.length === 0) return null;
+  return { query: expanded.query, phrases: phrases.length ? phrases : [tokens.join(" ")], tokens };
+}
+
+/** Skills almost every job lists. On their own they say nothing about fit. */
+const SOFT_SKILLS = new Set([
+  "communication",
+  "communication skills",
+  "english",
+  "hindi",
+  "teamwork",
+  "team work",
+  "team handling",
+  "leadership",
+  "time management",
+  "problem solving",
+  "critical thinking",
+  "presentation",
+  "presentation skills",
+  "interpersonal skills",
+  "stakeholder management",
+]);
+
+export function isSoftSkill(skill: string): boolean {
+  return SOFT_SKILLS.has(skill.trim().toLowerCase());
+}
+
+export function skillKeysOf(skills: string[]): string[] {
+  const keys = new Set<string>();
+  for (const skill of skills) {
+    const name = canonicalSkill(skill);
+    for (const key of ALIASES.get(name) ?? [name.toLowerCase()]) keys.add(key);
+  }
+  return [...keys];
+}
+
+function unique(values: string[]): string[] {
+  const seen = new Set<string>();
+  return values.filter((v) => {
+    const key = v.toLowerCase();
+    if (!v || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+export function buildSignals(input: SignalInput): MatchSignals {
+  const skills = unique(
+    [...input.profileSkills, ...input.passportSkills].map((s) => canonicalSkill(s)),
+  ).slice(0, MAX_SKILLS);
+  // Match on what someone can do. Soft skills count only when nothing else is listed.
+  const hard = skills.filter((s) => !isSoftSkill(s));
+  const matchOn = hard.length > 0 ? hard : skills;
+  const roles = unique(
+    [input.targetRole ?? "", ...input.experienceTitles].map((r) => r.trim().replace(/\s+/g, " ")),
+  ).slice(0, MAX_ROLES);
+
+  const rolePhrases = roles.flatMap((r) => roleTerms(r)?.phrases ?? []);
+  const phrases = unique([...rolePhrases, ...matchOn.map(normalize)].filter(Boolean)).slice(
+    0,
+    MAX_PHRASES,
+  );
+
+  const years = input.totalExpYears;
+  return {
+    skills: matchOn,
+    skillKeys: skillKeysOf(matchOn),
+    roles: roles.map(normalize).filter(Boolean),
+    phrases,
+    years,
+    fresher: years === 0 || (years == null && input.careerStage === "STUDENT"),
+    passportLevel: input.passportLevel,
+    expectedCtc: input.expectedCtc,
+    workModes: [...input.workModes].sort(),
+    city: input.city?.trim() || null,
+    appliedJobIds: [...input.appliedJobIds].sort(),
+  };
+}
+
+/** A learner needs at least a skill or a role before matching means anything. */
+export function canRecommend(signals: MatchSignals): boolean {
+  return signals.phrases.length > 0;
+}
+
+/** How one job scored, as returned by the ranking query. */
+export type MatchRow = {
+  id: string;
+  score: number;
+  matchedSkills: string[];
+  roleMatch: boolean;
+  expFit: boolean;
+  levelOk: boolean | null;
+  jobLevel: number;
+  payOk: boolean;
+};
+
+export type MatchStrength = "strong" | "good" | "fair";
+
+export type JobMatch = {
+  strength: MatchStrength;
+  label: string;
+  reasons: string[];
+};
+
+const STRONG = 14;
+const GOOD = 8;
+
+export function strengthOf(score: number): MatchStrength {
+  if (score >= STRONG) return "strong";
+  if (score >= GOOD) return "good";
+  return "fair";
+}
+
+const LABELS: Record<MatchStrength, string> = {
+  strong: "Strong match",
+  good: "Good match",
+  fair: "Worth a look",
+};
+
+function listSkills(skills: string[]): string {
+  const shown = skills.slice(0, 3).join(", ");
+  return skills.length > 3 ? `${shown} +${skills.length - 3} more` : shown;
+}
+
+export function explainMatch(row: MatchRow, signals: MatchSignals): JobMatch {
+  const reasons: string[] = [];
+  if (row.matchedSkills.length > 0) reasons.push(`Your skills: ${listSkills(row.matchedSkills)}`);
+  if (row.roleMatch) reasons.push("Close to your role");
+  if (row.expFit) {
+    reasons.push(
+      signals.fresher || signals.years === 0
+        ? "Open to freshers"
+        : `Fits your ${signals.years} ${signals.years === 1 ? "year" : "years"} of experience`,
+    );
+  }
+  if (row.payOk && signals.expectedCtc) reasons.push("Pays what you expect");
+  if (row.levelOk === true) reasons.push(`Your Level ${signals.passportLevel} passport covers it`);
+  if (row.levelOk === false) reasons.push(`Needs a Level ${row.jobLevel} passport`);
+  if (row.levelOk === null) reasons.push(`Get a Level ${row.jobLevel} passport to apply`);
+
+  const strength = strengthOf(row.score);
+  return { strength, label: LABELS[strength], reasons: reasons.slice(0, 4) };
+}

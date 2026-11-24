@@ -1,9 +1,9 @@
 export type RailSection =
-  "overview" | "applications" | "saved" | "qualification" | "passport" | "profile";
+  "overview" | "for-you" | "applications" | "saved" | "qualification" | "passport" | "profile";
 
 const NO_RAIL = ["/admin", "/signin"];
 
-const ACCOUNT = ["/profile", "/applications", "/saved", "/qualification", "/passport"];
+const ACCOUNT = ["/profile", "/for-you", "/applications", "/saved", "/qualification", "/passport"];
 
 function under(pathname: string, prefix: string): boolean {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);
@@ -18,6 +18,7 @@ export function showRail(pathname: string, signedIn: boolean): boolean {
 export function railSection(pathname: string): RailSection | null {
   if (under(pathname, "/profile/edit")) return "profile";
   if (under(pathname, "/profile")) return "overview";
+  if (under(pathname, "/for-you")) return "for-you";
   if (under(pathname, "/applications")) return "applications";
   if (under(pathname, "/saved")) return "saved";
   if (under(pathname, "/qualification") || under(pathname, "/qualify")) return "qualification";

@@ -29,6 +29,7 @@ describe("railSection", () => {
     expect(railSection("/profile")).toBe("overview");
     expect(railSection("/profile/coding")).toBe("overview");
     expect(railSection("/profile/edit")).toBe("profile");
+    expect(railSection("/for-you")).toBe("for-you");
     expect(railSection("/applications")).toBe("applications");
     expect(railSection("/saved")).toBe("saved");
     expect(railSection("/qualify/book")).toBe("qualification");
