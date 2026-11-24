@@ -67,6 +67,6 @@ The code is ready; these need a provider or details from someone else:
   slot, results read back) are built. They need `LINEUPX_SSO_KEY`, and the rounds need
   `LINEUPX_ONLINE_TEST_ID` and `LINEUPX_CENTRE_TEST_ID`. Without a test id that round uses
   `LINEUPX_TEST_URL` and results typed in by an admin.
-- **Centres**: the 5 old placeholder centres are in the database. The real PW Skills, PW IOI,
-  PW Pathshala and PW Vidyapeeth list must come from PW ops, imported as a CSV at
-  `/admin/centres`.
+- **Centres**: the 4 PW IOI campuses (Bengaluru, Noida, Pune, Lucknow) are the test centres;
+  the 5 old placeholders are turned off. Other PW Skills, PW Pathshala and PW Vidyapeeth
+  centres must come from PW ops, imported as a CSV at `/admin/centres`.
