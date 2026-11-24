@@ -2,6 +2,27 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Laptop pages that show the My space rail. */
+@custom-variant with-rail {
+  @media (min-width: 64rem) {
+    body:has([data-app-rail]) & {
+      @slot;
+    }
+  }
+}
+
+/* Rail open: by default from 80rem, or whenever the user expanded it. */
+@custom-variant rail-open {
+  @media (min-width: 80rem) {
+    html:not([data-rail="collapsed"]) & {
+      @slot;
+    }
+  }
+  html[data-rail="expanded"] & {
+    @slot;
+  }
+}
+
 :root {
   --canvas: #fafaf8;
   --surface: #ffffff;
@@ -68,15 +89,19 @@
 
 /*
  * Signed in laptops: the My space rail sits on the left of every page. Pages
- * shift right by its width and the top bar still runs edge to edge.
+ * shift right by its width and the top bar still runs edge to edge. The menu
+ * button in the top bar sets <html data-rail> to expand or collapse it.
  */
 @media (min-width: 64rem) {
   body:has([data-app-rail]) {
     --rail: 76px;
   }
+  html[data-rail="expanded"] body:has([data-app-rail]) {
+    --rail: 248px;
+  }
 }
 @media (min-width: 80rem) {
-  body:has([data-app-rail]) {
+  html:not([data-rail="collapsed"]) body:has([data-app-rail]) {
     --rail: 248px;
   }
 }

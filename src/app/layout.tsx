@@ -4,6 +4,7 @@ import { Inter } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import SavedJobsSync from "@/components/jobs/SavedJobsSync";
 import AppRail from "@/components/layout/AppRail";
+import { RAIL_SCRIPT } from "@/lib/account/rail";
 import { DATA_SAVER_SCRIPT } from "@/lib/data-saver-script";
 import "./globals.css";
 
@@ -18,7 +19,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${inter.variable} antialiased`}>
-        <script dangerouslySetInnerHTML={{ __html: DATA_SAVER_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: DATA_SAVER_SCRIPT + RAIL_SCRIPT }} />
         <ThemeProvider
           attribute="class"
           defaultTheme="light"

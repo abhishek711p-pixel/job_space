@@ -24,3 +24,10 @@ export function railSection(pathname: string): RailSection | null {
   if (pathname === "/passport") return "passport";
   return null;
 }
+
+export const RAIL_KEY = "jobspace:rail";
+
+// Runs before first paint so a collapsed rail never flashes open.
+export const RAIL_SCRIPT = `(function(){try{var v=localStorage.getItem(${JSON.stringify(
+  RAIL_KEY,
+)});if(v==="expanded"||v==="collapsed")document.documentElement.setAttribute("data-rail",v)}catch(e){}})();`;
