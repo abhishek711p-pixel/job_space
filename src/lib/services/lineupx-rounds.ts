@@ -99,7 +99,7 @@ export async function getTestLink(
     });
     return { kind: "no_account", email };
   }
-  console.error(`[lineupx] test link for ${booking.passCode}: ${answer.kind} ${answer.message}`);
+  console.warn(`[lineupx] test link for ${booking.passCode}: ${answer.kind} ${answer.message}`);
   return {
     kind: "error",
     message:
