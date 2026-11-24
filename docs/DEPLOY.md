@@ -35,7 +35,7 @@ What the app needs, and what PW DevOps sets up. The code side is ready; the AWS 
 - [ ] LineupX: `LINEUPX_SSO_KEY` (a fresh one: the first was sent by email), `LINEUPX_ONLINE_TEST_ID`,
       `LINEUPX_CENTRE_TEST_ID` and `LINEUPX_MOCK_URL` set; `APP_URL` is https so LineupX can send
       learners back to their result page
-- [ ] Check the 4 PW IOI campus addresses and map pins at `/admin/centres`, and import any
+- [ ] Check the 6 PW IOI campus addresses and map pins at `/admin/centres`, and import any
       other centres from PW ops as a CSV there
 - [ ] Privacy Policy and Terms approved by PW legal (they still say "prototype text")
 - [ ] Load test on staging: `k6 run -e BASE_URL=<staging> loadtest/browse.js`
