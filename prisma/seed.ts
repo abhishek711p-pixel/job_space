@@ -7,6 +7,11 @@ const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DIRECT_URL! }),
 });
 
+// Demo jobs for local development. Their companies and numbers are made up.
+if (process.env.NODE_ENV === "production") {
+  throw new Error("The seed only adds demo data. Don't run it in production.");
+}
+
 const DAY = 24 * 60 * 60 * 1000;
 
 const categories = [
@@ -16,7 +21,7 @@ const categories = [
 
 type SeedJob = {
   title: string;
-  company: { name: string; logoColor: string; rating: number };
+  company: { name: string; logoColor: string };
   category: "tech" | "sales-ops";
   city: string;
   workMode: "ON_SITE" | "HYBRID" | "REMOTE";
@@ -30,7 +35,6 @@ type SeedJob = {
   stipendMax?: number;
   level: number;
   daysAgo: number;
-  applicants: number;
   skills: string[];
   summary: string;
 };
@@ -38,7 +42,7 @@ type SeedJob = {
 const seedJobs: SeedJob[] = [
   {
     title: "React Native Intern",
-    company: { name: "Brightpath Learning", logoColor: "#8B6A2B", rating: 3.8 },
+    company: { name: "Brightpath Learning", logoColor: "#8B6A2B" },
     category: "tech",
     city: "Delhi",
     workMode: "HYBRID",
@@ -52,13 +56,12 @@ const seedJobs: SeedJob[] = [
     stipendMax: 25000,
     level: 1,
     daysAgo: 0,
-    applicants: 118,
     skills: ["React Native", "JavaScript", "Git"],
     summary: "Build and ship features in our learning app with a senior mentor.",
   },
   {
     title: "Data Analyst",
-    company: { name: "Ledgerly", logoColor: "#2F6F73", rating: 4.1 },
+    company: { name: "Ledgerly", logoColor: "#2F6F73" },
     category: "tech",
     city: "Noida",
     workMode: "ON_SITE",
@@ -70,13 +73,12 @@ const seedJobs: SeedJob[] = [
     salaryMax: 500000,
     level: 2,
     daysAgo: 1,
-    applicants: 64,
     skills: ["SQL", "Excel", "Power BI"],
     summary: "Turn finance data into weekly dashboards for the ops team.",
   },
   {
     title: "Product Designer",
-    company: { name: "Quill Health", logoColor: "#4E8A3A", rating: 4.3 },
+    company: { name: "Quill Health", logoColor: "#4E8A3A" },
     category: "tech",
     city: "Remote",
     workMode: "REMOTE",
@@ -88,13 +90,12 @@ const seedJobs: SeedJob[] = [
     salaryMax: 1400000,
     level: 3,
     daysAgo: 1,
-    applicants: 37,
     skills: ["Figma", "UX research", "Design systems"],
     summary: "Design patient facing flows for a fast growing health app.",
   },
   {
     title: "Frontend Engineer",
-    company: { name: "Northstar Labs", logoColor: "#2A2E33", rating: 4.0 },
+    company: { name: "Northstar Labs", logoColor: "#2A2E33" },
     category: "tech",
     city: "Bengaluru",
     workMode: "HYBRID",
@@ -106,13 +107,12 @@ const seedJobs: SeedJob[] = [
     salaryMax: 1000000,
     level: 3,
     daysAgo: 2,
-    applicants: 92,
     skills: ["React", "TypeScript", "Accessibility", "REST APIs"],
     summary: "Own reusable UI for a small product team. Ship responsive, accessible screens.",
   },
   {
     title: "Store Operations Executive",
-    company: { name: "Meridian Retail", logoColor: "#6B6F75", rating: 3.6 },
+    company: { name: "Meridian Retail", logoColor: "#6B6F75" },
     category: "sales-ops",
     city: "Lucknow",
     workMode: "ON_SITE",
@@ -124,13 +124,12 @@ const seedJobs: SeedJob[] = [
     salaryMax: 400000,
     level: 2,
     daysAgo: 2,
-    applicants: 41,
     skills: ["Inventory", "Team handling", "Excel"],
     summary: "Run daily store operations and keep stock and staff on track.",
   },
   {
     title: "Backend Developer",
-    company: { name: "Corebyte Systems", logoColor: "#3B5BA5", rating: 4.2 },
+    company: { name: "Corebyte Systems", logoColor: "#3B5BA5" },
     category: "tech",
     city: "Bengaluru",
     workMode: "ON_SITE",
@@ -142,13 +141,12 @@ const seedJobs: SeedJob[] = [
     salaryMax: 800000,
     level: 3,
     daysAgo: 3,
-    applicants: 57,
     skills: ["Node.js", "PostgreSQL", "REST APIs"],
     summary: "Build and scale the APIs behind our payments product.",
   },
   {
     title: "QA Engineer",
-    company: { name: "Testwise", logoColor: "#7A4FA0", rating: 3.9 },
+    company: { name: "Testwise", logoColor: "#7A4FA0" },
     category: "tech",
     city: "Pune",
     workMode: "HYBRID",
@@ -160,13 +158,12 @@ const seedJobs: SeedJob[] = [
     salaryMax: 500000,
     level: 2,
     daysAgo: 3,
-    applicants: 38,
     skills: ["Manual testing", "Selenium", "SQL"],
     summary: "Test web and mobile releases before they reach customers.",
   },
   {
     title: "Full Stack Developer",
-    company: { name: "Kitebase", logoColor: "#1F7A8C", rating: 4.4 },
+    company: { name: "Kitebase", logoColor: "#1F7A8C" },
     category: "tech",
     city: "Hyderabad",
     workMode: "HYBRID",
@@ -178,13 +175,12 @@ const seedJobs: SeedJob[] = [
     salaryMax: 1200000,
     level: 3,
     daysAgo: 4,
-    applicants: 73,
     skills: ["Next.js", "Node.js", "PostgreSQL"],
     summary: "Ship features end to end across a modern TypeScript stack.",
   },
   {
     title: "Business Development Associate",
-    company: { name: "Growthline", logoColor: "#A0522D", rating: 3.7 },
+    company: { name: "Growthline", logoColor: "#A0522D" },
     category: "sales-ops",
     city: "Delhi",
     workMode: "ON_SITE",
@@ -196,13 +192,12 @@ const seedJobs: SeedJob[] = [
     salaryMax: 450000,
     level: 2,
     daysAgo: 1,
-    applicants: 135,
     skills: ["Communication", "CRM", "Negotiation"],
     summary: "Find and close new school partners across North India.",
   },
   {
     title: "Customer Success Executive",
-    company: { name: "Helpdeskly", logoColor: "#5C6BC0", rating: 4.0 },
+    company: { name: "Helpdeskly", logoColor: "#5C6BC0" },
     category: "sales-ops",
     city: "Remote",
     workMode: "REMOTE",
@@ -214,13 +209,12 @@ const seedJobs: SeedJob[] = [
     salaryMax: 400000,
     level: 2,
     daysAgo: 5,
-    applicants: 49,
     skills: ["Communication", "Zendesk", "Email support"],
     summary: "Help customers get value from our product in their first 90 days.",
   },
   {
     title: "Operations Analyst",
-    company: { name: "Shipwise", logoColor: "#2E7D5B", rating: 3.8 },
+    company: { name: "Shipwise", logoColor: "#2E7D5B" },
     category: "sales-ops",
     city: "Gurugram",
     workMode: "ON_SITE",
@@ -232,13 +226,12 @@ const seedJobs: SeedJob[] = [
     salaryMax: 600000,
     level: 2,
     daysAgo: 6,
-    applicants: 28,
     skills: ["Excel", "SQL", "Process mapping"],
     summary: "Find delays in our delivery network and fix them with data.",
   },
   {
     title: "Inside Sales Associate",
-    company: { name: "Learnhive", logoColor: "#8E5A9B", rating: 3.5 },
+    company: { name: "Learnhive", logoColor: "#8E5A9B" },
     category: "sales-ops",
     city: "Bengaluru",
     workMode: "ON_SITE",
@@ -250,7 +243,6 @@ const seedJobs: SeedJob[] = [
     salaryMax: 350000,
     level: 1,
     daysAgo: 7,
-    applicants: 160,
     skills: ["Communication", "Hindi", "English"],
     summary: "Talk to learners, understand their goals and guide them to the right course.",
   },
@@ -267,7 +259,7 @@ async function main() {
   }
 
   for (const j of seedJobs) {
-    const { company, category, daysAgo, applicants, ...fields } = j;
+    const { company, category, daysAgo, ...fields } = j;
     await prisma.job.create({
       data: {
         ...fields,
@@ -279,12 +271,11 @@ async function main() {
         }),
         status: "PUBLISHED",
         publishedAt: new Date(Date.now() - daysAgo * DAY),
-        applicantsCount: applicants,
         category: { connect: { slug: category } },
         company: {
           connectOrCreate: {
             where: { name: company.name },
-            create: { ...company, verified: true },
+            create: company,
           },
         },
       },

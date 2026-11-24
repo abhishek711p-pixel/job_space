@@ -127,6 +127,7 @@ model Job {
   applicationMode     ApplicationMode          @default(IN_PORTAL)
   externalUrl         String?
   status              JobStatus                @default(DRAFT)
+  /// Kept exact by a database trigger on Application. Never set it by hand.
   applicantsCount     Int                      @default(0)
   bookings            QualificationBooking[]
   savedBy             SavedJob[]

@@ -136,7 +136,6 @@ export async function submitApplication(
         },
         select: { id: true },
       });
-      await tx.job.update({ where: { id: jobId }, data: { applicantsCount: { increment: 1 } } });
       return { ok: true, applicationId: application.id } as const;
     });
   } catch (err) {
