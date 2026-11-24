@@ -1,0 +1,43 @@
+{
+ "name": "Nikhil Bansal",
+ "email": "nikhil.bansal@gmail.com",
+ "phone": "9555512121",
+ "city": "Delhi",
+ "linkedin": true,
+ "github": true,
+ "portfolio": false,
+ "skills": [
+  "Python",
+  "TypeScript",
+  "SQL",
+  "FastAPI",
+  "React",
+  "Redis",
+  "AWS"
+ ],
+ "experiences": [
+  {
+   "title": "Software Engineer II",
+   "company": "Zomato",
+   "start": "2023-01",
+   "end": "",
+   "current": true
+  },
+  {
+   "title": "Software Engineer",
+   "company": "Swiggy",
+   "start": "2021-07",
+   "end": "2022-12",
+   "current": false
+  }
+ ],
+ "education": [
+  {
+   "degree": "B.Tech in Information Technology",
+   "institution": "Delhi Technological University",
+   "endYear": 2021,
+   "grade": "8.0/10 CGPA"
+  }
+ ],
+ "yearOnly": false
+}

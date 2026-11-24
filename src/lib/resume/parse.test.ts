@@ -126,6 +126,21 @@ describe("helpers", () => {
     expect(toMonth("07/2021")).toBe("2021-07");
     expect(toMonth("2020")).toBe("2020-01");
     expect(toMonth("soon")).toBe("");
+    expect(toMonth("Jan'23")).toBe("2023-01");
+  });
+
+  it("reads spaced headings, split names and lead-in skill sentences", () => {
+    const r = parseResume(
+      "SNEHA\nIYER\nsneha@gmail.com\nS K I L L S\nProficient in Python, SQL and Tableau\nE D U C A T I O N\nB.Com from Gujarat University, 2019 with 68%",
+      TODAY,
+    );
+    expect(r.name).toBe("Sneha Iyer");
+    expect(r.skills).toEqual(["Python", "SQL", "Tableau"]);
+    expect(r.education[0]).toMatchObject({
+      degree: "B.Com",
+      institution: "Gujarat University",
+      grade: "68%",
+    });
   });
 
   it("finds Indian mobiles in common formats", () => {
@@ -191,7 +206,7 @@ describe("docx", () => {
       "<w:document><w:body><w:p><w:r><w:t>Aarav Shah</w:t></w:r></w:p><w:p><w:r><w:t>R&amp;D</w:t></w:r><w:tab/><w:r><w:t>Pune</w:t></w:r></w:p></w:body></w:document>";
     const zip = makeZip("word/document.xml", xml);
     expect(sniffResume(zip)).toBe("docx");
-    expect(docxToText(zip)).toBe("Aarav Shah\nR&D\tPune\n");
+    expect(docxToText(zip)).toBe("Aarav Shah\nR&D | Pune\n");
   });
 
   it("returns null for a zip without a document", () => {

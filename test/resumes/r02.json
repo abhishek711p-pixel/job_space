@@ -1,0 +1,44 @@
+{
+ "name": "Priya Sharma",
+ "email": "priya.sharma21@outlook.com",
+ "phone": "9812345678",
+ "city": "Gurugram",
+ "linkedin": true,
+ "github": false,
+ "portfolio": false,
+ "skills": [
+  "SQL",
+  "Excel",
+  "Power BI",
+  "Python",
+  "Pandas",
+  "Tableau",
+  "Communication",
+  "Stakeholder management"
+ ],
+ "experiences": [
+  {
+   "title": "Data Analyst",
+   "company": "Shiprocket",
+   "start": "2022-04",
+   "end": "",
+   "current": true
+  },
+  {
+   "title": "Business Analyst Intern",
+   "company": "Zomato",
+   "start": "2021-06",
+   "end": "2021-12",
+   "current": false
+  }
+ ],
+ "education": [
+  {
+   "degree": "B.Sc. (Hons) Statistics",
+   "institution": "Hindu College, University of Delhi",
+   "endYear": 2021,
+   "grade": "78%"
+  }
+ ],
+ "yearOnly": false
+}

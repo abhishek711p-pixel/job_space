@@ -1,0 +1,48 @@
+{
+ "name": "Pooja Desai",
+ "email": "pooja.desai.ca@gmail.com",
+ "phone": "9825033445",
+ "city": "Ahmedabad",
+ "linkedin": false,
+ "github": false,
+ "portfolio": false,
+ "skills": [
+  "Tally ERP 9",
+  "GST",
+  "TDS",
+  "Auditing",
+  "Excel",
+  "SAP FICO"
+ ],
+ "experiences": [
+  {
+   "title": "Senior Accountant",
+   "company": "Adani Wilmar Ltd",
+   "start": "2021-05",
+   "end": "",
+   "current": true
+  },
+  {
+   "title": "Accounts Executive",
+   "company": "Torrent Pharmaceuticals",
+   "start": "2019-06",
+   "end": "2021-04",
+   "current": false
+  }
+ ],
+ "education": [
+  {
+   "degree": "B.Com",
+   "institution": "Gujarat University",
+   "endYear": 2019,
+   "grade": "68%"
+  },
+  {
+   "degree": "CA Intermediate",
+   "institution": "ICAI",
+   "endYear": 2020,
+   "grade": ""
+  }
+ ],
+ "yearOnly": false
+}

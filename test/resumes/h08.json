@@ -1,0 +1,39 @@
+{
+ "name": "Kavya Menon",
+ "email": "kavya.menon@outlook.com",
+ "phone": "",
+ "city": "Bengaluru",
+ "linkedin": true,
+ "github": false,
+ "portfolio": false,
+ "skills": [
+  "React",
+  "TypeScript",
+  "GraphQL"
+ ],
+ "experiences": [
+  {
+   "title": "Software Engineer",
+   "company": "Atlassian",
+   "start": "2022-08",
+   "end": "",
+   "current": true
+  },
+  {
+   "title": "Software Engineer Intern",
+   "company": "Atlassian",
+   "start": "2022-01",
+   "end": "2022-06",
+   "current": false
+  }
+ ],
+ "education": [
+  {
+   "degree": "Bachelor of Technology - BTech, Computer Science",
+   "institution": "Manipal Institute of Technology",
+   "endYear": 2022,
+   "grade": ""
+  }
+ ],
+ "yearOnly": false
+}

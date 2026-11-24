@@ -1,0 +1,48 @@
+{
+ "name": "Ishita Banerjee",
+ "email": "ishita.banerjee@iimk.ac.in",
+ "phone": "9830012345",
+ "city": "Kolkata",
+ "linkedin": true,
+ "github": false,
+ "portfolio": false,
+ "skills": [
+  "Product management",
+  "SQL",
+  "Excel",
+  "Figma",
+  "Market research",
+  "Jira"
+ ],
+ "experiences": [
+  {
+   "title": "Product Management Intern",
+   "company": "Swiggy",
+   "start": "2024-04",
+   "end": "2024-06",
+   "current": false
+  },
+  {
+   "title": "Associate Consultant",
+   "company": "Deloitte",
+   "start": "2021-07",
+   "end": "2023-05",
+   "current": false
+  }
+ ],
+ "education": [
+  {
+   "degree": "MBA",
+   "institution": "Indian Institute of Management Kozhikode",
+   "endYear": 2025,
+   "grade": "3.6/4 GPA"
+  },
+  {
+   "degree": "B.Com (Hons)",
+   "institution": "St. Xavier's College Kolkata",
+   "endYear": 2021,
+   "grade": "82%"
+  }
+ ],
+ "yearOnly": false
+}

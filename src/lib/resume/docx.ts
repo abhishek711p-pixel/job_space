@@ -53,22 +53,44 @@ function decodeEntities(text: string): string {
     .replace(/&amp;/g, "&");
 }
 
-function documentXmlToText(xml: string): string {
-  return decodeEntities(
-    xml
-      .replace(/<w:tab\/>/g, "\t")
-      .replace(/<w:br[^>]*\/>/g, "\n")
-      .replace(/<\/w:p>/g, "\n")
-      .replace(/<\/w:tc>/g, "\t")
-      .replace(/<[^>]+>/g, ""),
-  );
+function paragraphsToText(xml: string): string {
+  return xml
+    .replace(/<w:tab\/>/g, " | ")
+    .replace(/<w:br[^>]*\/>/g, "\n")
+    .replace(/<\/w:p>/g, "\n")
+    .replace(/<[^>]+>/g, "");
 }
+
+function documentXmlToText(xml: string): string {
+  const body = xml
+    // Word keeps a second copy of text boxes for old readers.
+    .replace(/<mc:Fallback>[\s\S]*?<\/mc:Fallback>/g, "")
+    // One table row becomes one line, cells set apart with " | ".
+    .replace(/<w:tr[ >][\s\S]*?<\/w:tr>/g, (row) => {
+      const cells = row.match(/<w:tc[ >][\s\S]*?<\/w:tc>/g) ?? [];
+      const text = cells
+        .map((cell) => paragraphsToText(cell).replace(/\s+/g, " ").trim())
+        .filter(Boolean)
+        .join(" | ");
+      return `${text}\n`;
+    });
+  return decodeEntities(paragraphsToText(body));
+}
+
+const HEADERS = ["word/header1.xml", "word/header2.xml", "word/header3.xml"];
 
 export function docxToText(bytes: Uint8Array): string | null {
   const zip = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   try {
-    const xml = readEntry(zip, "word/document.xml");
-    return xml ? documentXmlToText(xml.toString("utf8")) : null;
+    const body = readEntry(zip, "word/document.xml");
+    if (!body) return null;
+    // Templates often put the name and contact details in the page header.
+    const parts = [...HEADERS.map((name) => readEntry(zip, name)), body].filter((x) => x !== null);
+    const text = parts.map((xml) => documentXmlToText(xml.toString("utf8"))).join("\n");
+    // Links hidden behind words like "LinkedIn" live in the relationships file.
+    const rels = readEntry(zip, "word/_rels/document.xml.rels")?.toString("utf8") ?? "";
+    const links = [...rels.matchAll(/Target="(https?:\/\/[^"]+)"[^>]*TargetMode="External"/g)];
+    return [text, ...links.map((m) => decodeEntities(m[1] ?? ""))].join("\n");
   } catch {
     return null;
   }

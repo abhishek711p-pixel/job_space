@@ -1,0 +1,48 @@
+{
+ "name": "Meera Pillai",
+ "email": "meera.writes@gmail.com",
+ "phone": "9745033221",
+ "city": "Thiruvananthapuram",
+ "linkedin": true,
+ "github": false,
+ "portfolio": false,
+ "skills": [
+  "Content writing",
+  "SEO",
+  "WordPress",
+  "Copywriting",
+  "Grammarly"
+ ],
+ "experiences": [
+  {
+   "title": "Senior Content Writer",
+   "company": "Unacademy",
+   "start": "2022",
+   "end": "",
+   "current": true
+  },
+  {
+   "title": "Content Writer",
+   "company": "Freshworks",
+   "start": "2020",
+   "end": "2022",
+   "current": false
+  },
+  {
+   "title": "Content Intern",
+   "company": "YourStory",
+   "start": "2019",
+   "end": "2020",
+   "current": false
+  }
+ ],
+ "education": [
+  {
+   "degree": "MA English",
+   "institution": "University of Kerala",
+   "endYear": 2019,
+   "grade": ""
+  }
+ ],
+ "yearOnly": true
+}

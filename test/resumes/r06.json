@@ -1,0 +1,50 @@
+{
+ "name": "Ananya Gupta",
+ "email": "ananya.gupta2003@gmail.com",
+ "phone": "8765432109",
+ "city": "Lucknow",
+ "linkedin": true,
+ "github": true,
+ "portfolio": false,
+ "skills": [
+  "HTML",
+  "CSS",
+  "JavaScript",
+  "React",
+  "Bootstrap",
+  "C",
+  "MySQL",
+  "Teamwork",
+  "Time management"
+ ],
+ "experiences": [
+  {
+   "title": "Web Development Intern",
+   "company": "Techno Solutions Pvt Ltd",
+   "start": "2024-06",
+   "end": "2024-08",
+   "current": false
+  }
+ ],
+ "education": [
+  {
+   "degree": "BCA",
+   "institution": "Amity University Lucknow",
+   "endYear": 2025,
+   "grade": "8.6 CGPA"
+  },
+  {
+   "degree": "12th (CBSE)",
+   "institution": "City Montessori School",
+   "endYear": 2022,
+   "grade": "91.4%"
+  },
+  {
+   "degree": "10th (CBSE)",
+   "institution": "City Montessori School",
+   "endYear": 2020,
+   "grade": "94%"
+  }
+ ],
+ "yearOnly": false
+}

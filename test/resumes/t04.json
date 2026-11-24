@@ -1,0 +1,47 @@
+{
+ "name": "Farhan Qureshi",
+ "email": "farhan.q@gmail.com",
+ "phone": "9900188776",
+ "city": "Bhopal",
+ "linkedin": true,
+ "github": false,
+ "portfolio": false,
+ "skills": [
+  "AutoCAD",
+  "STAAD Pro",
+  "Site execution",
+  "Estimation",
+  "MS Project"
+ ],
+ "experiences": [
+  {
+   "title": "Site Engineer",
+   "company": "Larsen & Toubro",
+   "start": "2021-08",
+   "end": "",
+   "current": true
+  },
+  {
+   "title": "Graduate Engineer Trainee",
+   "company": "Shapoorji Pallonji",
+   "start": "2020-07",
+   "end": "2021-07",
+   "current": false
+  }
+ ],
+ "education": [
+  {
+   "degree": "B.E. Civil Engineering",
+   "institution": "Maulana Azad National Institute of Technology",
+   "endYear": 2020,
+   "grade": "7.4 CGPA"
+  },
+  {
+   "degree": "Class XII",
+   "institution": "Kendriya Vidyalaya No. 1 Bhopal",
+   "endYear": 2016,
+   "grade": "84%"
+  }
+ ],
+ "yearOnly": false
+}

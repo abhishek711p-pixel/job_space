@@ -1,0 +1,55 @@
+{
+ "name": "Karan Singh Rathore",
+ "email": "karan.rathore@rediffmail.com",
+ "phone": "9414055667",
+ "city": "Jaipur",
+ "linkedin": false,
+ "github": false,
+ "portfolio": false,
+ "skills": [
+  "Operations",
+  "Supply chain",
+  "Inventory management",
+  "Team leadership",
+  "SAP",
+  "Excel"
+ ],
+ "experiences": [
+  {
+   "title": "Operations Manager",
+   "company": "Delhivery",
+   "start": "2021-04",
+   "end": "",
+   "current": true
+  },
+  {
+   "title": "Assistant Manager Operations",
+   "company": "Ecom Express",
+   "start": "2018-06",
+   "end": "2021-03",
+   "current": false
+  },
+  {
+   "title": "Warehouse Supervisor",
+   "company": "Flipkart",
+   "start": "2017-07",
+   "end": "2018-05",
+   "current": false
+  }
+ ],
+ "education": [
+  {
+   "degree": "MBA in Operations",
+   "institution": "Symbiosis Institute of Operations Management",
+   "endYear": 2017,
+   "grade": "3.4/4 GPA"
+  },
+  {
+   "degree": "B.E. Mechanical",
+   "institution": "Rajasthan Technical University",
+   "endYear": 2015,
+   "grade": "71%"
+  }
+ ],
+ "yearOnly": false
+}

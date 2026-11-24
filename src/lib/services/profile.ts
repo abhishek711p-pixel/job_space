@@ -105,29 +105,17 @@ export async function applyParsedResume(
   let skills = draft.skills;
   for (const skill of parsed.skills) skills = addSkill(skills, skill);
 
-  const experiences =
-    draft.experiences.length > 0
-      ? draft.experiences
-      : parsed.experiences.map((e) => ({
-          ...e,
-          title: e.title.slice(0, 80),
-          company: e.company.slice(0, 80),
-        }));
-  const education =
-    draft.education.length > 0
-      ? draft.education
-      : parsed.education.map((e) => ({
-          ...e,
-          degree: e.degree.slice(0, 120),
-          institution: e.institution.slice(0, 120),
-        }));
+  // A new upload is the user asking to fill from this resume, so what it found replaces
+  // the earlier import. Sections it found nothing for keep what is there.
+  const experiences = parsed.experiences.length > 0 ? parsed.experiences : draft.experiences;
+  const education = parsed.education.length > 0 ? parsed.education : draft.education;
 
   const data = {
     source,
     skills: skills.slice(0, 30),
     experiences: experiences as unknown as Prisma.InputJsonValue,
     education: education as unknown as Prisma.InputJsonValue,
-    totalExpYears: draft.totalExpYears ?? parsed.totalExpYears,
+    totalExpYears: parsed.experiences.length > 0 ? parsed.totalExpYears : draft.totalExpYears,
     portfolioUrl:
       draft.portfolioUrl || parsed.portfolio || parsed.github || parsed.linkedin || null,
   };

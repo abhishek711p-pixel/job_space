@@ -1,0 +1,47 @@
+{
+ "name": "Rohan Verma",
+ "email": "rohan.verma@iitb.ac.in",
+ "phone": "7012345678",
+ "city": "Mumbai",
+ "linkedin": true,
+ "github": true,
+ "portfolio": false,
+ "skills": [
+  "C++",
+  "Python",
+  "Java",
+  "SQL",
+  "Django",
+  "Flask",
+  "React",
+  "Git",
+  "Docker",
+  "Linux",
+  "VS Code"
+ ],
+ "experiences": [
+  {
+   "title": "SDE Intern",
+   "company": "Amazon",
+   "start": "2024-05",
+   "end": "2024-07",
+   "current": false
+  },
+  {
+   "title": "Research Intern",
+   "company": "IIT Bombay",
+   "start": "2023-05",
+   "end": "2023-07",
+   "current": false
+  }
+ ],
+ "education": [
+  {
+   "degree": "Bachelor of Technology in Electrical Engineering",
+   "institution": "Indian Institute of Technology Bombay",
+   "endYear": 2025,
+   "grade": "8.9/10 CGPA"
+  }
+ ],
+ "yearOnly": false
+}

@@ -1,0 +1,43 @@
+{
+ "name": "Arjun Nair",
+ "email": "arjun.nair@gmail.com",
+ "phone": "9447012345",
+ "city": "Kochi",
+ "linkedin": true,
+ "github": true,
+ "portfolio": false,
+ "skills": [
+  "Go",
+  "Java",
+  "PostgreSQL",
+  "Kafka",
+  "gRPC",
+  "Terraform",
+  "AWS"
+ ],
+ "experiences": [
+  {
+   "title": "Backend Engineer",
+   "company": "Razorpay",
+   "start": "2022-03",
+   "end": "",
+   "current": true
+  },
+  {
+   "title": "Software Developer",
+   "company": "UST Global",
+   "start": "2019-08",
+   "end": "2022-02",
+   "current": false
+  }
+ ],
+ "education": [
+  {
+   "degree": "B.Tech, Computer Science",
+   "institution": "National Institute of Technology Calicut",
+   "endYear": 2019,
+   "grade": "CGPA: 8.7"
+  }
+ ],
+ "yearOnly": false
+}

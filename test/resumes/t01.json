@@ -1,0 +1,40 @@
+{
+ "name": "Rhea Kapoor",
+ "email": "rhea.kapoor@gmail.com",
+ "phone": "9822077889",
+ "city": "Pune",
+ "linkedin": false,
+ "github": false,
+ "portfolio": false,
+ "skills": [
+  "Python",
+  "SQL",
+  "Tableau",
+  "Power BI"
+ ],
+ "experiences": [
+  {
+   "title": "Data Analyst",
+   "company": "Persistent Systems",
+   "start": "2020-06",
+   "end": "",
+   "current": true
+  },
+  {
+   "title": "Analyst Intern",
+   "company": "Cognizant",
+   "start": "2019-12",
+   "end": "2020-05",
+   "current": false
+  }
+ ],
+ "education": [
+  {
+   "degree": "B.Sc Computer Science",
+   "institution": "Fergusson College",
+   "endYear": 2019,
+   "grade": "7.8 CGPA"
+  }
+ ],
+ "yearOnly": false
+}

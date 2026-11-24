@@ -1,0 +1,54 @@
+{
+ "name": "Aarav Mehta",
+ "email": "aarav.mehta@gmail.com",
+ "phone": "9876543210",
+ "city": "Pune",
+ "linkedin": true,
+ "github": true,
+ "portfolio": true,
+ "skills": [
+  "JavaScript",
+  "TypeScript",
+  "Python",
+  "SQL",
+  "React",
+  "Next.js",
+  "Node.js",
+  "Express",
+  "Docker",
+  "Git",
+  "AWS",
+  "Postman"
+ ],
+ "experiences": [
+  {
+   "title": "Software Engineer",
+   "company": "Finbox Technologies",
+   "start": "2023-07",
+   "end": "",
+   "current": true
+  },
+  {
+   "title": "Junior Developer",
+   "company": "Codeway Solutions",
+   "start": "2021-08",
+   "end": "2023-06",
+   "current": false
+  }
+ ],
+ "education": [
+  {
+   "degree": "B.Tech in Computer Science",
+   "institution": "College of Engineering Pune",
+   "endYear": 2021,
+   "grade": "8.2/10 CGPA"
+  },
+  {
+   "degree": "Class XII",
+   "institution": "Kendriya Vidyalaya Pune",
+   "endYear": 2017,
+   "grade": "89%"
+  }
+ ],
+ "yearOnly": false
+}

@@ -1,0 +1,46 @@
+{
+ "name": "Sunita Rao",
+ "email": "sunita.rao@gmail.com",
+ "phone": "9440011223",
+ "city": "Visakhapatnam",
+ "linkedin": false,
+ "github": false,
+ "portfolio": false,
+ "skills": [
+  "Lesson planning",
+  "Classroom management",
+  "GeoGebra",
+  "Google Classroom"
+ ],
+ "experiences": [
+  {
+   "title": "Mathematics Teacher",
+   "company": "Delhi Public School",
+   "start": "2020",
+   "end": "",
+   "current": true
+  },
+  {
+   "title": "Maths Tutor",
+   "company": "Vedantu",
+   "start": "2018",
+   "end": "2020",
+   "current": false
+  }
+ ],
+ "education": [
+  {
+   "degree": "M.Sc Mathematics",
+   "institution": "Andhra University",
+   "endYear": 2017,
+   "grade": "76%"
+  },
+  {
+   "degree": "B.Ed",
+   "institution": "Andhra University",
+   "endYear": 2018,
+   "grade": ""
+  }
+ ],
+ "yearOnly": true
+}
