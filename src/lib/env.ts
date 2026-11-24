@@ -70,6 +70,23 @@ const envSchema = z.object({
     .optional()
     .or(z.literal("").transform(() => undefined)),
   LINEUPX_MOCK_URL: z.url().optional(),
+  SMTP_HOST: z
+    .string()
+    .optional()
+    .transform((v) => v || undefined),
+  SMTP_PORT: z.coerce.number().int().default(587),
+  SMTP_USER: z
+    .string()
+    .optional()
+    .transform((v) => v || undefined),
+  SMTP_PASS: z
+    .string()
+    .optional()
+    .transform((v) => v || undefined),
+  EMAIL_FROM: z
+    .string()
+    .optional()
+    .transform((v) => v || undefined),
   S3_BUCKET: z.string().min(3).optional(),
   S3_REGION: z.string().default("ap-south-1"),
   TRUSTED_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(1),

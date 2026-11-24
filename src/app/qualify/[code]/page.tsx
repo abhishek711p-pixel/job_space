@@ -140,7 +140,7 @@ async function Booked({ params, searchParams }: { params: Params; searchParams: 
               <EmailVerify email={account?.email ?? null} verified={false} />
             </div>
           )}
-          <div className="mt-3 flex flex-wrap gap-2">
+          <div className="mt-3 flex flex-wrap items-start gap-2">
             <Link
               href={`/qualify/${booking.passCode}/start`}
               className="bg-canvas text-fg hover:bg-line rounded-xl px-4 py-2.5 text-[15px] font-semibold"

@@ -50,10 +50,12 @@ export async function requestEmailCode(userId: string, email: string): Promise<E
       subject: `${code} is your Job Space email code`,
       text: `Your code is ${code}. It expires in 10 minutes. If you didn't ask for it, ignore this email.`,
     });
-  } catch {
+  } catch (err) {
+    console.warn("[email] code not sent", err);
     return {
       ok: false,
-      error: "We can't send emails yet. Sign in with Google to use your Google email.",
+      error:
+        "We couldn't send the email. Try again, or sign in with Google to use your Google email.",
     };
   }
   return { ok: true, code };

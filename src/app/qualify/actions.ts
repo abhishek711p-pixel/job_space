@@ -83,12 +83,16 @@ export async function bookRoundAction(input: {
     const link = `${await appOrigin()}/qualify/${result.booking.passCode}/start`;
     try {
       await sendEmail({ to: user.email, ...bookingEmail(result.booking, link) });
-    } catch {}
+    } catch (err) {
+      console.warn("[email] booking email not sent", err);
+    }
   }
   return { ok: true, passCode: result.booking.passCode };
 }
 
 type EmailResult = { ok: true; to: string } | { ok: false; error: string };
+
+const NO_EMAIL = "Email isn't set up on this server yet. Copy the link instead.";
 
 export async function emailTestLinkAction(passCode: string): Promise<EmailResult> {
   const user = await getSessionUser();
@@ -102,13 +106,15 @@ export async function emailTestLinkAction(passCode: string): Promise<EmailResult
 
   const link = `${await appOrigin()}/qualify/${booking.passCode}/start`;
   try {
-    await sendEmail({
+    const outcome = await sendEmail({
       to: user.email,
       subject: "Your Qualification round link",
       text: `Open this on a laptop or desktop: ${link}\nIt opens at ${formatIstTime(booking.slotAt)} IST on ${formatIstDay(booking.slotAt)}, ${LINK_OPENS_EARLY_MINUTES} minutes early.`,
     });
-  } catch {
-    return { ok: false, error: "Email isn't set up yet. Copy the link instead." };
+    if (outcome === "logged") return { ok: false, error: NO_EMAIL };
+  } catch (err) {
+    console.warn("[email] test link not sent", err);
+    return { ok: false, error: "We couldn't send the email. Copy the link instead." };
   }
   return { ok: true, to: user.email };
 }
@@ -122,13 +128,15 @@ export async function emailMockLinkAction(): Promise<EmailResult> {
   if (!limited.ok)
     return { ok: false, error: `Too many emails. ${retryText(limited.retryInSeconds)}` };
   try {
-    await sendEmail({
+    const outcome = await sendEmail({
       to: user.email,
       subject: "Your free mock round",
       text: `Same format as the real round, no score saved. Open it on a laptop or desktop: ${env.LINEUPX_MOCK_URL}`,
     });
-  } catch {
-    return { ok: false, error: "Email isn't set up yet. Try again later." };
+    if (outcome === "logged") return { ok: false, error: NO_EMAIL };
+  } catch (err) {
+    console.warn("[email] mock link not sent", err);
+    return { ok: false, error: "We couldn't send the email. Try again later." };
   }
   return { ok: true, to: user.email };
 }

@@ -60,7 +60,9 @@ Before you push: `npm run typecheck && npm run lint && npm test`.
 The code is ready; these need a provider or details from someone else:
 
 - **SMS** for sign in codes (`src/lib/sms.ts`). Until then, sign in doesn't work in production.
-- **Email** (`src/lib/email.ts`), **WhatsApp** updates (only the opt-in is saved).
+- **Email** (`src/lib/email.ts`) needs an SMTP server (`SMTP_*`, `EMAIL_FROM`). Without one,
+  emails are only printed in the terminal in development.
+- **WhatsApp** updates (only the opt-in is saved).
 - **LineupX**: coding profile sync and the Assessments API (a test link per learner and
   slot, results read back) are built. They need `LINEUPX_SSO_KEY`, and the rounds need
   `LINEUPX_ONLINE_TEST_ID` and `LINEUPX_CENTRE_TEST_ID`. Without a test id that round uses

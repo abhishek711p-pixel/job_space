@@ -10,7 +10,7 @@ What the app needs, and what PW DevOps sets up. The code side is ready; the AWS 
 | Database            | RDS Postgres (or keep Neon)                                                | Put RDS Proxy in front when running many app servers                                       |
 | Resumes             | Private S3 bucket, block all public access, SSE on                         | Set `S3_BUCKET`. The app's IAM role needs `s3:PutObject`, `s3:DeleteObject` on `resumes/*` |
 | Secrets             | Secrets Manager or SSM                                                     | Every key in `.env.example`                                                                |
-| Email               | SES                                                                        | Not wired yet: `src/lib/email.ts` logs in development and throws in production             |
+| Email               | SES (SMTP)                                                                 | Set `SMTP_*` and `EMAIL_FROM` with SES SMTP credentials and a verified sender domain       |
 | SMS (sign in codes) | PW's existing SMS provider                                                 | Not wired yet: `src/lib/sms.ts` throws in production, so sign in won't work until it is    |
 | Edge                | CloudFront + AWS WAF                                                       | Rate limit by IP on `/signin` and server actions, bot control                              |
 | Logs and alerts     | CloudWatch                                                                 | Alarms on 5xx rate, p95 latency, unhealthy hosts, DB CPU                                   |
@@ -25,7 +25,7 @@ What the app needs, and what PW DevOps sets up. The code side is ready; the AWS 
 ## Before launch
 
 - [ ] SMS provider wired into `src/lib/sms.ts`
-- [ ] SES wired into `src/lib/email.ts`
+- [ ] SES sender domain verified, out of the SES sandbox, `SMTP_*` and `EMAIL_FROM` set
 - [ ] `SESSION_SECRET` set (new, 32+ chars). Never reuse an old or shared key
 - [ ] S3 bucket created and `S3_BUCKET` set
 - [ ] Strong admin password set (`npm run admin:password`), not the development one

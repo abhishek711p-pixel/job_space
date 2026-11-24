@@ -1,12 +1,41 @@
 import "server-only";
+import type { Transporter } from "nodemailer";
 import { env } from "@/lib/env";
 
 export type Email = { to: string; subject: string; text: string };
 
-export async function sendEmail(message: Email): Promise<void> {
+// "logged" means no SMTP server is set, so the email was only printed (development).
+export type EmailOutcome = "sent" | "logged";
+
+let transport: Transporter | null = null;
+
+async function smtp(): Promise<Transporter | null> {
+  if (!env.SMTP_HOST || !env.EMAIL_FROM) return null;
+  if (!transport) {
+    const { createTransport } = await import("nodemailer");
+    transport = createTransport({
+      host: env.SMTP_HOST,
+      port: env.SMTP_PORT,
+      secure: env.SMTP_PORT === 465,
+      auth: env.SMTP_USER ? { user: env.SMTP_USER, pass: env.SMTP_PASS } : undefined,
+      pool: true,
+      maxConnections: 5,
+      connectionTimeout: 10_000,
+      socketTimeout: 15_000,
+    });
+  }
+  return transport;
+}
+
+export async function sendEmail(message: Email): Promise<EmailOutcome> {
+  const mailer = await smtp();
+  if (mailer) {
+    await mailer.sendMail({ from: env.EMAIL_FROM, ...message });
+    return "sent";
+  }
   if (env.NODE_ENV !== "production") {
     console.info(`[email] to ${message.to}: ${message.subject}\n${message.text}`);
-    return;
+    return "logged";
   }
   throw new Error("EMAIL_NOT_CONFIGURED");
 }

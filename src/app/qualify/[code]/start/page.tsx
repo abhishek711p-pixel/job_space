@@ -73,7 +73,7 @@ async function Start({ params }: { params: Params }) {
         <div className="border-line bg-surface mt-6 rounded-2xl border p-4">
           <p className="text-subtle text-sm font-semibold">Your link</p>
           <p className="text-fg mt-1 font-mono text-[15px] break-all">{link}</p>
-          <div className="mt-4 flex flex-wrap gap-2">
+          <div className="mt-4 flex flex-wrap items-start gap-2">
             {user.email && <EmailLinkButton passCode={booking.passCode} />}
             <CopyLinkButton url={link} />
           </div>
