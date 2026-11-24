@@ -1,13 +1,8 @@
-/**
- * The four area scores as bars, with the pass mark drawn on each. Areas under the
- * mark are red so the learner sees at once where they fell short.
- */
 export default function AreaScores({
   areas,
   passMark,
 }: {
   areas: { label: string; score: number }[];
-  /** Score needed for Level 1, 0 to 100. */
   passMark: number;
 }) {
   if (areas.length === 0) return null;

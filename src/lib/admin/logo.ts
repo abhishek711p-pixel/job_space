@@ -1,12 +1,7 @@
-/**
- * Company logo checks. The file type is read from the bytes, not trusted from the
- * browser. SVG is not accepted: it can carry scripts.
- */
-
 export const LOGO_MAX_BYTES = 512 * 1024;
 export const LOGO_ACCEPT = "image/png,image/jpeg,image/webp";
 
-export type LogoMime = "image/png" | "image/jpeg" | "image/webp";
+type LogoMime = "image/png" | "image/jpeg" | "image/webp";
 
 export function sniffImageType(bytes: Uint8Array): LogoMime | null {
   const at = (i: number) => bytes[i];
@@ -40,7 +35,7 @@ export function sniffImageType(bytes: Uint8Array): LogoMime | null {
   return null;
 }
 
-export type LogoCheck = { ok: true; mime: LogoMime } | { ok: false; error: string };
+type LogoCheck = { ok: true; mime: LogoMime } | { ok: false; error: string };
 
 export function checkLogo(bytes: Uint8Array): LogoCheck {
   if (bytes.length === 0) return { ok: false, error: "That file is empty." };
@@ -52,7 +47,6 @@ export function checkLogo(bytes: Uint8Array): LogoCheck {
   return { ok: true, mime };
 }
 
-/** Public URL for an uploaded logo. The version busts browser and CDN caches on change. */
 export function companyLogoPath(companyId: string, updatedAt: Date): string {
   return `/api/companies/${encodeURIComponent(companyId)}/logo?v=${updatedAt.getTime().toString(36)}`;
 }

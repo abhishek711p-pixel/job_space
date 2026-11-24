@@ -1,8 +1,3 @@
-/**
- * Caps how many heavy jobs (like reading a PDF) run at once in one server, so a
- * burst of uploads can't starve page requests. Waiters give up after a timeout.
- * Pure, unit tested.
- */
 export class Semaphore {
   private active = 0;
   private queue: (() => void)[] = [];
@@ -54,7 +49,6 @@ export class Semaphore {
   }
 }
 
-/** Rejects with "TIMEOUT" if the promise takes longer than ms. */
 export function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error("TIMEOUT")), ms);

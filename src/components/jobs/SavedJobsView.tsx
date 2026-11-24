@@ -18,17 +18,14 @@ function Skeleton() {
   );
 }
 
-/** The learner's bookmarked jobs, newest first. Unsaving removes the card straight away. */
 export default function SavedJobsView() {
   const ids = useSavedIds();
   const [cards, setCards] = useState<Map<string, JobCardData>>(new Map());
   const [closed, setClosed] = useState<string[]>([]);
   const [loaded, setLoaded] = useState<Set<string>>(new Set());
   const [error, setError] = useState(false);
-  // Bumped by "Try again" so the same ids are fetched once more.
   const [attempt, setAttempt] = useState(0);
 
-  // Fetch only ids we haven't loaded yet; unsaving just filters what's on screen.
   const missing = ids?.filter((id) => !loaded.has(id)) ?? [];
   const missingKey = missing.join(",");
 

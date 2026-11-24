@@ -1,4 +1,3 @@
-/** Common roles for the target role and role title suggestions. Job titles are added on top. */
 export const COMMON_ROLES: readonly string[] = [
   "Software Engineer",
   "Frontend Developer",
@@ -43,7 +42,6 @@ export const COMMON_ROLES: readonly string[] = [
   "Project Manager",
 ];
 
-/** Merges lists, keeping the first spelling of each and dropping blanks. */
 export function mergeOptions(...lists: readonly (readonly string[])[]): string[] {
   const seen = new Set<string>();
   const out: string[] = [];

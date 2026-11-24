@@ -60,7 +60,6 @@ const LOOK_FOR = [
 ];
 
 type Props = {
-  /** The profile form. "from" is added to its query string. */
   profileHref: string;
 };
 
@@ -73,14 +72,12 @@ export default function BuildProfile({ profileHref }: Props) {
   const reviewHref = (source: Source | "manual") =>
     `${profileHref}${profileHref.includes("?") ? "&" : "?"}from=${source}`;
 
-  // Tick the checklist along while the server reads the file, then settle on the result.
   useEffect(() => {
     if (stage.kind !== "reading" || stage.tick >= STEPS.length) return;
     const wait = stage.found ? 280 : 650;
     const timer = setTimeout(() => {
       setStage((s) => {
         if (s.kind !== "reading") return s;
-        // Without a result yet, stop on the last step and keep spinning.
         if (!s.found && s.tick >= STEPS.length - 1) return s;
         return { ...s, tick: s.tick + 1 };
       });

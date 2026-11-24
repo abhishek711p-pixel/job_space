@@ -3,14 +3,11 @@ import type { LucideIcon } from "lucide-react";
 import type { SelectHTMLAttributes } from "react";
 
 type SelectProps = SelectHTMLAttributes<HTMLSelectElement> & {
-  /** Optional icon shown inside the control, on the left. */
   icon?: LucideIcon;
   iconClassName?: string;
-  /** Hide the chevron for compact pills. */
   hideChevron?: boolean;
 };
 
-/** Themed select used everywhere. Styling lives in `.ui-select` in globals.css. */
 export default function Select({
   icon: Icon,
   iconClassName = "text-subtle",

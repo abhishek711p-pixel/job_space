@@ -23,7 +23,6 @@ async function CareerEdit({ searchParams }: { searchParams: SearchParams }) {
   const sp = await searchParams;
   const from = FROM.find((f) => f === sp.from) ?? "manual";
   const next = safeNextPath(sp.next, "/profile");
-  // First sign in: profile, then booking. Shown as the same 5 steps as applying.
   const onboarding = next.startsWith("/qualify/book");
   const here = `/profile/career/edit?from=${from}&next=${encodeURIComponent(next)}`;
   const user = await requireUser(here, { allowUnfinished: true });

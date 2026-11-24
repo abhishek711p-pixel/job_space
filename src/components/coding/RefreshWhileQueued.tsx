@@ -3,7 +3,6 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
-/** While LineupX is reading the profiles, check again every 8 s for up to two minutes. */
 export default function RefreshWhileQueued({ queued }: { queued: boolean }) {
   const router = useRouter();
   useEffect(() => {

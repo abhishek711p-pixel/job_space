@@ -15,10 +15,6 @@ function cleanIds(raw: unknown): string[] {
   return [...new Set(ids)].slice(0, MAX_SAVED);
 }
 
-/**
- * Merges this browser's saved jobs into the account and returns the account's
- * list, newest first. Returns null for guests, who keep theirs in the browser.
- */
 export async function syncSavedJobsAction(localIds: string[]): Promise<string[] | null> {
   const user = await getSessionUser();
   if (!user) return null;
@@ -46,7 +42,6 @@ export async function syncSavedJobsAction(localIds: string[]): Promise<string[] 
   return rows.map((r) => r.jobId);
 }
 
-/** Saves or unsaves one job on the account. Guests get { signedIn: false }. */
 export async function setSavedJobAction(
   jobId: string,
   saved: boolean,
@@ -70,7 +65,6 @@ export async function setSavedJobAction(
   return { signedIn: true };
 }
 
-/** Cards for saved ids, in the same order. Jobs that closed come back as closedIds. */
 export async function getSavedJobCardsAction(
   ids: string[],
 ): Promise<{ cards: JobCardData[]; closedIds: string[] }> {

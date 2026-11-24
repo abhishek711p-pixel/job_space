@@ -9,11 +9,6 @@ import { replaceResumeAction } from "@/app/profile/actions";
 const ACCEPT =
   ".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
-/**
- * The learner's resume on the profile form: open it, or swap the file. Swapping keeps
- * the profile details as they are, and applications already sent keep their file.
- * With no resume yet, Upload goes to the reader that also fills in the profile.
- */
 export default function ResumeCard({
   hasResume,
   name,
@@ -22,7 +17,6 @@ export default function ResumeCard({
 }: {
   hasResume: boolean;
   name: string | null;
-  /** Display date, for example "18 Nov 2026". */
   uploaded: string | null;
   uploadHref: string;
 }) {

@@ -11,7 +11,6 @@ import {
 
 type Props = { id: string; status: ApplicationStatusValue; note: string | null };
 
-/** Status and a note the learner sees, for one application. */
 export default function ApplicationStatusForm({ id, status, note }: Props) {
   const [state, action, pending] = useActionState<StatusFormState, FormData>(
     setApplicationStatusAction,

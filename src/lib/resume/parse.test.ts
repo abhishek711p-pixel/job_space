@@ -66,7 +66,6 @@ describe("parseResume", () => {
     expect(second?.title).toBe("Web Developer Intern");
     expect(second?.company).toBe("Acme Corp");
     expect(second?.end).toBe("2023-06");
-    // Jun 2024 to Nov 2026 (30 months) plus Jan to Jun 2023 (6 months).
     expect(parsed.totalExpYears).toBe(3);
   });
 

@@ -1,10 +1,3 @@
-/**
- * Turns a stored job into everything the job page shows.
- *
- * Admin filled fields always win. When a field is empty we either hide its section
- * or derive a sensible line from data we do have (for example must-haves from skills).
- * Pure, so it is unit tested.
- */
 import {
   LEVEL_INFO,
   type JobTypeValue,
@@ -236,5 +229,3 @@ export function buildJobDetailView(job: JobDetailSource, postedDaysAgo: number) 
     equalOpportunity: `${company.name} is an equal opportunity employer. We hire on skills, regardless of gender, caste, religion, disability or background.`,
   };
 }
-
-export type JobDetailView = ReturnType<typeof buildJobDetailView>;

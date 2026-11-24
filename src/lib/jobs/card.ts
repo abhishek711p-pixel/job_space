@@ -16,7 +16,6 @@ import {
 
 const DAY = 24 * 60 * 60 * 1000;
 
-/** Everything a job card needs. Small on purpose: lists send many of these to the browser. */
 export type JobCardData = {
   id: string;
   title: string;
@@ -41,8 +40,7 @@ export type JobCardData = {
   postedDaysAgo: number;
 };
 
-/** The database row shape the card is built from (see JOB_CARD_SELECT). */
-export type JobCardSource = Omit<
+type JobCardSource = Omit<
   JobCardData,
   "companyName" | "logoColor" | "logoUrl" | "verified" | "rating" | "applicants" | "postedDaysAgo"
 > & {
@@ -88,10 +86,10 @@ export function toJobCard(job: JobCardSource, now = Date.now()): JobCardData {
   };
 }
 
-export type CardPay = { primary: string; unit?: string; secondary?: string };
-export type CardSignal = { kind: "new" | "reply"; label: string };
+type CardPay = { primary: string; unit?: string; secondary?: string };
+type CardSignal = { kind: "new" | "reply"; label: string };
 
-export type JobCardView = {
+type JobCardView = {
   pay: CardPay | null;
   noPayLabel: string;
   meta: string;
@@ -102,7 +100,6 @@ export type JobCardView = {
   postedLabel: string;
 };
 
-/** Annual CTC to an approximate monthly figure, rounded to the nearest thousand. */
 function monthlyFromAnnual(n: number): number {
   return Math.round(n / 12 / 1000) * 1000;
 }
@@ -137,11 +134,6 @@ function levelOf(level: number): LevelValue {
   return Math.min(3, Math.max(1, Math.round(level || 1))) as LevelValue;
 }
 
-/**
- * Display strings for a job card. Pure, so the list page and the landing
- * carousel show the same numbers. Full-time is the default job type, so the
- * list card leaves it out of the meta line (as in the design).
- */
 export function buildJobCardView(
   job: JobCardData,
   { showFullTime = true }: { showFullTime?: boolean } = {},

@@ -46,7 +46,6 @@ async function Booked({ params, searchParams }: { params: Params; searchParams: 
   const centre = booking.centre;
   const phase = roundPhase(booking.slotAt, booking.durationMin, new Date());
   const opensAt = new Date(booking.slotAt.getTime() - LINK_OPENS_EARLY_MINUTES * 60_000);
-  // On LineupX, each learner gets their own link, found by their verified email.
   const onLineupx = booking.status === "BOOKED" && lineupxRound(booking.mode) !== null;
   const account = onLineupx
     ? await prisma.user.findUnique({
@@ -67,7 +66,6 @@ async function Booked({ params, searchParams }: { params: Params; searchParams: 
   );
 
   if (booking.status === "RESULT_DECLARED" || booking.status === "ABSENT") {
-    // The result is out: show it, not the booking pass.
     redirect(`/qualify/${booking.passCode}/result${job ? `?job=${job.id}` : ""}`);
   }
   if (booking.status === "CANCELLED") {
@@ -89,7 +87,6 @@ async function Booked({ params, searchParams }: { params: Params; searchParams: 
   }
 
   const jobQuery = job ? `?job=${job.id}` : "";
-  // The round is over: step 4, where results are awaited.
   if (phase === "ended") redirect(`/qualify/${booking.passCode}/result${jobQuery}`);
 
   return (

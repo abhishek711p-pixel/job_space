@@ -28,7 +28,6 @@ async function JobsResults({ searchParams }: { searchParams: SearchParams }) {
 
   return (
     <JobsNavProvider filters={filters}>
-      {/* Laptops: filters on the left, results on the right. Phones: one column with a filter sheet. */}
       <div className="lg:grid lg:grid-cols-[272px_minmax(0,1fr)] lg:items-start lg:gap-8">
         <FilterSidebar categories={options.categories} />
         <div className="min-w-0">

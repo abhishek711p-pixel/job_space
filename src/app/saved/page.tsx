@@ -5,7 +5,6 @@ import SavedJobsView from "@/components/jobs/SavedJobsView";
 
 export const metadata: Metadata = { title: "Saved jobs | Job Space", robots: { index: false } };
 
-/** Bookmarked jobs. Open to guests too: their saves live in this browser. */
 export default function SavedPage() {
   return (
     <AccountShell>

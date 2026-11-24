@@ -1,5 +1,3 @@
-/** A single-event iCalendar file. Pure, unit tested. */
-
 function stamp(date: Date): string {
   return date
     .toISOString()
@@ -15,7 +13,6 @@ function escape(text: string): string {
     .replace(/\r?\n/g, "\\n");
 }
 
-/** Lines longer than 75 octets are folded, as the spec asks. */
 function fold(line: string): string {
   const out: string[] = [];
   let rest = line;

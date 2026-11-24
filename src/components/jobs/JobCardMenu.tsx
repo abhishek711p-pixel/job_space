@@ -5,7 +5,6 @@ import { Check, Link2, MoreHorizontal, Share2 } from "lucide-react";
 
 type Props = { jobId: string; title: string; companyName: string };
 
-/** The "..." menu on a job card: share or copy the job link. No login needed. */
 export default function JobCardMenu({ jobId, title, companyName }: Props) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -51,9 +50,7 @@ export default function JobCardMenu({ jobId, title, companyName }: Props) {
           text: `${title} at ${companyName} on Job Space`,
           url: url(),
         });
-      } catch {
-        // closed the share sheet
-      }
+      } catch {}
       setOpen(false);
     } else {
       await copy();

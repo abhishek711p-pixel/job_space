@@ -1,9 +1,4 @@
-/**
- * Test centres: types and pure helpers. Unit tested. The centres themselves are in
- * the Centre table (lib/services/centres.ts); admins manage them in Admin > Centres.
- */
-
-export type CentreBrandValue = "PW_SKILLS" | "PW_IOI" | "PW_PATHSHALA" | "PW_VIDYAPEETH";
+type CentreBrandValue = "PW_SKILLS" | "PW_IOI" | "PW_PATHSHALA" | "PW_VIDYAPEETH";
 
 export const CENTRE_BRANDS: CentreBrandValue[] = [
   "PW_SKILLS",
@@ -33,12 +28,10 @@ export type Centre = {
 
 export type LatLng = { latitude: number; longitude: number };
 
-/** Opens Google Maps on the centre's exact pin. */
 export function mapsUrl(c: LatLng): string {
   return `https://www.google.com/maps/search/?api=1&query=${c.latitude},${c.longitude}`;
 }
 
-/** Straight line distance in km (haversine). Roads are longer; good enough to sort. */
 export function distanceKm(a: LatLng, b: LatLng): number {
   const rad = (d: number) => (d * Math.PI) / 180;
   const dLat = rad(b.latitude - a.latitude);
@@ -49,17 +42,12 @@ export function distanceKm(a: LatLng, b: LatLng): number {
   return 2 * 6371 * Math.asin(Math.sqrt(h));
 }
 
-/** "650 m", "3.2 km", "48 km", "1,240 km". */
 export function formatKm(km: number): string {
   if (km < 1) return `${Math.max(50, Math.round((km * 1000) / 50) * 50)} m`;
   if (km < 10) return `${km.toFixed(1)} km`;
   return `${Math.round(km).toLocaleString("en-IN")} km`;
 }
 
-/**
- * Nearest first when we know where the learner is. Otherwise their city first,
- * then their state, then A to Z by city and name.
- */
 export function sortCentres<T extends Centre>(
   centres: T[],
   from: LatLng | null,
@@ -86,23 +74,17 @@ export function sortCentres<T extends Centre>(
     );
 }
 
-/** Roughly India, including the islands. Catches swapped or mistyped coordinates. */
-export function inIndia({ latitude, longitude }: LatLng): boolean {
+function inIndia({ latitude, longitude }: LatLng): boolean {
   return latitude >= 6 && latitude <= 37.5 && longitude >= 68 && longitude <= 97.5;
 }
 
-/**
- * Coordinates from a Google Maps link or from "lat, lng" typed by hand. Works with
- * the long links (…/@12.97,77.59,17z, ?q=12.97,77.59, !3d12.97!4d77.59). Short
- * maps.app.goo.gl links don't contain the spot: open them and copy the long link.
- */
 export function parseMapsLink(input: string): LatLng | null {
   const text = decodeURIComponent(input.trim());
   const num = String.raw`(-?\d{1,2}(?:\.\d+)?)`;
   const patterns = [
-    new RegExp(String.raw`!3d${num}!4d(-?\d{1,3}(?:\.\d+)?)`), // the place itself
+    new RegExp(String.raw`!3d${num}!4d(-?\d{1,3}(?:\.\d+)?)`),
     new RegExp(String.raw`[?&](?:q|query|ll|destination)=${num},\s*(-?\d{1,3}(?:\.\d+)?)`),
-    new RegExp(String.raw`@${num},(-?\d{1,3}(?:\.\d+)?)`), // where the map was looking
+    new RegExp(String.raw`@${num},(-?\d{1,3}(?:\.\d+)?)`),
     new RegExp(String.raw`^${num}\s*,\s*(-?\d{1,3}(?:\.\d+)?)$`),
   ];
   for (const re of patterns) {
@@ -116,7 +98,7 @@ export function parseMapsLink(input: string): LatLng | null {
 
 export type CentreInput = Omit<Centre, "id">;
 
-export type CentreCheck =
+type CentreCheck =
   | { ok: true; centre: CentreInput }
   | { ok: false; errors: Partial<Record<keyof CentreInput | "location", string>> };
 
@@ -128,16 +110,11 @@ const BRAND_BY_TEXT: Record<string, CentreBrandValue> = Object.fromEntries(
   ]),
 );
 
-/** Reads a brand written as "PW_SKILLS", "PW Skills" or "pwskills". */
 export function readBrand(text: string): CentreBrandValue | null {
   const t = text.trim().toLowerCase();
   return BRAND_BY_TEXT[t] ?? BRAND_BY_TEXT[t.replace(/\s+/g, "")] ?? null;
 }
 
-/**
- * Checks one centre from the admin form or a CSV row. The location can be given as
- * latitude and longitude, or as a Google Maps link.
- */
 export function checkCentre(raw: {
   name?: string;
   brand?: string;
@@ -200,7 +177,6 @@ export function checkCentre(raw: {
   };
 }
 
-/** Splits CSV text into rows. Handles quoted fields with commas, quotes and line breaks. */
 export function readCsv(text: string): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
@@ -245,10 +221,6 @@ export const CENTRE_CSV_COLUMNS = [
 
 export const MAX_CENTRE_IMPORT = 2000;
 
-/**
- * Reads a centres CSV (first row is the header; columns in any order, extra ones
- * ignored). Returns the good rows and a list of line numbers with what's wrong.
- */
 export function parseCentreCsv(text: string): {
   centres: CentreInput[];
   errors: { line: number; message: string }[];
@@ -287,7 +259,6 @@ export function parseCentreCsv(text: string): {
   const get = (r: string[], name: string) => {
     const i = col(name);
     if (i < 0) return "";
-    // A Maps link in the last column often has an unquoted comma (?q=lat,lng).
     if (i === last && r.length > header.length) return r.slice(i).join(",");
     return r[i] ?? "";
   };

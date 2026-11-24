@@ -3,10 +3,6 @@ import ThemeToggle from "./ThemeToggle";
 import BrandLogo from "./BrandLogo";
 import DesktopNav from "./DesktopNav";
 
-/**
- * The header every page renders: the compact bar on phones, and DesktopNav (logo,
- * main links, account) from tablet width up.
- */
 export default function SiteHeader() {
   return (
     <>

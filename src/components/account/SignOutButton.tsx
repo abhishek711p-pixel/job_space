@@ -3,7 +3,6 @@
 import { signOutAction } from "@/app/signin/actions";
 import { clearSaved } from "@/lib/saved-jobs";
 
-/** Sign out, clearing this browser's saved jobs too. */
 export default function SignOutButton({
   className,
   children,

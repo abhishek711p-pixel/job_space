@@ -1,22 +1,15 @@
-/**
- * Rule based resume reader. No AI: it finds what can be found reliably (contact
- * details, links, known skills, degrees, dated roles) and leaves the rest for the
- * learner to check on the review screen. Pure functions, unit tested.
- */
 import { findSkills } from "@/lib/resume/skills";
 
-export type ParsedExperience = {
+type ParsedExperience = {
   title: string;
   company: string;
-  /** "2024-06" */
   start: string;
-  /** "2025-01", or "" when current. */
   end: string;
   current: boolean;
   summary: string;
 };
 
-export type ParsedEducation = {
+type ParsedEducation = {
   degree: string;
   institution: string;
   startYear: number | null;
@@ -27,7 +20,6 @@ export type ParsedEducation = {
 export type ParsedResume = {
   name: string;
   email: string;
-  /** Ten digit Indian mobile, no country code. */
   phone: string;
   city: string;
   linkedin: string;
@@ -39,15 +31,12 @@ export type ParsedResume = {
   totalExpYears: number | null;
 };
 
-/** Less readable text than this means a scanned or image-only file. */
-export const MIN_READABLE_CHARS = 120;
+const MIN_READABLE_CHARS = 120;
 
 export function isReadableText(text: string): boolean {
   const letters = text.match(/[A-Za-z]/g)?.length ?? 0;
   return letters >= MIN_READABLE_CHARS;
 }
-
-// ── Sections ─────────────────────────────────────────────
 
 type SectionKey =
   "experience" | "education" | "skills" | "projects" | "summary" | "certifications" | "other";
@@ -87,7 +76,7 @@ function headingOf(line: string): SectionKey | null {
 
 type Sections = Partial<Record<SectionKey, string[]>> & { top: string[] };
 
-export function splitSections(lines: string[]): Sections {
+function splitSections(lines: string[]): Sections {
   const out: Sections = { top: [] };
   let current: SectionKey | "top" = "top";
   for (const line of lines) {
@@ -102,12 +91,10 @@ export function splitSections(lines: string[]): Sections {
   return out;
 }
 
-// ── Contact ──────────────────────────────────────────────
-
 const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
 const PHONE_RE = /(?:\+?91[\s-]*|0)?([6-9]\d{2}[\s-]?\d{2}[\s-]?\d{5}|[6-9]\d{4}[\s-]?\d{5})(?!\d)/;
 
-export function findEmail(text: string): string {
+function findEmail(text: string): string {
   return text.match(EMAIL_RE)?.[0].toLowerCase() ?? "";
 }
 
@@ -173,7 +160,7 @@ const CITY_ALIASES: Record<string, string> = {
   "New Delhi": "Delhi",
 };
 
-export function findCity(topText: string): string {
+function findCity(topText: string): string {
   for (const city of CITIES) {
     if (new RegExp(`\\b${city}\\b`, "i").test(topText)) return CITY_ALIASES[city] ?? city;
   }
@@ -183,25 +170,20 @@ export function findCity(topText: string): string {
 const NOT_A_NAME =
   /resume|curriculum|vitae|\bcv\b|profile|contact|summary|@|\d|linkedin|github|http|www\.|engineer|developer|student|page \d/i;
 
-/** The first line near the top that reads like a person's name. */
-export function findName(lines: string[]): string {
+function findName(lines: string[]): string {
   for (const raw of lines.slice(0, 12)) {
     const line = raw.replace(/\s+/g, " ").trim();
     if (!line || NOT_A_NAME.test(line) || headingOf(line)) continue;
-    // LinkedIn PDFs list skills above the name ("Data Analysis").
     if (findSkills(line, line).length > 0) continue;
     const words = line.split(" ");
     if (words.length < 2 || words.length > 4) continue;
     if (!words.every((w) => /^[A-Za-z][A-Za-z.'-]*$/.test(w))) continue;
-    // "JOHN DOE" -> "John Doe"
     return words
       .map((w) => (w === w.toUpperCase() && w.length > 1 ? w[0] + w.slice(1).toLowerCase() : w))
       .join(" ");
   }
   return "";
 }
-
-// ── Dates ────────────────────────────────────────────────
 
 const MONTHS: Record<string, number> = {
   jan: 1,
@@ -223,9 +205,8 @@ const MONTH_WORD =
   "(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)";
 const POINT = `(?:${MONTH_WORD}\\.?[\\s,'’]*(?:19|20)\\d{2}|\\d{1,2}[/.-](?:19|20)\\d{2}|(?:19|20)\\d{2})`;
 const END = `(?:${POINT}|present|current|now|till date|today|ongoing)`;
-export const DATE_RANGE_RE = new RegExp(`(${POINT})\\s*(?:-|–|—|to|till|until)\\s*(${END})`, "i");
+const DATE_RANGE_RE = new RegExp(`(${POINT})\\s*(?:-|–|—|to|till|until)\\s*(${END})`, "i");
 
-/** "Jun 2024" / "06/2024" / "2024" -> "2024-06" (January when only a year is given). */
 export function toMonth(raw: string): string {
   const value = raw.trim().toLowerCase();
   const word = value.match(new RegExp(`^(${MONTH_WORD})\\.?[\\s,'’]*((?:19|20)\\d{2})$`, "i"));
@@ -246,14 +227,12 @@ function isCurrentWord(raw: string): boolean {
   return /present|current|now|till date|today|ongoing/i.test(raw);
 }
 
-export function monthsBetween(start: string, end: string): number {
+function monthsBetween(start: string, end: string): number {
   const [sy, sm] = start.split("-").map(Number);
   const [ey, em] = end.split("-").map(Number);
   if (!sy || !sm || !ey || !em) return 0;
   return Math.max(0, (ey - sy) * 12 + (em - sm) + 1);
 }
-
-// ── Experience ───────────────────────────────────────────
 
 const ROLE_WORDS =
   /\b(engineer|developer|intern|internship|analyst|manager|designer|executive|associate|lead|consultant|specialist|officer|trainee|scientist|architect|administrator|coordinator|head|director|sde|programmer|tester|representative|agent|assistant|founder|freelancer?|teacher|tutor|mentor)\b/i;
@@ -287,7 +266,7 @@ function splitTitleCompany(text: string): { title: string; company: string } {
   return { title, company };
 }
 
-export function parseExperience(lines: string[], today = new Date()): ParsedExperience[] {
+function parseExperience(lines: string[], today = new Date()): ParsedExperience[] {
   const nowMonth = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
   const entries: (ParsedExperience & { at: number; head: number })[] = [];
 
@@ -299,7 +278,6 @@ export function parseExperience(lines: string[], today = new Date()): ParsedExpe
     const current = isCurrentWord(range[2]);
     const end = current ? "" : toMonth(range[2]);
 
-    // Title and company: what's left on the date line, then up to two lines above it.
     const candidates = [stripDates(line)];
     let head = i;
     for (let back = 1; back <= 2; back++) {
@@ -322,7 +300,6 @@ export function parseExperience(lines: string[], today = new Date()): ParsedExpe
     entries.push({ at: i, head, title, company, start, end, current, summary: "" });
   });
 
-  // Lines under each entry, up to the next entry's title, become its summary.
   entries.forEach((entry, idx) => {
     const stop = entries[idx + 1]?.head ?? lines.length;
     const body = lines
@@ -346,7 +323,6 @@ export function parseExperience(lines: string[], today = new Date()): ParsedExpe
 export function totalYears(experiences: ParsedExperience[], today = new Date()): number | null {
   if (experiences.length === 0) return null;
   const nowMonth = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
-  // Merge overlapping ranges so two jobs at once aren't counted twice.
   const ranges = experiences
     .filter((e) => e.start)
     .map((e) => [e.start, e.current ? nowMonth : e.end || nowMonth] as const)
@@ -368,8 +344,6 @@ export function totalYears(experiences: ParsedExperience[], today = new Date()):
   return Math.floor(months / 12);
 }
 
-// ── Education ────────────────────────────────────────────
-
 const DEGREE_RE =
   /\b(b\.?\s?tech|m\.?\s?tech|b\.?\s?e\.?(?=\s|$|,)|m\.?\s?e\.?(?=\s|$|,)|b\.?\s?sc|m\.?\s?sc|bca|mca|mba|bba|b\.?\s?com|m\.?\s?com|b\.?\s?a\.?(?=\s|$|,)|m\.?\s?a\.?(?=\s|$|,)|ph\.?\s?d|bachelor(?:'s)?(?: of [a-z ]+)?|master(?:'s)?(?: of [a-z ]+)?|diploma(?: in [a-z ]+)?|pgdm|class (?:x|xii|10|12)(?:th)?|(?:10|12)th|hsc|ssc|senior secondary|higher secondary|intermediate|matriculation)\b/i;
 const INSTITUTION_RE =
@@ -389,11 +363,10 @@ function cleanPiece(value: string): string {
     .trim();
 }
 
-export function parseEducation(lines: string[]): ParsedEducation[] {
+function parseEducation(lines: string[]): ParsedEducation[] {
   const out: ParsedEducation[] = [];
   const used = new Set<number>();
 
-  // Some resumes put the college above the degree (LinkedIn does), most put it below.
   const firstDegree = lines.findIndex((l) => DEGREE_RE.test(l));
   const collegeAbove =
     firstDegree > 0 &&
@@ -412,13 +385,11 @@ export function parseEducation(lines: string[]): ParsedEducation[] {
     const window = [i, ...near];
     const text = window.map((j) => lines[j]).join(" | ");
 
-    // Degree: the matched words plus what follows on the same line ("B.Tech in CSE").
     const degreeLine = cleanPiece(line);
     const instIndex = near.find((j) => INSTITUTION_RE.test(lines[j] ?? ""));
     let degree = degreeLine;
     let institution = instIndex !== undefined ? cleanPiece(lines[instIndex] ?? "") : "";
     if (INSTITUTION_RE.test(line)) {
-      // "B.Tech, CSE - Delhi Technological University"
       const parts = degreeLine.split(/\s*[|,–—]\s*|\s+-\s+/);
       const instPart = parts.find((p) => INSTITUTION_RE.test(p)) ?? "";
       if (instPart) {
@@ -428,7 +399,6 @@ export function parseEducation(lines: string[]): ParsedEducation[] {
     }
 
     const years = [...text.matchAll(YEAR_RE)].map((m) => Number(m[1])).sort((a, b) => a - b);
-    // Grade from this line first, then the lines below it.
     const gradeSource = [i, i + 1, i + 2].filter((j) => window.includes(j));
     const grade = gradeSource.map((j) => (lines[j] ?? "").match(GRADE_RE)).find(Boolean) ?? null;
     const gradeText = grade
@@ -450,9 +420,7 @@ export function parseEducation(lines: string[]): ParsedEducation[] {
   return out.slice(0, 5);
 }
 
-// ── Whole resume ─────────────────────────────────────────
-
-export function normaliseText(text: string): string[] {
+function normaliseText(text: string): string[] {
   return text
     .replace(/\r/g, "\n")
     .replace(/ /g, " ")

@@ -1,7 +1,7 @@
 import Link from "@/components/ui/Link";
 import { CATEGORY_ICONS, FALLBACK_ICON } from "@/lib/icons";
 
-export type BrowseItem = { label: string; href: string; icon: string; count: number };
+type BrowseItem = { label: string; href: string; icon: string; count: number };
 
 export default function BrowseByType({ items }: { items: BrowseItem[] }) {
   if (items.length === 0) return null;

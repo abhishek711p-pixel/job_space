@@ -1,9 +1,5 @@
 import Link from "@/components/ui/Link";
 
-/**
- * Signed in account button in the desktop header. Goes straight to My space;
- * everything the old dropdown had now lives in the My space rail.
- */
 export default function AccountButton({ name }: { name: string | null }) {
   const first = name?.trim().split(/\s+/)[0] || "Account";
   const initial = (name?.trim()[0] ?? "?").toUpperCase();

@@ -28,7 +28,6 @@ type Props = {
 
 type FieldErrors = Partial<Record<keyof AccountDetails, string>>;
 
-/** Name, email, career stage and WhatsApp preference. Used after first sign in and on Me. */
 export default function DetailsForm({ initial, submitLabel, onSaved, onCancel }: Props) {
   const [name, setName] = useState(initial?.name ?? "");
   const [email, setEmail] = useState(initial?.email ?? "");

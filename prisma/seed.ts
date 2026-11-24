@@ -24,10 +24,8 @@ type SeedJob = {
   fresher: boolean;
   expMin: number;
   expMax: number;
-  /** Annual CTC in INR. */
   salaryMin: number;
   salaryMax: number;
-  /** Monthly stipend in INR. */
   stipendMin?: number;
   stipendMax?: number;
   level: number;

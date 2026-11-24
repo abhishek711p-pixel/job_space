@@ -46,7 +46,6 @@ export type EducationEntry = z.infer<typeof educationSchema>;
 const lpa = (message: string) =>
   z.number({ error: message }).min(0.5, "Enter at least 0.5 LPA").max(200, "Enter 200 LPA or less");
 
-/** Everything the profile form saves. CTC is typed in LPA and stored in rupees. */
 export const profileFormSchema = z.object({
   name: z.string().trim().min(2, "Enter your full name").max(80),
   email: z.string().trim().toLowerCase().pipe(z.email("Enter a valid email address")),
@@ -58,10 +57,8 @@ export const profileFormSchema = z.object({
     .min(1, "Add at least one skill")
     .max(30, "Up to 30 skills"),
   totalExpYears: z.number().int().min(0).max(40).nullable(),
-  /** Asked only when applying to a job, so it can be empty in the profile. */
   expectedCtcLpa: lpa("Add your expected CTC").nullable(),
   currentCtcLpa: lpa("Enter a number").nullable(),
-  /** Asked only when applying to a job, so it can be empty in the profile. */
   noticePeriod: z.enum(NOTICE_PERIODS, { error: "Choose your notice period" }).nullable(),
   workModes: z.array(z.enum(WORK_MODES)).max(3),
   portfolioUrl: z
@@ -76,7 +73,6 @@ export const profileFormSchema = z.object({
 
 export type ProfileForm = z.infer<typeof profileFormSchema>;
 
-/** The form before validation. */
 export type ProfileDraft = ProfileForm;
 
 export function lpaToRupees(value: number): number {
@@ -87,7 +83,6 @@ export function rupeesToLpa(value: number | null | undefined): number | null {
   return value == null ? null : Math.round(value / 1000) / 100;
 }
 
-/** Strips anything unexpected from stored JSON. */
 export function readExperiences(value: unknown): ExperienceEntry[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((raw) => {

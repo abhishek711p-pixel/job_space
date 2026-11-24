@@ -6,11 +6,6 @@ import { Search, X } from "lucide-react";
 import Dropdown from "@/components/ui/Dropdown";
 import { CENTRE_BRAND_LABELS, type Centre } from "@/lib/qualify/centres";
 
-/**
- * Picks the PW centres where a job's offline Qualification round can be taken.
- * Sends one hidden centreIds input per pick (and centresField, so an empty pick
- * still counts as "none" rather than "unchanged").
- */
 export default function CentrePicker({
   centres,
   initial,

@@ -1,6 +1,5 @@
 import type { PassportView } from "@/lib/passport/types";
 
-/** The made up passport on /passport/sample. Clearly labelled as a sample on the page. */
 export const SAMPLE_PASSPORT: PassportView = {
   hunterId: "HNT-FE-26-1048",
   name: "Aarav Shah",

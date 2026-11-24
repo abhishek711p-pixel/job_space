@@ -1,10 +1,6 @@
-/**
- * Can a passport holder apply to a job? A job asks for a minimum level (1 to 3).
- * Pure, unit tested.
- */
 import type { LevelValue } from "@/lib/constants";
 
-export type Eligibility =
+type Eligibility =
   | { eligible: true; need: LevelValue; have: LevelValue }
   | { eligible: false; need: LevelValue; have: LevelValue };
 

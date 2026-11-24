@@ -48,26 +48,18 @@ import {
 } from "@/lib/validators/profile";
 
 type Props = {
-  /** Where to go after saving. */
   doneHref: string;
-  /** The upload screen, to replace the resume. */
   uploadHref: string;
   companyName: string;
   jobSkills: string[];
-  /** Suggestions for the role and skill boxes. */
   roleOptions: string[];
   skillOptions: string[];
   initial: ProfileDraft;
   phone: string;
   from: "resume" | "linkedin" | "manual" | "edit";
   resumeName: string | null;
-  /** Display date of the upload, for example "18 Nov 2026". */
   resumeUploaded: string | null;
   hasResume: boolean;
-  /**
-   * Applying to a job: also asks expected CTC, notice period, experience in years and
-   * work mode. Signing up and the profile page leave these out.
-   */
   forApply?: boolean;
 };
 
@@ -215,7 +207,6 @@ export default function ProfileForm({
           : "Takes about 2 minutes. Companies you apply to see this with your passport."}
       </p>
 
-      {/* Strength and fit */}
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
         <section
           className="border-line bg-surface rounded-2xl border p-4"
@@ -290,7 +281,6 @@ export default function ProfileForm({
         )}
       </div>
 
-      {/* Basics */}
       <Section title="Basics">
         <div className="space-y-5">
           <div>
@@ -354,7 +344,6 @@ export default function ProfileForm({
         </div>
       </Section>
 
-      {/* Experience */}
       <Section
         title="Experience"
         action={
@@ -422,7 +411,6 @@ export default function ProfileForm({
         </ul>
       </Section>
 
-      {/* Education */}
       <Section
         title="Education"
         action={
@@ -481,7 +469,6 @@ export default function ProfileForm({
         </ul>
       </Section>
 
-      {/* Skills */}
       <Section title="Skills">
         <div data-has-error={errors.skills ? "" : undefined}>
           <SkillsField
@@ -503,7 +490,6 @@ export default function ProfileForm({
 
       {forApply && (
         <>
-          {/* Asked only when applying to a job */}
           <Section title="For this application">
             <div className="space-y-5">
               <div>
@@ -603,7 +589,6 @@ export default function ProfileForm({
         </p>
       )}
 
-      {/* Sticky save bar */}
       <div className="border-line bg-surface/95 fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur lg:static lg:mt-8 lg:rounded-2xl lg:border lg:pb-0">
         <div className="mx-auto flex max-w-2xl items-center gap-3 px-4 py-3 lg:max-w-none lg:px-5 lg:py-4">
           <p className="text-subtle min-w-0 flex-1 text-sm leading-snug" aria-live="polite">

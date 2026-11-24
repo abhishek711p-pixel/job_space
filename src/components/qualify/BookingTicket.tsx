@@ -3,7 +3,6 @@ import type { Centre } from "@/lib/qualify/centres";
 import type { Booking } from "@/lib/services/qualify";
 import { formatIstDay, formatIstTime, ROUND_FORMAT } from "@/lib/qualify/rules";
 
-/** The booking pass: when, where, the format and the pass ID, with a stamp. */
 export default function BookingTicket({
   booking,
   centre,
@@ -50,7 +49,6 @@ export default function BookingTicket({
         </p>
       </div>
 
-      {/* Perforation */}
       <div className="relative" aria-hidden>
         <span className="bg-canvas border-line absolute top-1/2 -left-3 h-6 w-6 -translate-y-1/2 rounded-full border" />
         <span className="bg-canvas border-line absolute top-1/2 -right-3 h-6 w-6 -translate-y-1/2 rounded-full border" />

@@ -9,12 +9,10 @@ const NEXT_STEPS = [
   { icon: BadgeCheck, text: "Get your PW JOB Passport and apply." },
 ];
 
-/** "/jobs/abc/apply" -> "abc" */
 function jobIdFrom(nextPath: string): string | null {
   return /^\/jobs\/([^/?#]+)\/apply/.exec(nextPath)?.[1] ?? null;
 }
 
-/** Right column of the sign in page on laptops: the job being applied to and what comes next. */
 export default async function SignInAside({ nextPath }: { nextPath: string }) {
   const id = jobIdFrom(nextPath);
   const job = id ? await getApplyJob(id) : null;

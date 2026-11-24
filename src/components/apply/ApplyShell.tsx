@@ -13,16 +13,11 @@ function ApplySkeleton() {
   );
 }
 
-/**
- * Focused layout for the apply and qualification steps: header, no bottom tabs,
- * room at the bottom for each step's sticky action bar.
- */
 export default function ApplyShell({
   children,
   aside,
 }: {
   children: React.ReactNode;
-  /** Right column on laptops (see FlowAside). Phones never render it. */
   aside?: React.ReactNode;
 }) {
   if (!aside) {

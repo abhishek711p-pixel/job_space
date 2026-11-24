@@ -1,21 +1,7 @@
-/**
- * A job's level comes from its pay, never from a person picking it.
- *
- * - Full time, part time, contract: the top of the salary range (annual CTC).
- *   Up to ₹3.5 LPA is Level 1, up to ₹6 LPA is Level 2, above that Level 3.
- * - Internship: the top of the monthly stipend. Up to ₹10,000 is Level 1,
- *   up to ₹20,000 is Level 2, above that Level 3.
- * - Internship with a PPO (pre-placement offer): the PPO salary is judged like a
- *   full-time salary, and the higher of the two levels wins.
- *
- * Pure, so the job form shows the same level the server saves.
- */
 import type { LevelValue } from "@/lib/constants";
 
-/** Annual CTC in INR, inclusive upper limit for Level 1 and Level 2. */
-export const SALARY_LEVEL_LIMITS = { 1: 350_000, 2: 600_000 } as const;
-/** Monthly stipend in INR, inclusive upper limit for Level 1 and Level 2. */
-export const STIPEND_LEVEL_LIMITS = { 1: 10_000, 2: 20_000 } as const;
+const SALARY_LEVEL_LIMITS = { 1: 350_000, 2: 600_000 } as const;
+const STIPEND_LEVEL_LIMITS = { 1: 10_000, 2: 20_000 } as const;
 
 export type JobPay = {
   type: string;
@@ -27,7 +13,7 @@ export type JobPay = {
   ppoCtcMax?: number | null;
 };
 
-export type JobLevelResult = { level: LevelValue; reason: string } | null;
+type JobLevelResult = { level: LevelValue; reason: string } | null;
 
 function top(min?: number | null, max?: number | null): number | null {
   return max ?? min ?? null;
@@ -48,7 +34,6 @@ function rupees(inr: number): string {
   return `₹${inr.toLocaleString("en-IN")}`;
 }
 
-/** The level for this pay, with a one line reason. Null when the pay needed is missing. */
 export function jobLevel(pay: JobPay): JobLevelResult {
   if (pay.type === "INTERNSHIP") {
     const stipend = top(pay.stipendMin, pay.stipendMax);

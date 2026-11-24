@@ -1,9 +1,5 @@
 import { prismaRead } from "@/lib/db";
 
-/**
- * Serves an uploaded company logo. The URL carries a version, so the image is
- * cached for a year and replaced by a new URL when the admin uploads another.
- */
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const company = await prismaRead.company.findUnique({

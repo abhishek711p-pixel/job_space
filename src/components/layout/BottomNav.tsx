@@ -12,7 +12,6 @@ const items = [
   { href: "/profile", label: "Me", icon: User },
 ];
 
-/** Pages opened from the Me tab keep it highlighted. */
 const ALSO_ACTIVE: Record<string, string[]> = { "/profile": ["/recruiters"] };
 
 export default function BottomNav() {

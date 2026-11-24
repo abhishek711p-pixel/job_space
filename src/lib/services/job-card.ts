@@ -1,7 +1,6 @@
 import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 
-/** Only the columns a job card shows. Keeps list responses small. */
 export const JOB_CARD_SELECT = {
   id: true,
   title: true,

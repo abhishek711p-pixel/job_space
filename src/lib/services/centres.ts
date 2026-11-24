@@ -3,8 +3,7 @@ import { cacheLife, cacheTag, updateTag } from "next/cache";
 import { prisma } from "@/lib/db";
 import type { Centre, CentreInput } from "@/lib/qualify/centres";
 
-/** Cache tag for the list of active centres (job form picker, booking). */
-export const CENTRES_CACHE_TAG = "centres";
+const CENTRES_CACHE_TAG = "centres";
 
 export const centreSelect = {
   id: true,
@@ -18,7 +17,6 @@ export const centreSelect = {
   longitude: true,
 } as const;
 
-/** Every active centre, by state and city. Changes rarely, so it is cached. */
 export async function activeCentres(): Promise<Centre[]> {
   "use cache";
   cacheTag(CENTRES_CACHE_TAG);
@@ -30,10 +28,6 @@ export async function activeCentres(): Promise<Centre[]> {
   });
 }
 
-/**
- * Where a job's offline round can be taken: the active centres the job picked.
- * With no job (booking from the Passport page), every active centre.
- */
 export async function centresForBooking(jobId: string | null): Promise<Centre[]> {
   if (!jobId) return activeCentres();
   return prisma.centre.findMany({
@@ -43,7 +37,6 @@ export async function centresForBooking(jobId: string | null): Promise<Centre[]>
   });
 }
 
-/** True when the centre is active and, for a job, one the job picked. */
 export async function canBookAt(centreId: string, jobId: string | null): Promise<boolean> {
   const count = await prisma.centre.count({
     where: { id: centreId, active: true, ...(jobId ? { jobs: { some: { jobId } } } : {}) },
@@ -51,13 +44,11 @@ export async function canBookAt(centreId: string, jobId: string | null): Promise
   return count > 0;
 }
 
-/** The centre ids a job has picked, for the job form. */
 export async function jobCentreIds(jobId: string): Promise<string[]> {
   const rows = await prisma.jobCentre.findMany({ where: { jobId }, select: { centreId: true } });
   return rows.map((r) => r.centreId);
 }
 
-/** Of the ids given, the ones that are real, active centres. */
 export async function existingActiveCentreIds(ids: string[]): Promise<string[]> {
   if (ids.length === 0) return [];
   const rows = await prisma.centre.findMany({
@@ -67,9 +58,7 @@ export async function existingActiveCentreIds(ids: string[]): Promise<string[]> 
   return rows.map((r) => r.id);
 }
 
-// ── Admin ────────────────────────────────────────────────
-
-export const ADMIN_CENTRES_PAGE_SIZE = 100;
+const ADMIN_CENTRES_PAGE_SIZE = 100;
 
 export async function listCentresForAdmin({
   q = "",
@@ -140,16 +129,11 @@ export async function updateCentre(id: string, input: CentreInput): Promise<bool
   return count > 0;
 }
 
-/** Off hides a centre from new jobs and bookings. Bookings already made keep it. */
 export async function setCentreActive(id: string, active: boolean): Promise<void> {
   await prisma.centre.updateMany({ where: { id }, data: { active } });
   updateTag(CENTRES_CACHE_TAG);
 }
 
-/**
- * Adds centres from a CSV. A row whose name and city match a centre that already
- * exists is skipped, so the same file can be imported twice safely.
- */
 export async function importCentres(
   centres: CentreInput[],
 ): Promise<{ added: number; skipped: number }> {

@@ -4,7 +4,6 @@ import { useActionState } from "react";
 import { declareResultAction, type ResultFormState } from "@/app/admin/rounds/actions";
 import { AREA_LABELS } from "@/lib/qualify/rules";
 
-/** Four area scores, saved together. The overall score and level are worked out on save. */
 export default function ResultForm({ bookingId, early }: { bookingId: string; early: boolean }) {
   const [state, action, pending] = useActionState<ResultFormState, FormData>(
     declareResultAction,

@@ -19,7 +19,6 @@ export type VerifyResult =
     }
   | { ok: false; message: string };
 
-/** HNT, two letter track, two digit year, four digit number. See makeHunterId. */
 const HUNTER_ID = /^HNT-[A-Z]{2}-\d{2}-\d{4}$/;
 
 function istDate(date: Date): string {
@@ -31,7 +30,6 @@ function istDate(date: Date): string {
   });
 }
 
-/** Checks a Hunter ID is a real passport. Public, so it is rate limited per IP. */
 export async function verifyHunterIdAction(raw: string): Promise<VerifyResult> {
   const id = String(raw ?? "")
     .trim()

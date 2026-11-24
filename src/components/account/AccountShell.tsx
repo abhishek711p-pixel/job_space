@@ -13,16 +13,11 @@ function AccountSkeleton() {
   );
 }
 
-/**
- * My space. Phones: header, one column and the bottom tabs. Laptops: the page
- * beside the My space rail, which the root layout shows on every page.
- */
 export default function AccountShell({
   children,
   narrow = false,
 }: {
   children: React.ReactNode;
-  /** Phone width column, for card-like pages such as Passport. */
   narrow?: boolean;
 }) {
   return (

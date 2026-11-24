@@ -13,13 +13,8 @@ const globalForPrisma = globalThis as unknown as {
   prismaRead?: PrismaClient;
 };
 
-/** Primary database. Use for every write and for reads that must see the latest write. */
 export const prisma = globalForPrisma.prisma ?? createClient(env.DATABASE_URL);
 
-/**
- * Read replica for public, cache friendly reads (job feed, search, landing).
- * Falls back to the primary when no replica is configured.
- */
 export const prismaRead =
   globalForPrisma.prismaRead ??
   (env.DATABASE_READ_URL ? createClient(env.DATABASE_READ_URL) : prisma);

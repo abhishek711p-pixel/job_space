@@ -12,11 +12,9 @@ import {
 
 type Props = {
   initial: Partial<Record<CodingSite, string>>;
-  /** False until the LineupX key is set: links are only saved, nothing is sent. */
   live: boolean;
 };
 
-/** The five coding profile links. A username or the full profile link both work. */
 export default function CodingForm({ initial, live }: Props) {
   const router = useRouter();
   const [values, setValues] = useState<Partial<Record<CodingSite, string>>>(initial);

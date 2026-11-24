@@ -51,14 +51,13 @@ describe("dates", () => {
   });
 
   it("works in India time", () => {
-    // 7 Nov 2026, 20:00 UTC is 8 Nov 01:30 IST.
     expect(istDayKey(new Date("2026-11-07T20:00:00Z"))).toBe("2026-11-08");
     expect(istInstant("2026-11-09", "10:00").toISOString()).toBe("2026-11-09T04:30:00.000Z");
   });
 });
 
 describe("slots", () => {
-  const now = new Date("2026-11-07T06:00:00Z"); // 11:30 IST, Saturday
+  const now = new Date("2026-11-07T06:00:00Z");
 
   it("offers the next 7 days, from tomorrow", () => {
     const days = bookableDays(now);
@@ -75,7 +74,7 @@ describe("slots", () => {
   });
 
   it("closes slots that start too soon", () => {
-    const late = new Date("2026-11-08T03:00:00Z"); // 08:30 IST Sunday
+    const late = new Date("2026-11-08T03:00:00Z");
     expect(slotsForDay("ONLINE", "2026-11-08", late)[0]?.reason).toBe("soon");
   });
 
@@ -139,7 +138,6 @@ describe("profile strength", () => {
       noticePeriod: "IMMEDIATE",
       workModes: ["REMOTE"],
     };
-    // Signing up: five parts. Applying adds the job details as a sixth.
     expect(profileStrength(full, true).percent).toBe(100);
     expect(profileStrength(full, false).done).toBe(4);
     expect(profileStrength(full, true, true).items).toHaveLength(6);

@@ -14,18 +14,14 @@ import { OTP_LENGTH } from "@/lib/auth/token";
 
 type Step = "phone" | "code" | "details";
 
-export type ConnectedAccount = { provider: string; email: string; name: string | null };
+type ConnectedAccount = { provider: string; email: string; name: string | null };
 
 type Props = {
   nextPath: string;
   applying: boolean;
-  /** "details" when the user is signed in but hasn't added their name yet. */
   initialStep?: Step;
-  /** Which of Google and LinkedIn are set up on this server. */
   providers?: { google: boolean; linkedin: boolean };
-  /** Google or LinkedIn verified, mobile number still needed. */
   connected?: ConnectedAccount | null;
-  /** A message from a Google or LinkedIn attempt that didn't finish. */
   notice?: string | null;
 };
 
@@ -56,7 +52,6 @@ function OtherOptions({
       <div className="mt-6 grid grid-cols-2 gap-3">
         {options.map(({ id, label, icon: Icon }) =>
           providers[id] ? (
-            // A full page visit: the browser goes to Google or LinkedIn and comes back.
             <a
               key={id}
               href={`/api/auth/${id}/start?next=${encodeURIComponent(nextPath)}`}
@@ -118,7 +113,6 @@ export default function SignInFlow({
   const [pending, startTransition] = useTransition();
   const [connected, setConnected] = useState<ConnectedAccount | null>(connectedProp);
 
-  // Ticks the resend countdown.
   useEffect(() => {
     if (step !== "code" || resendAt <= Date.now()) return;
     const id = setInterval(() => setNow(Date.now()), 1000);
@@ -128,13 +122,9 @@ export default function SignInFlow({
   const resendIn = Math.max(0, Math.ceil((resendAt - now) / 1000));
 
   function finish() {
-    // Pull this account's saved jobs on the next page.
     try {
       sessionStorage.removeItem(SYNC_FLAG);
-    } catch {
-      // ignore
-    }
-    // /welcome sends first-time users to build their profile, everyone else to nextPath.
+    } catch {}
     router.replace(`/welcome?next=${encodeURIComponent(nextPath)}`);
     router.refresh();
   }

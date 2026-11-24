@@ -13,12 +13,10 @@ type Props = {
   submitLabel: string;
 };
 
-/** Add or edit one test centre. The location comes from a Google Maps link or lat/lng. */
 export default function CentreForm({ action, initial, submitLabel }: Props) {
   const [state, formAction, pending] = useActionState(action, {});
   const values = state.values ?? initial;
   const err = (k: string) => state.errors?.[k];
-  // Follows what is typed, so the admin can check the pin before saving.
   const [spot, setSpot] = useState({
     mapsLink: values.mapsLink ?? "",
     latitude: values.latitude ?? "",

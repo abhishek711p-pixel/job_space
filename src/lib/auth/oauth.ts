@@ -7,13 +7,8 @@ import { readProfile, type OAuthProfile } from "@/lib/auth/oauth-profile";
 
 export type { OAuthProfile };
 
-/**
- * Google and LinkedIn sign in (OAuth 2.0 with OpenID Connect userinfo).
- * A provider is on only when its client id and secret are set in the environment.
- */
-
 export type ProviderId = "google" | "linkedin";
-export const PROVIDER_IDS: ProviderId[] = ["google", "linkedin"];
+const PROVIDER_IDS: ProviderId[] = ["google", "linkedin"];
 export const PROVIDER_NAMES: Record<ProviderId, string> = {
   google: "Google",
   linkedin: "LinkedIn",
@@ -25,7 +20,6 @@ type ProviderConfig = {
   tokenUrl: string;
   userinfoUrl: string;
   scope: string;
-  /** Google supports PKCE for web apps; LinkedIn's web flow does not. */
   pkce: boolean;
   extraParams?: Record<string, string>;
   clientId?: string;
@@ -69,17 +63,15 @@ export function enabledProviders(): Record<ProviderId, boolean> {
   return { google: isProviderEnabled("google"), linkedin: isProviderEnabled("linkedin") };
 }
 
-/** Separate key per purpose, derived from the session secret. */
-export const oauthSecret = createHash("sha256").update(`oauth:${sessionSecret}`).digest("hex");
+const oauthSecret = createHash("sha256").update(`oauth:${sessionSecret}`).digest("hex");
 
 export const STATE_COOKIE = "js_oauth_state";
 export const PENDING_COOKIE = "js_oauth_pending";
 export const STATE_TTL_SECONDS = 10 * 60;
 export const PENDING_TTL_SECONDS = 15 * 60;
 
-export type OAuthState = { provider: ProviderId; state: string; verifier: string; next: string };
+type OAuthState = { provider: ProviderId; state: string; verifier: string; next: string };
 
-/** A verified Google or LinkedIn identity waiting for a mobile number. */
 export type PendingOAuth = {
   provider: ProviderId;
   sub: string;
@@ -96,7 +88,6 @@ export function newState(provider: ProviderId, next: string): OAuthState {
   };
 }
 
-/** The redirect URI registered with Google and LinkedIn. APP_URL wins when set. */
 export function redirectUri(provider: ProviderId, requestOrigin: string): string {
   const origin = (env.APP_URL ?? requestOrigin).replace(/\/$/, "");
   return `${origin}/api/auth/${provider}/callback`;
@@ -125,7 +116,6 @@ async function fetchJson(url: string, init: RequestInit): Promise<unknown> {
   return res.json();
 }
 
-/** Swaps the code for a token and reads who signed in. Throws on any provider error. */
 export async function fetchProfile(
   st: OAuthState,
   code: string,
@@ -153,8 +143,6 @@ export async function fetchProfile(
   });
   return readProfile(info);
 }
-
-// ── Pending sign in (Google or LinkedIn verified, mobile number not yet) ──
 
 function isPending(value: unknown): value is PendingOAuth {
   if (!value || typeof value !== "object") return false;

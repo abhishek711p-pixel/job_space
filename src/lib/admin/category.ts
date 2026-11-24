@@ -1,7 +1,5 @@
-/** Category names typed by an admin, turned into stable URL slugs ("Sales & ops" -> "sales-and-ops"). */
-
-export const CATEGORY_NAME_MIN = 2;
-export const CATEGORY_NAME_MAX = 40;
+const CATEGORY_NAME_MIN = 2;
+const CATEGORY_NAME_MAX = 40;
 
 export function slugifyCategory(name: string): string {
   return name
@@ -14,7 +12,6 @@ export function slugifyCategory(name: string): string {
     .slice(0, 60);
 }
 
-/** Tidies spacing; keeps the admin's capitalisation. */
 export function cleanCategoryName(name: string): string {
   return name.replace(/\s+/g, " ").trim();
 }
@@ -32,7 +29,6 @@ export function checkCategoryName(
   return { ok: true, name, slug };
 }
 
-/** Case and spacing insensitive match against existing categories. */
 export function findCategoryByName<T extends { name: string; slug: string }>(
   categories: T[],
   typed: string,

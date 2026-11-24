@@ -7,7 +7,6 @@ import { cleanCategoryName, findCategoryByName } from "@/lib/admin/category";
 type Category = { slug: string; name: string };
 
 type Props = {
-  /** id of the visible input, so the field label points at it. */
   id: string;
   categories: Category[];
   initialSlug?: string;
@@ -18,10 +17,6 @@ type Props = {
 
 type Option = { kind: "existing"; category: Category } | { kind: "new"; name: string };
 
-/**
- * Type to search categories. When nothing matches, the typed name is offered as a
- * new category; it is created when the job is saved.
- */
 export default function CategoryCombobox({
   id,
   categories,
@@ -66,7 +61,7 @@ export default function CategoryCombobox({
       e.preventDefault();
       setActive((i) => Math.max(0, i - 1));
     } else if (e.key === "Enter" && open) {
-      e.preventDefault(); // don't submit the job form
+      e.preventDefault();
       choose(options[active]);
     } else if (e.key === "Escape" && open) {
       e.preventDefault();
@@ -125,7 +120,6 @@ export default function CategoryCombobox({
                 id={`${listId}-${index}`}
                 role="option"
                 aria-selected={selected}
-                // Keep focus in the input so the list doesn't close before the click lands.
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => choose(option)}
                 onPointerEnter={() => setActive(index)}

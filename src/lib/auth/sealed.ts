@@ -1,11 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-/**
- * Small signed values for short lived cookies (OAuth state, a pending Google or
- * LinkedIn sign in). base64url(JSON).base64url(HMAC-SHA256). Signed, not encrypted:
- * keep secrets out of what you seal.
- */
-
 function sign(data: string, secret: string): string {
   return createHmac("sha256", secret).update(data).digest("base64url");
 }

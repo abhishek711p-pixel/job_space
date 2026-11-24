@@ -49,9 +49,7 @@ export function CopyLinkButton({ url }: { url: string }) {
           await navigator.clipboard.writeText(url);
           setCopied(true);
           setTimeout(() => setCopied(false), 2000);
-        } catch {
-          // Clipboard blocked. The link is visible to copy by hand.
-        }
+        } catch {}
       }}
       className="border-line text-fg hover:bg-canvas inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-[15px] font-semibold"
     >

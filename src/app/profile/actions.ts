@@ -8,18 +8,8 @@ import { checkResumeFile, cleanFileName, RESUME_MIME } from "@/lib/resume/file";
 import { isReadableText } from "@/lib/resume/parse";
 import { setCurrentResume } from "@/lib/services/resume";
 
-/*
- * Profile actions outside the profile form: the resume file, and the preferences on
- * the Me page (saved on the account, so they follow the learner to every device;
- * Data saver is per device, see src/lib/data-saver.ts).
- */
+type ReplaceResumeResult = { ok: true; name: string } | { ok: false; error: string };
 
-export type ReplaceResumeResult = { ok: true; name: string } | { ok: false; error: string };
-
-/**
- * Swaps the resume file and nothing else: the profile details stay as the learner
- * wrote them. Applications already sent keep the file they were sent with.
- */
 export async function replaceResumeAction(formData: FormData): Promise<ReplaceResumeResult> {
   const user = await getSessionUser();
   if (!user) return { ok: false, error: "Your session ended. Sign in again." };
@@ -38,7 +28,6 @@ export async function replaceResumeAction(formData: FormData): Promise<ReplaceRe
   const check = checkResumeFile(bytes, file.size, ["pdf", "docx"]);
   if (!check.ok) return { ok: false, error: check.error };
 
-  // Employers must be able to read it: no scans or photos of a page.
   const extracted = await extractResumeText(bytes, check.kind);
   if (!extracted.ok && extracted.reason === "busy") {
     return { ok: false, error: "Lots of people are uploading right now. Try again in a minute." };
@@ -66,7 +55,6 @@ export async function setWhatsappAction(on: boolean): Promise<{ ok: boolean }> {
   return { ok: true };
 }
 
-/** Saves dark mode on the account so the learner's other devices match. */
 export async function setThemeAction(theme: unknown): Promise<{ ok: boolean }> {
   if (theme !== "LIGHT" && theme !== "DARK") return { ok: false };
   const user = await getSessionUser();

@@ -1,33 +1,13 @@
-/**
- * LineupX Assessments API client (v1.0, 23 Nov 2026): a test link per learner and slot,
- * and the learner's result. No framework imports, so it can be tested without a server.
- * The SSO key never leaves the server, and the test link is shown only to its learner.
- *
- * Known from the kit (README and curl examples):
- * - POST /Integration/Assessments/TestLink {email, assessment_id, slot_start, slot_end,
- *   return_url} -> data.test_url, data.valid_from, data.valid_until. return_url must be https.
- * - GET /Integration/Assessments/Result?email=&assessment_id= -> data.state, data.attempts
- *   (score, max_score, percentage, result, sections, start and submit times, violations).
- * - 401 wrong key or institute id, 404 LEARNER_NOT_FOUND, 400 bad request, 429 or 503 retry.
- *
- * The full API guide (field names inside an attempt) was not in the kit, so the reader
- * below accepts the likely spellings and never guesses a score: anything it can't read
- * is left for an admin to declare.
- */
 import type { LineupxConfig } from "@/lib/lineupx/client";
 
-/** A LineupX test id: 24 hex characters, from the admin address bar after /assessmentsV4/detail/. */
-export const ASSESSMENT_ID = /^[a-f0-9]{24}$/i;
-
-export type TestLinkAnswer =
+type TestLinkAnswer =
   | { kind: "ok"; url: string; validFrom: Date | null; validUntil: Date | null }
-  /** No LineupX account in PW IOI for this email (or its profile isn't complete). */
   | { kind: "no_account"; code: string; message: string }
   | { kind: "retry"; afterSeconds: number; message: string }
   | { kind: "auth"; message: string }
   | { kind: "bad"; code: string; message: string };
 
-export type ResultState = "not_started" | "in_progress" | "evaluating" | "completed" | "unknown";
+type ResultState = "not_started" | "in_progress" | "evaluating" | "completed" | "unknown";
 
 export type Section = { name: string; percent: number | null };
 
@@ -42,119 +22,69 @@ export type Attempt = {
   violations: number | null;
 };
 
-export type ResultAnswer =
+type ResultAnswer =
   | { kind: "ok"; state: ResultState; attempts: Attempt[] }
   | { kind: "no_account"; code: string; message: string }
   | { kind: "retry"; afterSeconds: number; message: string }
   | { kind: "auth"; message: string }
   | { kind: "bad"; code: string; message: string };
 
-// ── Reading values ───────────────────────────────────────
-
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => Boolean(v) && typeof v === "object" && !Array.isArray(v);
-
-function first(o: Obj, keys: string[]): unknown {
-  for (const k of keys) if (o[k] !== undefined && o[k] !== null) return o[k];
-  return undefined;
-}
-
-function num(v: unknown): number | null {
-  if (typeof v === "number" && Number.isFinite(v)) return v;
-  if (typeof v === "string" && v.trim() !== "" && Number.isFinite(Number(v))) return Number(v);
-  return null;
-}
+const str = (v: unknown) => (typeof v === "string" ? v : "");
+const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
 
 function date(v: unknown): Date | null {
-  if (typeof v !== "string" && typeof v !== "number") return null;
+  if (typeof v !== "string") return null;
   const d = new Date(v);
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
-const str = (v: unknown) => (typeof v === "string" ? v : "");
-
-/** 0 to 100, rounded to one decimal. From a percentage, or from score and max score. */
 function percentOf(o: Obj): number | null {
-  const pct = num(first(o, ["percentage", "percent", "score_percent", "scorePercent"]));
-  if (pct !== null) return Math.round(Math.min(100, Math.max(0, pct)) * 10) / 10;
-  const score = num(first(o, ["score", "marks", "obtained"]));
-  const max = num(first(o, ["max_score", "maxScore", "max_marks", "total", "out_of"]));
-  if (score === null || max === null || max <= 0) return null;
-  return Math.round(Math.min(100, Math.max(0, (score / max) * 100)) * 10) / 10;
+  const pct = num(o.percentage);
+  if (pct !== null) return Math.min(100, Math.max(0, pct));
+  const score = num(o.score);
+  const max = num(o.max_score);
+  return score !== null && max ? Math.min(100, Math.max(0, (score / max) * 100)) : null;
 }
 
-/** "Not started", "not_started", "IN-PROGRESS", "Being evaluated"... to one of five. */
+// "not started", "in progress", "being evaluated", "completed" (LineupX, 23 Nov 2026).
 export function readState(value: unknown): ResultState {
   const s = str(value)
     .toLowerCase()
     .replace(/[^a-z]/g, "");
-  if (!s) return "unknown";
-  if (s.includes("notstarted") || s === "pending" || s === "notattempted") return "not_started";
-  if (s.includes("progress") || s === "started" || s === "ongoing") return "in_progress";
-  if (s.includes("evaluat") || s.includes("review")) return "evaluating";
-  if (s.includes("complete") || s === "submitted" || s === "done" || s === "evaluated")
-    return "completed";
+  if (s === "notstarted") return "not_started";
+  if (s === "inprogress") return "in_progress";
+  if (s === "beingevaluated" || s === "evaluating") return "evaluating";
+  if (s === "completed") return "completed";
   return "unknown";
 }
 
-function readSections(value: unknown): Section[] {
-  // Either a list of {name, ...} or an object keyed by section name.
-  const entries: [string, unknown][] = Array.isArray(value)
-    ? value.filter(isObj).map((s) => [str(first(s, ["name", "section", "title", "label"])), s])
-    : isObj(value)
-      ? Object.entries(value)
-      : [];
-  return entries
-    .filter(([name]) => name.trim() !== "")
-    .map(([name, s]) => ({
-      name: name.trim(),
-      percent: isObj(s) ? percentOf(s) : num(s),
-    }));
-}
-
-function readViolations(v: unknown): number | null {
-  if (Array.isArray(v)) return v.length;
-  if (isObj(v)) {
-    const total = num(first(v, ["total", "count"]));
-    if (total !== null) return total;
-    return Object.values(v).reduce<number>((sum, x) => sum + (num(x) ?? 0), 0);
-  }
-  return num(v);
-}
-
-export function readAttempt(value: unknown): Attempt | null {
-  if (!isObj(value)) return null;
+function readAttempt(o: Obj): Attempt {
   return {
-    percent: percentOf(value),
-    score: num(first(value, ["score", "marks", "obtained"])),
-    maxScore: num(first(value, ["max_score", "maxScore", "max_marks", "total"])),
-    result: str(first(value, ["result", "status", "outcome"])),
-    sections: readSections(first(value, ["sections", "section_scores", "sectionScores"])),
-    startedAt: date(first(value, ["started_at", "start_time", "startedAt", "start_at"])),
-    submittedAt: date(
-      first(value, ["submitted_at", "submit_time", "submittedAt", "end_time", "completed_at"]),
-    ),
-    violations: readViolations(
-      first(value, ["violations", "proctoring_violations", "violation_count", "violationCount"]),
-    ),
+    percent: percentOf(o),
+    score: num(o.score),
+    maxScore: num(o.max_score),
+    result: str(o.result),
+    sections: (Array.isArray(o.sections) ? o.sections : [])
+      .filter(isObj)
+      .map((x) => ({ name: str(x.name).trim(), percent: percentOf(x) }))
+      .filter((x) => x.name !== ""),
+    startedAt: date(o.started_at),
+    submittedAt: date(o.submitted_at),
+    violations: num(o.violations),
   };
 }
 
 export function readResultBody(body: unknown): { state: ResultState; attempts: Attempt[] } {
-  const data = isObj(body) && isObj(body.data) ? body.data : isObj(body) ? body : {};
-  const attempts = Array.isArray(data.attempts)
-    ? data.attempts.map(readAttempt).filter((a): a is Attempt => a !== null)
-    : [];
-  return { state: readState(first(data, ["state", "status"])), attempts };
+  const data = isObj(body) && isObj(body.data) ? body.data : {};
+  return {
+    state: readState(data.state),
+    attempts: (Array.isArray(data.attempts) ? data.attempts : []).filter(isObj).map(readAttempt),
+  };
 }
 
-// ── Choosing the attempt and the scores ──────────────────
-
-/**
- * The attempt taken in this slot: started between the link opening and the slot's end
- * (plus a little grace for clocks). Attempts without a start time are never used,
- * because a learner can retake a round and an older attempt must not count.
- */
+// Only an attempt started in this slot counts; learners can retake, and older attempts must not.
 export function attemptInWindow(
   attempts: Attempt[],
   opensAt: Date,
@@ -166,18 +96,13 @@ export function attemptInWindow(
   const inSlot = attempts.filter(
     (a) => a.startedAt && a.startedAt.getTime() >= from && a.startedAt.getTime() <= to,
   );
-  // More than one in the slot: the latest submitted one.
   inSlot.sort((a, b) => (b.submittedAt?.getTime() ?? 0) - (a.submittedAt?.getTime() ?? 0));
   return inSlot[0] ?? null;
 }
 
 const key = (s: string) => s.toLowerCase().replace(/[^a-z]/g, "");
 
-/**
- * The four area scores, in the order of `labels`, from the attempt's sections when they
- * are named like our areas. Otherwise every area gets the overall percentage, so the
- * overall score (their average) is exactly LineupX's percentage. Null without a percentage.
- */
+// Sections named like our areas give the area scores; otherwise each area gets the overall %.
 export function areaScoresFrom(attempt: Attempt, labels: readonly string[]): number[] | null {
   const byName = new Map(attempt.sections.map((s) => [key(s.name), s.percent]));
   const fromSections = labels.map((l) => byName.get(key(l)) ?? null);
@@ -187,8 +112,6 @@ export function areaScoresFrom(attempt: Attempt, labels: readonly string[]): num
   if (attempt.percent === null) return null;
   return labels.map(() => Math.round(attempt.percent!));
 }
-
-// ── Calls ────────────────────────────────────────────────
 
 function headers(cfg: LineupxConfig): Record<string, string> {
   return {
@@ -217,7 +140,6 @@ async function refusal(res: Response): Promise<{ code: string; message: string }
 
 const base = (cfg: LineupxConfig) => cfg.baseUrl.replace(/\/$/, "");
 
-/** IST with the offset, as LineupX's examples use: 2026-12-01T10:00:00+05:30. */
 export function istIso(d: Date): string {
   const ist = new Date(d.getTime() + 330 * 60_000);
   return `${ist.toISOString().slice(0, 19)}+05:30`;
@@ -228,7 +150,6 @@ async function errorAnswer(
 ): Promise<Exclude<TestLinkAnswer, { kind: "ok" }> & Exclude<ResultAnswer, { kind: "ok" }>> {
   const r = await refusal(res);
   if (res.status === 401 || res.status === 403) return { kind: "auth", message: r.message };
-  // 404 is also what a wrong test id gets: only a learner miss means "no account".
   if (res.status === 404 && /LEARNER|PROFILE|CANDIDATE|USER/i.test(r.code)) {
     return { kind: "no_account", ...r };
   }
@@ -245,7 +166,6 @@ export async function requestTestLink(
     assessmentId: string;
     slotStart: Date;
     slotEnd: Date;
-    /** https only; LineupX refuses http. */
     returnUrl?: string;
   },
 ): Promise<TestLinkAnswer> {

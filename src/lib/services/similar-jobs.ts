@@ -6,21 +6,7 @@ import { expandForSimilarity, expandQuery } from "@/lib/search/smart-search";
 import { PUBLIC_JOB_WHERE } from "@/lib/services/job-scope";
 import { tsQuerySql } from "@/lib/services/job-sql";
 
-/**
- * Similar jobs = A (profile score) + B (title text match), ranked in Postgres.
- *
- * Score for each candidate:
- *   shared skills x3, title text match x4, same category +2, same job type +2,
- *   same city (or both remote) +1, same passport level +1.
- * When a signed in user is passed as `viewer`, their own skills, city, remote
- * preference and experience are added on top, so results get personal.
- *
- * Candidates come from the full text index (any title term or skill matches),
- * newest 300 only, so this stays fast with millions of jobs. If fewer than
- * `limit` match, newest jobs from the same category fill the gap.
- */
-
-export type SimilarSourceJob = {
+type SimilarSourceJob = {
   id: string;
   title: string;
   skills: string[];
@@ -31,17 +17,15 @@ export type SimilarSourceJob = {
   level: number;
 };
 
-/** Signed in user's profile. Not used until login exists; guests get the job based ranking. */
-export type ViewerProfile = {
+type ViewerProfile = {
   skills: string[];
   city?: string | null;
   prefersRemote?: boolean;
-  /** 0 means fresher. */
   experienceYears?: number | null;
 };
 
 const CANDIDATE_POOL = 300;
-export const SIMILAR_LIMIT = 3;
+const SIMILAR_LIMIT = 3;
 
 function lowerKeys(values: string[]): string[] {
   return values.map((v) => v.trim().toLowerCase()).filter(Boolean);

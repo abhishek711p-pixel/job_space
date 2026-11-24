@@ -5,17 +5,10 @@ import type { FeedCursor } from "@/lib/pagination";
 import type { ExpandedQuery } from "@/lib/search/smart-search";
 import type { JobQuery } from "@/lib/validators/job";
 
-/**
- * SQL building blocks for the public job feed and search.
- * Every value goes in as a bound parameter; Prisma.raw is only used for fixed operators.
- * Table alias is always `j` ("Job").
- */
-
 function escapeLike(value: string): string {
   return value.replace(/[\\%_]/g, (m) => `\\${m}`);
 }
 
-/** Any related phrase matches, or all meaningful words together. Uses the GIN index on searchVector. */
 export function tsQuerySql(expanded: ExpandedQuery): Prisma.Sql {
   const parts = expanded.phrases.map(
     (phrase) => Prisma.sql`phraseto_tsquery('english', ${phrase})`,
@@ -26,7 +19,6 @@ export function tsQuerySql(expanded: ExpandedQuery): Prisma.Sql {
   return Prisma.sql`(${Prisma.join(parts, " || ")})`;
 }
 
-/** Filters shared by the page query and the count query. No cursor here. */
 export function jobFilterSql(
   query: JobQuery,
   expanded: ExpandedQuery | null,
@@ -38,7 +30,6 @@ export function jobFilterSql(
   ];
 
   if (expanded) {
-    // Full text match, or a close title match for typos ("frontned" -> "Frontend").
     conditions.push(
       Prisma.sql`(j."searchVector" @@ ${tsQuerySql(expanded)} OR j."title" % ${expanded.query})`,
     );
@@ -80,7 +71,6 @@ export function jobFilterSql(
   return Prisma.join(conditions, " AND ");
 }
 
-/** Rows strictly after the cursor, in the direction of the sort. */
 export function keysetSql(sort: "recent" | "oldest", cursor: FeedCursor): Prisma.Sql {
   const op = Prisma.raw(sort === "recent" ? "<" : ">");
   return Prisma.sql`(j."publishedAt", j."id") ${op} (CAST(${cursor.publishedAt.toISOString()} AS timestamptz) AT TIME ZONE 'UTC', ${cursor.id})`;

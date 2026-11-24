@@ -2,7 +2,6 @@ import { Check } from "lucide-react";
 
 const LABELS = ["Sign in", "Profile", "Qualify", "Apply", "Done"] as const;
 
-/** Five step progress for the apply journey. Only the current step shows its name. */
 export default function ApplySteps({ current }: { current: 1 | 2 | 3 | 4 | 5 }) {
   return (
     <ol

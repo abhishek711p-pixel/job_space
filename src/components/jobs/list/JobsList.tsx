@@ -27,11 +27,6 @@ type Snapshot = {
   scrollY: number;
 };
 
-/**
- * Lists the user already scrolled, per filter set. Lives in memory for the tab,
- * so opening a job and pressing Back returns to the same spot with the same
- * jobs loaded, instead of page one at the top.
- */
 const snapshots = new Map<string, Snapshot>();
 const MAX_SNAPSHOTS = 10;
 let cameBack = false;
@@ -68,7 +63,6 @@ export default function JobsList({ initial, queryKey }: Props) {
   const loadingRef = useRef(false);
   const sentinelRef = useRef<HTMLDivElement>(null);
 
-  // Back from a job: put the scroll where it was.
   useEffect(() => {
     const snap = cameBack ? snapshots.get(queryKey) : undefined;
     cameBack = false;
@@ -116,7 +110,6 @@ export default function JobsList({ initial, queryKey }: Props) {
     }
   }, [filters, state.cursor, state.hasMore, state.page]);
 
-  // Load the next page a little before the user reaches the end.
   useEffect(() => {
     const el = sentinelRef.current;
     if (!el || !state.hasMore || status === "error") return;

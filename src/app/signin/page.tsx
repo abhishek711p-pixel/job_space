@@ -30,7 +30,6 @@ async function SignInGate({ searchParams }: { searchParams: SearchParams }) {
   const error = typeof sp.error === "string" ? (OAUTH_ERRORS[sp.error] ?? null) : null;
   const applying = isApplyPath(nextPath);
   const [user, pending] = await Promise.all([getSessionUser(), readPendingOAuth()]);
-  // Signed in already, so a leftover Google or LinkedIn connection is ignored.
   const connected =
     pending && !user
       ? { provider: PROVIDER_NAMES[pending.provider], email: pending.email, name: pending.name }

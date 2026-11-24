@@ -31,7 +31,6 @@ const columns = [
 ];
 
 type FooterProps = {
-  /** Pages with a fixed bottom bar (job page Apply bar) need room so nothing hides behind it. */
   reserveBottomBar?: boolean;
 };
 

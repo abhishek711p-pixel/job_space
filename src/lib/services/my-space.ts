@@ -1,7 +1,6 @@
 import "server-only";
 import { prisma } from "@/lib/db";
 
-/** Number beside Applications in the My space rail. Uses the userId index. */
 export async function countMyApplications(userId: string): Promise<number> {
   return prisma.application.count({ where: { userId } });
 }
@@ -9,7 +8,6 @@ export async function countMyApplications(userId: string): Promise<number> {
 export type MyRound = {
   passCode: string;
   mode: "ONLINE" | "CENTRE";
-  /** Name of the PW centre for offline rounds. */
   centreName: string | null;
   slotAt: Date;
   durationMin: number;
@@ -18,11 +16,9 @@ export type MyRound = {
   level: number | null;
   resultAt: Date | null;
   hasPassport: boolean;
-  /** 1 for the first round the learner sat, counting results and missed rounds. */
   attempt: number | null;
 };
 
-/** Every round the learner booked, newest first. */
 export async function listMyRounds(userId: string): Promise<MyRound[]> {
   const rows = await prisma.qualificationBooking.findMany({
     where: { userId },

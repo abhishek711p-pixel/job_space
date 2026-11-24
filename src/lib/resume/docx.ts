@@ -1,14 +1,8 @@
 import { inflateRawSync } from "node:zlib";
 
-/**
- * Minimal .docx reader: finds word/document.xml inside the zip and turns its
- * paragraphs into lines. Enough for resumes; no styles, tables become lines.
- */
-
 const MAX_XML_BYTES = 8 * 1024 * 1024;
 
 function readEntry(zip: Buffer, wanted: string): Buffer | null {
-  // End of central directory: signature 0x06054b50, searched from the end.
   let eocd = -1;
   for (let i = zip.length - 22; i >= Math.max(0, zip.length - 65557); i--) {
     if (zip.readUInt32LE(i) === 0x06054b50) {
@@ -59,8 +53,7 @@ function decodeEntities(text: string): string {
     .replace(/&amp;/g, "&");
 }
 
-/** document.xml -> plain text, one paragraph per line. */
-export function documentXmlToText(xml: string): string {
+function documentXmlToText(xml: string): string {
   return decodeEntities(
     xml
       .replace(/<w:tab\/>/g, "\t")

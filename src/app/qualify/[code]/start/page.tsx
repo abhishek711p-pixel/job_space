@@ -24,10 +24,6 @@ type Params = Promise<{ code: string }>;
 
 const PHONE_UA = /Android|iPhone|iPad|iPod|Mobile|Opera Mini|IEMobile/i;
 
-/**
- * The link we email. It only leads to the round on a laptop or desktop, and only
- * inside the slot's window. Phones get the "continue on a laptop" screen.
- */
 async function Start({ params }: { params: Params }) {
   const { code } = await params;
   const here = `/qualify/${code}/start`;
@@ -38,8 +34,6 @@ async function Start({ params }: { params: Params }) {
   if (!booking) notFound();
   if (booking.status === "RESULT_DECLARED" || booking.status === "ABSENT")
     redirect(`/qualify/${booking.passCode}/result`);
-  // Centre rounds get this page too once their LineupX test is set: the learner opens
-  // it on the centre's computer.
   const onLineupx = lineupxRound(booking.mode) !== null;
   if ((booking.mode !== "ONLINE" && !onLineupx) || booking.status !== "BOOKED")
     redirect(`/qualify/${booking.passCode}`);
@@ -48,15 +42,12 @@ async function Start({ params }: { params: Params }) {
   const link = `${await appOrigin()}${here}`;
   const now = new Date();
   const phase = roundPhase(booking.slotAt, booking.durationMin, now);
-  // Test over: the result page waits for the result and shows it once declared.
   if (phase === "ended") redirect(`/qualify/${booking.passCode}/result`);
   const { opensAt, endsAt } = roundWindow(booking.slotAt, booking.durationMin);
-  // The learner's own LineupX link, asked for only once the round is open.
   const testLink: TestLinkView | null =
     onLineupx && phase === "open" && !PHONE_UA.test(ua)
       ? await getTestLink(user.id, booking.id, now)
       : null;
-  // Before the slot: make sure the email LineupX will look for is verified.
   const account =
     onLineupx && phase === "upcoming"
       ? await prisma.user.findUnique({
@@ -181,7 +172,6 @@ async function Start({ params }: { params: Params }) {
 
 const SUPPORT = "support@pwskills.com";
 
-/** The learner's own LineupX link, or what stops it, in the open window. */
 function TestLinkBlock({ link }: { link: TestLinkView }) {
   if (link.kind === "ok") {
     return (

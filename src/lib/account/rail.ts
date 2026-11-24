@@ -1,12 +1,8 @@
-/** Where the My space rail shows and which item is selected. Kept pure so it is tested. */
-
 export type RailSection =
   "overview" | "applications" | "saved" | "qualification" | "passport" | "profile";
 
-/** Pages with their own chrome: the admin panel and the sign in screen. */
 const NO_RAIL = ["/admin", "/signin"];
 
-/** My space pages. Guests still see the rail here, with Sign in. */
 const ACCOUNT = ["/profile", "/applications", "/saved", "/qualification", "/passport"];
 
 function under(pathname: string, prefix: string): boolean {

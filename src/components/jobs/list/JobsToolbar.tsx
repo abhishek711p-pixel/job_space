@@ -34,7 +34,6 @@ export default function JobsToolbar({ cities, categories }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
 
-  // Keep the box in sync when the URL changes from elsewhere (Clear all, a chip).
   const urlSearch = filters.search ?? "";
   const [search, setSearch] = useState(urlSearch);
   const [syncedSearch, setSyncedSearch] = useState(urlSearch);
@@ -55,7 +54,6 @@ export default function JobsToolbar({ cities, categories }: Props) {
     { label: "₹8 LPA+", key: "minSalary" as const, value: QUICK_MIN_SALARY },
   ];
 
-  // Applied filters come first, each removable. Quick chips that are not on follow as suggestions.
   const applied: { key: ListFilterKey; label: string }[] = [];
   if (filters.type) {
     applied.push({

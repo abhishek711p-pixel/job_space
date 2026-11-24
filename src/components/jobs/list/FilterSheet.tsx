@@ -66,7 +66,6 @@ function Pills({
 
 const any = (label = "Any"): Option => ({ value: "", label });
 
-/** Bottom sheet with every filter. Changes stay in a draft until "Show jobs". */
 export default function FilterSheet({ open, onClose, categories }: Props) {
   const { filters, navigate } = useJobsNav();
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -85,7 +84,6 @@ export default function FilterSheet({ open, onClose, categories }: Props) {
     }
   }, [open, filters]);
 
-  // Live "Show N jobs" while the user picks.
   useEffect(() => {
     if (!open) return;
     const controller = new AbortController();
@@ -97,9 +95,7 @@ export default function FilterSheet({ open, onClose, categories }: Props) {
         if (!res.ok) return;
         const json: { pagination: { total: number; totalIsCapped?: boolean } } = await res.json();
         setCount(countLabel(json.pagination.total, Boolean(json.pagination.totalIsCapped)));
-      } catch {
-        // cancelled or offline; keep the last count
-      }
+      } catch {}
     }, 250);
     return () => {
       clearTimeout(timer);

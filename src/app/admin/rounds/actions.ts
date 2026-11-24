@@ -7,7 +7,6 @@ import { AREA_LABELS } from "@/lib/qualify/rules";
 
 export type ResultFormState = { ok?: boolean; message?: string };
 
-/** Saves the four area scores (or marks the learner absent) for one booking. */
 export async function declareResultAction(
   _prev: ResultFormState,
   formData: FormData,

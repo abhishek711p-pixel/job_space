@@ -17,8 +17,7 @@ import { OTP_LENGTH } from "@/lib/auth/token";
 
 type Fail = { ok: false; error: string; retryInSeconds?: number };
 
-export type SendCodeResult =
-  { ok: true; phone: string; resendInSeconds: number; devCode?: string } | Fail;
+type SendCodeResult = { ok: true; phone: string; resendInSeconds: number; devCode?: string } | Fail;
 
 export async function sendCodeAction(rawPhone: string): Promise<SendCodeResult> {
   const phone = normalizeIndianMobile(String(rawPhone ?? ""));
@@ -43,7 +42,7 @@ export async function sendCodeAction(rawPhone: string): Promise<SendCodeResult> 
   };
 }
 
-export type VerifyCodeResult = { ok: true; needsDetails: boolean } | Fail;
+type VerifyCodeResult = { ok: true; needsDetails: boolean } | Fail;
 
 const codeSchema = z.string().regex(new RegExp(`^\\d{${OTP_LENGTH}}$`));
 
@@ -67,7 +66,6 @@ export async function verifyCodeAction(
   const result = await verifyOtp(phone, code.data);
   if (!result.ok) return result;
 
-  // Came from Google or LinkedIn: link that identity now that the number is verified.
   const pending = await readPendingOAuth();
   if (pending) {
     await linkPendingOAuth(result.userId, pending);
@@ -78,12 +76,11 @@ export async function verifyCodeAction(
   return { ok: true, needsDetails: !result.hasName };
 }
 
-/** "Use another way" after connecting Google or LinkedIn. */
 export async function cancelOAuthAction(): Promise<void> {
   await clearPendingOAuth();
 }
 
-export type SaveDetailsResult =
+type SaveDetailsResult =
   | { ok: true }
   | { ok: false; error: string; fieldErrors?: Partial<Record<keyof AccountDetails, string>> };
 
@@ -110,7 +107,6 @@ export async function saveDetailsAction(input: AccountDetails): Promise<SaveDeta
         email,
         college: student ? (college ?? null) : null,
         gradYear: student ? (gradYear ?? null) : null,
-        // A changed email needs verifying again.
         ...(email !== user.email ? { emailVerifiedAt: null } : {}),
       },
     });

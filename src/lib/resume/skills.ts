@@ -1,10 +1,4 @@
-/**
- * Skills the resume reader recognises. Each entry is the name we show, then the
- * other ways people write it. Matching is case-insensitive and on word edges.
- * Add to this list freely: it is the reader's whole vocabulary for skills.
- */
 export const SKILL_DICTIONARY: readonly (readonly [string, ...string[]])[] = [
-  // Languages
   ["JavaScript", "javascript", "js", "es6"],
   ["TypeScript", "typescript", "ts"],
   ["Python", "python"],
@@ -24,7 +18,6 @@ export const SKILL_DICTIONARY: readonly (readonly [string, ...string[]])[] = [
   ["HTML", "html", "html5"],
   ["CSS", "css", "css3"],
   ["Bash", "bash", "shell scripting"],
-  // Frontend
   ["React", "react", "react.js", "reactjs"],
   ["Next.js", "next.js", "nextjs"],
   ["Angular", "angular", "angularjs"],
@@ -36,7 +29,6 @@ export const SKILL_DICTIONARY: readonly (readonly [string, ...string[]])[] = [
   ["jQuery", "jquery"],
   ["Accessibility", "accessibility", "a11y", "wcag"],
   ["Responsive design", "responsive design", "responsive web design"],
-  // Backend
   ["Node.js", "node", "node.js", "nodejs"],
   ["Express", "express", "express.js", "expressjs"],
   ["NestJS", "nestjs", "nest.js"],
@@ -47,19 +39,16 @@ export const SKILL_DICTIONARY: readonly (readonly [string, ...string[]])[] = [
   ["REST APIs", "rest", "rest api", "rest apis", "restful"],
   ["GraphQL", "graphql"],
   ["Microservices", "microservices"],
-  // Data stores
   ["MongoDB", "mongodb", "mongo"],
   ["PostgreSQL", "postgresql", "postgres"],
   ["MySQL", "mysql"],
   ["Redis", "redis"],
   ["Firebase", "firebase"],
   ["Prisma", "prisma"],
-  // Mobile
   ["React Native", "react native"],
   ["Flutter", "flutter"],
   ["Android", "android"],
   ["iOS", "ios"],
-  // Cloud and tooling
   ["AWS", "aws", "amazon web services"],
   ["Azure", "azure"],
   ["GCP", "gcp", "google cloud"],
@@ -75,7 +64,6 @@ export const SKILL_DICTIONARY: readonly (readonly [string, ...string[]])[] = [
   ["Postman", "postman"],
   ["Webpack", "webpack"],
   ["Vite", "vite"],
-  // Data
   ["Excel", "excel", "ms excel", "microsoft excel", "advanced excel"],
   ["Power BI", "power bi", "powerbi"],
   ["Tableau", "tableau"],
@@ -91,7 +79,6 @@ export const SKILL_DICTIONARY: readonly (readonly [string, ...string[]])[] = [
   ["Data structures", "data structures", "dsa", "data structures and algorithms"],
   ["Algorithms", "algorithms"],
   ["Generative AI", "generative ai", "genai", "llm", "llms"],
-  // Design
   ["Figma", "figma"],
   ["UI design", "ui design", "ui designer"],
   ["UX research", "ux research", "user research"],
@@ -99,7 +86,6 @@ export const SKILL_DICTIONARY: readonly (readonly [string, ...string[]])[] = [
   ["Photoshop", "photoshop"],
   ["Illustrator", "illustrator"],
   ["Canva", "canva"],
-  // Business
   ["Sales", "sales", "inside sales"],
   ["Business development", "business development"],
   ["Lead generation", "lead generation"],
@@ -128,7 +114,6 @@ function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-/** Words that are also ordinary English. Only counted when written in a skills list. */
 const AMBIGUOUS = new Set([
   "c",
   "r",
@@ -165,10 +150,6 @@ const MATCHERS = SKILL_DICTIONARY.map(([name, ...aliases]) => {
   return { name, anywhere: toRegex(strict), inList: toRegex(all) };
 });
 
-/**
- * Skills found in free text. `listText` is the resume's skills section, where short
- * or ambiguous names ("Go", "C", "Sales") are trusted. Elsewhere only clear names count.
- */
 export function findSkills(fullText: string, listText = ""): string[] {
   const found: string[] = [];
   for (const m of MATCHERS) {
@@ -179,7 +160,6 @@ export function findSkills(fullText: string, listText = ""): string[] {
   return found;
 }
 
-/** The display name for a typed skill, if we know it ("reactjs" -> "React"). */
 export function canonicalSkill(raw: string): string {
   const value = raw.trim().replace(/\s+/g, " ");
   const lower = value.toLowerCase();

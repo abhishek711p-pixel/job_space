@@ -7,7 +7,6 @@ import { LEVEL_INFO, type LevelValue } from "@/lib/constants";
 import { APPLICATIONS_PER_PASSPORT, PASSPORT_VALID_MONTHS } from "@/lib/qualify/rules";
 import { jobLevel } from "@/lib/jobs/level";
 
-/** From the design. Confirm the price with PW Skills before launch. */
 const PREP_COURSE = {
   url: "https://pwskills.com",
   price: "₹1,999",
@@ -19,7 +18,6 @@ const PREP_COURSE = {
   ],
 };
 
-/** The same rule that sets a job's level from its salary. */
 function levelForSalary(lpa: number): LevelValue {
   return jobLevel({ type: "FULL_TIME", salaryMax: Math.round(lpa * 100_000) })?.level ?? 1;
 }
@@ -122,10 +120,6 @@ const ROWS: { key: keyof Checks; label: string; missing: string }[] = [
   { key: "laptop", label: "Laptop or desktop", missing: "Use a laptop" },
 ];
 
-/**
- * Checks this device without asking for permission: it only looks for a camera
- * and microphone, it never turns them on.
- */
 function DeviceCheck() {
   const [checks, setChecks] = useState<Checks>({
     camera: "checking",
@@ -151,9 +145,7 @@ function DeviceCheck() {
         const devices = (await navigator.mediaDevices?.enumerateDevices()) ?? [];
         camera = devices.some((d) => d.kind === "videoinput");
         microphone = devices.some((d) => d.kind === "audioinput");
-      } catch {
-        // No media API (old browser or insecure page): treat as missing.
-      }
+      } catch {}
       if (cancelled) return;
       setChecks({
         camera: ok(camera),

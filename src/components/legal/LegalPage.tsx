@@ -8,11 +8,9 @@ type Props = {
   lastUpdated: string;
   sections: LegalSection[];
   contactEmail: string;
-  /** Shown under the content while the text awaits legal sign off. */
   draftNote?: string;
 };
 
-/** Plain, readable layout for Privacy Policy, Terms of Service and similar pages. */
 export default function LegalPage({
   title,
   lastUpdated,

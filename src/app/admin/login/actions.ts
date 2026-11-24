@@ -41,7 +41,6 @@ export async function adminLoginAction(
   }
 
   if (!(await checkAdminCredentials(parsed.data.email, parsed.data.password))) {
-    // Same message for a wrong email or a wrong password.
     return { message: "That email and password don't match.", email };
   }
 

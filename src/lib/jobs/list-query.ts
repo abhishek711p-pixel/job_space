@@ -1,10 +1,6 @@
 import { jobQuerySchema, type JobQuery } from "@/lib/validators/job";
 import { LIST_PAGE_SIZE, type ListFilterKey, type ListFilters } from "@/lib/jobs/list-params";
 
-/**
- * Turns URL filters into a validated query. A bad value (an old link with an
- * unknown job type, say) is dropped instead of breaking the page.
- */
 export function parseListQuery(filters: ListFilters): { query: JobQuery; filters: ListFilters } {
   let clean: ListFilters = { ...filters };
   for (let attempt = 0; attempt < 3; attempt++) {

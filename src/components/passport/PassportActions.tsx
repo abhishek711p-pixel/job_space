@@ -5,10 +5,6 @@ import { Check, ScanLine, Share2, X } from "lucide-react";
 
 type Props = { hunterId: string; name: string; sample?: boolean; children: React.ReactNode };
 
-/**
- * "Show to verify" opens the card full screen for an employer to scan.
- * `children` is the card to show. Share uses the phone's share sheet or copies the link.
- */
 export default function PassportActions({ hunterId, name, sample = false, children }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [copied, setCopied] = useState(false);
@@ -21,7 +17,7 @@ export default function PassportActions({ hunterId, name, sample = false, childr
         await navigator.share({ title: "PW JOB Passport", text, url });
         return;
       } catch {
-        return; // closed the share sheet
+        return;
       }
     }
     try {

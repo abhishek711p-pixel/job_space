@@ -26,7 +26,6 @@ export function FieldError({ id, message }: { id?: string; message?: string }) {
   );
 }
 
-/** Month and year as two themed dropdowns. Value is "2024-06" or "". */
 export function MonthField({
   label,
   value,
@@ -41,7 +40,6 @@ export function MonthField({
   const [y = "", m = ""] = value ? value.split("-") : [];
   const now = new Date().getFullYear();
   const set = (year: string, month: string) => onChange(year && month ? `${year}-${month}` : "");
-  // Keep a half-picked value visible until both parts are chosen.
   const [pending, setPending] = useState({ year: y, month: m });
   const year = y || pending.year;
   const month = m || pending.month;
@@ -81,7 +79,6 @@ export function MonthField({
   );
 }
 
-/** Pill buttons. Single choice when `multiple` is false. */
 export function ChipGroup<T extends string>({
   label,
   options,
@@ -170,7 +167,6 @@ export function MultiChipGroup<T extends string>({
   );
 }
 
-/** Skills as removable chips, a searchable box to add more, and suggestions from the job. */
 export function SkillsField({
   skills,
   onAdd,
@@ -183,7 +179,6 @@ export function SkillsField({
   skills: string[];
   onAdd: (skill: string) => void;
   onRemove: (skill: string) => void;
-  /** Everything the search box suggests. Typed skills not on the list are allowed too. */
   options: readonly string[];
   suggestions: string[];
   suggestionsLabel: string;
@@ -231,7 +226,6 @@ export function SkillsField({
             id="skill-input"
             value={text}
             onChange={(next) => {
-              // Typing a comma adds what came before it.
               if (next.includes(",")) add(next);
               else setText(next);
             }}

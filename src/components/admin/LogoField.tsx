@@ -5,17 +5,12 @@ import { ImagePlus, Trash2 } from "lucide-react";
 import { LOGO_ACCEPT, LOGO_MAX_BYTES } from "@/lib/admin/logo";
 
 type Props = {
-  /** Logo already saved on the company, if any. */
   currentUrl?: string;
   companyName: string;
   color: string;
   error?: string;
 };
 
-/**
- * Company logo picker with a live preview. The file is checked again on the server;
- * this only catches obvious mistakes early.
- */
 export default function LogoField({ currentUrl, companyName, color, error }: Props) {
   const id = useId();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -67,7 +62,6 @@ export default function LogoField({ currentUrl, companyName, color, error }: Pro
           style={shown ? undefined : { backgroundColor: color }}
         >
           {shown ? (
-            // Blob previews can't go through next/image.
             // eslint-disable-next-line @next/next/no-img-element
             <img src={shown} alt="Logo preview" className="h-full w-full object-contain p-1.5" />
           ) : (

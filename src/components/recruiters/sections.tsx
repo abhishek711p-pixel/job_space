@@ -22,8 +22,6 @@ import {
 
 const MONTHS = `${PASSPORT_VALID_MONTHS} months`;
 
-// ── Hero ──────────────────────────────────────────────────
-
 export function RecruiterHero({ totalJobs, cities }: { totalJobs: number; cities: string[] }) {
   return (
     <section className="mx-auto max-w-6xl px-4 pt-4 pb-6 md:px-6 md:pt-14">
@@ -49,18 +47,12 @@ export function RecruiterHero({ totalJobs, cities }: { totalJobs: number; cities
   );
 }
 
-// ── Jobs preview ──────────────────────────────────────────
-
 const PREVIEW_NAV = [
   { href: "/jobs", label: "All jobs", icon: Search },
   { href: "/saved", label: "Saved", icon: Bookmark },
   { href: "/applications", label: "Applications", icon: Inbox },
 ];
 
-/**
- * A window onto the jobs page. Phones: the list. Laptops: side nav, list and the
- * first job opened on the right, like the jobs page itself.
- */
 export function JobsPreview({ jobs, total }: { jobs: JobCardData[]; total: number }) {
   const first = jobs[0];
   if (!first) return null;
@@ -189,8 +181,6 @@ export function JobsPreview({ jobs, total }: { jobs: JobCardData[]; total: numbe
   );
 }
 
-// ── Value props ───────────────────────────────────────────
-
 const VALUE_PROPS = [
   {
     icon: Search,
@@ -229,8 +219,6 @@ export function ValueProps() {
   );
 }
 
-// ── Levels table ──────────────────────────────────────────
-
 const apps = APPLICATIONS_PER_PASSPORT;
 
 const LEVEL_ROWS: { label: string; values: [string, string, string] }[] = [
@@ -249,7 +237,6 @@ const LEVEL_ROWS: { label: string; values: [string, string, string] }[] = [
     values: [LEVEL_INFO[1].where, LEVEL_INFO[2].where, LEVEL_INFO[3].where],
   },
   {
-    // Soft hyphen: the label column is narrow on phones.
     label: "Applica\u00ADtions",
     values: [`${apps}`, `${apps}`, `${apps}`],
   },
@@ -328,8 +315,6 @@ export function LevelsTable() {
     </section>
   );
 }
-
-// ── Hiring card ───────────────────────────────────────────
 
 const SHORTLIST = [
   {
@@ -466,8 +451,6 @@ export function HiringCard() {
   );
 }
 
-// ── FAQ ───────────────────────────────────────────────────
-
 const FAQ = [
   {
     q: "Do I need an account to search?",
@@ -525,8 +508,6 @@ export function Faq() {
     </section>
   );
 }
-
-// ── Final CTA ─────────────────────────────────────────────
 
 export function FinalCta({ total }: { total: number }) {
   return (

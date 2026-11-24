@@ -106,19 +106,15 @@ function ScoreTrack({ score, marker = true }: { score: number; marker?: boolean 
 type Props = {
   passport: PassportView;
   sample?: boolean;
-  /** Blank passport for explainers: no level or scores yet. validTo is shown as given ("3 months"). */
   notIssued?: boolean;
 };
 
-/** The PW JOB Passport card. Dark header and level band stay dark in both themes. */
 export default function PassportCard({ passport, sample = false, notIssued = false }: Props) {
   const info = LEVEL_INFO[passport.level];
-  // Not a scannable code yet. Verification is by Hunter ID until real QR codes are issued.
   const caption = sample ? "Sample" : "Show to verify";
 
   return (
     <div className="relative">
-      {/* Stacked back sheet */}
       <div
         aria-hidden
         className="bg-accent/80 absolute inset-x-2 top-6 -bottom-3 translate-x-1.5 rotate-[1.2deg] rounded-[26px]"

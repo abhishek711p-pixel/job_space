@@ -54,12 +54,10 @@ export const JOB_SORT_LABELS: Record<JobSortValue, string> = {
   salary_asc: "Lowest salary",
 };
 
-/** Minimum salary choices in the filter sheet, in LPA. */
 export const MIN_SALARY_LPA = [3, 5, 8, 12, 20] as const;
 
 export type LevelValue = 1 | 2 | 3;
 
-/** PW JOB Passport rules per level. One place, used by job pages and the landing page. */
 export const LEVEL_INFO: Record<
   LevelValue,
   {

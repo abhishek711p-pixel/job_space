@@ -4,7 +4,6 @@ import { useState, useTransition } from "react";
 import { Mail, Sparkles } from "lucide-react";
 import { emailMockLinkAction } from "@/app/qualify/actions";
 
-/** Free practice round in the same format. Nothing is scored or saved. */
 export default function MockRoundCard({
   available,
   hasEmail,

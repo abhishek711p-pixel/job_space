@@ -11,7 +11,6 @@ import Select from "@/components/ui/Select";
 import { JOB_TYPE_LABELS, JOB_TYPES, WORK_MODE_LABELS, WORK_MODES } from "@/lib/constants";
 import { jobLevel } from "@/lib/jobs/level";
 
-/** Form fields that decide the level, as typed (salary and PPO in LPA). */
 const PAY_INPUTS = [
   "type",
   "salaryMinLpa",
@@ -28,7 +27,6 @@ function num(v: string, scale = 1): number | null {
   return v.trim() === "" || !Number.isFinite(n) ? null : Math.round(n * scale);
 }
 
-/** The same rule the server uses, on what is typed right now. */
 function levelOf(p: PayInputs) {
   return jobLevel({
     type: p.type,
@@ -45,7 +43,6 @@ type Props = {
   mode: "create" | "edit";
   action: (prev: JobFormState, formData: FormData) => Promise<JobFormState>;
   categories: { slug: string; name: string }[];
-  /** Every active test centre, for the centre picker. */
   centres: Centre[];
   initialValues: Record<string, string>;
 };
@@ -110,7 +107,6 @@ export default function JobForm({ mode, action, categories, centres, initialValu
   const a11y = (name: string) =>
     error(name) ? { "aria-invalid": true, "aria-describedby": `${name}-error` } : {};
 
-  // Follows the pay fields as they are typed, so the level box is always current.
   const initialPay = () =>
     Object.fromEntries(
       PAY_INPUTS.map((k) => [k, k === "type" ? value(k) || JOB_TYPES[0] : value(k)]),
@@ -890,7 +886,6 @@ export default function JobForm({ mode, action, categories, centres, initialValu
   );
 }
 
-/** The level this job gets from its pay. Read only: nobody picks it. */
 function LevelBox({ level }: { level: ReturnType<typeof levelOf> }) {
   return (
     <div className="border-line bg-canvas flex items-start gap-3 rounded-xl border px-4 py-3">

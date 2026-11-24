@@ -1,9 +1,5 @@
 export type OAuthProfile = { sub: string; email: string; name: string | null };
 
-/**
- * Checks a Google or LinkedIn userinfo response. Only a verified email is
- * accepted, because the email is what links the sign in to an account.
- */
 export function readProfile(raw: unknown): OAuthProfile | null {
   if (!raw || typeof raw !== "object") return null;
   const r = raw as Record<string, unknown>;

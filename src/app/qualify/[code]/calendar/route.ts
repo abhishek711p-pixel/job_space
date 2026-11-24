@@ -4,7 +4,6 @@ import { buildIcs } from "@/lib/qualify/ics";
 import { ROUND_FORMAT } from "@/lib/qualify/rules";
 import { getBookingByCode } from "@/lib/services/qualify";
 
-/** Calendar file for a booking. Only the person who booked can download it. */
 export async function GET(_req: Request, { params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
   const user = await getSessionUser();

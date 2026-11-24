@@ -14,7 +14,6 @@ export async function GET(req: NextRequest) {
     );
   }
   const result = await listJobsCached(parsed.data);
-  // Public, identical for every visitor: let the CDN absorb repeat traffic.
   return NextResponse.json(result, {
     headers: { "Cache-Control": "public, s-maxage=30, stale-while-revalidate=120" },
   });

@@ -12,15 +12,11 @@ import {
   otpMatches,
 } from "@/lib/auth/token";
 
-/**
- * Email check with a 6 digit code. Codes live in OtpCode like sign in codes, under
- * the key "email:<user>:<address>", so a code only works for that user and address.
- */
 function codeKey(userId: string, email: string): string {
   return `email:${userId}:${email}`;
 }
 
-export type EmailCodeResult = { ok: true; code: string } | { ok: false; error: string };
+type EmailCodeResult = { ok: true; code: string } | { ok: false; error: string };
 
 export async function requestEmailCode(userId: string, email: string): Promise<EmailCodeResult> {
   const key = codeKey(userId, email);
@@ -103,7 +99,6 @@ export async function verifyEmailCode(
     }
     throw err;
   }
-  // Links saved before the email was verified can go to LineupX now.
   await prisma.learnerProfile.updateMany({
     where: { userId, NOT: { codingLinks: { equals: {} } } },
     data: { codingQueued: true, codingNextTryAt: null },

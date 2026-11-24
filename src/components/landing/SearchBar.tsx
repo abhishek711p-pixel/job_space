@@ -52,7 +52,6 @@ function FilterSelect({
 type Props = {
   initialCount: number;
   cities: string[];
-  /** "card" shows the full What / Where / filters card on phones too. */
   variant?: "compact" | "card";
 };
 
@@ -94,9 +93,7 @@ export default function SearchBar({ initialCount, cities, variant = "compact" }:
           total: json.pagination.total,
           capped: Boolean(json.pagination.totalIsCapped),
         });
-      } catch {
-        // request cancelled or network error; keep last count
-      }
+      } catch {}
     }, 300);
     return () => {
       clearTimeout(timer);
@@ -111,7 +108,6 @@ export default function SearchBar({ initialCount, cities, variant = "compact" }:
 
   return (
     <>
-      {/* Mobile */}
       {variant === "compact" ? (
         <Form action="/jobs" role="search" className="md:hidden">
           <div className="border-line bg-surface shadow-search-sm flex items-center gap-2 rounded-2xl border p-2 pl-4">
@@ -238,7 +234,6 @@ export default function SearchBar({ initialCount, cities, variant = "compact" }:
         </Form>
       )}
 
-      {/* Desktop */}
       <Form action="/jobs" role="search" className="hidden md:block">
         <div className="border-line bg-surface shadow-search rounded-3xl border p-3">
           <div className="flex items-center gap-2">

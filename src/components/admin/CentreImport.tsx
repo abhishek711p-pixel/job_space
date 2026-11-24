@@ -12,7 +12,6 @@ const SAMPLE = [
 
 const TEMPLATE_HREF = `data:text/csv;charset=utf-8,${encodeURIComponent(SAMPLE + "\n")}`;
 
-/** Adds many centres at once from a CSV file or pasted rows. */
 export default function CentreImport() {
   const [state, action, pending] = useActionState<ImportState, FormData>(importCentresAction, {});
   const [open, setOpen] = useState(false);

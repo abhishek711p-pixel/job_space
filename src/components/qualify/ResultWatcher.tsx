@@ -5,11 +5,6 @@ import { useRouter } from "next/navigation";
 
 const EVERY_MS = 5 * 60_000;
 
-/**
- * While the result is awaited, checks again every 5 minutes and whenever the
- * learner comes back to the tab. Once it is declared, the same page shows it.
- * Hidden tabs never check, so a forgotten tab costs nothing.
- */
 export default function ResultWatcher() {
   const router = useRouter();
   useEffect(() => {

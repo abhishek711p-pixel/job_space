@@ -50,7 +50,7 @@ const bookingSelect = {
 
 export type Booking = Prisma.QualificationBookingGetPayload<{ select: typeof bookingSelect }>;
 
-export type AreaScore = { label: string; score: number };
+type AreaScore = { label: string; score: number };
 
 export function readAreaScores(value: unknown): AreaScore[] {
   if (!Array.isArray(value)) return [];
@@ -62,15 +62,11 @@ export function readAreaScores(value: unknown): AreaScore[] {
   });
 }
 
-export type QualifyState = {
+type QualifyState = {
   passport: PassportView | null;
-  /** Booked and not over yet. */
   upcoming: Booking | null;
-  /** The round is over and the result isn't in yet. */
   awaitingResult: Booking | null;
-  /** The newest declared result, for "didn't qualify" messages. */
   lastResult: Booking | null;
-  /** Earliest time a new round can be booked. Null means now. */
   nextBookableAt: Date | null;
 };
 
@@ -106,7 +102,6 @@ export async function getQualifyState(userId: string, now = new Date()): Promise
   };
 }
 
-/** Seats taken per slot start (ISO), for the bookable days. */
 export async function seatsTaken(
   mode: RoundModeValue,
   centreId: string | null,
@@ -128,7 +123,6 @@ export async function seatsTaken(
   return Object.fromEntries(rows.map((r) => [r.slotAt.toISOString(), r._count._all]));
 }
 
-/** Seats taken per centre and slot start (ISO), in one query however many centres. */
 export async function centreSeatsTaken(
   centreIds: string[],
   now = new Date(),
@@ -156,7 +150,7 @@ export async function centreSeatsTaken(
   return out;
 }
 
-export type BookError =
+type BookError =
   | "PROFILE_INCOMPLETE"
   | "ALREADY_BOOKED"
   | "TOO_SOON"
@@ -181,7 +175,6 @@ export async function createBooking(input: {
   });
   if (!profile?.completedAt) return { ok: false, error: "PROFILE_INCOMPLETE" };
 
-  // Local testing: an online slot minutes away, bookable whatever the account's history.
   const quick =
     quickTestSlotMinutes !== undefined &&
     input.mode === "ONLINE" &&
@@ -199,10 +192,8 @@ export async function createBooking(input: {
     : null;
   const jobId = job?.id ?? null;
 
-  // A Level 3 job needs a Level 3 passport, which only a centre round can give.
   if (job?.level === 3 && input.mode !== "CENTRE") return { ok: false, error: "CENTRE_ONLY" };
 
-  // Only the centres the job picked (any active centre when booking without a job).
   const centreId = input.mode === "CENTRE" ? input.centreId : null;
   if (input.mode === "CENTRE" && (!centreId || !(await canBookAt(centreId, jobId)))) {
     return { ok: false, error: "BAD_CENTRE" };
@@ -211,11 +202,9 @@ export async function createBooking(input: {
   const format = ROUND_FORMAT[input.mode];
   const slotKey = `booking-slot:${input.mode}:${centreId ?? "online"}:${input.slotAt.toISOString()}`;
 
-  // The checks above give friendly errors. These run again under locks, so two
-  // clicks (or two people on the last seat) can't both get through.
   return prisma.$transaction(
     async (tx) => {
-      // Always user first, then slot, so two transactions never wait on each other.
+      // Always lock user, then slot, so two bookings can't deadlock or both take the last seat.
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`booking-user:${input.userId}`}))`;
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${slotKey}))`;
 
@@ -236,7 +225,6 @@ export async function createBooking(input: {
         return { ok: false as const, error: "SLOT_GONE" as const };
       }
 
-      // A unique code: check first, because a failed insert would end the transaction.
       let passCode = makePassCode(randomInt);
       for (let i = 0; i < 5; i++) {
         const clash = await tx.qualificationBooking.findUnique({
@@ -266,7 +254,6 @@ export async function createBooking(input: {
   );
 }
 
-/** Cached per request: the page and its side column both ask for the same booking. */
 export const getBookingByCode = cache(async function getBookingByCode(
   userId: string,
   passCode: string,
@@ -287,8 +274,6 @@ export async function cancelBooking(userId: string, passCode: string, now = new 
   });
   return true;
 }
-
-// ── Passport ─────────────────────────────────────────────
 
 const passportSelect = {
   hunterId: true,
@@ -323,11 +308,7 @@ function toPassportView(p: PassportRow): PassportView {
   };
 }
 
-/** The best passport that is still valid: highest level, then the newest. */
-export async function getUserPassport(
-  userId: string,
-  now = new Date(),
-): Promise<PassportView | null> {
+async function getUserPassport(userId: string, now = new Date()): Promise<PassportView | null> {
   const rows = await prisma.passport.findMany({
     where: { userId, validTo: { gt: now } },
     orderBy: [{ level: "desc" }, { issuedAt: "desc" }],
@@ -337,16 +318,13 @@ export async function getUserPassport(
   return rows[0] ? toPassportView(rows[0]) : null;
 }
 
-export type RoundResult = {
+type RoundResult = {
   booking: Booking;
-  /** The passport this round issued. Null when not cleared, missed or not declared yet. */
   passport: PassportView | null;
   areas: AreaScore[];
-  /** Earliest time the learner can book their next round. Null means now. */
   nextBookableAt: Date | null;
 };
 
-/** One round's result, as its owner sees it on /qualify/[code]/result. */
 export async function getRoundResult(
   userId: string,
   passCode: string,
@@ -371,14 +349,11 @@ export async function getRoundResult(
   };
 }
 
-// ── Results (admin) ──────────────────────────────────────
-
 export type AdminBookingFilter = "awaiting" | "upcoming" | "done";
 
 export const ADMIN_PAGE_SIZE = 50;
 
 export async function listBookingsForAdmin(filter: AdminBookingFilter, page = 1, now = new Date()) {
-  // A round that hasn't started yet is "upcoming". Everything else still BOOKED awaits a result.
   const where: Prisma.QualificationBookingWhereInput =
     filter === "upcoming"
       ? { status: "BOOKED", slotAt: { gt: now } }
@@ -406,11 +381,10 @@ export async function listBookingsForAdmin(filter: AdminBookingFilter, page = 1,
   return { rows, total, page: safePage, pages: Math.max(1, Math.ceil(total / ADMIN_PAGE_SIZE)) };
 }
 
-export type DeclareResult =
+type DeclareResult =
   | { ok: true; level: LevelValue | null; score: number }
   | { ok: false; error: "NOT_FOUND" | "ALREADY_DECLARED" };
 
-/** Records the scores. A qualifying score issues a passport valid for 3 months. */
 export async function declareResult(
   bookingId: string,
   outcome: { absent: true } | { areas: number[] },
@@ -431,7 +405,6 @@ export async function declareResult(
   if (booking.status !== "BOOKED") return { ok: false, error: "ALREADY_DECLARED" };
 
   if ("absent" in outcome) {
-    // Only if still BOOKED, so two admins saving at once can't both win.
     const { count } = await prisma.qualificationBooking.updateMany({
       where: { id: booking.id, status: "BOOKED" },
       data: { status: "ABSENT", resultAt: now },
@@ -450,7 +423,6 @@ export async function declareResult(
   const skills = booking.user.profile?.skills ?? [];
 
   const saved = await prisma.$transaction(async (tx) => {
-    // Only if still BOOKED, so two admins saving at once can't both issue a passport.
     const { count } = await tx.qualificationBooking.updateMany({
       where: { id: booking.id, status: "BOOKED" },
       data: {

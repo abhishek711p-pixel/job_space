@@ -1,4 +1,3 @@
-/** Two tone section heading: bold lead, muted rest. */
 export default function SectionTitle({
   id,
   title,

@@ -18,7 +18,6 @@ import { formDataToJobInput, formDataToValues } from "@/lib/admin/job-form";
 import { assertAdmin } from "@/lib/admin/auth";
 
 const PAY_REQUIRED = "Give the pay. The job's level is set from it.";
-/** The pay field the error belongs to, by the job type in the form. */
 const payField = (fd: FormData) => (fd.get("type") === "INTERNSHIP" ? "stipendMax" : "salaryMax");
 
 const CENTRES_REQUIRED =
@@ -41,7 +40,6 @@ type LogoChange =
   | { kind: "upload"; bytes: Uint8Array; mime: string }
   | { kind: "error"; message: string };
 
-/** Reads the logo field. Checked before the job is saved, so a bad file saves nothing. */
 async function readLogo(formData: FormData): Promise<LogoChange> {
   const file = formData.get("logo");
   if (file instanceof File && file.size > 0) {
@@ -59,10 +57,6 @@ async function applyLogo(companyId: string, change: LogoChange) {
   else if (change.kind === "remove") await clearCompanyLogo(companyId);
 }
 
-/**
- * A new category typed in the form. Its slug is set before validation; the
- * category itself is created only once the rest of the job is valid.
- */
 function readNewCategory(
   formData: FormData,
 ): { ok: true; create?: { name: string; slug: string } } | { ok: false; error: string } {

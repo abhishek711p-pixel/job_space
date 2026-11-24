@@ -15,9 +15,9 @@ import {
   type ProfileForm,
 } from "@/lib/validators/profile";
 
-export type ProfileSourceValue = "RESUME" | "LINKEDIN" | "MANUAL";
+type ProfileSourceValue = "RESUME" | "LINKEDIN" | "MANUAL";
 
-export type ProfileState = {
+type ProfileState = {
   draft: ProfileDraft;
   hasResume: boolean;
   resumeName: string | null;
@@ -41,7 +41,6 @@ const profileSelect = {
   completedAt: true,
 } as const;
 
-/** The profile as the form shows it. Never loads the resume file itself. */
 export async function getProfileState(user: SessionUser): Promise<ProfileState> {
   const profile = await prisma.learnerProfile.findUnique({
     where: { userId: user.id },
@@ -71,15 +70,10 @@ export async function getProfileState(user: SessionUser): Promise<ProfileState> 
   };
 }
 
-/**
- * Ready to send an application: signed up fully, plus the details asked only when
- * applying (expected CTC and notice period).
- */
 export async function isReadyToApply(userId: string): Promise<boolean> {
   return (await applyProfileStatus(userId)).ready;
 }
 
-/** `done`: signed up fully. `ready`: also has the details an application needs. */
 export async function applyProfileStatus(
   userId: string,
 ): Promise<{ done: boolean; ready: boolean }> {
@@ -99,10 +93,6 @@ export async function isLearnerProfileComplete(userId: string): Promise<boolean>
   return Boolean(profile?.completedAt);
 }
 
-/**
- * Puts what the resume reader found into the profile. It fills gaps and never
- * overwrites what the learner already typed: they check everything next.
- */
 export async function applyParsedResume(
   user: SessionUser,
   parsed: ParsedResume,
@@ -142,14 +132,13 @@ export async function applyParsedResume(
       draft.portfolioUrl || parsed.portfolio || parsed.github || parsed.linkedin || null,
   };
 
-  // The file becomes the current resume and the profile fills in, in one transaction.
   await setCurrentResume(user.id, file, data);
   if (!user.city && parsed.city) {
     await prisma.user.update({ where: { id: user.id }, data: { city: parsed.city } });
   }
 }
 
-export type SaveProfileError = "EMAIL_TAKEN" | "RESUME_REQUIRED" | "EXPERIENCE_REQUIRED";
+type SaveProfileError = "EMAIL_TAKEN" | "RESUME_REQUIRED" | "EXPERIENCE_REQUIRED";
 
 export async function saveProfile(
   userId: string,
@@ -159,7 +148,6 @@ export async function saveProfile(
     where: { id: userId },
     select: { email: true, profile: { select: { resumeFileId: true } } },
   });
-  // Signing up needs a resume and an experience answer, checked here as well as in the form.
   if (!current?.profile?.resumeFileId) return { ok: false, error: "RESUME_REQUIRED" };
   if (!hasExperienceAnswer(form)) return { ok: false, error: "EXPERIENCE_REQUIRED" };
 

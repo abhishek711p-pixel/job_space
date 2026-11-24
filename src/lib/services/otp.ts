@@ -14,9 +14,8 @@ import {
 
 type Fail = { ok: false; error: string; retryInSeconds?: number };
 
-export type RequestOtpResult = { ok: true; resendInSeconds: number; code: string } | Fail;
+type RequestOtpResult = { ok: true; resendInSeconds: number; code: string } | Fail;
 
-/** Creates and sends a code. Returns the code only so dev mode can show it; callers decide. */
 export async function requestOtp(phone: string): Promise<RequestOtpResult> {
   const now = Date.now();
   const hourAgo = new Date(now - 60 * 60 * 1000);
@@ -61,10 +60,9 @@ export async function requestOtp(phone: string): Promise<RequestOtpResult> {
   return { ok: true, resendInSeconds: OTP_RESEND_SECONDS, code };
 }
 
-export type VerifyOtpResult =
+type VerifyOtpResult =
   { ok: true; userId: string; sessionVersion: number; isNew: boolean; hasName: boolean } | Fail;
 
-/** Checks the newest code for the number. Signs up new numbers in the same step. */
 export async function verifyOtp(phone: string, code: string): Promise<VerifyOtpResult> {
   const record = await prisma.otpCode.findFirst({
     where: { phone, consumedAt: null },
@@ -94,7 +92,6 @@ export async function verifyOtp(phone: string, code: string): Promise<VerifyOtpR
     };
   }
 
-  // Only one request can use a code, even if two arrive at once.
   const used = await prisma.otpCode.updateMany({
     where: { id: record.id, consumedAt: null },
     data: { consumedAt: new Date() },

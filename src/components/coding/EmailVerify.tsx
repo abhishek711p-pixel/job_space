@@ -9,7 +9,6 @@ import { OTP_LENGTH } from "@/lib/auth/token";
 
 type Props = { email: string | null; verified: boolean };
 
-/** LineupX finds a student by email, so it has to be one we know is theirs. */
 export default function EmailVerify({ email, verified }: Props) {
   const router = useRouter();
   const [editing, setEditing] = useState(!verified);

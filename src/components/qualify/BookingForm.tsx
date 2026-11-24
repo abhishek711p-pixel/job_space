@@ -40,13 +40,10 @@ type Props = {
   days: DayOption[];
   onlineSlots: Record<string, SlotOption[]>;
   centreSlots: Record<string, Record<string, SlotOption[]>>;
-  /** The centres this booking can use: the job's picks, or every active centre. */
   centres: Centre[];
-  /** Fallback order when the browser can't share a location: their city first. */
   userCity: string | null;
   hasPassportLevel: number | null;
   lastScore: number | null;
-  /** Level 3 jobs: an online round can't reach the level, so only the centre is offered. */
   centreOnly?: boolean;
 };
 
@@ -74,12 +71,10 @@ export default function BookingForm({
   const [mode, setMode] = useState<RoundModeValue>(
     (centreOnly || hasPassportLevel === 2) && !noCentres ? "CENTRE" : "ONLINE",
   );
-  // Where the learner is, only in this browser tab: never sent to the server.
   const [here, setHere] = useState<LatLng | null>(null);
   const [locating, setLocating] = useState<"idle" | "asking" | "denied" | "unavailable">("idle");
   const [pickedCentre, setPickedCentre] = useState<string | null>(null);
   const sorted = useMemo(() => sortCentres(centres, here, userCity), [centres, here, userCity]);
-  // Nearest first, and the nearest is chosen until the learner picks another.
   const centreId = pickedCentre ?? sorted[0]?.id ?? "";
   const [day, setDay] = useState(days[0]?.key ?? "");
   const [slotAt, setSlotAt] = useState("");
@@ -104,7 +99,6 @@ export default function BookingForm({
     );
   }
 
-  // Location already allowed for this site: sort by distance straight away, no prompt.
   useEffect(() => {
     if (noCentres || !navigator.permissions) return;
     navigator.permissions
@@ -126,7 +120,6 @@ export default function BookingForm({
     setMode(next);
     setSlotAt("");
     setError("");
-    // Asking only when they choose a centre round, so the prompt makes sense.
     if (next === "CENTRE" && !here && locating === "idle") locate();
   }
 
@@ -160,7 +153,6 @@ export default function BookingForm({
         months.
       </p>
 
-      {/* Mode */}
       <h2 className="text-fg mt-7 text-[19px] font-bold">
         {centreOnly ? "Where you'll take it" : "How do you want to take it?"}
       </h2>
@@ -206,7 +198,6 @@ export default function BookingForm({
         {lastScore !== null ? ` Your last score was ${lastScore}%.` : ""}
       </p>
 
-      {/* Centre */}
       {mode === "CENTRE" && centre && (
         <section className="mt-8" aria-labelledby="centre-heading">
           <h2 id="centre-heading" className="text-fg text-[19px] font-bold">
@@ -282,7 +273,6 @@ export default function BookingForm({
         </section>
       )}
 
-      {/* When */}
       <section className="mt-8" aria-labelledby="when-heading">
         <h2 id="when-heading" className="text-fg text-[19px] font-bold">
           When?
@@ -498,7 +488,6 @@ function ModeCard({
   );
 }
 
-/** A quiet street-map pattern behind the pin. Decorative: the address and Directions carry the info. */
 function MapArt() {
   return (
     <div className="bg-canvas relative h-28 overflow-hidden" aria-hidden>

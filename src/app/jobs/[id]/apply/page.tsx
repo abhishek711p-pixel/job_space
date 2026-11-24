@@ -25,13 +25,6 @@ export const metadata: Metadata = { title: "Apply | Job Space", robots: { index:
 type Params = Promise<{ id: string }>;
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-/**
- * Where Apply lands:
- * - First time: build the profile (then book the round).
- * - Round booked, no passport yet: the booking pass.
- * - No round booked, no passport: the booking page.
- * - Passport: checked against the job's level.
- */
 async function Apply({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   const { id } = await params;
   const { start } = await searchParams;
@@ -39,7 +32,6 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
   const user = await requireUser(here, { allowUnfinished: true });
   if (!user.name) redirect(signInHref(here));
 
-  // One round trip instead of four: these don't depend on each other.
   const [job, { done: profileDone, ready: readyToApply }, state, applied] = await Promise.all([
     getApplyJob(id),
     applyProfileStatus(user.id),
@@ -48,7 +40,6 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
   ]);
   if (!job) notFound();
 
-  // Already applied: show where it stands instead of the steps again.
   if (applied) {
     return (
       <>
@@ -92,7 +83,6 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
     );
   }
 
-  // Signed up, but the job details (expected CTC, notice period) are asked only now.
   if (!readyToApply) redirect(`${here}/profile?from=edit`);
 
   const { passport } = state;
@@ -154,7 +144,6 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
     );
   }
 
-  // Which passport this application would use, and how many it has left.
   const slot = pickPassport(await passportSlots(user.id), job.level);
   const sendStep =
     job.applicationMode === "EXTERNAL" ? (

@@ -2,13 +2,11 @@ import Link from "@/components/ui/Link";
 import CompanyLogo from "@/components/jobs/CompanyLogo";
 import type { ApplyJob } from "@/lib/services/apply-job";
 
-/** "Applying to" strip shown on each apply step. */
 export default function ApplyJobCard({
   job,
   placement = "step",
 }: {
   job: ApplyJob;
-  /** "step": top of the step on phones (hidden on laptops). "aside": laptop right column. */
   placement?: "step" | "aside";
 }) {
   return (

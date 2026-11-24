@@ -1,8 +1,3 @@
-/**
- * Coding profile links for the LineupX Coding Profiles Sync API (guide v1.1, 14 Nov 2026).
- * Pure: the profile page and the server both use it.
- */
-
 export const CODING_SITES = [
   "leetcode",
   "codeforces",
@@ -36,7 +31,6 @@ const PROFILE_URL: Record<CodingSite, (u: string) => string> = {
   hackerearth: (u) => `https://www.hackerearth.com/@${u}/`,
 };
 
-/** The URL forms LineupX accepts, per site. The username is the first group. */
 const URL_FORMS: Record<CodingSite, RegExp[]> = {
   leetcode: [/^(?:https?:\/\/)?(?:www\.)?leetcode\.com\/(?:u\/)?([^/?#]+)\/?$/i],
   codeforces: [/^(?:https?:\/\/)?(?:www\.)?codeforces\.com\/profile\/([^/?#]+)\/?$/i],
@@ -45,19 +39,14 @@ const URL_FORMS: Record<CodingSite, RegExp[]> = {
   hackerearth: [/^(?:https?:\/\/)?(?:www\.)?hackerearth\.com\/@([^/?#]+)\/?$/i],
 };
 
-/** Up to 40 letters, digits, _, . and -. Never starts with a dot. */
 const USERNAME = /^[A-Za-z0-9_-][A-Za-z0-9_.-]{0,39}$/;
 
 export function profileUrl(site: CodingSite, username: string): string {
   return PROFILE_URL[site](username);
 }
 
-export type LinkCheck = { ok: true; username: string } | { ok: false; error: string };
+type LinkCheck = { ok: true; username: string } | { ok: false; error: string };
 
-/**
- * A profile URL or a bare username to the username LineupX should read.
- * An empty value is allowed and means "no link" (removes it on LineupX).
- */
 export function readCodingLink(site: CodingSite, raw: string): LinkCheck {
   const value = raw.trim();
   if (!value) return { ok: true, username: "" };
@@ -82,7 +71,6 @@ export function readCodingLink(site: CodingSite, raw: string): LinkCheck {
   return { ok: true, username };
 }
 
-/** Stored links: a username, or "" for a link the learner removed (sent as "" to remove it). */
 export type CodingLinks = Partial<Record<CodingSite, string>>;
 
 export function readStoredLinks(value: unknown): CodingLinks {

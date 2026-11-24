@@ -210,7 +210,6 @@ const STEPS: Step[] = [
   },
 ];
 
-/** "How it works" with a stepper. Arrow keys move between steps while focus is inside. */
 export default function StepThrough() {
   const [index, setIndex] = useState(0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -254,7 +253,6 @@ export default function StepThrough() {
         Step through it. Each step shows how long it takes and who does the work.
       </p>
 
-      {/* Clips sideways only: the step list scrolls on small phones. No menus open in here. */}
       <div
         role="tablist"
         aria-label="Steps"

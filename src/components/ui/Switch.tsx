@@ -3,14 +3,11 @@
 type Props = {
   checked: boolean;
   onChange: (checked: boolean) => void;
-  /** id of the visible label text, so screen readers announce it. */
   labelledBy: string;
-  /** id of a line that explains the setting. */
   describedBy?: string;
   disabled?: boolean;
 };
 
-/** On/off switch. A real button with role="switch", so it works with keyboard and screen readers. */
 export default function Switch({ checked, onChange, labelledBy, describedBy, disabled }: Props) {
   return (
     <button

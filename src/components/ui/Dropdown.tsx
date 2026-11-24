@@ -5,30 +5,22 @@ import { Check, ChevronDown } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { menuHeight, placeMenu, type Placement } from "@/lib/popover";
 
-export type DropdownOption = { value: string; label: string };
+type DropdownOption = { value: string; label: string };
 
 type Props = {
   value: string;
   onChange: (value: string) => void;
   options: DropdownOption[];
-  /** Accessible name, for example "Sort by". */
   label: string;
-  /** Adds a hidden input so the value is sent with a form. */
   name?: string;
   icon?: LucideIcon;
   iconClassName?: string;
   chevron?: "left" | "right" | "none";
-  /** Which edge of the trigger the menu lines up with. */
   align?: "left" | "right";
   triggerClassName?: string;
   menuClassName?: string;
 };
 
-/**
- * Themed dropdown. Native <select> menus can't be styled (on Mac they open as a
- * dark system menu), so every dropdown users see goes through this instead.
- * Keyboard: arrows, Home/End, Enter/Space, Escape, and typing a letter to jump.
- */
 export default function Dropdown({
   value,
   onChange,
@@ -68,8 +60,6 @@ export default function Dropdown({
 
   useEffect(() => {
     if (!open) return;
-    // Scroll only the menu itself. scrollIntoView would also scroll clipped
-    // parents (like the hero) and shift the page under the menu.
     const list = listRef.current;
     const item = list?.querySelector<HTMLElement>(`[data-index="${active}"]`);
     if (!list || !item) return;

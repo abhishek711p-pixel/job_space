@@ -18,7 +18,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${inter.variable} antialiased`}>
-        {/* Data saver must be on before the first paint, so no image starts loading. */}
         <script dangerouslySetInnerHTML={{ __html: DATA_SAVER_SCRIPT }} />
         <ThemeProvider
           attribute="class"

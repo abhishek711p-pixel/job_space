@@ -18,10 +18,6 @@ function byCount(values: string[]): string[] {
   return [...counts.values()].sort((a, b) => b.n - a.n).map((c) => c.value);
 }
 
-/**
- * Suggestions for the role and skill boxes: what live jobs ask for first, then
- * common roles and the resume reader's skill list. Anything else can still be typed.
- */
 export async function getProfileOptions(): Promise<{ roles: string[]; skills: string[] }> {
   "use cache";
   cacheTag(JOBS_CACHE_TAG);

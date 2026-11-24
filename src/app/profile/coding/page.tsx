@@ -49,7 +49,6 @@ async function Coding() {
   const result = state.result;
   const issue = problem(result, account?.email ?? null);
 
-  // Show what the learner typed (as a username), not the "" kept for removed links.
   const initial: Partial<Record<CodingSite, string>> = {};
   for (const site of CODING_SITES) if (state.links[site]) initial[site] = state.links[site];
 

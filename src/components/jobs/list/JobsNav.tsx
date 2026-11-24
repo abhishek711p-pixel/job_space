@@ -6,7 +6,6 @@ import { jobsHref, type FilterChanges, type ListFilters } from "@/lib/jobs/list-
 
 type JobsNavValue = {
   filters: ListFilters;
-  /** Updates the URL. Replace, not push: Back leaves the list instead of undoing filters. */
   navigate: (changes: FilterChanges) => void;
   isPending: boolean;
 };

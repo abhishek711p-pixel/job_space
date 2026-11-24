@@ -138,7 +138,6 @@ function JobPostingJsonLd({ detail }: { detail: JobDetailData }) {
 export default function JobDetail({ detail }: { detail: JobDetailData }) {
   const { job, postedDaysAgo, similar } = detail;
   const view = buildJobDetailView(job, postedDaysAgo);
-  // Signed out visitors are sent to sign in by proxy.ts and come straight back here.
   const applyHref = `/jobs/${job.id}/apply`;
 
   return (
@@ -147,7 +146,6 @@ export default function JobDetail({ detail }: { detail: JobDetailData }) {
       <main className="mx-auto max-w-2xl px-4 pt-4 pb-14 md:max-w-3xl md:px-6 lg:max-w-6xl lg:pt-8">
         <BackButton />
 
-        {/* Header */}
         <header className="mt-6 flex gap-4 lg:items-start">
           <CompanyLogo
             name={job.company.name}
@@ -186,7 +184,6 @@ export default function JobDetail({ detail }: { detail: JobDetailData }) {
             </ul>
             <p className="text-subtle mt-3 text-sm">{view.headerMeta.join(" · ")}</p>
           </div>
-          {/* Laptops: actions sit in the header. Phones get the fixed bar at the bottom. */}
           <div className="ml-auto hidden shrink-0 lg:block">
             <JobActionBar
               jobId={job.id}
@@ -198,7 +195,6 @@ export default function JobDetail({ detail }: { detail: JobDetailData }) {
           </div>
         </header>
 
-        {/* Facts */}
         <dl className="border-line bg-surface divide-line mt-8 grid grid-cols-2 overflow-hidden rounded-2xl border lg:flex lg:divide-x">
           {view.facts.map((fact, i) => (
             <div
@@ -216,7 +212,6 @@ export default function JobDetail({ detail }: { detail: JobDetailData }) {
 
         <div className="lg:mt-8 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-10">
           <div className="min-w-0">
-            {/* Highlights */}
             <ul className="bg-accent-soft mt-6 space-y-3 rounded-2xl p-5 lg:mt-0 lg:grid lg:grid-cols-2 lg:space-y-0 lg:gap-x-6 lg:gap-y-3">
               {view.highlights.map(({ icon, text }) => {
                 const Icon = HIGHLIGHT_ICONS[icon];
@@ -229,7 +224,6 @@ export default function JobDetail({ detail }: { detail: JobDetailData }) {
               })}
             </ul>
 
-            {/* About the role */}
             <section aria-labelledby="about-role" className="mt-10">
               <SectionTitle id="about-role">About the role</SectionTitle>
               <p className="text-fg/80 mt-3 text-[16px] leading-relaxed whitespace-pre-line">
@@ -264,7 +258,6 @@ export default function JobDetail({ detail }: { detail: JobDetailData }) {
               </section>
             )}
 
-            {/* Requirements */}
             {(view.mustHaves.length > 0 || view.goodToHaves.length > 0) && (
               <section aria-labelledby="looking-for" className="mt-10">
                 <SectionTitle id="looking-for">What we&apos;re looking for</SectionTitle>
@@ -312,7 +305,6 @@ export default function JobDetail({ detail }: { detail: JobDetailData }) {
               </div>
             )}
 
-            {/* Pay and benefits */}
             {(view.pay.total || view.benefits.length > 0) && (
               <section aria-labelledby="pay" className="mt-10">
                 <SectionTitle id="pay">Pay and benefits</SectionTitle>
@@ -404,7 +396,6 @@ export default function JobDetail({ detail }: { detail: JobDetailData }) {
               </div>
             )}
 
-            {/* Company */}
             <section
               id="about-company"
               aria-labelledby="about-company-title"
@@ -457,7 +448,6 @@ export default function JobDetail({ detail }: { detail: JobDetailData }) {
           </div>
 
           <aside className="lg:sticky lg:top-24">
-            {/* Path */}
             <section
               aria-labelledby="path"
               className="border-line bg-surface mt-10 rounded-2xl border p-5 lg:mt-0"
@@ -500,7 +490,6 @@ export default function JobDetail({ detail }: { detail: JobDetailData }) {
               <p className="text-subtle mt-4 text-sm leading-relaxed">{view.pathNote}</p>
             </section>
 
-            {/* Posted by */}
             <section className="border-line bg-surface mt-4 rounded-2xl border p-5">
               <p className="text-subtle text-sm">Posted by</p>
               <div className="mt-3 flex items-center gap-3">
@@ -520,7 +509,6 @@ export default function JobDetail({ detail }: { detail: JobDetailData }) {
               )}
             </section>
 
-            {/* Share */}
             <section
               aria-labelledby="share"
               className="border-line bg-surface mt-4 rounded-2xl border p-5"
@@ -538,7 +526,6 @@ export default function JobDetail({ detail }: { detail: JobDetailData }) {
           </aside>
         </div>
 
-        {/* Similar jobs */}
         {similar.length > 0 && (
           <section aria-labelledby="similar" className="mt-10 lg:mt-16">
             <div className="flex items-center justify-between">

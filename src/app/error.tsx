@@ -6,10 +6,6 @@ import BrandLogo from "@/components/layout/BrandLogo";
 import BottomNav from "@/components/layout/BottomNav";
 import SectionError from "@/components/feedback/SectionError";
 
-/**
- * Last resort when a whole page fails (lists have their own SectionBoundary).
- * Keeps a header and the phone tabs so the learner can still move around.
- */
 export default function ErrorPage({
   error,
   reset,

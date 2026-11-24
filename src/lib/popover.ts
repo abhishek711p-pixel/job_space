@@ -1,13 +1,8 @@
-/**
- * Where a dropdown menu should open: below its trigger when there's room,
- * above it when there isn't, and never taller than the space it has.
- * Pure, unit tested. Used by Dropdown and Combobox.
- */
 export type Placement = { side: "down" | "up"; maxHeight: number };
 
-const GAP = 8; // between trigger and menu
-const EDGE = 8; // keep clear of the screen edge
-const MIN_USEFUL = 160; // below this, a menu is too cramped to use
+const GAP = 8;
+const EDGE = 8;
+const MIN_USEFUL = 160;
 
 export function placeMenu(
   trigger: { top: number; bottom: number },
@@ -23,7 +18,6 @@ export function placeMenu(
   return { side: "up", maxHeight: Math.max(MIN_USEFUL / 2, Math.min(wanted, above)) };
 }
 
-/** Rough menu height for a number of rows, capped like the menus are. */
 export function menuHeight(rows: number, rowPx = 44, padding = 12, cap = 288): number {
   return Math.min(cap, rows * rowPx + padding);
 }

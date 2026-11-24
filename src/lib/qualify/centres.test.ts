@@ -56,7 +56,7 @@ describe("formatKm", () => {
 
 describe("sortCentres", () => {
   it("puts the nearest first when the learner's location is known", () => {
-    const here = { latitude: 12.95, longitude: 77.6 }; // Bengaluru
+    const here = { latitude: 12.95, longitude: 77.6 };
     const sorted = sortCentres([del, pune, mys, blr], here);
     expect(sorted.map((c) => c.id)).toEqual(["blr", "mys", "pune", "del"]);
     expect(sorted[0].km).toBeLessThan(5);

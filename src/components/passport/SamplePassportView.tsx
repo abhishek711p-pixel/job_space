@@ -26,10 +26,6 @@ async function CoverageFacts() {
   );
 }
 
-/**
- * The sample PW JOB Passport. Shown on /passport/sample and on the Passport tab
- * for anyone who isn't signed in.
- */
 export default function SamplePassportView() {
   const passport = SAMPLE_PASSPORT;
   const getYours = signInHref("/passport");

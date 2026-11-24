@@ -1,32 +1,23 @@
 import { totalScore, type StudentResult } from "@/lib/lineupx/client";
 
-/** What we keep from LineupX's last answer for a learner (LearnerProfile.codingResult). */
 export type StoredCodingResult = {
   status: StudentResult["status"] | "email_unverified" | "no_email";
   profiles: StudentResult["profiles"];
   errors: StudentResult["errors"];
   message: string;
-  /** Tries in a row that asked to be sent again. */
   tries: number;
   at: string;
 };
 
-/** Stop asking again after this many tries in a row; the learner can save again any time. */
 export const MAX_TRIES = 6;
 
-export type NextStep = {
+type NextStep = {
   result: StoredCodingResult;
   score: number | null;
   queued: boolean;
   nextTryAt: Date | null;
 };
 
-/**
- * What to do after LineupX answered for one learner. Pure.
- * - synced or unchanged: keep the score. A site that couldn't be read is tried again in 30 min.
- * - deferred or error: LineupX didn't get to it; send again soon.
- * - invalid, not_found, ambiguous: the learner (or LineupX) has to fix something; stop.
- */
 export function nextStep(r: StudentResult, previousTries: number, now: Date): NextStep {
   const base = {
     status: r.status,

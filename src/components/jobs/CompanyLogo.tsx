@@ -4,16 +4,10 @@ type Props = {
   name: string;
   color: string;
   logoUrl?: string | null;
-  /** Box size in px. */
   size?: number;
   className?: string;
 };
 
-/**
- * Company logo when one is uploaded, otherwise the first letter on the brand colour.
- * Logos sit on white so transparent PNGs read well in dark mode too. With Data
- * saver on, the logo is never downloaded and the letter shows instead.
- */
 export default function CompanyLogo({ name, color, logoUrl, size = 48, className = "" }: Props) {
   const radius = size >= 52 ? "rounded-2xl" : "rounded-xl";
 
@@ -37,7 +31,6 @@ export default function CompanyLogo({ name, color, logoUrl, size = 48, className
           data-saver-hide=""
           className="h-full w-full object-contain p-1"
         />
-        {/* Data saver: the letter instead of downloading the logo. */}
         <span
           aria-hidden
           data-saver-show=""

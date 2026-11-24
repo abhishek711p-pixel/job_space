@@ -1,6 +1,5 @@
 import Link from "@/components/ui/Link";
 
-/** Applied and Saved, side by side, on both pages. */
 export default function MyJobsTabs({ current }: { current: "applied" | "saved" }) {
   const tabs = [
     { key: "applied", label: "Applied", href: "/applications" },

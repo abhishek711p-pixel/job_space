@@ -27,14 +27,12 @@ function GuestActions() {
   );
 }
 
-/** Reads the session, so it sits inside Suspense. Guests see the sign in buttons meanwhile. */
 async function NavAccount() {
   const user = await getSessionUser();
   if (!user) return <GuestActions />;
   return <AccountButton name={user.name} />;
 }
 
-/** Top bar on tablets and laptops. Phones use the compact header and the bottom tabs. */
 export default function DesktopNav() {
   return (
     <header className="app-topbar border-line bg-canvas/90 sticky top-0 z-40 hidden border-b backdrop-blur md:block">

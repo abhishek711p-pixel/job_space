@@ -9,7 +9,6 @@ type Props = {
   title: string;
   companyName: string;
   applyHref: string;
-  /** Laptop header version: same buttons, not fixed to the bottom. */
   inline?: boolean;
 };
 
@@ -26,9 +25,7 @@ export default function JobActionBar({
     try {
       if (navigator.share) await navigator.share(data);
       else await navigator.clipboard.writeText(url);
-    } catch {
-      // Share sheet dismissed.
-    }
+    } catch {}
   }
 
   if (inline) {

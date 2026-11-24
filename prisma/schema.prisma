@@ -43,14 +43,11 @@ model Company {
   name          String    @unique
   logoColor     String    @default("#2A2E33")
   logoUrl       String?
-  /// Uploaded logo bytes (PNG, JPEG or WEBP), served from /api/companies/[id]/logo.
-  /// Kept here until object storage (S3) is set up; pages only read logoUrl.
   logoData      Bytes?
   logoMime      String?
   logoUpdatedAt DateTime?
   verified      Boolean   @default(false)
   rating        Float?
-  /// Public company profile shown on job pages.
   description   String?
   foundedYear   Int?
   teamSize      String?
@@ -99,17 +96,13 @@ model Job {
   ppoCtcMax           Int?
   /// Set from the pay by lib/jobs/level.ts on every save. Never typed in.
   level               Int                      @default(1)
-  /// How many people the company plans to hire for this role.
   openings            Int?
   skills              String[]                 @default([])
   /// Annual fixed pay in INR (part of the CTC above).
   fixedPayMin         Int?
   fixedPayMax         Int?
-  /// Free text, for example "Up to 10%".
   variablePay         String?
-  /// For example "Within 30 days".
   joiningTimeline     String?
-  /// Office days per week for hybrid roles.
   officeDaysPerWeek   Int?
   teamDescription     String?
   reportsTo           String?
@@ -127,7 +120,6 @@ model Job {
   postedByName        String?
   postedByRole        String?
   replyTimeDays       Int?
-  /// Lowercased title, company, city and skills. Kept for admin substring search.
   searchText          String                   @default("")
   /// Weighted full text search vector. Filled by a database trigger, never written by the app.
   searchVector        Unsupported("tsvector")?
@@ -136,32 +128,23 @@ model Job {
   externalUrl         String?
   status              JobStatus                @default(DRAFT)
   applicantsCount     Int                      @default(0)
-  /// Qualification rounds booked while applying to this job.
   bookings            QualificationBooking[]
-  /// Learners who bookmarked this job.
   savedBy             SavedJob[]
-  /// Applications sent to this job through Job Space.
   applications        Application[]
-  /// Centres where this job's offline Qualification round can be taken. Required for Level 3.
   centres             JobCentre[]
   deadline            DateTime?
   publishedAt         DateTime?
   createdAt           DateTime                 @default(now())
   updatedAt           DateTime                 @updatedAt
 
-  /// Public feed: newest published jobs, keyset paginated.
   @@index([status, audience, publishedAt(sort: Desc), id(sort: Desc)], map: "Job_public_feed_idx")
   @@index([categoryId, status, publishedAt(sort: Desc)], map: "Job_category_feed_idx")
   @@index([searchVector], type: Gin, map: "Job_searchVector_idx")
-  /// Typo tolerant title match and partial city match.
   @@index([title(ops: raw("gin_trgm_ops"))], type: Gin, map: "Job_title_trgm_idx")
   @@index([city(ops: raw("gin_trgm_ops"))], type: Gin, map: "Job_city_trgm_idx")
   @@index([searchText(ops: raw("gin_trgm_ops"))], type: Gin, map: "Job_searchText_trgm_idx")
   @@index([companyId])
 }
-
-// ── Accounts ─────────────────────────────────────────────
-// No passwords anywhere. A learner signs in with a one-time code sent to their mobile.
 
 enum CareerStage {
   STUDENT
@@ -175,7 +158,6 @@ enum UserRole {
   ADMIN
 }
 
-/// Light or dark, saved on the account so every device matches.
 enum ThemePref {
   LIGHT
   DARK
@@ -191,16 +173,12 @@ model User {
   name              String?
   careerStage       CareerStage?
   whatsappOptIn     Boolean                @default(false)
-  /// Dark mode picked on any device; null until they choose. Follows them across devices.
   theme             ThemePref?
   roles             UserRole[]             @default([LEARNER])
   isInternalStudent Boolean                @default(false)
-  /// Students only: where they study and when they graduate.
   college           String?
   gradYear          Int?
-  /// Current city, from the profile step.
   city              String?
-  /// Bump to sign the user out on every device.
   sessionVersion    Int                    @default(0)
   createdAt         DateTime               @default(now())
   updatedAt         DateTime               @updatedAt
@@ -226,8 +204,6 @@ model OtpCode {
   @@index([phone, createdAt(sort: Desc)])
 }
 
-// ── Profile ──────────────────────────────────────────────
-
 enum NoticePeriod {
   IMMEDIATE
   DAYS_15
@@ -242,7 +218,6 @@ enum ProfileSource {
   MANUAL
 }
 
-/// What a learner tells employers. Filled from a resume, a LinkedIn PDF, or by hand.
 model LearnerProfile {
   userId        String         @id
   user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -261,24 +236,16 @@ model LearnerProfile {
   noticePeriod  NoticePeriod?
   workModes     WorkMode[]     @default([])
   portfolioUrl  String?
-  /// The learner's current resume. Replacing it points here at a new file; the old one
-  /// stays while any application still uses it.
+  /// Replacing the resume points here at a new file; the old one stays while an application uses it.
   resumeFileId  String?        @unique
   resumeFile    ResumeFile?    @relation(fields: [resumeFileId], references: [id], onDelete: SetNull)
-  /// Set when the learner saves a complete profile.
   completedAt   DateTime?
 
-  // ── Coding profiles, synced to LineupX ──
-  /// What the learner entered: { leetcode, codeforces, codechef, hackerrank, hackerearth }.
   codingLinks     Json      @default("{}")
-  /// LineupX's last answer for this learner: status, per site profiles or errors, message.
   codingResult    Json?
-  /// Sum of the scores LineupX read successfully.
   codingScore     Int?
   codingSyncedAt  DateTime?
-  /// Waiting to be sent to LineupX. The worker picks these up.
   codingQueued    Boolean   @default(false)
-  /// Don't try before this time (a site was busy, or LineupX asked to wait).
   codingNextTryAt DateTime?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
@@ -286,15 +253,11 @@ model LearnerProfile {
   @@index([codingQueued, codingNextTryAt])
 }
 
-// ── Qualification rounds ─────────────────────────────────
-// Level 1 and 2: online from home or at a PW centre. Level 3: PW centre only.
-
 enum RoundMode {
   ONLINE
   CENTRE
 }
 
-/// Which PW brand runs the centre.
 enum CentreBrand {
   PW_SKILLS
   PW_IOI
@@ -302,9 +265,7 @@ enum CentreBrand {
   PW_VIDYAPEETH
 }
 
-/// A PW centre where offline Qualification rounds can be taken. Admins manage the
-/// list; a job picks the centres its round can be taken at. Never deleted once
-/// booked: turn it off (active = false) instead.
+/// Never deleted once booked: turn it off (active = false) instead.
 model Centre {
   id        String                 @id @default(cuid())
   name      String
@@ -313,7 +274,6 @@ model Centre {
   city      String
   state     String
   pincode   String?
-  /// Exact spot, for the Google Maps link and for sorting by distance.
   latitude  Float
   longitude Float
   active    Boolean                @default(true)
@@ -325,7 +285,6 @@ model Centre {
   @@index([active, state, city])
 }
 
-/// The centres a job's offline round can be taken at.
 model JobCentre {
   jobId    String
   job      Job    @relation(fields: [jobId], references: [id], onDelete: Cascade)
@@ -345,31 +304,23 @@ enum BookingStatus {
 
 model QualificationBooking {
   id              String        @id @default(cuid())
-  /// Printed on the booking pass, for example "QR-7K2P-4M9X".
   passCode        String        @unique
   userId          String
   user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  /// The job the learner was applying to when they booked, if any.
   jobId           String?
   job             Job?          @relation(fields: [jobId], references: [id], onDelete: SetNull)
   mode            RoundMode
-  /// Null for online rounds.
   centreId        String?
   centre          Centre?       @relation(fields: [centreId], references: [id], onDelete: Restrict)
   slotAt          DateTime
   durationMin     Int
-  /// This learner's LineupX link for this slot. Shown only to them, after sign in.
   testUrl         String?
   testUrlUntil    DateTime?
-  /// Last time the LineupX Results API was asked about this booking.
   resultCheckedAt DateTime?
-  /// What LineupX last said, for admins: "being evaluated", "no LineupX account"...
   resultNote      String?
-  /// Proctoring violations LineupX counted in the attempt that was scored.
   violations      Int?
   questions       Int
   status          BookingStatus @default(BOOKED)
-  /// Entered by an admin after the round. 0 to 100.
   scorePercent    Int?
   /// Array of { label, score }.
   areaScores      Json?
@@ -384,10 +335,8 @@ model QualificationBooking {
   @@index([centreId, slotAt])
 }
 
-/// PW JOB Passport, issued from a round result. Valid for 3 months.
 model Passport {
   id                String               @id @default(cuid())
-  /// For example "HNT-FE-26-1048".
   hunterId          String               @unique
   userId            String
   user              User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -403,14 +352,11 @@ model Passport {
   applicationsTotal Int
   issuedAt          DateTime             @default(now())
   validTo           DateTime
-  /// Applications sent with this passport. Each one uses one of applicationsTotal.
   applications      Application[]
 
   @@index([userId, validTo(sort: Desc)])
 }
 
-/// Fixed window counters for rate limits (sign in codes per IP, uploads, bookings).
-/// Move to Redis once traffic needs it; the helper in src/lib/rate-limit.ts is the only caller.
 model RateLimit {
   key         String   @id
   windowStart DateTime @default(now())
@@ -419,8 +365,6 @@ model RateLimit {
   @@index([windowStart])
 }
 
-/// Bookmarked jobs of a signed in learner. Guests keep theirs in the browser,
-/// merged in here when they sign in.
 model SavedJob {
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -437,15 +381,11 @@ enum OAuthProvider {
   LINKEDIN
 }
 
-/// Google or LinkedIn identities linked to a user. Signing in with either finds the
-/// user here. The phone number stays the account's identity; this is another way in.
 model OAuthAccount {
   provider          OAuthProvider
-  /// The provider's stable user id ("sub"), never the email.
   providerAccountId String
   userId            String
   user              User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  /// Email the provider verified when the account was linked.
   email             String?
   createdAt         DateTime      @default(now())
 
@@ -462,8 +402,6 @@ enum ApplicationStatus {
   NOT_SELECTED
 }
 
-/// A learner's application to a job, sent with a PW JOB Passport.
-/// One per learner per job. Uses one of the passport's applications, for good.
 model Application {
   id           String            @id @default(cuid())
   userId       String
@@ -477,13 +415,9 @@ model Application {
   hunterId     String
   level        Int
   score        Int
-  /// The resume sent with this application. Fixed at apply time: replacing the
-  /// profile resume later doesn't change what the employer sees.
   resumeFileId String?
   resumeFile   ResumeFile?       @relation(fields: [resumeFileId], references: [id], onDelete: SetNull)
-  /// Optional note to the employer, up to 500 characters.
   note         String?
-  /// Shown to the learner with the status, for example interview details.
   statusNote   String?
   statusAt     DateTime?
   createdAt    DateTime          @default(now())
@@ -497,17 +431,13 @@ model Application {
   @@index([resumeFileId])
 }
 
-/// One uploaded resume. Never changed after upload: a new upload is a new row, so an
-/// application keeps pointing at exactly the file the learner sent with it.
 model ResumeFile {
   id           String          @id @default(cuid())
   userId       String
   user         User            @relation(fields: [userId], references: [id], onDelete: Cascade)
-  /// S3 key when S3_BUCKET is set. Otherwise (local development) the bytes are in data.
   key          String?         @unique
   data         Bytes?
   mime         String
-  /// Cleaned file name, for example "Aarav Shah CV.pdf".
   name         String
   size         Int?
   createdAt    DateTime        @default(now())

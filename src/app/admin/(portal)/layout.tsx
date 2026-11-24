@@ -31,10 +31,6 @@ const links = [
   { href: "/admin/centres", label: "Centres", icon: MapPin },
 ];
 
-/**
- * Every admin page renders inside this gate, so nothing is sent to a visitor
- * who isn't signed in as admin. Pages and actions check again on their own.
- */
 async function AdminGate({ children }: { children: React.ReactNode }) {
   await requireAdmin();
   return <>{children}</>;

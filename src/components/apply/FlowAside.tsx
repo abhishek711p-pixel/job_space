@@ -15,7 +15,7 @@ import { getApplyJob } from "@/lib/services/apply-job";
 import { getBookingByCode } from "@/lib/services/qualify";
 import { REATTEMPT_DAYS } from "@/lib/qualify/rules";
 
-export type FlowAsideKind = "profile" | "book" | "booked" | "result";
+type FlowAsideKind = "profile" | "book" | "booked" | "result";
 
 type Source = {
   params?: Promise<{ id?: string; code?: string }>;
@@ -39,7 +39,6 @@ const YOU_NEED = [
 
 const card = "border-line bg-surface rounded-2xl border p-5 shadow-sm";
 
-/** Which job the user is applying to, from the route, the ?job= query or the booking. */
 async function resolveJobId({ params, searchParams }: Source): Promise<string | null> {
   const p = (await params) ?? {};
   if (p.id) return p.id;
@@ -53,12 +52,6 @@ async function resolveJobId({ params, searchParams }: Source): Promise<string | 
   return null;
 }
 
-/**
- * Right column of the apply and qualify steps on laptops, like the desktop
- * design: the job being applied to, then help for the step you're on.
- * Phones never see it; they show the job card at the top of the step.
- */
-/** True once this round's result is out and it issued a passport. */
 async function roundCleared({ params }: Source): Promise<boolean> {
   const code = ((await params) ?? {}).code;
   if (!code) return false;

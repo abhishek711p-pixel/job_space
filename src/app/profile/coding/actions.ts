@@ -15,7 +15,7 @@ import { runCodingSync, saveCodingLinks } from "@/lib/services/coding";
 import { requestEmailCode, verifyEmailCode } from "@/lib/services/email-verify";
 import { OTP_LENGTH } from "@/lib/auth/token";
 
-export type SaveCodingResult =
+type SaveCodingResult =
   { ok: true } | { ok: false; error: string; fieldErrors?: Partial<Record<CodingSite, string>> };
 
 export async function saveCodingLinksAction(
@@ -40,13 +40,11 @@ export async function saveCodingLinksAction(
   }
 
   await saveCodingLinks(user.id, usernames);
-  // Send right after the response, so the learner doesn't wait up to 50 s for LineupX.
-  // The scheduled job picks up anything this misses.
   after(() => runCodingSync({ maxMs: 55_000 }).catch((e) => console.error("[lineupx]", e)));
   return { ok: true };
 }
 
-export type EmailCodeActionResult = { ok: true; devCode?: string } | { ok: false; error: string };
+type EmailCodeActionResult = { ok: true; devCode?: string } | { ok: false; error: string };
 
 export async function sendEmailCodeAction(rawEmail: string): Promise<EmailCodeActionResult> {
   const user = await getSessionUser();

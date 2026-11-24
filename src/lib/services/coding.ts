@@ -5,8 +5,13 @@ import { syncStudents, type LineupxConfig } from "@/lib/lineupx/client";
 import { CODING_SITES, readStoredLinks, type CodingLinks } from "@/lib/lineupx/links";
 import { nextStep, readStoredResult, type StoredCodingResult } from "@/lib/lineupx/outcome";
 import type { Prisma } from "@/generated/prisma/client";
+import { releaseLease, takeLease } from "@/lib/lease";
 
-/** LineupX settings, or null when the key isn't set (then nothing is sent). */
+const LEASE = "lease:lineupx-coding-sync";
+// LineupX: one batch of up to 20 at a time, at least 2 s apart.
+const BATCH = 20;
+const GAP_MS = 2100;
+
 export function lineupxConfig(): LineupxConfig | null {
   if (!env.LINEUPX_SSO_KEY) return null;
   return {
@@ -16,7 +21,7 @@ export function lineupxConfig(): LineupxConfig | null {
   };
 }
 
-export type CodingState = {
+type CodingState = {
   links: CodingLinks;
   result: StoredCodingResult | null;
   score: number | null;
@@ -44,18 +49,13 @@ export async function getCodingState(userId: string): Promise<CodingState> {
   };
 }
 
-/**
- * Saves the learner's links and queues them for LineupX. A removed link is kept as ""
- * so LineupX removes it too; a site never touched is left out, so we never overwrite
- * a link the student added on LineupX themselves.
- */
 export async function saveCodingLinks(userId: string, usernames: CodingLinks): Promise<void> {
   const previous = (await getCodingState(userId)).links;
   const links: CodingLinks = {};
   for (const site of CODING_SITES) {
     const now = usernames[site] ?? "";
     if (now) links[site] = now;
-    else if (previous[site] !== undefined) links[site] = ""; // was set before: remove on LineupX
+    else if (previous[site] !== undefined) links[site] = "";
   }
   const data = {
     codingLinks: links as Prisma.InputJsonValue,
@@ -69,29 +69,6 @@ export async function saveCodingLinks(userId: string, usernames: CodingLinks): P
   });
 }
 
-// ── The worker ───────────────────────────────────────────
-
-const LEASE_KEY = "lease:lineupx-coding-sync";
-const LEASE_SECONDS = 6 * 60;
-const GAP_MS = 2100; // LineupX: at least 2 s between batches, one batch at a time
-const BATCH = 20;
-
-/** One worker at a time across every server. A row in RateLimit doubles as the lease. */
-async function takeLease(): Promise<boolean> {
-  const rows = await prisma.$queryRaw<{ key: string }[]>`
-    INSERT INTO "RateLimit" ("key", "windowStart", "count")
-    VALUES (${LEASE_KEY}, timezone('utc', now()), 1)
-    ON CONFLICT ("key") DO UPDATE SET "windowStart" = timezone('utc', now()), "count" = "RateLimit"."count" + 1
-    WHERE "RateLimit"."windowStart" < timezone('utc', now()) - (${LEASE_SECONDS}::int * interval '1 second')
-    RETURNING "key"`;
-  return rows.length === 1;
-}
-
-async function releaseLease(): Promise<void> {
-  await prisma.$executeRaw`
-    UPDATE "RateLimit" SET "windowStart" = TIMESTAMP '2000-01-01' WHERE "key" = ${LEASE_KEY}`;
-}
-
 export type SyncRun = {
   status: "done" | "busy" | "off" | "waiting" | "auth" | "bad";
   sent: number;
@@ -101,21 +78,15 @@ export type SyncRun = {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/**
- * Sends queued learners to LineupX in batches of 20, one batch at a time, 2.1 s apart,
- * until the queue is empty or the time is up. Safe to call from anywhere and often:
- * a second caller finds the lease taken and returns.
- */
 export async function runCodingSync({ maxMs = 55_000 }: { maxMs?: number } = {}): Promise<SyncRun> {
   const cfg = lineupxConfig();
   if (!cfg) return { status: "off", sent: 0, batches: 0, message: "LINEUPX_SSO_KEY is not set" };
-  if (!(await takeLease())) return { status: "busy", sent: 0, batches: 0 };
+  if (!(await takeLease(LEASE, 6 * 60))) return { status: "busy", sent: 0, batches: 0 };
 
   const started = Date.now();
   let sent = 0;
   let batches = 0;
   try {
-    // Leave room for one more batch (LineupX can take ~50 s).
     while (Date.now() - started < Math.max(0, maxMs - 52_000) || batches === 0) {
       const now = new Date();
       const queue = await prisma.learnerProfile.findMany({
@@ -134,7 +105,6 @@ export async function runCodingSync({ maxMs = 55_000 }: { maxMs?: number } = {})
       });
       if (queue.length === 0) break;
 
-      // Only a verified email may be sent: LineupX finds the student by it.
       const ready: typeof queue = [];
       const seen = new Set<string>();
       for (const row of queue) {
@@ -184,7 +154,6 @@ export async function runCodingSync({ maxMs = 55_000 }: { maxMs?: number } = {})
         return { status: "auth", sent, batches, message: answer.message };
       }
       if (answer.kind === "bad") {
-        // Our request was wrong. Park these so one bad row can't block the queue.
         console.error("[lineupx] request refused:", answer.message);
         await prisma.learnerProfile.updateMany({
           where: { userId: { in: ready.map((r) => r.userId) } },
@@ -213,11 +182,10 @@ export async function runCodingSync({ maxMs = 55_000 }: { maxMs?: number } = {})
     }
     return { status: "done", sent, batches };
   } finally {
-    await releaseLease();
+    await releaseLease(LEASE);
   }
 }
 
-/** For the admin dashboard. */
 export async function codingQueueSize(): Promise<number> {
   return prisma.learnerProfile.count({ where: { codingQueued: true } });
 }

@@ -13,7 +13,6 @@ type Props = {
   applicationsTotal: number;
 };
 
-/** The last step: an optional note, then Send. Uses one of the passport's applications. */
 export default function ApplyForm({
   jobId,
   companyName,

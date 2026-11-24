@@ -11,9 +11,6 @@ import {
   type PassportSlot,
 } from "@/lib/applications/status";
 
-// ── Passports and how many applications they have left ──
-
-/** Valid passports, best first: highest level, then the one that ends soonest. */
 export async function passportSlots(userId: string, now = new Date()): Promise<PassportSlot[]> {
   const rows = await prisma.passport.findMany({
     where: { userId, validTo: { gt: now } },
@@ -33,9 +30,7 @@ export async function passportSlots(userId: string, now = new Date()): Promise<P
   }));
 }
 
-// ── Applying ─────────────────────────────────────────────
-
-export type ExistingApplication = {
+type ExistingApplication = {
   id: string;
   status: ApplicationStatusValue;
   createdAt: Date;
@@ -51,7 +46,7 @@ export async function getApplicationForJob(
   });
 }
 
-export type ApplyResult =
+type ApplyResult =
   | { ok: true; applicationId: string }
   | {
       ok: false;
@@ -65,11 +60,6 @@ export type ApplyResult =
         | "note_too_long";
     };
 
-/**
- * Sends an application. Everything is checked again here, inside a transaction
- * locked on the learner, so two clicks or two tabs can never use more
- * applications than the passport has, or apply to one job twice.
- */
 export async function submitApplication(
   userId: string,
   jobId: string,
@@ -123,14 +113,11 @@ export async function submitApplication(
         job.level,
       );
       if (!slot) {
-        // Covers the level but used up, or doesn't cover it at all.
         const covers = passports.some((p) => p.level >= job.level);
         return { ok: false, reason: covers ? "used_up" : "no_passport" } as const;
       }
       const passport = passports.find((p) => p.id === slot.id)!;
 
-      // The resume goes with the application as it is now. Read under the lock, so a
-      // resume being replaced at this moment can't be deleted from under it.
       const profile = await tx.learnerProfile.findUnique({
         where: { userId },
         select: { resumeFileId: true },
@@ -160,9 +147,7 @@ export async function submitApplication(
   }
 }
 
-// ── The learner's list ───────────────────────────────────
-
-export type MyApplication = {
+type MyApplication = {
   id: string;
   status: ApplicationStatusValue;
   statusNote: string | null;
@@ -170,7 +155,6 @@ export type MyApplication = {
   createdAt: Date;
   hunterId: string;
   level: number;
-  /** File name of the resume sent with it, if one was. */
   resumeName: string | null;
   job: {
     id: string;
@@ -242,11 +226,9 @@ export async function listMyApplications(userId: string): Promise<MyApplication[
   });
 }
 
-// ── Admin ────────────────────────────────────────────────
+const ADMIN_APPLICATIONS_PAGE_SIZE = 50;
 
-export const ADMIN_APPLICATIONS_PAGE_SIZE = 50;
-
-export type AdminApplicationFilter = {
+type AdminApplicationFilter = {
   jobId?: string;
   status?: ApplicationStatusValue;
   page?: number;
@@ -300,11 +282,6 @@ export async function listApplicationsForAdmin(filter: AdminApplicationFilter) {
   return { rows, total, page: Math.min(page, pages), pages };
 }
 
-export type AdminApplicationRow = Awaited<
-  ReturnType<typeof listApplicationsForAdmin>
->["rows"][number];
-
-/** Jobs that have applications, for the admin filter. */
 export async function jobsWithApplications() {
   return prisma.job.findMany({
     where: { applications: { some: {} } },
@@ -325,5 +302,3 @@ export async function setApplicationStatus(
   });
   return result.count === 1;
 }
-
-/** The learner's resume for an application, for the admin download. */

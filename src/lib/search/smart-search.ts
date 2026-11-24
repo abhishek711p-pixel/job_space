@@ -1,15 +1,3 @@
-/**
- * Smart job search.
- *
- * 1. Normalises the query ("React  Developer!" -> "react developer").
- * 2. Expands it with related role terms ("react" also finds "frontend", "full stack").
- * 3. Drops generic words ("developer", "engineer") so "react developer" is not
- *    forced to contain the word "developer".
- *
- * Ranking happens in Postgres (see lib/services/job-sql.ts). These are pure
- * functions, so they are unit tested without a database.
- */
-
 const GENERIC_WORDS = new Set([
   "a",
   "an",
@@ -34,8 +22,7 @@ const GENERIC_WORDS = new Set([
   "associate",
 ]);
 
-/** Each group is a set of terms recruiters and candidates use for the same kind of role. */
-export const ROLE_GROUPS: readonly string[][] = [
+const ROLE_GROUPS: readonly string[][] = [
   [
     "frontend",
     "front end",
@@ -59,15 +46,11 @@ export const ROLE_GROUPS: readonly string[][] = [
   ["intern", "internship", "trainee"],
 ];
 
-/** Upper bound on OR'ed phrases sent to Postgres, so one query can't explode. */
 export const MAX_PHRASES = 24;
 
 export type ExpandedQuery = {
-  /** The normalised query as typed. */
   query: string;
-  /** Phrases a job may contain to match (query + related role terms). */
   phrases: string[];
-  /** Meaningful words of the query; a job containing all of them also matches. */
   tokens: string[];
 };
 
@@ -103,10 +86,6 @@ export function expandQuery(raw: string): ExpandedQuery | null {
   return { query, phrases, tokens };
 }
 
-/**
- * Terms that describe a job, for finding similar jobs: its title (with related roles)
- * plus every skill. Any of them matching makes another job a candidate.
- */
 export function expandForSimilarity(title: string, skills: string[]): ExpandedQuery {
   const fromTitle = expandQuery(title);
   const skillPhrases = skills.map(normalize).filter(Boolean);

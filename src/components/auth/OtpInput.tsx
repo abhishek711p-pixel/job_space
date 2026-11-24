@@ -8,12 +8,10 @@ type Props = {
   onChange: (value: string) => void;
   invalid?: boolean;
   disabled?: boolean;
-  /** Called once every box is filled. */
   onComplete?: (value: string) => void;
   describedBy?: string;
 };
 
-/** Six boxes for a one-time code. Supports paste, backspace, arrows and SMS autofill. */
 export default function OtpInput({
   length,
   value,
@@ -58,7 +56,6 @@ export default function OtpInput({
             const typed = e.target.value.replace(/\D/g, "");
             if (!typed) return;
             if (typed.length > 1) {
-              // Paste or SMS autofill into one box fills the rest.
               update(value.slice(0, index) + typed);
               focus(index + typed.length);
               return;

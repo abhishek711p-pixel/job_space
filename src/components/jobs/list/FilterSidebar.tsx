@@ -38,10 +38,6 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-/**
- * Filters as a sidebar on laptops. Each tap applies at once (phones use the
- * Filters sheet instead). Tapping the selected option again clears it.
- */
 export default function FilterSidebar({
   categories,
 }: {

@@ -9,12 +9,9 @@ export const jobQuerySchema = z.object({
   type: z.enum(JOB_TYPES).optional(),
   workMode: z.enum(WORK_MODES).optional(),
   category: z.string().trim().max(60).optional(),
-  /** Minimum annual CTC in INR, for "₹8 LPA+". */
   minSalary: z.coerce.number().int().min(0).max(100_000_000).optional(),
-  /** Defaults to "relevance" when searching, otherwise "recent". */
   sort: z.enum(JOB_SORTS).optional(),
   page: z.coerce.number().int().min(1).max(MAX_PAGE).default(1),
-  /** Keyset cursor from a previous response. Only used with the newest/oldest sorts. */
   cursor: z
     .string()
     .max(300)
@@ -33,7 +30,6 @@ export const jobQuerySchema = z.object({
 export type JobQuery = z.infer<typeof jobQuerySchema>;
 
 const text = (max: number) => z.string().trim().max(max).nullish();
-/** A list of short lines, for example responsibilities. Blank lines are removed before this. */
 const lines = z.array(z.string().trim().min(1).max(200)).max(20).optional();
 
 const companySchema = z.object({
@@ -56,7 +52,6 @@ const benefitSchema = z.object({
   detail: z.string().trim().max(120).optional(),
 });
 
-// Salary is annual CTC in INR (800000 = ₹8 LPA). Stipend is monthly INR.
 const annualSalary = z.number().int().min(10_000).max(100_000_000);
 const monthlyStipend = z.number().int().min(1_000).max(1_000_000);
 
@@ -76,10 +71,8 @@ const jobBase = z.object({
   salaryMax: annualSalary.nullish(),
   stipendMin: monthlyStipend.nullish(),
   stipendMax: monthlyStipend.nullish(),
-  /** Pre-placement offer, annual CTC. Internships only. */
   ppoCtcMin: annualSalary.nullish(),
   ppoCtcMax: annualSalary.nullish(),
-  /** Number of people to hire. */
   openings: z.number().int().min(1).max(100_000).nullish(),
   skills: z.array(z.string().trim().min(1).max(40)).max(20).optional(),
   audience: z.enum(["PUBLIC", "INTERNAL"]).optional(),
@@ -87,7 +80,6 @@ const jobBase = z.object({
   externalUrl: z.url().nullish(),
   deadline: z.coerce.date().nullish(),
 
-  // Job page details
   fixedPayMin: annualSalary.nullish(),
   fixedPayMax: annualSalary.nullish(),
   variablePay: text(60),
@@ -108,7 +100,6 @@ const jobBase = z.object({
   postedByName: text(80),
   postedByRole: text(80),
   replyTimeDays: z.number().int().min(1).max(60).nullish(),
-  /** PW centres for the offline round. Required (at least one) for Level 3 jobs. */
   centreIds: z.array(z.string().min(1).max(40)).max(1000).optional(),
 });
 
@@ -162,7 +153,6 @@ function checkRanges(d: Partial<JobBase>, ctx: z.RefinementCtx) {
   }
 }
 
-/** The level is set from the pay, so a new job must say what it pays. */
 function checkPayGiven(d: JobBase, ctx: z.RefinementCtx) {
   if (d.type === "INTERNSHIP") {
     if (d.stipendMin == null && d.stipendMax == null) {

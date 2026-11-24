@@ -1,15 +1,7 @@
 import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 
-/**
- * Admin password hashing with scrypt. Only the hash lives in .env
- * (ADMIN_PASSWORD_HASH), never the password. Format: scrypt:<salt>:<key>,
- * both base64url, so the value has no "$" for dotenv to expand.
- * Make one with: npm run admin:password -- "your password"
- */
-
 const KEY_LENGTH = 64;
 const COST = { N: 16384, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
-/** Longer inputs are refused before hashing, so nobody can make the server hash megabytes. */
 export const MAX_PASSWORD_LENGTH = 200;
 
 function derive(password: string, salt: Buffer): Promise<Buffer> {

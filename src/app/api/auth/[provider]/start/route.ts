@@ -14,7 +14,6 @@ import { clientIp } from "@/lib/client-ip";
 import { env } from "@/lib/env";
 import { hitRateLimit, LIMITS } from "@/lib/rate-limit";
 
-/** Starts Google or LinkedIn sign in: remembers state in a cookie, then goes to the provider. */
 export async function GET(req: NextRequest, { params }: { params: Promise<{ provider: string }> }) {
   await connection();
   const { provider } = await params;
@@ -34,7 +33,6 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ prov
   res.cookies.set(STATE_COOKIE, sealState(st), {
     httpOnly: true,
     secure: env.NODE_ENV === "production",
-    // Lax: the provider sends the browser back with a top level GET, which carries it.
     sameSite: "lax",
     path: "/api/auth",
     maxAge: STATE_TTL_SECONDS,

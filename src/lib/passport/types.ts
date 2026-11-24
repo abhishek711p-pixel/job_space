@@ -1,24 +1,20 @@
 import type { LevelValue } from "@/lib/constants";
 
-/** Everything a PW JOB Passport card shows. Real passports will be built from round results. */
 export type PassportView = {
   hunterId: string;
   name: string;
   track: string;
   level: LevelValue;
-  /** Overall score, 0 to 100. */
   score: number;
   round: "online" | "centre";
   areas: { label: string; score: number }[];
   skills: string[];
   applicationsLeft: number;
   applicationsTotal: number;
-  /** Display date, for example "15 Nov 2026". */
   validTo: string;
   verified: boolean;
 };
 
-/** Level thresholds on the 0 to 100 score bar. */
 export const LEVEL_MARKS = [40, 50, 70] as const;
 
 export function initials(name: string): string {
@@ -29,10 +25,6 @@ export function initials(name: string): string {
   return (first + last).toUpperCase();
 }
 
-/**
- * A deterministic grid that looks like a QR code, for the sample only.
- * It does not encode anything. Real passports will carry a real, scannable code.
- */
 export function samplePattern(seed: string, size = 21): boolean[][] {
   let h = 2166136261;
   for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);

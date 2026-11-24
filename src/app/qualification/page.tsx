@@ -28,7 +28,6 @@ type Row = {
   action: { href: string; label: string };
 };
 
-/** One booking can show as two rows: the round itself and, once out, its result. */
 function rowsFor(r: MyRound, now: Date): Row[] {
   const where = r.mode === "ONLINE" ? "Online" : "PW centre";
   const place = r.mode === "ONLINE" ? "Online on LineupX" : (r.centreName ?? "PW centre");
@@ -74,7 +73,6 @@ function rowsFor(r: MyRound, now: Date): Row[] {
       },
     ];
   }
-  // Result declared.
   return [
     round,
     r.hasPassport

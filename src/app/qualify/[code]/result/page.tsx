@@ -40,7 +40,6 @@ export const metadata: Metadata = { title: "Your result | Job Space", robots: { 
 type Params = Promise<{ code: string }>;
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-/** Score needed for Level 1: under it, the round is not cleared. */
 const PASS_MARK = LEVEL_INFO[1].minScore;
 
 const primary =
@@ -48,7 +47,6 @@ const primary =
 const secondary =
   "border-line bg-surface text-fg flex h-12 flex-1 items-center justify-center rounded-2xl border text-[16px] font-semibold";
 
-/** Bottom bar on phones, a card under the content on laptops (same as the other steps). */
 function Actions({ children }: { children: React.ReactNode }) {
   return (
     <div className="border-line bg-surface/95 fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur lg:static lg:mt-8 lg:rounded-2xl lg:border lg:pb-0">
@@ -71,7 +69,6 @@ function Badge({ tone, children }: { tone: "good" | "bad" | "wait"; children: Re
   );
 }
 
-/** "Book again" now, or the date it opens. */
 function BookAgain({ at, jobId }: { at: Date | null; jobId: string | null }) {
   if (at) {
     return (
@@ -87,12 +84,6 @@ function BookAgain({ at, jobId }: { at: Date | null; jobId: string | null }) {
   );
 }
 
-/**
- * Step 4 of the apply flow. Waiting: "yet to be announced", and the page checks
- * again by itself. Declared: cleared (score, areas, the new passport, apply),
- * not cleared (score, where they fell short, when they can book again) or missed.
- * The booking pass, the start page and My space all send the learner here.
- */
 async function Result({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   const { code } = await params;
   const rawJob = (await searchParams).job;
@@ -100,8 +91,6 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
   const user = await requireUser(here);
   if (!user.name) redirect(signInHref(here));
 
-  // Back from LineupX after submitting: ask for the result now instead of waiting for
-  // the scheduled run. Never holds the page for long.
   await Promise.race([
     checkOwnResultSoon(user.id, code).catch((err) =>
       console.error(`[lineupx] result check for ${code}:`, err),
@@ -131,9 +120,7 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
 
   if (kind === "cleared" && passport) {
     const level = Math.min(3, Math.max(1, booking.level ?? 1)) as LevelValue;
-    // Already applied with this passport: point to the application, not the form again.
     const applied = job ? await getApplicationForJob(user.id, job.id) : null;
-    // What to do next: shown under the score on laptops, and in the bottom bar.
     const next = (
       <>
         {job && applied ? (
@@ -288,7 +275,6 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
     );
   }
 
-  // Waiting for the result.
   const taken = roundPhase(booking.slotAt, booking.durationMin, new Date()) === "ended";
   return (
     <>

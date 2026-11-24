@@ -1,4 +1,3 @@
-/** Application statuses, in the order an application moves through them. Pure. */
 export const APPLICATION_STATUSES = [
   "APPLIED",
   "IN_REVIEW",
@@ -19,7 +18,6 @@ export const APPLICATION_STATUS_LABELS: Record<ApplicationStatusValue, string> =
   NOT_SELECTED: "Not selected",
 };
 
-/** One line under the status, for the learner. */
 export const APPLICATION_STATUS_HELP: Record<ApplicationStatusValue, string> = {
   APPLIED: "Sent with your passport. The company hasn't opened it yet.",
   IN_REVIEW: "The company is looking at your profile and scores.",
@@ -29,7 +27,7 @@ export const APPLICATION_STATUS_HELP: Record<ApplicationStatusValue, string> = {
   NOT_SELECTED: "Not this time. Your passport still works for other jobs.",
 };
 
-export type StatusTone = "neutral" | "progress" | "good" | "bad";
+type StatusTone = "neutral" | "progress" | "good" | "bad";
 
 export const APPLICATION_STATUS_TONE: Record<ApplicationStatusValue, StatusTone> = {
   APPLIED: "neutral",
@@ -44,7 +42,6 @@ export function isApplicationStatus(value: unknown): value is ApplicationStatusV
   return typeof value === "string" && (APPLICATION_STATUSES as readonly string[]).includes(value);
 }
 
-/** Longest note to the employer, in characters. */
 export const NOTE_MAX = 500;
 
 export type PassportSlot = {
@@ -54,11 +51,6 @@ export type PassportSlot = {
   used: number;
 };
 
-/**
- * Which passport an application uses: one that covers the job's level and still
- * has applications left. The highest level first, then the one ending soonest
- * (the input is already ordered that way). Null when none fits.
- */
 export function pickPassport(passports: PassportSlot[], jobLevel: number): PassportSlot | null {
   return passports.find((p) => p.level >= jobLevel && p.used < p.applicationsTotal) ?? null;
 }

@@ -1,11 +1,3 @@
-/**
- * Converts the admin job form to the shape createJobSchema / updateJobSchema expect,
- * and a stored job back to form values. Pure, so it is unit tested.
- *
- * The form takes salary in LPA (8.5) because that is how recruiters think;
- * the database stores annual INR (850000).
- */
-
 import { parseBenefits } from "@/lib/jobs/detail-view";
 
 const LAKH = 100_000;
@@ -15,7 +7,6 @@ function text(fd: FormData, key: string): string {
   return typeof v === "string" ? v.trim() : "";
 }
 
-/** Blank becomes null so an edit can clear the field. */
 function clearableText(fd: FormData, key: string): string | null {
   const v = text(fd, key);
   return v === "" ? null : v;
@@ -41,7 +32,6 @@ function clearableNumber(fd: FormData, key: string): number | null {
   return v === "" ? null : toNumber(v);
 }
 
-/** One item per line, blank lines dropped. */
 function linesOf(fd: FormData, key: string): string[] {
   return text(fd, key)
     .split(/\r?\n/)
@@ -49,7 +39,6 @@ function linesOf(fd: FormData, key: string): string[] {
     .filter(Boolean);
 }
 
-/** "Title | Detail" per line. */
 function benefitsOf(fd: FormData): { title: string; detail?: string }[] | null {
   const items = linesOf(fd, "benefits").map((line) => {
     const [title, ...rest] = line.split("|");
@@ -123,20 +112,17 @@ export function formDataToJobInput(fd: FormData) {
     postedByName: clearableText(fd, "postedByName"),
     postedByRole: clearableText(fd, "postedByRole"),
     replyTimeDays: clearableNumber(fd, "replyTimeDays"),
-    // Only when the form had the picker: absent means "leave the centres as they are".
     centreIds: fd.has("centresField")
       ? fd.getAll("centreIds").filter((v): v is string => typeof v === "string" && v !== "")
       : undefined,
   };
 }
 
-/** Raw string values, sent back to the form after a validation error so nothing is lost. */
 export function formDataToValues(fd: FormData): Record<string, string> {
   const values: Record<string, string> = {};
   fd.forEach((value, key) => {
     if (typeof value === "string" && !key.startsWith("$ACTION")) values[key] = value;
   });
-  // Many values under one name: kept as a comma list so the picker gets them all back.
   values.centreIds = fd
     .getAll("centreIds")
     .filter((v) => typeof v === "string")
@@ -144,7 +130,7 @@ export function formDataToValues(fd: FormData): Record<string, string> {
   return values;
 }
 
-export type JobFormSource = {
+type JobFormSource = {
   title: string;
   summary: string;
   description: string | null;

@@ -12,21 +12,18 @@ import {
 const AREAS = ["Aptitude", "Role skills", "Problem solving", "Communication"] as const;
 
 describe("readState", () => {
-  it("reads the four states however they are spelled", () => {
+  it("reads the four states LineupX sends", () => {
     expect(readState("not started")).toBe("not_started");
-    expect(readState("NOT_STARTED")).toBe("not_started");
     expect(readState("in progress")).toBe("in_progress");
     expect(readState("being evaluated")).toBe("evaluating");
     expect(readState("completed")).toBe("completed");
-    expect(readState("weird")).toBe("unknown");
-    expect(readState(undefined)).toBe("unknown");
+    expect(readState("something else")).toBe("unknown");
   });
 });
 
 describe("readResultBody", () => {
-  it("reads attempts with sections as a list", () => {
+  it("reads an attempt", () => {
     const r = readResultBody({
-      status: "success",
       data: {
         state: "completed",
         attempts: [
@@ -55,20 +52,8 @@ describe("readResultBody", () => {
     expect(r.attempts[0].startedAt?.toISOString()).toBe("2026-12-01T04:32:00.000Z");
   });
 
-  it("reads sections keyed by name and violations as a list", () => {
-    const r = readResultBody({
-      data: {
-        state: "completed",
-        attempts: [{ percentage: 55, sections: { Aptitude: 50 }, violations: [{}, {}, {}] }],
-      },
-    });
-    expect(r.attempts[0].sections).toEqual([{ name: "Aptitude", percent: 50 }]);
-    expect(r.attempts[0].violations).toBe(3);
-  });
-
-  it("survives an empty or odd body", () => {
+  it("survives an empty body", () => {
     expect(readResultBody(null)).toEqual({ state: "unknown", attempts: [] });
-    expect(readResultBody({ data: { attempts: "x" } }).attempts).toEqual([]);
   });
 });
 

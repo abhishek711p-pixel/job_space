@@ -1,16 +1,8 @@
-/**
- * Profile strength, what's missing before saving, and fit for a job.
- * Pure functions shared by the form (live) and the server (on save).
- */
 import { canonicalSkill } from "@/lib/resume/skills";
 import { NOTICE_LABELS, type ProfileDraft } from "@/lib/validators/profile";
 
-export type StrengthItem = { key: string; label: string; done: boolean; hint: string };
+type StrengthItem = { key: string; label: string; done: boolean; hint: string };
 
-/**
- * `forApply`: the job details asked only when applying (expected CTC, notice period,
- * work mode) count too. Signing up and the profile page leave them out.
- */
 export function profileStrength(draft: ProfileDraft, hasResume: boolean, forApply = false) {
   const items: StrengthItem[] = [
     {
@@ -58,16 +50,10 @@ export function profileStrength(draft: ProfileDraft, hasResume: boolean, forAppl
   return { items, done, percent: Math.round((done / items.length) * 100) };
 }
 
-/** Experience is answered: at least one role, or a number of years (0 is Fresher). */
 export function hasExperienceAnswer(draft: Pick<ProfileDraft, "experiences" | "totalExpYears">) {
   return draft.experiences.length > 0 || draft.totalExpYears !== null;
 }
 
-/**
- * Required before saving, in the order the form shows them. Signing up needs a
- * resume, skills and experience (Fresher counts). Applying to a job also needs the
- * expected CTC and notice period.
- */
 export function missingToSave(draft: ProfileDraft, hasResume: boolean, forApply = false): string[] {
   const missing: string[] = [];
   if (draft.name.trim().length < 2) missing.push("your name");
@@ -81,7 +67,6 @@ export function missingToSave(draft: ProfileDraft, hasResume: boolean, forApply 
   return missing;
 }
 
-/** "Add expected CTC and notice period to save" */
 export function missingSentence(missing: string[]): string {
   if (missing.length === 0) return "";
   const list =
@@ -91,7 +76,6 @@ export function missingSentence(missing: string[]): string {
 
 const key = (skill: string) => canonicalSkill(skill).toLowerCase();
 
-/** Which of the job's skills the profile already has. */
 export function skillFit(jobSkills: string[], profileSkills: string[]) {
   const have = new Set(profileSkills.map(key));
   const wanted = jobSkills.filter(Boolean);
@@ -100,7 +84,6 @@ export function skillFit(jobSkills: string[], profileSkills: string[]) {
   return { matched, missing, total: wanted.length };
 }
 
-/** Adds a skill once, using its usual spelling. */
 export function addSkill(skills: string[], raw: string): string[] {
   const name = canonicalSkill(raw).slice(0, 40);
   if (!name) return skills;
@@ -112,7 +95,6 @@ export function noticeLabel(value: ProfileDraft["noticePeriod"]): string {
   return value ? NOTICE_LABELS[value] : "";
 }
 
-/** "Jun 2024" from "2024-06". */
 export function monthLabel(value: string): string {
   const [y, m] = value.split("-").map(Number);
   if (!y || !m) return "";

@@ -32,28 +32,22 @@ export type SessionUser = {
   name: string | null;
   careerStage: "STUDENT" | "WORKING" | "BETWEEN_JOBS" | null;
   whatsappOptIn: boolean;
-  /** Saved dark mode choice, null until they pick one. */
   theme: "LIGHT" | "DARK" | null;
   college: string | null;
   gradYear: number | null;
   city: string | null;
   isInternalStudent: boolean;
   createdAt: Date;
-  /** Signed up fully: resume, skills and experience saved. */
   profileDone: boolean;
 };
 
-/**
- * The signed in user, or null. The server is the authority: the token alone is never trusted.
- * Wrapped in cache() so one request looks the user up once, however many places ask.
- */
 export const getSessionUser = cache(async function getSessionUser(): Promise<SessionUser | null> {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   const payload = readSessionToken(token, sessionSecret);
   if (!payload) return null;
 
   const user = await prisma.user.findUnique({ where: { id: payload.sub }, select: userSelect });
-  // A bumped sessionVersion signs the user out everywhere.
+  // Bumping sessionVersion signs the user out on every device.
   if (!user || user.sessionVersion !== payload.v) return null;
 
   return {
@@ -73,17 +67,10 @@ export const getSessionUser = cache(async function getSessionUser(): Promise<Ses
   };
 });
 
-/** Where someone who hasn't finished signing up builds their profile, then comes back. */
 export function finishSignUpHref(nextPath: string): string {
   return `/profile/career?next=${encodeURIComponent(nextPath)}`;
 }
 
-/**
- * For pages that need a signed in user. Signed out visitors go to sign in and come back here.
- * Signing up isn't finished until the profile (resume, skills, experience) is saved, so
- * everyone else goes to the profile builder first. The few pages that are part of signing
- * up, or that let someone leave (Me, account details), pass `allowUnfinished`.
- */
 export async function requireUser(
   nextPath: string,
   { allowUnfinished = false }: { allowUnfinished?: boolean } = {},
@@ -94,7 +81,6 @@ export async function requireUser(
   return user;
 }
 
-/** The session cookie for a user. Route handlers set it on their own response. */
 export function sessionCookie(userId: string, version: number) {
   return {
     name: SESSION_COOKIE,

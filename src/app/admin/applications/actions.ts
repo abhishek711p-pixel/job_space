@@ -18,7 +18,6 @@ const schema = z.object({
     .transform((v) => v || null),
 });
 
-/** Moves an application along (in review, shortlisted, interview, selected, not selected). */
 export async function setApplicationStatusAction(
   _prev: StatusFormState,
   formData: FormData,

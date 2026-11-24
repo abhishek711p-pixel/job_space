@@ -8,20 +8,16 @@ type Props = {
   id?: string;
   value: string;
   onChange: (text: string) => void;
-  /** A suggestion was picked, or Enter was pressed on typed text. */
   onSelect?: (choice: string) => void;
   options: readonly string[];
-  /** Options to leave out, for example skills already added. */
   exclude?: readonly string[];
   placeholder?: string;
   maxLength?: number;
   invalid?: boolean;
   describedBy?: string;
   className?: string;
-  /** Label for the "keep what I typed" row. */
   addLabel?: (text: string) => string;
   autoFocus?: boolean;
-  /** How many suggestions to show. */
   limit?: number;
 };
 
@@ -41,11 +37,6 @@ function rank(options: readonly string[], query: string, exclude: Set<string>, l
   return [...starts, ...wordStarts, ...contains].slice(0, limit);
 }
 
-/**
- * Text box with a themed suggestion list. People can pick a suggestion or keep
- * whatever they typed, so new values are always allowed. Browser autofill is off
- * so its own suggestion bubble doesn't cover the field.
- */
 export default function Combobox({
   id,
   value,
@@ -168,7 +159,6 @@ export default function Combobox({
                 id={`${listId}-${index}`}
                 role="option"
                 aria-selected={index === active}
-                // Keep focus in the input so the list doesn't close before the click lands.
                 onMouseDown={(e) => e.preventDefault()}
                 onPointerEnter={() => setActive(index)}
                 onClick={() => choose(row.text)}

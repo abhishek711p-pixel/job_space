@@ -46,7 +46,6 @@ function toOptions(mode: RoundModeValue, days: string[], now: Date, taken: Recor
   );
 }
 
-/** Puts the local test slot first on its day. */
 function withQuickSlot(slots: Record<string, SlotOption[]>, at: Date | null) {
   if (!at) return slots;
   const day = istDayKey(at);
@@ -89,7 +88,6 @@ async function Book({ searchParams }: { searchParams: SearchParams }) {
     </>
   );
 
-  // Local testing: an online slot a few minutes away (QUICK_TEST_SLOT_MINUTES).
   const quickAt =
     quickTestSlotMinutes !== undefined ? quickSlotAt(now, quickTestSlotMinutes) : null;
 
@@ -122,7 +120,6 @@ async function Book({ searchParams }: { searchParams: SearchParams }) {
     );
   }
 
-  // A job's offline round runs only at the centres the job picked.
   const centres = await centresForBooking(job?.id ?? null);
   const dayKeys = bookableDays(now);
   if (quickAt && !dayKeys.includes(istDayKey(quickAt))) dayKeys.unshift(istDayKey(quickAt));
@@ -134,7 +131,6 @@ async function Book({ searchParams }: { searchParams: SearchParams }) {
     ),
   ]);
 
-  // Every centre this Level 3 job picked has been turned off since.
   if (job?.level === 3 && centres.length === 0) {
     return (
       <>

@@ -20,7 +20,7 @@ import {
   type Booking,
 } from "@/lib/services/qualify";
 
-export type BookRoundResult = { ok: true; passCode: string } | { ok: false; error: string };
+type BookRoundResult = { ok: true; passCode: string } | { ok: false; error: string };
 
 const BOOK_ERRORS = {
   PROFILE_INCOMPLETE: "Finish your profile before booking.",
@@ -83,14 +83,12 @@ export async function bookRoundAction(input: {
     const link = `${await appOrigin()}/qualify/${result.booking.passCode}/start`;
     try {
       await sendEmail({ to: user.email, ...bookingEmail(result.booking, link) });
-    } catch {
-      // No email provider yet. The booked page shows the same details and link.
-    }
+    } catch {}
   }
   return { ok: true, passCode: result.booking.passCode };
 }
 
-export type EmailResult = { ok: true; to: string } | { ok: false; error: string };
+type EmailResult = { ok: true; to: string } | { ok: false; error: string };
 
 export async function emailTestLinkAction(passCode: string): Promise<EmailResult> {
   const user = await getSessionUser();

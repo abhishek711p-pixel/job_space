@@ -36,7 +36,7 @@ export async function getAdminStats() {
   };
 }
 
-export type AdminJobFilters = {
+type AdminJobFilters = {
   status?: JobStatusValue;
   search?: string;
   page: number;
@@ -72,7 +72,6 @@ export function getCategoryOptions() {
   });
 }
 
-/** Returns the category for this slug, creating it at the end of the list if it's new. */
 export async function ensureCategory(name: string, slug: string) {
   const existing = await prisma.category.findUnique({ where: { slug }, select: { slug: true } });
   if (existing) return existing.slug;

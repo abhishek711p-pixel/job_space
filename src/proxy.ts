@@ -1,14 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { ADMIN_COOKIE, SESSION_COOKIE } from "@/lib/auth/cookie";
 
-/**
- * Quick redirect for signed out visitors, before the page renders.
- * It only checks that a session cookie exists; each page still verifies it on the server.
- */
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
-  // Admin: its own sign in page and cookie, separate from learners.
   if (pathname === "/admin" || pathname.startsWith("/admin/")) {
     if (pathname === "/admin/login" || request.cookies.has(ADMIN_COOKIE)) {
       return NextResponse.next();
@@ -28,7 +23,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Passport is not here: signed out visitors see the sample passport there instead.
   matcher: [
     "/applications/:path*",
     "/qualification",

@@ -14,11 +14,9 @@ export const metadata: Metadata = { title: "Career profile | Job Space", robots:
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-/** The profile builder outside a job: from Me, or before booking from Passport. */
 async function Career({ searchParams }: { searchParams: SearchParams }) {
   const sp = await searchParams;
   const next = safeNextPath(sp.next, "/profile");
-  // First sign in: profile, then booking. Shown as the same 5 steps as applying.
   const onboarding = next.startsWith("/qualify/book");
   const here = `/profile/career?next=${encodeURIComponent(next)}`;
   const user = await requireUser(here, { allowUnfinished: true });

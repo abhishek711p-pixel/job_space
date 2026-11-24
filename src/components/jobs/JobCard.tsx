@@ -7,14 +7,9 @@ import { buildJobCardView, type JobCardData } from "@/lib/jobs/card";
 
 type Props = {
   job: JobCardData;
-  /** "list" is the full card on /jobs. "carousel" is the compact one on the landing page. */
   variant?: "list" | "carousel";
 };
 
-/**
- * Phones: one column with the level strip at the bottom. Laptops (list only):
- * details on the left, pay, level and the actions in a column on the right.
- */
 export default function JobCard({ job, variant = "list" }: Props) {
   const isList = variant === "list";
   const view = buildJobCardView(job, { showFullTime: !isList });

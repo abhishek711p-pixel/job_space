@@ -12,12 +12,9 @@ import {
   requestTestLink,
 } from "@/lib/lineupx/assessments";
 import type { LineupxConfig } from "@/lib/lineupx/client";
+import { releaseLease, takeLease } from "@/lib/lease";
 
-/**
- * Qualification rounds on LineupX (Assessments API): each learner gets their own test
- * link for their slot, and results are read back from LineupX instead of typed in.
- * Per round type: on when LINEUPX_SSO_KEY and that round's test id are set.
- */
+const LEASE = "lease:lineupx-results";
 
 const TEST_IDS: Record<RoundModeValue, string | undefined> = {
   ONLINE: env.LINEUPX_ONLINE_TEST_ID,
@@ -32,26 +29,18 @@ export function lineupxRound(
   return cfg && assessmentId ? { cfg, assessmentId } : null;
 }
 
-/** Where LineupX sends the learner after they submit. Only an https site can be used. */
 function returnUrl(passCode: string): string | undefined {
   const origin = env.APP_URL?.replace(/\/$/, "");
   return origin?.startsWith("https://") ? `${origin}/qualify/${passCode}/result` : undefined;
 }
 
-// ── Test link ────────────────────────────────────────────
-
 export type TestLinkView =
   | { kind: "off" }
   | { kind: "ok"; url: string }
-  /** LineupX finds the learner by email, so it has to be verified first. */
   | { kind: "verify_email"; email: string | null }
   | { kind: "no_account"; email: string }
   | { kind: "error"; message: string };
 
-/**
- * The learner's own link for this booking. Asked for once and kept, so refreshing the
- * page doesn't call LineupX again. Call only for the signed in owner of the booking.
- */
 export async function getTestLink(
   userId: string,
   bookingId: string,
@@ -75,7 +64,7 @@ export async function getTestLink(
   if (!round) return { kind: "off" };
 
   const email = booking.user.email?.toLowerCase() ?? null;
-  // An unverified email could be someone else's, and the link signs in as that account.
+  // The link signs in whoever opens it as this email's LineupX account, so the email must be verified.
   if (!email || !booking.user.emailVerifiedAt) return { kind: "verify_email", email };
 
   if (booking.testUrl && (!booking.testUrlUntil || booking.testUrlUntil > now)) {
@@ -122,21 +111,13 @@ export async function getTestLink(
   };
 }
 
-// ── Results ──────────────────────────────────────────────
-
-/** After the slot ends, how long to wait before calling a learner absent. */
 const ABSENT_AFTER_MINUTES = 30;
-/** Results are read for this long after a slot. After that an admin decides. */
 const CHECK_FOR_DAYS = 3;
 
-export type CheckOutcome =
+type CheckOutcome =
   "declared" | "absent" | "waiting" | "left_for_admin" | "skipped" | "retry" | "auth";
 
-/** Asks LineupX about one booking and declares the result when it's final. */
-export async function checkBookingResult(
-  bookingId: string,
-  now = new Date(),
-): Promise<CheckOutcome> {
+async function checkBookingResult(bookingId: string, now = new Date()): Promise<CheckOutcome> {
   const booking = await prisma.qualificationBooking.findUnique({
     where: { id: bookingId },
     select: {
@@ -185,7 +166,6 @@ export async function checkBookingResult(
   const over = now.getTime() > endsAt.getTime() + ABSENT_AFTER_MINUTES * 60_000;
 
   if (attempt) {
-    // A score is final once LineupX says completed (AI-scored answers come in a bit later).
     if (answer.state !== "completed") {
       await note(
         answer.state === "evaluating" ? "LineupX is evaluating" : "Attempt not finished yet",
@@ -203,7 +183,7 @@ export async function checkBookingResult(
       data: {
         resultCheckedAt: now,
         violations: attempt.violations,
-        resultNote: `From LineupX: ${attempt.percent ?? "?"}%${
+        resultNote: `From LineupX: ${attempt.percent === null ? "?" : Math.round(attempt.percent)}%${
           attempt.violations ? `, ${attempt.violations} proctoring violations` : ""
         }`,
       },
@@ -211,12 +191,10 @@ export async function checkBookingResult(
     return done.ok ? "declared" : "skipped";
   }
 
-  // No attempt in this slot.
   if (answer.state === "in_progress" || answer.state === "evaluating") {
     await note("LineupX shows an attempt in progress");
     return "waiting";
   }
-  // Attempts we couldn't place in time: don't guess, an admin checks.
   if (answer.attempts.some((a) => !a.startedAt)) {
     await note("LineupX attempts have no start time. Declare by hand.");
     return "left_for_admin";
@@ -230,10 +208,6 @@ export async function checkBookingResult(
   return done.ok ? "absent" : "skipped";
 }
 
-/**
- * For the learner's result page: after they submit, LineupX sends them there, so a
- * quick check shows the result without waiting for the scheduled run.
- */
 export async function checkOwnResultSoon(userId: string, passCode: string, now = new Date()) {
   const booking = await prisma.qualificationBooking.findFirst({
     where: { passCode, userId, status: "BOOKED", slotAt: { lte: now } },
@@ -245,25 +219,7 @@ export async function checkOwnResultSoon(userId: string, passCode: string, now =
   await checkBookingResult(booking.id, now);
 }
 
-const LEASE_KEY = "lease:lineupx-results";
-const LEASE_SECONDS = 6 * 60;
-
-async function takeLease(): Promise<boolean> {
-  const rows = await prisma.$queryRaw<{ key: string }[]>`
-    INSERT INTO "RateLimit" ("key", "windowStart", "count")
-    VALUES (${LEASE_KEY}, timezone('utc', now()), 1)
-    ON CONFLICT ("key") DO UPDATE SET "windowStart" = timezone('utc', now()), "count" = "RateLimit"."count" + 1
-    WHERE "RateLimit"."windowStart" < timezone('utc', now()) - (${LEASE_SECONDS}::int * interval '1 second')
-    RETURNING "key"`;
-  return rows.length === 1;
-}
-
-async function releaseLease(): Promise<void> {
-  await prisma.$executeRaw`
-    UPDATE "RateLimit" SET "windowStart" = TIMESTAMP '2000-01-01' WHERE "key" = ${LEASE_KEY}`;
-}
-
-export type ResultRun = {
+type ResultRun = {
   status: "done" | "busy" | "off" | "waiting" | "auth";
   checked: number;
   declared: number;
@@ -273,15 +229,11 @@ export type ResultRun = {
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const minutesAgo = (now: Date, m: number) => new Date(now.getTime() - m * 60_000);
 
-/**
- * Reads results for every finished slot that is still waiting. Recent slots are asked
- * every 5 minutes, older ones every hour, for 3 days. One caller at a time.
- */
 export async function runResultChecks({ maxMs = 240_000 } = {}): Promise<ResultRun> {
   const run: ResultRun = { status: "done", checked: 0, declared: 0, absent: 0 };
   const modes = (Object.keys(TEST_IDS) as RoundModeValue[]).filter((m) => lineupxRound(m));
   if (modes.length === 0) return { ...run, status: "off" };
-  if (!(await takeLease())) return { ...run, status: "busy" };
+  if (!(await takeLease(LEASE, 6 * 60))) return { ...run, status: "busy" };
 
   const started = Date.now();
   const seen = new Set<string>();
@@ -293,7 +245,6 @@ export async function runResultChecks({ maxMs = 240_000 } = {}): Promise<ResultR
         where: {
           status: "BOOKED",
           id: { notIn: [...seen] },
-          // The slot has ended (lengths are fixed per round type).
           OR: modes.map((mode) => ({
             mode,
             slotAt: {
@@ -326,12 +277,11 @@ export async function runResultChecks({ maxMs = 240_000 } = {}): Promise<ResultR
         if (outcome === "absent") run.absent++;
         if (outcome === "retry") return { ...run, status: "waiting" };
         if (outcome === "auth") return { ...run, status: "auth" };
-        // Gentle on LineupX until its limits are known.
         await sleep(250);
       }
     }
   } finally {
-    await releaseLease();
+    await releaseLease(LEASE);
   }
   return run;
 }

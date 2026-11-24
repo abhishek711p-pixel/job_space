@@ -3,7 +3,6 @@ import { pickForwardedIp } from "@/lib/forwarded-ip";
 
 describe("pickForwardedIp", () => {
   it("takes the address the load balancer added, not one the visitor sent", () => {
-    // Visitor sent "6.6.6.6"; the load balancer appended the real 203.0.113.9.
     expect(pickForwardedIp("6.6.6.6, 203.0.113.9", 1)).toBe("203.0.113.9");
     expect(pickForwardedIp("203.0.113.9", 1)).toBe("203.0.113.9");
   });

@@ -29,7 +29,6 @@ const MAIN: Item[] = [
 
 const PROFILE: Item = { key: "profile", href: "/profile/edit", label: "Profile", icon: UserRound };
 
-// Icons only from 1024px, full labels from 1280px, so pages keep their width.
 const row =
   "relative flex h-11 w-full items-center justify-center gap-3 rounded-xl border text-[15px] transition-colors xl:justify-start xl:px-4";
 const on = "border-line bg-surface text-fg font-medium shadow-[0_1px_2px_rgb(0_0_0/0.05)]";

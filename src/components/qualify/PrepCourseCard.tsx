@@ -1,6 +1,5 @@
 import { ArrowUpRight, GraduationCap } from "lucide-react";
 
-/** Upsell for the prep course. Opens PW Skills in a new tab. */
 export default function PrepCourseCard() {
   return (
     <a

@@ -16,10 +16,6 @@ export const metadata: Metadata = { title: "Passport | Job Space" };
 
 const ADD_SKILL_HREF = `/profile/career/edit?from=edit&next=${encodeURIComponent("/passport")}`;
 
-/**
- * Signed out: the sample passport. Signed in: their passport, a booked or
- * pending round, or the first-round prompt.
- */
 async function Passport() {
   const user = await getSessionUser();
   if (!user) return <SamplePassportView />;
@@ -195,7 +191,6 @@ async function Passport() {
   );
 }
 
-/** The sample card, so people waiting on a result see what they'll get. */
 function PassportPreview() {
   return (
     <section className="mt-8" aria-labelledby="preview-heading">

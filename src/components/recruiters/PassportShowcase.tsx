@@ -10,7 +10,6 @@ import { APPLICATIONS_PER_PASSPORT, PASSPORT_VALID_MONTHS } from "@/lib/qualify/
 import { verifyHunterIdAction, type VerifyResult } from "@/app/recruiters/actions";
 import type { PassportView } from "@/lib/passport/types";
 
-/** The sample passport before any round: no level, no scores. */
 const BLANK: PassportView = {
   ...SAMPLE_PASSPORT,
   level: 1,
@@ -147,7 +146,6 @@ function VerifyBox() {
   );
 }
 
-/** Dark band: the passport front (not issued yet), entry stamps, what it holds, and a live check. */
 export default function PassportShowcase() {
   const [side, setSide] = useState<"front" | "stamps">("front");
 

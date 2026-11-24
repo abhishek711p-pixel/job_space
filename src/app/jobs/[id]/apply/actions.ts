@@ -18,11 +18,10 @@ export type ResumeFound = {
   skills: number;
 };
 
-export type ReadResumeResult =
+type ReadResumeResult =
   | { ok: true; found: ResumeFound }
   | { ok: false; reason: "invalid" | "unreadable" | "signin"; error: string };
 
-/** Reads an uploaded resume or LinkedIn PDF and fills the profile draft with what it finds. */
 export async function readResumeAction(formData: FormData): Promise<ReadResumeResult> {
   const user = await getSessionUser();
   if (!user) return { ok: false, reason: "signin", error: "Your session ended. Sign in again." };
@@ -88,10 +87,9 @@ export async function readResumeAction(formData: FormData): Promise<ReadResumeRe
   };
 }
 
-export type SaveProfileResult =
+type SaveProfileResult =
   { ok: true } | { ok: false; error: string; fieldErrors?: Record<string, string> };
 
-/** `forApply`: saved from an application, which also needs expected CTC and notice period. */
 export async function saveProfileAction(
   input: ProfileDraft,
   forApply = false,
@@ -140,8 +138,7 @@ export async function saveProfileAction(
   return { ok: true };
 }
 
-export type SubmitApplicationResult =
-  { ok: true } | { ok: false; error: string; refresh?: boolean };
+type SubmitApplicationResult = { ok: true } | { ok: false; error: string; refresh?: boolean };
 
 const APPLY_ERRORS = {
   job_closed: "This job isn't taking applications any more.",
@@ -153,7 +150,6 @@ const APPLY_ERRORS = {
   note_too_long: "Keep the note under 500 characters.",
 } as const;
 
-/** Sends the application. The service checks everything again inside a locked transaction. */
 export async function submitApplicationAction(
   jobId: string,
   note: string,
@@ -173,9 +169,6 @@ export async function submitApplicationAction(
       refresh: result.reason !== "note_too_long",
     };
   }
-  // The applicant count on job cards catches up when the jobs cache refreshes. Clearing the
-  // whole jobs cache on every application would hurt at scale, so it isn't done here.
-  // refresh() only re-renders this learner's page, so the rail's count goes up.
   refresh();
   return { ok: true };
 }

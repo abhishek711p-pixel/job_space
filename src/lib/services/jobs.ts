@@ -38,15 +38,6 @@ const jobInclude = {
 
 type IdRow = { id: string; publishedAt: Date | string | null };
 
-/**
- * Public job feed and search. Two light queries do the heavy lifting in Postgres
- * (ids for one page, plus a capped count), then one indexed lookup loads the rows.
- */
-/**
- * listJobs, cached per filter combination for a couple of minutes and cleared
- * whenever an admin changes a job. Every visitor sees the same list, so one
- * database trip serves everyone.
- */
 export async function listJobsCached(query: JobQuery) {
   "use cache";
   cacheTag(JOBS_CACHE_TAG);
@@ -54,7 +45,7 @@ export async function listJobsCached(query: JobQuery) {
   return listJobs(query);
 }
 
-export async function listJobs(query: JobQuery) {
+async function listJobs(query: JobQuery) {
   const expanded = query.search ? expandQuery(query.search) : null;
   const sort: JobSortValue = query.sort ?? (expanded ? "relevance" : "recent");
   const keysetSort = sort === "recent" || sort === "oldest" ? sort : null;
@@ -113,10 +104,7 @@ export async function listJobs(query: JobQuery) {
   };
 }
 
-export type JobListResult = Awaited<ReturnType<typeof listJobs>>;
-
 export function getJobById(id: string, includeUnpublished = false) {
-  // Admin reads hit the primary so they always see their latest edit.
   const db = includeUnpublished ? prisma : prismaRead;
   return db.job.findFirst({
     where: includeUnpublished ? { id } : { id, ...PUBLIC_JOB_WHERE },
@@ -126,7 +114,6 @@ export function getJobById(id: string, includeUnpublished = false) {
 
 type CompanyInput = CreateJobInput["company"];
 
-/** Creates the company or updates its public profile with whatever the admin filled in. */
 function upsertCompany(company: CompanyInput) {
   const profile = {
     logoColor: company.logoColor,
@@ -145,17 +132,11 @@ function upsertCompany(company: CompanyInput) {
   });
 }
 
-/** Prisma needs DbNull, not null, to clear a JSON column. */
 function benefitsValue(benefits: CreateJobInput["benefits"]) {
   if (benefits === null) return Prisma.DbNull;
   return benefits;
 }
 
-/**
- * The centres a job will use, checked: only active centres count, and a Level 3 job
- * (centre only) needs at least one. Throws CENTRES_REQUIRED otherwise.
- * `ids` undefined means "keep what the job has", which still has to satisfy Level 3.
- */
 async function resolveCentres(
   level: number,
   ids: string[] | undefined,
@@ -171,7 +152,6 @@ async function resolveCentres(
   return ids !== undefined ? chosen : undefined;
 }
 
-/** The level for this pay. Throws PAY_REQUIRED when the pay the type needs is missing. */
 function levelFromPay(pay: JobPay): number {
   const result = jobLevel(pay);
   if (!result) throw new Error("PAY_REQUIRED");
@@ -230,7 +210,6 @@ export async function updateJob(id: string, input: UpdateJobInput) {
   if (!existing) return null;
 
   const { company, categorySlug, status, benefits, centreIds, ...fields } = input;
-  // The level follows the pay: worked out again whenever the type or any pay changes.
   const payChanged = PAY_FIELDS.some((k) => fields[k] !== undefined);
   const level = payChanged
     ? levelFromPay({
@@ -243,7 +222,6 @@ export async function updateJob(id: string, input: UpdateJobInput) {
         ppoCtcMax: fields.ppoCtcMax !== undefined ? fields.ppoCtcMax : existing.ppoCtcMax,
       })
     : existing.level;
-  // Checked only when the level or the centres change, so closing an old job always works.
   const centres =
     centreIds !== undefined || level !== existing.level
       ? await resolveCentres(level, centreIds, id)
@@ -271,7 +249,6 @@ export async function updateJob(id: string, input: UpdateJobInput) {
       ...(status === "PUBLISHED" && !existing.publishedAt ? { publishedAt: new Date() } : {}),
       ...(categoryId ? { category: { connect: { id: categoryId } } } : {}),
       ...(companyRow ? { company: { connect: { id: companyRow.id } } } : {}),
-      // Replaced as a whole, in the same write as the rest of the job.
       ...(centres !== undefined
         ? { centres: { deleteMany: {}, create: centres.map((centreId) => ({ centreId })) } }
         : {}),
@@ -286,7 +263,6 @@ export async function updateJob(id: string, input: UpdateJobInput) {
   });
 }
 
-/** Saves an uploaded logo on the company and points logoUrl at it. */
 export async function setCompanyLogo(companyId: string, bytes: Uint8Array, mime: string) {
   const updatedAt = new Date();
   await prisma.company.update({

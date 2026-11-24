@@ -10,7 +10,6 @@ function daysSince(date: Date | null, now: number): number {
   return date ? Math.max(0, Math.floor((now - date.getTime()) / DAY)) : 0;
 }
 
-/** Everything the public job page needs, cached until an admin changes any job. */
 export async function getJobDetail(id: string) {
   "use cache";
   cacheTag(JOBS_CACHE_TAG, `job:${id}`);
@@ -19,7 +18,6 @@ export async function getJobDetail(id: string) {
   const job = await prismaRead.job.findFirst({
     where: { id, ...PUBLIC_JOB_WHERE },
     include: {
-      // Everything except the logo bytes, which never belong in a page payload.
       company: {
         select: {
           id: true,
@@ -40,7 +38,6 @@ export async function getJobDetail(id: string) {
   });
   if (!job) return null;
 
-  // Guest ranking (job based). Signed in users will get a personal list via findSimilarJobIds(job, viewer).
   const similarIds = await findSimilarJobIds(job);
   const similarRows = similarIds.length
     ? await prismaRead.job.findMany({

@@ -1,18 +1,13 @@
-/**
- * LineupX Coding Profiles Sync API client (guide v1.1). No framework imports, so it
- * can be tested against LineupX's offline stub. The key never leaves the server.
- */
 import { CODING_SITES, type CodingSite } from "@/lib/lineupx/links";
 
 export type LineupxConfig = {
   baseUrl: string;
   key: string;
   agencyId: string;
-  /** Up to about 50 s per Sync on LineupX's side. */
   timeoutMs?: number;
 };
 
-export type SiteProfile = {
+type SiteProfile = {
   handle: string;
   url: string;
   status: "ok" | "unavailable" | "not_found";
@@ -22,7 +17,7 @@ export type SiteProfile = {
   fetchedAt: string | null;
 };
 
-export type StudentOutcome =
+type StudentOutcome =
   "synced" | "unchanged" | "invalid" | "not_found" | "ambiguous" | "deferred" | "error";
 
 export type StudentResult = {
@@ -33,13 +28,10 @@ export type StudentResult = {
   message: string;
 };
 
-export type SyncAnswer =
+type SyncAnswer =
   | { kind: "ok"; results: StudentResult[] }
-  /** 429 or 5xx or network: nothing (or not everything) was done. Try again after this. */
   | { kind: "retry"; afterSeconds: number; message: string }
-  /** 401: wrong, expired or revoked key, or wrong institute id. */
   | { kind: "auth"; message: string }
-  /** 400 or 413: our request was wrong. */
   | { kind: "bad"; message: string };
 
 function headers(cfg: LineupxConfig): Record<string, string> {
@@ -85,7 +77,7 @@ const OUTCOMES: StudentOutcome[] = [
   "error",
 ];
 
-export function readStudentResult(value: unknown): StudentResult | null {
+function readStudentResult(value: unknown): StudentResult | null {
   if (!value || typeof value !== "object") return null;
   const r = value as Record<string, unknown>;
   const status = OUTCOMES.find((o) => o === r.status);
@@ -105,7 +97,6 @@ export function readStudentResult(value: unknown): StudentResult | null {
   };
 }
 
-/** The total LineupX gives: the scores of the profiles it read successfully. */
 export function totalScore(profiles: Partial<Record<CodingSite, SiteProfile>>): number {
   return Object.values(profiles).reduce(
     (sum, p) => sum + (p && p.status === "ok" && p.score ? p.score : 0),
@@ -127,7 +118,6 @@ async function message(res: Response): Promise<string> {
   }
 }
 
-/** POST /Integration/CodingProfiles/Sync with 1 to 20 students. */
 export async function syncStudents(
   cfg: LineupxConfig,
   students: { email: string; links: Partial<Record<CodingSite, string>> }[],
@@ -156,6 +146,5 @@ export async function syncStudents(
   }
   if (res.status === 401) return { kind: "auth", message: await message(res) };
   if (res.status === 400 || res.status === 413) return { kind: "bad", message: await message(res) };
-  // 429 (limits, another sync running, busy) and 5xx: safe to send again later.
   return { kind: "retry", afterSeconds: retryAfter(res, 60), message: await message(res) };
 }

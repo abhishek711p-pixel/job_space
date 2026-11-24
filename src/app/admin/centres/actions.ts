@@ -31,7 +31,6 @@ function read(formData: FormData) {
   };
 }
 
-/** Adds a centre (id null) or saves changes to one. */
 export async function saveCentreAction(
   id: string | null,
   _prev: CentreFormState,
@@ -59,7 +58,6 @@ export async function saveCentreAction(
   redirect(`/admin/centres?saved=${id ? "updated" : "added"}`);
 }
 
-/** Off hides it from new jobs and bookings; bookings already made keep it. */
 export async function setCentreActiveAction(id: string, active: boolean): Promise<void> {
   await assertAdmin();
   await setCentreActive(String(id), Boolean(active));
@@ -75,7 +73,6 @@ export type ImportState = {
 
 const MAX_CSV_BYTES = 2 * 1024 * 1024;
 
-/** Adds centres from a CSV file or pasted CSV text. Rows with mistakes are listed, not saved. */
 export async function importCentresAction(
   _prev: ImportState,
   formData: FormData,

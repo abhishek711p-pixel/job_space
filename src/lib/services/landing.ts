@@ -55,6 +55,4 @@ export async function getLandingData() {
     cities: cityRows.map((r) => r.city),
   };
 }
-
-export type LandingData = Awaited<ReturnType<typeof getLandingData>>;
 export type { JobCardData } from "@/lib/jobs/card";

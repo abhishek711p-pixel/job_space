@@ -5,17 +5,11 @@ import Link from "@/components/ui/Link";
 import { useRouter } from "next/navigation";
 import { CloudOff } from "lucide-react";
 
-/**
- * What a failed list or page shows in place of its content. Try again asks the
- * server for fresh data (router.refresh) and then clears the error, the order
- * Next.js recommends; reset() alone would only re-render the same failed result.
- */
 export default function SectionError({
   what = "this",
   reset,
   showHome = false,
 }: {
-  /** "jobs", "your applications"... read as "Couldn't load {what}". */
   what?: string;
   reset: () => void;
   showHome?: boolean;

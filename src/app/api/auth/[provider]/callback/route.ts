@@ -20,10 +20,6 @@ function sameText(a: string, b: string): boolean {
   return left.length === right.length && timingSafeEqual(left, right);
 }
 
-/**
- * Google or LinkedIn sends the browser back here. Known account: signed in.
- * New person: their verified identity waits in a cookie while they add a mobile number.
- */
 export async function GET(req: NextRequest, { params }: { params: Promise<{ provider: string }> }) {
   await connection();
   const { provider } = await params;
@@ -56,7 +52,6 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ prov
 
   const found = await findOAuthUser(provider, profile);
   if (found) {
-    // No name yet means the account was never finished: the sign in page asks for it.
     const res = go(
       found.hasName
         ? `/welcome?next=${encodeURIComponent(next)}`

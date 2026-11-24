@@ -44,8 +44,6 @@ function HeroWave() {
 type Props = { totalJobs: number; cities: string[]; chips: Chip[] };
 
 export default function Hero({ totalJobs, cities, chips }: Props) {
-  // Clip only sideways (the decoration is wider than the screen). Clipping
-  // vertically would cut off dropdown menus that open below the hero.
   return (
     <section className="relative overflow-x-clip">
       <HeroWave />

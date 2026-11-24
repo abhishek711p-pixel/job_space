@@ -1,11 +1,6 @@
 import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
 
-/**
- * Signed session token: base64url(payload).base64url(HMAC-SHA256).
- * Not encrypted, so it holds only the user id, a version and timestamps.
- */
-
-export type SessionPayload = { sub: string; v: number; iat: number; exp: number };
+type SessionPayload = { sub: string; v: number; iat: number; exp: number };
 
 export const SESSION_TTL_SECONDS = 30 * 24 * 60 * 60;
 
@@ -56,8 +51,6 @@ export function readSessionToken(
   }
 }
 
-// ── One-time codes ──────────────────────────────────────
-
 export const OTP_LENGTH = 6;
 export const OTP_TTL_SECONDS = 10 * 60;
 export const OTP_RESEND_SECONDS = 30;
@@ -68,7 +61,6 @@ export function generateOtp(): string {
   return String(randomInt(0, 10 ** OTP_LENGTH)).padStart(OTP_LENGTH, "0");
 }
 
-/** Bound to the phone, so a code for one number never works for another. */
 export function hashOtp(phone: string, code: string, secret: string): string {
   return createHmac("sha256", secret).update(`otp:${phone}:${code}`).digest("hex");
 }
