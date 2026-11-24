@@ -1,0 +1,343 @@
+{
+  "info": {
+    "name": "LineupX x PW IOI: Assessments API (Test Link, Results)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Set sso_key, test_email and test_id as CURRENT values only. Never save the key in this file or share it."
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://apiv4.lineupx.com"
+    },
+    {
+      "key": "agency_id",
+      "value": "67ff9ec979997e26a6ab2d83"
+    },
+    {
+      "key": "sso_key",
+      "value": ""
+    },
+    {
+      "key": "test_email",
+      "value": ""
+    },
+    {
+      "key": "test_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "A. Key check (read only)",
+      "item": [
+        {
+          "name": "Result for an unknown email: 404 means the key works",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-LineupX-SSO-Key",
+                "value": "{{sso_key}}"
+              },
+              {
+                "key": "X-LineupX-Agency-Id",
+                "value": "{{agency_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/Integration/Assessments/Result?email=nobody-zz%40example.com&assessment_id={{test_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["Integration", "Assessments", "Result"],
+              "query": [
+                {
+                  "key": "email",
+                  "value": "nobody-zz%40example.com"
+                },
+                {
+                  "key": "assessment_id",
+                  "value": "{{test_id}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Wrong key: 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-LineupX-SSO-Key",
+                "value": "wrong"
+              },
+              {
+                "key": "X-LineupX-Agency-Id",
+                "value": "{{agency_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/Integration/Assessments/Result?email=nobody-zz%40example.com&assessment_id={{test_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["Integration", "Assessments", "Result"],
+              "query": [
+                {
+                  "key": "email",
+                  "value": "nobody-zz%40example.com"
+                },
+                {
+                  "key": "assessment_id",
+                  "value": "{{test_id}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "B. Test link",
+      "item": [
+        {
+          "name": "Link without a slot (valid 7 days)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-LineupX-SSO-Key",
+                "value": "{{sso_key}}"
+              },
+              {
+                "key": "X-LineupX-Agency-Id",
+                "value": "{{agency_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/Integration/Assessments/TestLink",
+              "host": ["{{base_url}}"],
+              "path": ["Integration", "Assessments", "TestLink"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{test_email}}\",\n  \"assessment_id\": \"{{test_id}}\",\n  \"return_url\": \"https://example.com/done\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Link for a slot (opens 15 min before slot_start)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-LineupX-SSO-Key",
+                "value": "{{sso_key}}"
+              },
+              {
+                "key": "X-LineupX-Agency-Id",
+                "value": "{{agency_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/Integration/Assessments/TestLink",
+              "host": ["{{base_url}}"],
+              "path": ["Integration", "Assessments", "TestLink"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{test_email}}\",\n  \"assessment_id\": \"{{test_id}}\",\n  \"slot_start\": \"2026-12-01T10:00:00+05:30\",\n  \"slot_end\": \"2026-12-01T11:00:00+05:30\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "C. Result",
+      "item": [
+        {
+          "name": "Result for the test learner",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-LineupX-SSO-Key",
+                "value": "{{sso_key}}"
+              },
+              {
+                "key": "X-LineupX-Agency-Id",
+                "value": "{{agency_id}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/Integration/Assessments/Result?email={{test_email}}&assessment_id={{test_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["Integration", "Assessments", "Result"],
+              "query": [
+                {
+                  "key": "email",
+                  "value": "{{test_email}}"
+                },
+                {
+                  "key": "assessment_id",
+                  "value": "{{test_id}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "D. Refusals",
+      "item": [
+        {
+          "name": "Unknown learner: 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-LineupX-SSO-Key",
+                "value": "{{sso_key}}"
+              },
+              {
+                "key": "X-LineupX-Agency-Id",
+                "value": "{{agency_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/Integration/Assessments/TestLink",
+              "host": ["{{base_url}}"],
+              "path": ["Integration", "Assessments", "TestLink"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"nobody-zz@example.com\",\n  \"assessment_id\": \"{{test_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "http return_url: 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-LineupX-SSO-Key",
+                "value": "{{sso_key}}"
+              },
+              {
+                "key": "X-LineupX-Agency-Id",
+                "value": "{{agency_id}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/Integration/Assessments/TestLink",
+              "host": ["{{base_url}}"],
+              "path": ["Integration", "Assessments", "TestLink"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{test_email}}\",\n  \"assessment_id\": \"{{test_id}}\",\n  \"return_url\": \"http://insecure.example/\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
