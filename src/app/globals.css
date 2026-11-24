@@ -108,6 +108,10 @@
 .app-content {
   padding-left: var(--rail, 0px);
 }
+/* Page columns (max-w-6xl) take the width a collapsed rail gives back. */
+body:has([data-app-rail]) {
+  --container-6xl: calc(72rem + 248px - var(--rail, 248px));
+}
 
 /* No rubber-band bounce at the page edges, so the top bar and rail never drift. */
 html,
