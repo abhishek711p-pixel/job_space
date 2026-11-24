@@ -116,7 +116,9 @@ export async function getTestLink(
     message:
       answer.kind === "retry"
         ? "LineupX is busy. Refresh this page in a minute."
-        : "We couldn't get your test link from LineupX.",
+        : answer.kind === "auth"
+          ? "LineupX didn't accept our key (LineupX said: unauthorised)."
+          : `We couldn't get your test link from LineupX (${answer.code}: ${answer.message}).`,
   };
 }
 

@@ -228,7 +228,10 @@ async function errorAnswer(
 ): Promise<Exclude<TestLinkAnswer, { kind: "ok" }> & Exclude<ResultAnswer, { kind: "ok" }>> {
   const r = await refusal(res);
   if (res.status === 401 || res.status === 403) return { kind: "auth", message: r.message };
-  if (res.status === 404) return { kind: "no_account", ...r };
+  // 404 is also what a wrong test id gets: only a learner miss means "no account".
+  if (res.status === 404 && /LEARNER|PROFILE|CANDIDATE|USER/i.test(r.code)) {
+    return { kind: "no_account", ...r };
+  }
   if (res.status === 429 || res.status >= 500) {
     return { kind: "retry", afterSeconds: retryAfter(res, 30), message: r.message };
   }

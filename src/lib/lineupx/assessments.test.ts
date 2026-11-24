@@ -1,10 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   areaScoresFrom,
   attemptInWindow,
   istIso,
   readResultBody,
   readState,
+  requestTestLink,
   type Attempt,
 } from "./assessments";
 
@@ -140,5 +141,40 @@ describe("areaScoresFrom", () => {
 describe("istIso", () => {
   it("writes India time with its offset", () => {
     expect(istIso(new Date("2026-12-01T04:30:00Z"))).toBe("2026-12-01T10:00:00+05:30");
+  });
+});
+
+describe("requestTestLink refusals", () => {
+  const cfg = { baseUrl: "https://lx.test", key: "k", agencyId: "a" };
+  const input = {
+    email: "a@b.co",
+    assessmentId: "64b000000000000000000002",
+    slotStart: new Date("2026-12-01T04:30:00Z"),
+    slotEnd: new Date("2026-12-01T05:30:00Z"),
+  };
+  const reply = (status: number, body: unknown) =>
+    vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(new Response(JSON.stringify(body), { status }));
+
+  it("tells a missing learner from a wrong test id", async () => {
+    reply(404, { code: "LEARNER_NOT_FOUND", message: "no learner" });
+    expect((await requestTestLink(cfg, input)).kind).toBe("no_account");
+    reply(404, { code: "ASSESSMENT_NOT_FOUND", message: "no test" });
+    expect(await requestTestLink(cfg, input)).toEqual({
+      kind: "bad",
+      code: "ASSESSMENT_NOT_FOUND",
+      message: "no test",
+    });
+  });
+
+  it("reads a wrong key and a link", async () => {
+    reply(401, { code: "UNAUTHORIZED", message: "bad key" });
+    expect((await requestTestLink(cfg, input)).kind).toBe("auth");
+    reply(200, {
+      data: { test_url: "https://x.test/t", valid_until: "2026-12-01T11:00:00+05:30" },
+    });
+    const ok = await requestTestLink(cfg, input);
+    expect(ok.kind === "ok" && ok.url).toBe("https://x.test/t");
   });
 });
