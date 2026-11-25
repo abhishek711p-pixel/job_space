@@ -8,7 +8,8 @@ import {
   isBookableSlot,
   istDayKey,
   istInstant,
-  levelForScore,
+  levelForAttempt,
+  modesForLevel,
   makeHunterId,
   makePassCode,
   overallScore,
@@ -27,11 +28,16 @@ import type { ProfileDraft } from "@/lib/validators/profile";
 
 describe("levels", () => {
   it("caps online rounds at Level 2", () => {
-    expect(levelForScore(84, "ONLINE")).toBe(2);
-    expect(levelForScore(84, "CENTRE")).toBe(3);
-    expect(levelForScore(55, "ONLINE")).toBe(2);
-    expect(levelForScore(45, "CENTRE")).toBe(1);
-    expect(levelForScore(39, "CENTRE")).toBeNull();
+    // Level 1 and Level 2 rounds pass at 40%. Level 3 needs more than 60%.
+    expect(levelForAttempt(40, 1)).toBe(1);
+    expect(levelForAttempt(39, 1)).toBeNull();
+    expect(levelForAttempt(40, 2)).toBe(2);
+    expect(levelForAttempt(95, 2)).toBe(2);
+    expect(levelForAttempt(39, 2)).toBeNull();
+    expect(levelForAttempt(61, 3)).toBe(3);
+    expect(levelForAttempt(60, 3)).toBeNull();
+    expect(modesForLevel(3)).toEqual(["CENTRE"]);
+    expect(modesForLevel(2)).toEqual(["ONLINE", "CENTRE"]);
   });
 
   it("averages area scores", () => {
@@ -59,10 +65,22 @@ describe("dates", () => {
 describe("slots", () => {
   const now = new Date("2026-11-07T06:00:00Z");
 
-  it("offers the next 7 days, from tomorrow", () => {
+  it("offers today and the next 7 days", () => {
     const days = bookableDays(now);
-    expect(days.length).toBe(7);
-    expect(days[0]).toBe("2026-11-08");
+    expect(days.length).toBe(8);
+    expect(days[0]).toBe("2026-11-07");
+    expect(days[1]).toBe("2026-11-08");
+  });
+
+  it("accepts a time later today that the picker shows, after the lead time", () => {
+    // 11:30 IST now. 15:00 IST today is 3.5 hours away, so it is open and bookable.
+    const at = istInstant("2026-11-07", "15:00");
+    expect(slotsForDay("ONLINE", "2026-11-07", now).find((s) => s.time === "15:00")?.open).toBe(
+      true,
+    );
+    expect(isBookableSlot("ONLINE", at, now, 0)).toBe(true);
+    // 12:00 IST today is inside the 2 hour lead, so neither shows nor books it.
+    expect(isBookableSlot("ONLINE", istInstant("2026-11-07", "12:00"), now, 0)).toBe(false);
   });
 
   it("closes centres on Sunday and full slots", () => {
@@ -81,7 +99,8 @@ describe("slots", () => {
   it("checks a submitted slot", () => {
     expect(isBookableSlot("ONLINE", istInstant("2026-11-08", "12:00"), now, 0)).toBe(true);
     expect(isBookableSlot("ONLINE", istInstant("2026-11-08", "12:30"), now, 0)).toBe(false);
-    expect(isBookableSlot("ONLINE", istInstant("2026-11-07", "19:00"), now, 0)).toBe(false);
+    expect(isBookableSlot("ONLINE", istInstant("2026-11-07", "19:00"), now, 0)).toBe(true);
+    expect(isBookableSlot("ONLINE", istInstant("2026-11-15", "12:00"), now, 0)).toBe(false);
     expect(isBookableSlot("CENTRE", istInstant("2026-11-08", "10:00"), now, 0)).toBe(false);
   });
 

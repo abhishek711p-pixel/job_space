@@ -4,7 +4,14 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import ResultForm from "@/components/admin/ResultForm";
 import { formatPhone } from "@/lib/auth/phone";
-import { formatIstDate, formatIstDay, formatIstTime, ROUND_FORMAT } from "@/lib/qualify/rules";
+import {
+  formatIstDate,
+  formatIstDay,
+  formatIstTime,
+  ROUND_FORMAT,
+  toLevel,
+} from "@/lib/qualify/rules";
+import { passMarkLabel } from "@/lib/constants";
 import {
   countBookingsForAdmin,
   listBookingsForAdmin,
@@ -35,9 +42,10 @@ export default function AdminRoundsPage({ searchParams }: { searchParams: Search
         Qualification rounds
       </h1>
       <p className="text-subtle mt-1 text-[15px]">
-        Rounds with a LineupX test id get their results from LineupX automatically. Enter scores
-        here for the rest, or when LineupX leaves a note. 40% gives Level 1, 50% Level 2, 70% Level
-        3 (centre rounds only). A qualifying score issues a passport valid for 3 months.
+        Each round is for one level, set by the job. Level 1 and Level 2 pass at 40%, Level 3 passes
+        above 60% and runs only at a PW centre. Below the pass mark the round fails. A pass issues
+        the passport, or upgrades the learner&apos;s passport in place, valid for 3 months from that
+        day. Rounds with a LineupX test id get results automatically; enter the rest here.
       </p>
       <Suspense
         fallback={
@@ -106,23 +114,33 @@ async function Rounds({ searchParams }: { searchParams: SearchParams }) {
                       {b.job ? ` · for ${b.job.title} at ${b.job.company.name}` : ""}
                     </p>
                   </div>
-                  <span className="bg-canvas text-fg rounded-lg px-2.5 py-1 font-mono text-sm font-semibold">
-                    {b.passCode}
-                  </span>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <span className="bg-accent-soft text-accent rounded-lg px-2.5 py-1 text-sm font-semibold">
+                      Level {b.targetLevel}
+                    </span>
+                    <span className="bg-canvas text-fg rounded-lg px-2.5 py-1 font-mono text-sm font-semibold">
+                      {b.passCode}
+                    </span>
+                  </div>
                 </div>
 
                 <div className="mt-3">
                   {b.status === "BOOKED" ? (
-                    <ResultForm bookingId={b.id} early={b.slotAt > now} />
+                    <ResultForm
+                      bookingId={b.id}
+                      early={b.slotAt > now}
+                      target={toLevel(b.targetLevel) ?? 1}
+                    />
                   ) : (
                     <p className="text-fg text-sm">
-                      <span className="font-semibold">{STATUS_LABEL[b.status]}</span>
+                      <span className="font-semibold">
+                        {b.status === "RESULT_DECLARED"
+                          ? b.level
+                            ? `Passed Level ${b.level}`
+                            : `Failed (needed ${passMarkLabel(toLevel(b.targetLevel) ?? 1)})`
+                          : STATUS_LABEL[b.status]}
+                      </span>
                       {b.scorePercent !== null && ` · ${b.scorePercent}%`}
-                      {b.level
-                        ? ` · Level ${b.level}`
-                        : b.status === "RESULT_DECLARED"
-                          ? " · not qualified"
-                          : ""}
                       {areas.length > 0 && (
                         <span className="text-subtle">
                           {" "}

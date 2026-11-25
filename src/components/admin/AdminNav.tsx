@@ -11,6 +11,7 @@ import {
   LayoutDashboard,
   MapPin,
   Plus,
+  Users,
 } from "lucide-react";
 
 const links = [
@@ -19,6 +20,7 @@ const links = [
   { href: "/admin/jobs/new", label: "Post a job", icon: Plus },
   { href: "/admin/applications", label: "Applications", icon: Inbox },
   { href: "/admin/rounds", label: "Rounds", icon: ClipboardCheck },
+  { href: "/admin/learners", label: "Learners", icon: Users },
   { href: "/admin/centres", label: "Centres", icon: MapPin },
 ];
 
@@ -41,20 +43,22 @@ export function AdminDesktopNav() {
           key={href}
           href={href}
           aria-current={href === active ? "page" : undefined}
-          className={`${item} rounded-lg px-2.5 py-2 text-sm xl:px-3 ${
+          className={`${item} rounded-lg px-2 py-2 text-sm xl:px-2.5 ${
             href === active ? "bg-canvas text-fg" : "text-subtle hover:bg-canvas hover:text-fg"
           }`}
         >
-          <Icon size={16} aria-hidden />
+          {/* Icons from 1280px up; at 1024px the labels alone keep the bar on one line. */}
+          <Icon size={16} aria-hidden className="hidden xl:block" />
           {label}
         </Link>
       ))}
       <Link
         href="/"
-        className={`${item} text-subtle hover:bg-canvas hover:text-fg rounded-lg px-2.5 py-2 text-sm xl:px-3`}
+        className={`${item} text-subtle hover:bg-canvas hover:text-fg rounded-lg px-2 py-2 text-sm xl:px-2.5`}
+        title="View site"
       >
         <ExternalLink size={16} aria-hidden />
-        <span className="sr-only xl:not-sr-only">View site</span>
+        <span className="sr-only 2xl:not-sr-only">View site</span>
       </Link>
     </nav>
   );

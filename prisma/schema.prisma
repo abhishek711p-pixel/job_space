@@ -311,6 +311,8 @@ model QualificationBooking {
   jobId           String?
   job             Job?          @relation(fields: [jobId], references: [id], onDelete: SetNull)
   mode            RoundMode
+  /// The level this round is for. Set from the job, or picked when no job. Pass marks in lib/constants.ts.
+  targetLevel     Int           @default(1)
   centreId        String?
   centre          Centre?       @relation(fields: [centreId], references: [id], onDelete: Restrict)
   slotAt          DateTime
@@ -352,10 +354,12 @@ model Passport {
   skills            String[]             @default([])
   applicationsTotal Int
   issuedAt          DateTime             @default(now())
+  /// One passport per learner. A higher level upgrades it in place and restarts the 3 months.
   validTo           DateTime
   applications      Application[]
 
   @@index([userId, validTo(sort: Desc)])
+  @@index([level, validTo])
 }
 
 model RateLimit {

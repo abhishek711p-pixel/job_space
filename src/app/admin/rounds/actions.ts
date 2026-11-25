@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { assertAdmin } from "@/lib/admin/auth";
 import { declareResult } from "@/lib/services/qualify";
 import { AREA_LABELS } from "@/lib/qualify/rules";
+import { passMarkLabel } from "@/lib/constants";
 
 export type ResultFormState = { ok?: boolean; message?: string };
 
@@ -38,13 +39,17 @@ export async function declareResultAction(
     };
   }
   revalidatePath("/admin/rounds");
-  return {
-    ok: true,
-    message:
-      "absent" in outcome
-        ? "Marked absent."
-        : result.level
-          ? `Saved: ${result.score}%, Level ${result.level}. Passport issued for 3 months.`
-          : `Saved: ${result.score}%. Didn't qualify, so no passport.`,
-  };
+  revalidatePath("/admin/learners");
+  const mark = passMarkLabel(result.target);
+  const outcomeText =
+    "absent" in outcome
+      ? "Marked absent."
+      : result.level === null
+        ? `Saved: ${result.score}%. Failed. A Level ${result.target} round needs ${mark}, so no passport.`
+        : result.passport === "upgraded"
+          ? `Saved: ${result.score}%. Passed Level ${result.level}. Passport upgraded in place, valid 3 months from today with 3 new applications.`
+          : result.passport === "kept"
+            ? `Saved: ${result.score}%. Passed Level ${result.level}. The learner already holds a higher passport, so it stays.`
+            : `Saved: ${result.score}%. Passed Level ${result.level}. Passport issued for 3 months with 3 applications.`;
+  return { ok: true, message: outcomeText };
 }

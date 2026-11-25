@@ -27,12 +27,19 @@ const SLOT_TIMES: Record<RoundModeValue, string[]> = {
 
 const SEATS_PER_SLOT: Record<RoundModeValue, number> = { ONLINE: 150, CENTRE: 30 };
 
-export function levelForScore(score: number, mode: RoundModeValue): LevelValue | null {
-  const levels: LevelValue[] = [3, 2, 1];
-  for (const level of levels) {
-    if (score >= LEVEL_INFO[level].minScore && level <= ROUND_FORMAT[mode].maxLevel) return level;
-  }
-  return null;
+/** The level a round awards: its own level when the score reaches the pass mark, else none. */
+export function levelForAttempt(score: number, target: LevelValue): LevelValue | null {
+  return score >= LEVEL_INFO[target].minScore ? target : null;
+}
+
+/** Level 3 rounds run only at a PW centre. */
+export function modesForLevel(level: LevelValue): RoundModeValue[] {
+  return level === 3 ? ["CENTRE"] : ["ONLINE", "CENTRE"];
+}
+
+export function toLevel(value: unknown): LevelValue | null {
+  const n = Number(value);
+  return n === 1 || n === 2 || n === 3 ? n : null;
 }
 
 export function overallScore(areas: number[]): number {
@@ -68,10 +75,14 @@ export function istInstant(dayKey: string, time: string): Date {
   );
 }
 
+/**
+ * Today and the next 7 days. Today's times still need the booking lead time, so the
+ * picker and the server agree: a time the picker shows is a time the server accepts.
+ */
 export function bookableDays(now: Date, count = BOOKING_DAYS): string[] {
   const today = istDayKey(now);
-  return Array.from({ length: count }, (_, i) =>
-    istDayKey(addDays(istInstant(today, "12:00"), i + 1)),
+  return Array.from({ length: count + 1 }, (_, i) =>
+    istDayKey(addDays(istInstant(today, "12:00"), i)),
   );
 }
 

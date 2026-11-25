@@ -20,7 +20,7 @@ import PrepCourseCard from "@/components/qualify/PrepCourseCard";
 import ResultWatcher from "@/components/qualify/ResultWatcher";
 import { requireUser } from "@/lib/auth/session";
 import { signInHref } from "@/lib/auth/next-path";
-import { LEVEL_INFO, type LevelValue } from "@/lib/constants";
+import { LEVEL_INFO, passMarkLabel, type LevelValue } from "@/lib/constants";
 import { SAMPLE_PASSPORT } from "@/lib/passport/sample";
 import { getApplyJob } from "@/lib/services/apply-job";
 import { getApplicationForJob } from "@/lib/services/applications";
@@ -33,14 +33,13 @@ import {
   formatIstTime,
   roundPhase,
   ROUND_FORMAT,
+  toLevel,
 } from "@/lib/qualify/rules";
 
 export const metadata: Metadata = { title: "Your result | Job Space", robots: { index: false } };
 
 type Params = Promise<{ code: string }>;
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
-
-const PASS_MARK = LEVEL_INFO[1].minScore;
 
 const primary =
   "bg-fg text-canvas flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl text-[16px] font-semibold";
@@ -98,6 +97,8 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
     new Promise((resolve) => setTimeout(resolve, 6_000)),
   ]);
   const result = await getRoundResult(user.id, code);
+  const target = toLevel(result?.booking.targetLevel) ?? 1;
+  const PASS_MARK = LEVEL_INFO[target].minScore;
   if (!result) notFound();
   const { booking, passport, areas, nextBookableAt } = result;
   const kind = resultKind(booking.status, booking.level);
@@ -204,7 +205,7 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
         </h1>
         <p className="text-subtle mt-2 text-[16px] leading-relaxed">
           You scored <span className="text-fg font-semibold">{booking.scorePercent ?? 0}%</span> in
-          the round on {roundDay}. Level 1 needs {PASS_MARK}%.
+          the round on {roundDay}. A Level {target} round needs {passMarkLabel(target)}.
           {weak.length > 0 && (
             <>
               {" "}

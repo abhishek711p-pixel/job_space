@@ -136,9 +136,9 @@ async function Ready({ params }: { params: Params }) {
         </p>
         <p className="mt-2 text-[22px] leading-tight font-bold">Take your Qualification round</p>
         <p className="mt-2 text-[15px] leading-relaxed text-white/75">
-          One proctored round sets your passport level. Take it online from home for up to Level 2 (
-          {ROUND_FORMAT.ONLINE.minutes} min), or at a PW centre for up to Level 3 (
-          {ROUND_FORMAT.CENTRE.minutes} min).
+          One proctored round at this job&apos;s level. Take it online from home for Level 1 or 2 (
+          {ROUND_FORMAT.ONLINE.minutes} min), or at a PW centre for any level (
+          {ROUND_FORMAT.CENTRE.minutes} min). Level 3 is centre only.
         </p>
         <Link
           href={`/qualify/book?job=${id}`}

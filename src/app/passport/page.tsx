@@ -10,7 +10,14 @@ import SamplePassportView from "@/components/passport/SamplePassportView";
 import { SAMPLE_PASSPORT } from "@/lib/passport/sample";
 import { getSessionUser } from "@/lib/auth/session";
 import { getQualifyState } from "@/lib/services/qualify";
-import { formatIstDate, formatIstDay, formatIstTime, ROUND_FORMAT } from "@/lib/qualify/rules";
+import {
+  formatIstDate,
+  formatIstDay,
+  formatIstTime,
+  ROUND_FORMAT,
+  toLevel,
+} from "@/lib/qualify/rules";
+import { passMarkLabel, type LevelValue } from "@/lib/constants";
 
 export const metadata: Metadata = { title: "Passport | Job Space" };
 
@@ -56,21 +63,24 @@ async function Passport() {
 
         {passport.level < 3 && !pendingBooking && (
           <section className="border-line bg-surface mt-4 rounded-2xl border p-4">
-            <p className="text-fg text-[16px] font-semibold">Go for Level 3</p>
-            <p className="text-subtle mt-1 text-[15px] leading-relaxed">
-              Level 3 needs 70% in a PW centre round ({ROUND_FORMAT.CENTRE.minutes} min).
-              {state.nextBookableAt
-                ? ` You can book from ${formatIstDate(state.nextBookableAt)}.`
-                : " You can book it now."}
+            <p className="text-fg text-[16px] font-semibold">
+              Move up to Level {passport.level + 1}
             </p>
-            {!state.nextBookableAt && (
-              <Link
-                href="/qualify/book"
-                className="text-accent mt-2 inline-block text-[15px] font-semibold"
-              >
-                Book a centre round
-              </Link>
-            )}
+            <p className="text-subtle mt-1 text-[15px] leading-relaxed">
+              Pass a Level {passport.level + 1} round
+              {passport.level + 1 === 3
+                ? ` at a PW centre (${ROUND_FORMAT.CENTRE.minutes} min)`
+                : ""}{" "}
+              with {passMarkLabel((passport.level + 1) as LevelValue)}
+              {passport.level + 1 === 3 ? "" : " or more"}. This passport moves up in place, with a
+              fresh 3 months and 3 new applications from that day. You can book it now.
+            </p>
+            <Link
+              href="/qualify/book"
+              className="text-accent mt-2 inline-block text-[15px] font-semibold"
+            >
+              Book a Level {passport.level + 1} round
+            </Link>
           </section>
         )}
         {pendingBooking && (
@@ -137,7 +147,7 @@ async function Passport() {
         <EmptyState
           icon={RotateCcw}
           title="Not this time"
-          body={`You scored ${last.scorePercent ?? 0}% on ${formatIstDay(last.slotAt)}. You need 40% for Level 1. ${
+          body={`You scored ${last.scorePercent ?? 0}% on ${formatIstDay(last.slotAt)}. You needed ${passMarkLabel(toLevel(last.targetLevel) ?? 1)} for Level ${toLevel(last.targetLevel) ?? 1}. ${
             state.nextBookableAt
               ? `You can reattempt from ${formatIstDate(state.nextBookableAt)}.`
               : "You can book your next round now."
@@ -155,8 +165,8 @@ async function Passport() {
     <>
       {heading}
       <p className="text-subtle mt-1 text-[15px]">
-        {first ? `${first}, prove` : "Prove"} it once and apply with proof. Your best score sets
-        your level.
+        {first ? `${first}, prove` : "Prove"} it once and apply with proof. Pass a round at the
+        level your job needs.
       </p>
       <EmptyState
         icon={BadgeCheck}

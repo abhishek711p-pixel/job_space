@@ -64,8 +64,8 @@ export default function SamplePassportView() {
       <section className="bg-ink mt-8 rounded-2xl p-5 text-white">
         <p className="text-[19px] font-bold">Get your own passport</p>
         <p className="mt-1 text-[15px] leading-relaxed text-white/75">
-          Sign in, take one proctored round online or at a PW centre, and your best score sets your
-          level.
+          Sign in and pass one proctored round, online or at a PW centre, at the level your job
+          needs.
         </p>
         <Link
           href={getYours}

@@ -9,6 +9,8 @@ import CompanyLogo from "@/components/jobs/CompanyLogo";
 import CodingSyncCard from "@/components/admin/CodingSyncCard";
 import { codingQueueSize, lineupxConfig } from "@/lib/services/coding";
 import { countBookingsForAdmin, recentBookingsForAdmin } from "@/lib/services/qualify";
+import { countLearnersForAdmin } from "@/lib/services/admin-learners";
+import { LEVEL_INFO, LEVELS } from "@/lib/constants";
 import { formatPhone } from "@/lib/auth/phone";
 import { formatIstDay, formatIstTime, ROUND_FORMAT } from "@/lib/qualify/rules";
 
@@ -39,12 +41,14 @@ export default function AdminDashboardPage() {
 async function DashboardContent() {
   await connection();
   await requireAdmin("/admin");
-  const [stats, codingQueued, rounds, latest] = await Promise.all([
+  const [stats, codingQueued, rounds, latest, learners] = await Promise.all([
     getAdminStats(),
     codingQueueSize(),
     countBookingsForAdmin(),
     recentBookingsForAdmin(5),
+    countLearnersForAdmin(),
   ]);
+  const passports = { 1: learners.level1, 2: learners.level2, 3: learners.level3 } as const;
 
   const cards = [
     { label: "Published jobs", value: stats.published, href: "/admin/jobs" },
@@ -73,6 +77,46 @@ async function DashboardContent() {
           </li>
         ))}
       </ul>
+
+      <section className="border-line bg-surface rounded-2xl border p-4 md:p-5">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-fg text-[17px] font-semibold">Valid passports</h2>
+          <Link
+            href="/admin/learners"
+            className="text-accent text-sm font-medium underline underline-offset-4"
+          >
+            All learners ({learners.all.toLocaleString("en-IN")})
+          </Link>
+        </div>
+        <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-4">
+          {LEVELS.map((l) => (
+            <li key={l}>
+              <Link
+                href={`/admin/learners?filter=level${l}`}
+                className="border-line hover:bg-canvas block rounded-xl border p-3 transition-colors"
+              >
+                <p className="text-subtle text-sm">
+                  Level {l} · {LEVEL_INFO[l].name}
+                </p>
+                <p className="text-fg mt-1 text-2xl font-bold tracking-tight">
+                  {passports[l].toLocaleString("en-IN")}
+                </p>
+              </Link>
+            </li>
+          ))}
+          <li>
+            <Link
+              href="/admin/learners?filter=none"
+              className="border-line hover:bg-canvas block rounded-xl border p-3 transition-colors"
+            >
+              <p className="text-subtle text-sm">Tested, no passport</p>
+              <p className="text-fg mt-1 text-2xl font-bold tracking-tight">
+                {learners.none.toLocaleString("en-IN")}
+              </p>
+            </Link>
+          </li>
+        </ul>
+      </section>
 
       <section className="border-line bg-surface rounded-2xl border p-4 md:p-5">
         <div className="flex items-center justify-between gap-3">

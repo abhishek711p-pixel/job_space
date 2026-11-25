@@ -17,7 +17,9 @@ import {
   isQuickSlot,
   quickSlotAt,
   istInstant,
-  levelForScore,
+  levelForAttempt,
+  modesForLevel,
+  toLevel,
   makeHunterId,
   makePassCode,
   overallScore,
@@ -35,6 +37,7 @@ const bookingSelect = {
   userId: true,
   jobId: true,
   mode: true,
+  targetLevel: true,
   centreId: true,
   slotAt: true,
   durationMin: true,
@@ -158,7 +161,7 @@ type BookError =
   | "BAD_CENTRE"
   | "CENTRE_ONLY"
   | "SLOT_GONE"
-  | "HAS_TOP_LEVEL";
+  | "ALREADY_COVERED";
 
 export async function createBooking(input: {
   userId: string;
@@ -166,6 +169,8 @@ export async function createBooking(input: {
   centreId: string | null;
   slotAt: Date;
   jobId: string | null;
+  /** Used only when there is no job. A job's own level always wins. */
+  targetLevel?: number | null;
   now?: Date;
 }): Promise<{ ok: true; booking: Booking } | { ok: false; error: BookError; until?: Date }> {
   const now = input.now ?? new Date();
@@ -187,19 +192,25 @@ export async function createBooking(input: {
   const slotAt =
     quick && input.slotAt.getTime() - now.getTime() < 60_000 ? quickSlotAt(now, 2) : input.slotAt;
 
-  const state = await getQualifyState(input.userId, now);
+  const [state, job] = await Promise.all([
+    getQualifyState(input.userId, now),
+    input.jobId
+      ? prisma.job.findUnique({ where: { id: input.jobId }, select: { id: true, level: true } })
+      : null,
+  ]);
+  const jobId = job?.id ?? null;
+  // The job poster's level decides the round. With no job, the learner's pick does.
+  const targetLevel: LevelValue = toLevel(job?.level) ?? toLevel(input.targetLevel) ?? 1;
+  const held = state.passport?.level ?? 0;
+
   if (state.upcoming || state.awaitingResult) return { ok: false, error: "ALREADY_BOOKED" };
-  if (!testing && state.passport?.level === 3) return { ok: false, error: "HAS_TOP_LEVEL" };
-  if (!testing && state.nextBookableAt) {
+  if (!modesForLevel(targetLevel).includes(input.mode)) return { ok: false, error: "CENTRE_ONLY" };
+  if (!testing && held >= targetLevel) return { ok: false, error: "ALREADY_COVERED" };
+  // An upgrade over a valid passport can be taken any time. A retake waits 14 days.
+  const upgrade = held > 0 && targetLevel > held;
+  if (!testing && !upgrade && state.nextBookableAt) {
     return { ok: false, error: "TOO_SOON", until: state.nextBookableAt };
   }
-
-  const job = input.jobId
-    ? await prisma.job.findUnique({ where: { id: input.jobId }, select: { id: true, level: true } })
-    : null;
-  const jobId = job?.id ?? null;
-
-  if (job?.level === 3 && input.mode !== "CENTRE") return { ok: false, error: "CENTRE_ONLY" };
 
   const centreId = input.mode === "CENTRE" ? input.centreId : null;
   if (input.mode === "CENTRE" && (!centreId || !(await canBookAt(centreId, jobId)))) {
@@ -248,6 +259,7 @@ export async function createBooking(input: {
           userId: input.userId,
           jobId,
           mode: input.mode,
+          targetLevel,
           centreId,
           slotAt,
           durationMin: format.minutes,
@@ -343,7 +355,11 @@ export async function getRoundResult(
   const [passport, state] = declared
     ? await Promise.all([
         booking.level !== null
-          ? prisma.passport.findUnique({ where: { bookingId: booking.id }, select: passportSelect })
+          ? prisma.passport.findFirst({
+              where: { userId: booking.userId },
+              orderBy: [{ issuedAt: "desc" }, { id: "desc" }],
+              select: passportSelect,
+            })
           : null,
         getQualifyState(userId, now),
       ])
@@ -437,7 +453,14 @@ export async function recentBookingsForAdmin(
 }
 
 type DeclareResult =
-  | { ok: true; level: LevelValue | null; score: number }
+  | {
+      ok: true;
+      level: LevelValue | null;
+      score: number;
+      target: LevelValue;
+      /** What happened to the learner's passport. */
+      passport: "issued" | "upgraded" | "kept" | null;
+    }
   | { ok: false; error: "NOT_FOUND" | "ALREADY_DECLARED" };
 
 export async function declareResult(
@@ -451,6 +474,7 @@ export async function declareResult(
       id: true,
       userId: true,
       mode: true,
+      targetLevel: true,
       status: true,
       job: { select: { title: true, skills: true } },
       user: { select: { profile: { select: { skills: true } } } },
@@ -465,7 +489,13 @@ export async function declareResult(
       data: { status: "ABSENT", resultAt: now },
     });
     if (count === 0) return { ok: false, error: "ALREADY_DECLARED" };
-    return { ok: true, level: null, score: 0 };
+    return {
+      ok: true,
+      level: null,
+      score: 0,
+      target: toLevel(booking.targetLevel) ?? 1,
+      passport: null,
+    };
   }
 
   const areas = AREA_LABELS.map((label, i) => ({
@@ -473,7 +503,8 @@ export async function declareResult(
     score: Math.min(100, Math.max(0, Math.round(outcome.areas[i] ?? 0))),
   }));
   const score = overallScore(areas.map((a) => a.score));
-  const level = levelForScore(score, booking.mode);
+  const target = toLevel(booking.targetLevel) ?? 1;
+  const level = levelForAttempt(score, target);
   const track = booking.job?.title?.trim() || "General";
   const skills = booking.user.profile?.skills ?? [];
 
@@ -489,32 +520,57 @@ export async function declareResult(
       },
     });
     if (count === 0) return false;
-    if (level === null) return true;
+    if (level === null) return "none" as const;
+
+    // One passport per learner. A pass upgrades it in place: same Hunter ID, the new
+    // level, a fresh 3 months from today and 3 new applications on top of those used.
+    const fresh = {
+      bookingId: booking.id,
+      track: track.slice(0, 60),
+      level,
+      score,
+      round: booking.mode,
+      areaScores: areas,
+      skills,
+      issuedAt: now,
+      validTo: addMonths(now, PASSPORT_VALID_MONTHS),
+    };
+    const current = await tx.passport.findFirst({
+      where: { userId: booking.userId },
+      orderBy: [{ issuedAt: "desc" }, { id: "desc" }],
+      select: { id: true, level: true, validTo: true, _count: { select: { applications: true } } },
+    });
+    if (current) {
+      const stillValid = current.validTo > now;
+      // A valid higher passport is never lowered by a lower round.
+      if (stillValid && current.level > level) return "kept" as const;
+      await tx.passport.update({
+        where: { id: current.id },
+        data: {
+          ...fresh,
+          applicationsTotal: current._count.applications + APPLICATIONS_PER_PASSPORT,
+        },
+      });
+      return "upgraded" as const;
+    }
+
     for (let attempt = 0; attempt < 5; attempt++) {
       const hunterId = makeHunterId(track, now, randomInt);
       const clash = await tx.passport.findUnique({ where: { hunterId }, select: { id: true } });
       if (clash) continue;
       await tx.passport.create({
         data: {
+          ...fresh,
           hunterId,
           userId: booking.userId,
-          bookingId: booking.id,
-          track: track.slice(0, 60),
-          level,
-          score,
-          round: booking.mode,
-          areaScores: areas,
-          skills,
           applicationsTotal: APPLICATIONS_PER_PASSPORT,
-          issuedAt: now,
-          validTo: addMonths(now, PASSPORT_VALID_MONTHS),
         },
       });
-      return true;
+      return "issued" as const;
     }
     throw new Error("Could not create a unique Hunter ID");
   });
 
   if (!saved) return { ok: false, error: "ALREADY_DECLARED" };
-  return { ok: true, level, score };
+  return { ok: true, level, score, target, passport: saved === "none" ? null : saved };
 }

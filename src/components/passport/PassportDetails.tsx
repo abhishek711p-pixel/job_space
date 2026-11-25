@@ -1,6 +1,6 @@
 import Link from "@/components/ui/Link";
 import { Check, ChevronRight, Plus } from "lucide-react";
-import { LEVEL_INFO, type LevelValue } from "@/lib/constants";
+import { LEVEL_INFO, passMarkShort, type LevelValue } from "@/lib/constants";
 import type { PassportView } from "@/lib/passport/types";
 
 const LEVELS: LevelValue[] = [1, 2, 3];
@@ -69,7 +69,9 @@ export function LevelsGuide({ current }: { current?: LevelValue }) {
                   <span className="font-bold">Level {level}</span>
                   <span className="ml-2 font-semibold">{info.name}</span>
                 </p>
-                <span className="text-subtle text-[15px] font-semibold">{info.minScore}%+</span>
+                <span className="text-subtle text-[15px] font-semibold">
+                  {passMarkShort(level)}
+                </span>
               </div>
               <p className="text-subtle mt-1 text-[15px]">{info.pay}</p>
               {!info.online && (

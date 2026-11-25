@@ -21,7 +21,7 @@ import type { LucideIcon } from "lucide-react";
 import { bookRoundAction } from "@/app/qualify/actions";
 import Dropdown from "@/components/ui/Dropdown";
 import PrepCourseCard from "@/components/qualify/PrepCourseCard";
-import { LEVEL_INFO } from "@/lib/constants";
+import { LEVEL_INFO, LEVELS, passMarkLabel, type LevelValue } from "@/lib/constants";
 import {
   CENTRE_BRAND_LABELS,
   formatKm,
@@ -44,7 +44,8 @@ type Props = {
   userCity: string | null;
   hasPassportLevel: number | null;
   lastScore: number | null;
-  centreOnly?: boolean;
+  /** The job poster's level. Null when booking without a job: the learner picks. */
+  jobLevel: LevelValue | null;
 };
 
 const BRING = [
@@ -62,13 +63,20 @@ export default function BookingForm({
   userCity,
   hasPassportLevel,
   lastScore,
-  centreOnly = false,
+  jobLevel,
 }: Props) {
   const router = useRouter();
   const noCentres = centres.length === 0;
-  const [mode, setMode] = useState<RoundModeValue>(
-    (centreOnly || hasPassportLevel === 2) && !noCentres ? "CENTRE" : "ONLINE",
+  const held = hasPassportLevel ?? 0;
+  const firstOpen = (Math.min(3, held + 1) || 1) as LevelValue;
+  const [pickedLevel, setPickedLevel] = useState<LevelValue>(firstOpen);
+  const level: LevelValue = jobLevel ?? pickedLevel;
+  const centreOnly = level === 3;
+  const upgrade = held > 0 && level > held;
+  const [chosenMode, setMode] = useState<RoundModeValue>(
+    centreOnly && !noCentres ? "CENTRE" : "ONLINE",
   );
+  const mode: RoundModeValue = centreOnly ? "CENTRE" : chosenMode;
   const [here, setHere] = useState<LatLng | null>(null);
   const [locating, setLocating] = useState<"idle" | "asking" | "denied" | "unavailable">("idle");
   const [pickedCentre, setPickedCentre] = useState<string | null>(null);
@@ -133,6 +141,7 @@ export default function BookingForm({
         centreId: mode === "CENTRE" ? centreId : null,
         slotAt: chosen.at,
         jobId,
+        targetLevel: level,
       });
       if (result.ok) {
         router.push(`/qualify/${result.passCode}${jobId ? `?job=${jobId}` : ""}`);
@@ -150,9 +159,58 @@ export default function BookingForm({
         Book your Qualification round
       </h1>
       <p className="text-subtle mt-2 text-[16px] leading-relaxed">
-        One proctored round. Your score sets your passport level, and the passport is valid for 3
-        months.
+        {upgrade
+          ? `One proctored round for Level ${level}. Pass it and your Level ${held} passport moves up to Level ${level}, with a fresh 3 months and 3 new applications from that day.`
+          : `One proctored round for Level ${level}. Pass it and your passport is valid for 3 months, with 3 applications.`}
       </p>
+
+      {jobLevel === null ? (
+        <>
+          <h2 className="text-fg mt-7 text-[19px] font-bold">Which level?</h2>
+          <div className="mt-3 grid gap-3 sm:grid-cols-3" role="radiogroup" aria-label="Level">
+            {LEVELS.map((l) => {
+              const covered = l <= held;
+              const on = l === level;
+              return (
+                <button
+                  key={l}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  disabled={covered}
+                  onClick={() => {
+                    setPickedLevel(l);
+                    setSlotAt("");
+                    setError("");
+                  }}
+                  className={`bg-surface flex flex-col items-start rounded-2xl p-4 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-55 ${
+                    on ? "border-fg border-[1.5px]" : "border-line hover:bg-canvas border"
+                  }`}
+                >
+                  <span className="text-fg text-[17px] font-semibold">Level {l}</span>
+                  <span className="text-subtle text-sm">{LEVEL_INFO[l].name}</span>
+                  <span className="text-accent mt-2 text-[14px] font-semibold">
+                    Pass with {passMarkLabel(l)}
+                    {l === 3 ? "" : " or more"}
+                  </span>
+                  <span className="text-subtle mt-0.5 text-[13px]">
+                    {covered ? `Your passport covers it` : LEVEL_INFO[l].where}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </>
+      ) : (
+        <p className="bg-canvas text-fg mt-4 flex items-start gap-2 rounded-xl px-4 py-3 text-[15px] leading-relaxed">
+          <Info size={16} className="text-accent mt-0.5 shrink-0" aria-hidden />
+          <span>
+            This job needs <span className="font-semibold">Level {level}</span>, set by the company.
+            Pass with {passMarkLabel(level)}
+            {level === 3 ? "" : " or more"}.
+          </span>
+        </p>
+      )}
 
       <h2 className="text-fg mt-7 text-[19px] font-bold">
         {centreOnly ? "Where you'll take it" : "How do you want to take it?"}
@@ -160,7 +218,7 @@ export default function BookingForm({
       {centreOnly && (
         <p className="bg-accent-soft text-fg mt-3 flex items-start gap-2 rounded-xl px-4 py-3 text-sm leading-relaxed">
           <Info size={15} className="text-accent mt-0.5 shrink-0" aria-hidden />
-          This job needs Level 3, which is given only at a PW centre. So this round is at a centre.
+          Level 3 rounds run only at a PW centre. So this round is at a centre.
         </p>
       )}
       <div
@@ -175,8 +233,6 @@ export default function BookingForm({
             level="Up to Level 2"
             meta={`${ROUND_FORMAT.ONLINE.questions} questions · ${ROUND_FORMAT.ONLINE.minutes} min · ${ROUND_FORMAT.ONLINE.areas} areas`}
             selected={mode === "ONLINE"}
-            disabled={hasPassportLevel === 2}
-            disabledNote="You're already Level 2. Level 3 needs a centre round."
             onSelect={() => pickMode("ONLINE")}
           />
         )}
@@ -189,13 +245,11 @@ export default function BookingForm({
           disabled={noCentres}
           disabledNote="This job's round is online only. No PW centre was picked for it."
           onSelect={() => pickMode("CENTRE")}
-          recommended={!noCentres && !centreOnly}
         />
       </div>
       <p className="text-subtle mt-3 flex items-start gap-2 text-sm leading-relaxed">
         <Info size={15} className="mt-0.5 shrink-0" aria-hidden />
-        {LEVEL_INFO[1].minScore}% to qualify. Level 3 needs {LEVEL_INFO[3].minScore}% and is only
-        given at a PW centre.
+        Below the pass mark the round doesn&apos;t qualify.
         {lastScore !== null ? ` Your last score was ${lastScore}%.` : ""}
       </p>
 
@@ -375,8 +429,9 @@ export default function BookingForm({
       )}
 
       <p className="text-subtle mt-6 flex items-start gap-2 text-sm leading-relaxed">
-        <RotateCcw size={15} className="mt-0.5 shrink-0" aria-hidden />
-        You can reattempt after {REATTEMPT_DAYS} days. Your best valid score sets your level.
+        <RotateCcw size={15} className="mt-0.5 shrink-0" aria-hidden />A retake opens{" "}
+        {REATTEMPT_DAYS} days after a round. Moving up a level can be booked any time, and it
+        upgrades the same passport.
       </p>
 
       <PrepCourseCard />

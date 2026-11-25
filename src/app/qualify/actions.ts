@@ -27,9 +27,9 @@ const BOOK_ERRORS = {
   ALREADY_BOOKED: "You already have a round booked.",
   TOO_SOON: "You can book your next round 14 days after the last one.",
   BAD_CENTRE: "Choose a PW centre.",
-  CENTRE_ONLY: "This job needs Level 3, which is given only at a PW centre. Book a centre round.",
+  CENTRE_ONLY: "Level 3 rounds run only at a PW centre. Book a centre round.",
   SLOT_GONE: "That time is no longer open. Pick another time.",
-  HAS_TOP_LEVEL: "You already hold a Level 3 passport.",
+  ALREADY_COVERED: "Your passport already covers this level. Apply straight away.",
 } as const;
 
 function bookingEmail(booking: Booking, link: string): { subject: string; text: string } {
@@ -58,6 +58,7 @@ export async function bookRoundAction(input: {
   centreId: string | null;
   slotAt: string;
   jobId: string | null;
+  targetLevel?: number | null;
 }): Promise<BookRoundResult> {
   const user = await getSessionUser();
   if (!user) return { ok: false, error: "Your session ended. Sign in again." };
@@ -76,6 +77,7 @@ export async function bookRoundAction(input: {
     centreId: typeof input.centreId === "string" ? input.centreId : null,
     slotAt,
     jobId: typeof input.jobId === "string" && input.jobId ? input.jobId : null,
+    targetLevel: typeof input.targetLevel === "number" ? input.targetLevel : null,
   });
   if (!result.ok) return { ok: false, error: BOOK_ERRORS[result.error] };
 

@@ -6,7 +6,7 @@ const steps = [
   {
     icon: ClipboardCheck,
     title: "Take the Qualification round",
-    text: "Your score sets Level 1, 2 or 3",
+    text: "Pass at the level the job needs",
   },
   { icon: BadgeCheck, title: "Apply with your PW JOB Passport", text: "See each result here" },
 ];

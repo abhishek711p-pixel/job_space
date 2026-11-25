@@ -57,6 +57,20 @@ export const JOB_SORT_LABELS: Record<JobSortValue, string> = {
 export const MIN_SALARY_LPA = [3, 5, 8, 12, 20] as const;
 
 export type LevelValue = 1 | 2 | 3;
+export const LEVELS: readonly LevelValue[] = [1, 2, 3];
+
+/**
+ * Each round is for one level, set by the job. It passes at the level's pass mark,
+ * otherwise it fails. Level 3 needs more than 60%, so 61 on the whole-number score.
+ */
+export function passMarkLabel(level: LevelValue): string {
+  return level === 3 ? "more than 60%" : `${LEVEL_INFO[level].minScore}%`;
+}
+
+/** Short form for tables and badges: "40%+" or "Over 60%". */
+export function passMarkShort(level: LevelValue): string {
+  return level === 3 ? "Over 60%" : `${LEVEL_INFO[level].minScore}%+`;
+}
 
 export const LEVEL_INFO: Record<
   LevelValue,
@@ -80,7 +94,7 @@ export const LEVEL_INFO: Record<
     perks: ["Entry level roles and internships", "Partner company drives at Level 1"],
   },
   2: {
-    minScore: 50,
+    minScore: 40,
     roundMinutes: 60,
     where: "Online or PW centre",
     online: true,
@@ -89,7 +103,7 @@ export const LEVEL_INFO: Record<
     perks: ["Roles up to ₹6 LPA", "Partner company drives at Level 1 and 2"],
   },
   3: {
-    minScore: 70,
+    minScore: 61,
     roundMinutes: 90,
     where: "PW centre only",
     online: false,

@@ -3,8 +3,17 @@
 import { useActionState } from "react";
 import { declareResultAction, type ResultFormState } from "@/app/admin/rounds/actions";
 import { AREA_LABELS } from "@/lib/qualify/rules";
+import { passMarkLabel, type LevelValue } from "@/lib/constants";
 
-export default function ResultForm({ bookingId, early }: { bookingId: string; early: boolean }) {
+export default function ResultForm({
+  bookingId,
+  early,
+  target,
+}: {
+  bookingId: string;
+  early: boolean;
+  target: LevelValue;
+}) {
   const [state, action, pending] = useActionState<ResultFormState, FormData>(
     declareResultAction,
     {},
@@ -21,6 +30,11 @@ export default function ResultForm({ bookingId, early }: { bookingId: string; ea
   return (
     <form action={action} className="space-y-3">
       <input type="hidden" name="bookingId" value={bookingId} />
+      <p className="text-subtle text-sm">
+        Level {target} round. The overall score (average of the four areas) passes with{" "}
+        <span className="text-fg font-semibold">{passMarkLabel(target)}</span>
+        {target === 3 ? "" : " or more"}.
+      </p>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {AREA_LABELS.map((label, i) => (
           <label key={label} className="block">

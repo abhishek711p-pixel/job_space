@@ -10,7 +10,7 @@ import ApplySteps from "@/components/apply/ApplySteps";
 import PassportCard from "@/components/passport/PassportCard";
 import { requireUser } from "@/lib/auth/session";
 import { signInHref } from "@/lib/auth/next-path";
-import { LEVEL_INFO } from "@/lib/constants";
+import { LEVEL_INFO, passMarkLabel } from "@/lib/constants";
 import { getApplyJob } from "@/lib/services/apply-job";
 import { applyProfileStatus } from "@/lib/services/profile";
 import { getQualifyState } from "@/lib/services/qualify";
@@ -111,8 +111,9 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
         </h1>
         <p className="text-subtle mt-2 text-[16px] leading-relaxed">
           Your passport is Level {fit.have} ({passport.score}%). {job.companyName} takes Level{" "}
-          {fit.need} and above, which needs {LEVEL_INFO[fit.need].minScore}%
-          {fit.need === 3 ? " in a PW centre round" : ""}.
+          {fit.need} and above. A Level {fit.need} round passes with {passMarkLabel(fit.need)}
+          {fit.need === 3 ? " in a PW centre round" : " or more"}. Passing upgrades your passport in
+          place, with a fresh 3 months.
         </p>
 
         {pending ? (

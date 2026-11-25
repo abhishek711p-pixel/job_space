@@ -21,6 +21,7 @@ import {
   istInstant,
   quickSlotAt,
   slotsForDay,
+  toLevel,
   type RoundModeValue,
 } from "@/lib/qualify/rules";
 import { quickTestSlotMinutes } from "@/lib/env";
@@ -91,7 +92,35 @@ async function Book({ searchParams }: { searchParams: SearchParams }) {
   const quickAt =
     quickTestSlotMinutes !== undefined ? quickSlotAt(now, quickTestSlotMinutes) : null;
 
-  if (!quickAt && (state.passport?.level === 3 || state.nextBookableAt)) {
+  const held = state.passport?.level ?? 0;
+  const jobLevel = job ? toLevel(job.level) : null;
+  if (!quickAt && job && jobLevel !== null && held >= jobLevel) {
+    return (
+      <>
+        {header}
+        <section className="border-line bg-surface mt-6 rounded-2xl border p-6 text-center">
+          <span className="bg-accent-soft text-accent mx-auto grid h-12 w-12 place-items-center rounded-xl">
+            <CalendarClock size={22} aria-hidden />
+          </span>
+          <h1 className="text-fg mt-3 text-[22px] font-bold">
+            Your Level {held} passport covers this job
+          </h1>
+          <p className="text-subtle mx-auto mt-2 max-w-sm text-[15px] leading-relaxed">
+            No round needed. Apply with your passport now.
+          </p>
+          <Link
+            href={`/jobs/${job.id}/apply`}
+            className="bg-fg text-canvas mt-5 block rounded-xl py-3 text-[15px] font-semibold"
+          >
+            Apply now
+          </Link>
+        </section>
+      </>
+    );
+  }
+  // Moving up over a valid passport never waits. Only a retake waits 14 days.
+  const canUpgrade = held > 0 && held < 3 && (jobLevel ?? 3) > held;
+  if (!quickAt && ((jobLevel === null && held === 3) || (state.nextBookableAt && !canUpgrade))) {
     return (
       <>
         {header}
@@ -179,7 +208,7 @@ async function Book({ searchParams }: { searchParams: SearchParams }) {
         userCity={user.city}
         hasPassportLevel={state.passport?.level ?? null}
         lastScore={state.lastResult?.scorePercent ?? null}
-        centreOnly={job?.level === 3}
+        jobLevel={jobLevel}
       />
     </>
   );

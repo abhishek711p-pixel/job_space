@@ -13,7 +13,7 @@ import SectionTitle from "./SectionTitle";
 import SearchBar from "@/components/landing/SearchBar";
 import CompanyLogo from "@/components/jobs/CompanyLogo";
 import { buildJobCardView, type JobCardData } from "@/lib/jobs/card";
-import { LEVEL_INFO } from "@/lib/constants";
+import { LEVEL_INFO, passMarkLabel, passMarkShort } from "@/lib/constants";
 import {
   APPLICATIONS_PER_PASSPORT,
   PASSPORT_VALID_MONTHS,
@@ -252,9 +252,9 @@ export function LevelsTable() {
         rest="Your score decides what you can apply to."
       />
       <p className="text-subtle mt-3 text-[16px] leading-relaxed">
-        One Qualification round. Score {LEVEL_INFO[1].minScore}% for Level 1,{" "}
-        {LEVEL_INFO[2].minScore}% for Level 2, {LEVEL_INFO[3].minScore}% at a PW centre for Level 3.
-        Every passport lasts {MONTHS}.
+        The job sets the level. A round passes with {passMarkLabel(1)} for Level 1,{" "}
+        {passMarkLabel(2)} for Level 2 and {passMarkLabel(3)} at a PW centre for Level 3. Every
+        passport lasts {MONTHS}.
       </p>
 
       <div className="border-line bg-surface mt-6 rounded-2xl border">
@@ -282,7 +282,7 @@ export function LevelsTable() {
                     {LEVEL_INFO[l].name}
                   </span>
                   <span className="text-accent block text-[13px] font-bold">
-                    {LEVEL_INFO[l].minScore}%+
+                    {passMarkShort(l)}
                   </span>
                 </th>
               ))}
@@ -462,7 +462,7 @@ const FAQ = [
   },
   {
     q: "How do the levels work?",
-    a: `Score ${LEVEL_INFO[1].minScore}% for Level 1, ${LEVEL_INFO[2].minScore}% for Level 2 and ${LEVEL_INFO[3].minScore}% for Level 3. Online rounds go up to Level 2. Level 3 needs a round at a PW centre. You can apply to jobs at your level or below.`,
+    a: `Each job sets its level. The round passes with ${passMarkLabel(1)} for Level 1, ${passMarkLabel(2)} for Level 2 and ${passMarkLabel(3)} for Level 3. Online rounds go up to Level 2. Level 3 needs a round at a PW centre. Moving up a level upgrades the same passport, with a fresh 3 months. You can apply to jobs at your level or below.`,
   },
   {
     q: "Can I add skills later?",
