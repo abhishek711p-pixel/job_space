@@ -195,11 +195,13 @@ describe("quick test slot", () => {
     const now = new Date("2026-11-23T17:52:30Z");
     expect(quickSlotAt(now, 10).toISOString()).toBe("2026-11-23T18:05:00.000Z");
   });
-  it("accepts only near future 5 minute marks", () => {
+  it("accepts 5 minute marks near now, so a slow form never loses its slot", () => {
     const now = new Date("2026-11-23T17:52:30Z");
     expect(isQuickSlot(new Date("2026-11-23T18:05:00Z"), now, 10)).toBe(true);
     expect(isQuickSlot(new Date("2026-11-23T18:06:00Z"), now, 10)).toBe(false);
-    expect(isQuickSlot(new Date("2026-11-23T17:50:00Z"), now, 10)).toBe(false);
-    expect(isQuickSlot(new Date("2026-11-23T19:00:00Z"), now, 10)).toBe(false);
+    expect(isQuickSlot(new Date("2026-11-23T17:50:00Z"), now, 10)).toBe(true);
+    expect(isQuickSlot(new Date("2026-11-23T19:00:00Z"), now, 10)).toBe(true);
+    expect(isQuickSlot(new Date("2026-11-23T17:00:00Z"), now, 10)).toBe(false);
+    expect(isQuickSlot(new Date("2026-11-23T20:00:00Z"), now, 10)).toBe(false);
   });
 });

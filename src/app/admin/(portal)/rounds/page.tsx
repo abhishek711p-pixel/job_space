@@ -6,6 +6,7 @@ import ResultForm from "@/components/admin/ResultForm";
 import { formatPhone } from "@/lib/auth/phone";
 import { formatIstDate, formatIstDay, formatIstTime, ROUND_FORMAT } from "@/lib/qualify/rules";
 import {
+  countBookingsForAdmin,
   listBookingsForAdmin,
   readAreaScores,
   type AdminBookingFilter,
@@ -14,6 +15,7 @@ import {
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 const TABS: { key: AdminBookingFilter; label: string }[] = [
+  { key: "open", label: "All booked" },
   { key: "awaiting", label: "Awaiting result" },
   { key: "upcoming", label: "Upcoming" },
   { key: "done", label: "Done" },
@@ -52,19 +54,18 @@ async function Rounds({ searchParams }: { searchParams: SearchParams }) {
   await connection();
   await requireAdmin("/admin/rounds");
   const sp = await searchParams;
-  const tab = TABS.find((t) => t.key === sp.tab)?.key ?? "awaiting";
+  const tab = TABS.find((t) => t.key === sp.tab)?.key ?? "open";
   const requested = Number(typeof sp.page === "string" ? sp.page : 1);
   const now = new Date();
-  const { rows, total, page, pages } = await listBookingsForAdmin(
-    tab,
-    Number.isFinite(requested) ? requested : 1,
-    now,
-  );
+  const [{ rows, total, page, pages }, counts] = await Promise.all([
+    listBookingsForAdmin(tab, Number.isFinite(requested) ? requested : 1, now),
+    countBookingsForAdmin(now),
+  ]);
   const pageHref = (p: number) => `/admin/rounds?tab=${tab}${p > 1 ? `&page=${p}` : ""}`;
 
   return (
     <>
-      <nav className="mt-6 flex gap-2" aria-label="Filter rounds">
+      <nav className="mt-6 flex flex-wrap gap-2" aria-label="Filter rounds">
         {TABS.map((t) => (
           <Link
             key={t.key}
@@ -75,13 +76,16 @@ async function Rounds({ searchParams }: { searchParams: SearchParams }) {
             }`}
           >
             {t.label}
+            <span className="ml-1.5 tabular-nums opacity-70">{counts[t.key]}</span>
           </Link>
         ))}
       </nav>
 
       {rows.length === 0 ? (
         <p className="border-line bg-surface text-subtle mt-6 rounded-2xl border p-8 text-center text-[15px]">
-          Nothing here.
+          {tab === "open"
+            ? "No rounds booked yet. Bookings show here the moment a learner books."
+            : "Nothing here."}
         </p>
       ) : (
         <ul className="mt-6 space-y-3">

@@ -1,5 +1,5 @@
 import Link from "@/components/ui/Link";
-import { BadgeCheck, Check } from "lucide-react";
+import { BadgeCheck, Check, CircleArrowRight } from "lucide-react";
 import CompanyLogo from "@/components/jobs/CompanyLogo";
 import SaveJobButton from "@/components/jobs/SaveJobButton";
 import { buildJobCardView } from "@/lib/jobs/card";
@@ -53,9 +53,13 @@ export default function MatchCard({ item }: { item: RecommendedJob }) {
 
       <ul className="mt-3 space-y-1.5 text-[14px]">
         {match.reasons.map((reason) => (
-          <li key={reason} className="text-subtle flex items-start gap-2">
-            <Check size={15} className="text-success mt-0.5 shrink-0" aria-hidden />
-            <span className="min-w-0">{reason}</span>
+          <li key={reason.text} className="text-subtle flex items-start gap-2">
+            {reason.need ? (
+              <CircleArrowRight size={15} className="text-accent mt-0.5 shrink-0" aria-hidden />
+            ) : (
+              <Check size={15} className="text-success mt-0.5 shrink-0" aria-hidden />
+            )}
+            <span className="min-w-0">{reason.text}</span>
           </li>
         ))}
       </ul>

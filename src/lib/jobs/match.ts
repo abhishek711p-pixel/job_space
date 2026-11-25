@@ -174,10 +174,13 @@ export type MatchRow = {
 
 export type MatchStrength = "strong" | "good" | "fair";
 
+/** One line on a match card. "need" lines are steps still to take, not strengths. */
+export type MatchReason = { text: string; need?: boolean };
+
 export type JobMatch = {
   strength: MatchStrength;
   label: string;
-  reasons: string[];
+  reasons: MatchReason[];
 };
 
 const STRONG = 14;
@@ -201,20 +204,25 @@ function listSkills(skills: string[]): string {
 }
 
 export function explainMatch(row: MatchRow, signals: MatchSignals): JobMatch {
-  const reasons: string[] = [];
-  if (row.matchedSkills.length > 0) reasons.push(`Your skills: ${listSkills(row.matchedSkills)}`);
-  if (row.roleMatch) reasons.push("Close to your role");
+  const reasons: MatchReason[] = [];
+  if (row.matchedSkills.length > 0)
+    reasons.push({ text: `Your skills: ${listSkills(row.matchedSkills)}` });
+  if (row.roleMatch) reasons.push({ text: "Close to your role" });
   if (row.expFit) {
-    reasons.push(
-      signals.fresher || signals.years === 0
-        ? "Open to freshers"
-        : `Fits your ${signals.years} ${signals.years === 1 ? "year" : "years"} of experience`,
-    );
+    reasons.push({
+      text:
+        signals.fresher || signals.years === 0
+          ? "Open to freshers"
+          : `Fits your ${signals.years} ${signals.years === 1 ? "year" : "years"} of experience`,
+    });
   }
-  if (row.payOk && signals.expectedCtc) reasons.push("Pays what you expect");
-  if (row.levelOk === true) reasons.push(`Your Level ${signals.passportLevel} passport covers it`);
-  if (row.levelOk === false) reasons.push(`Needs a Level ${row.jobLevel} passport`);
-  if (row.levelOk === null) reasons.push(`Get a Level ${row.jobLevel} passport to apply`);
+  if (row.payOk && signals.expectedCtc) reasons.push({ text: "Pays what you expect" });
+  if (row.levelOk === true)
+    reasons.push({ text: `Your Level ${signals.passportLevel} passport covers it` });
+  if (row.levelOk === false)
+    reasons.push({ text: `Needs a Level ${row.jobLevel} passport`, need: true });
+  if (row.levelOk === null)
+    reasons.push({ text: `Get a Level ${row.jobLevel} passport to apply`, need: true });
 
   const strength = strengthOf(row.score);
   return { strength, label: LABELS[strength], reasons: reasons.slice(0, 4) };

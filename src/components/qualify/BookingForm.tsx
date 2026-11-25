@@ -47,8 +47,6 @@ type Props = {
   centreOnly?: boolean;
 };
 
-const REASON: Record<string, string> = { full: "Full", soon: "Closed", closed: "Closed" };
-
 const BRING = [
   { icon: IdCard, text: "A government photo ID: Aadhaar, PAN, passport or driving licence" },
   { icon: Ticket, text: "Your booking pass, on your phone or printed" },
@@ -109,7 +107,10 @@ export default function BookingForm({
       .catch(() => undefined);
   }, [noCentres]);
   const slotsByDay = mode === "ONLINE" ? onlineSlots : (centreSlots[centreId] ?? {});
-  const slots = slotsByDay[day] ?? [];
+  // Only bookable days and times are shown. Nothing reads as full or closed.
+  const openDays = days.filter((d) => (slotsByDay[d.key] ?? []).some((s) => s.open));
+  const activeDay = openDays.some((d) => d.key === day) ? day : (openDays[0]?.key ?? day);
+  const slots = (slotsByDay[activeDay] ?? []).filter((s) => s.open);
   const chosen =
     Object.values(slotsByDay)
       .flat()
@@ -301,9 +302,8 @@ export default function BookingForm({
           role="tablist"
           aria-label="Day"
         >
-          {days.map((d) => {
-            const on = d.key === day;
-            const any = (slotsByDay[d.key] ?? []).some((s) => s.open);
+          {openDays.map((d) => {
+            const on = d.key === activeDay;
             return (
               <button
                 key={d.key}
@@ -315,7 +315,7 @@ export default function BookingForm({
                   on
                     ? "border-fg bg-fg text-canvas"
                     : "border-line bg-surface text-fg hover:bg-canvas"
-                } ${any || on ? "" : "opacity-50"}`}
+                }`}
               >
                 <span className={`text-[13px] ${on ? "text-canvas/75" : "text-subtle"}`}>
                   {d.weekday}
@@ -329,9 +329,9 @@ export default function BookingForm({
           })}
         </div>
 
-        {slots.every((s) => !s.open) && slots[0]?.reason === "closed" ? (
+        {slots.length === 0 ? (
           <p className="text-subtle mt-4 text-[15px]">
-            Centres are closed on Sundays. Pick another day.
+            New times open every morning. Check back tomorrow.
           </p>
         ) : (
           <div className="mt-4 grid grid-cols-3 gap-2" role="radiogroup" aria-label="Time">
@@ -343,22 +343,14 @@ export default function BookingForm({
                   type="button"
                   role="radio"
                   aria-checked={on}
-                  disabled={!s.open}
                   onClick={() => setSlotAt(s.at)}
-                  className={`flex h-14 flex-col items-center justify-center rounded-xl border text-[15px] font-semibold transition-colors ${
+                  className={`flex h-14 items-center justify-center rounded-xl border text-[15px] font-semibold transition-colors ${
                     on
                       ? "border-accent bg-accent text-white"
-                      : s.open
-                        ? "border-line bg-surface text-fg hover:bg-canvas"
-                        : "border-line bg-canvas text-subtle cursor-not-allowed line-through decoration-1"
+                      : "border-line bg-surface text-fg hover:bg-canvas"
                   }`}
                 >
                   {s.label}
-                  {!s.open && (
-                    <span className="text-xs font-medium no-underline">
-                      {REASON[s.reason] ?? "Closed"}
-                    </span>
-                  )}
                 </button>
               );
             })}

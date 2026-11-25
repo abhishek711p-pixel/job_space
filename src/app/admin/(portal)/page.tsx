@@ -8,6 +8,9 @@ import { getAdminStats } from "@/lib/services/admin-jobs";
 import CompanyLogo from "@/components/jobs/CompanyLogo";
 import CodingSyncCard from "@/components/admin/CodingSyncCard";
 import { codingQueueSize, lineupxConfig } from "@/lib/services/coding";
+import { countBookingsForAdmin, recentBookingsForAdmin } from "@/lib/services/qualify";
+import { formatPhone } from "@/lib/auth/phone";
+import { formatIstDay, formatIstTime, ROUND_FORMAT } from "@/lib/qualify/rules";
 
 export default function AdminDashboardPage() {
   return (
@@ -36,26 +39,78 @@ export default function AdminDashboardPage() {
 async function DashboardContent() {
   await connection();
   await requireAdmin("/admin");
-  const [stats, codingQueued] = await Promise.all([getAdminStats(), codingQueueSize()]);
+  const [stats, codingQueued, rounds, latest] = await Promise.all([
+    getAdminStats(),
+    codingQueueSize(),
+    countBookingsForAdmin(),
+    recentBookingsForAdmin(5),
+  ]);
 
   const cards = [
-    { label: "Published jobs", value: stats.published },
-    { label: "Closed jobs", value: stats.closed },
-    { label: "Drafts", value: stats.drafts },
-    { label: "Total applicants", value: stats.applicants.toLocaleString("en-IN") },
+    { label: "Published jobs", value: stats.published, href: "/admin/jobs" },
+    { label: "Total applicants", value: stats.applicants, href: "/admin/applications" },
+    { label: "Rounds booked", value: rounds.open, href: "/admin/rounds" },
+    { label: "Awaiting result", value: rounds.awaiting, href: "/admin/rounds?tab=awaiting" },
+    { label: "Closed jobs", value: stats.closed, href: "/admin/jobs" },
+    { label: "Drafts", value: stats.drafts, href: "/admin/jobs" },
   ];
 
   return (
     <div className="mt-6 space-y-6">
       <CodingSyncCard queued={codingQueued} on={lineupxConfig() !== null} />
-      <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         {cards.map((c) => (
-          <li key={c.label} className="border-line bg-surface rounded-2xl border p-4">
-            <p className="text-subtle text-sm">{c.label}</p>
-            <p className="text-fg mt-2 text-2xl font-bold tracking-tight">{c.value}</p>
+          <li key={c.label}>
+            <Link
+              href={c.href}
+              className="border-line bg-surface hover:border-fg/30 block h-full rounded-2xl border p-4 transition-colors"
+            >
+              <p className="text-subtle text-sm">{c.label}</p>
+              <p className="text-fg mt-2 text-2xl font-bold tracking-tight">
+                {c.value.toLocaleString("en-IN")}
+              </p>
+            </Link>
           </li>
         ))}
       </ul>
+
+      <section className="border-line bg-surface rounded-2xl border p-4 md:p-5">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-fg text-[17px] font-semibold">Latest round bookings</h2>
+          <Link
+            href="/admin/rounds"
+            className="text-accent text-sm font-medium underline underline-offset-4"
+          >
+            All rounds
+          </Link>
+        </div>
+        {latest.rows.length === 0 ? (
+          <p className="text-subtle mt-4 text-[15px]">
+            No rounds booked yet. They show here the moment a learner books.
+          </p>
+        ) : (
+          <ul className="divide-line mt-3 divide-y">
+            {latest.rows.map((b) => (
+              <li key={b.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3">
+                <div className="min-w-0 flex-1">
+                  <p className="text-fg truncate text-[15px] font-medium">
+                    {b.user.name ?? "No name"}{" "}
+                    <span className="text-subtle font-normal">· {formatPhone(b.user.phone)}</span>
+                  </p>
+                  <p className="text-subtle truncate text-sm">
+                    {formatIstDay(b.slotAt)}, {formatIstTime(b.slotAt)} ·{" "}
+                    {b.centre ? b.centre.name : ROUND_FORMAT[b.mode].title}
+                    {b.job ? ` · for ${b.job.title} at ${b.job.company.name}` : ""}
+                  </p>
+                </div>
+                <span className="bg-canvas text-fg rounded-lg px-2.5 py-1 font-mono text-sm font-semibold">
+                  {b.passCode}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
         <section className="border-line bg-surface rounded-2xl border p-4 md:p-5">
@@ -116,8 +171,8 @@ async function DashboardContent() {
 function DashboardSkeleton() {
   return (
     <div className="mt-6 animate-pulse space-y-6" aria-busy="true" aria-label="Loading dashboard">
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        {[0, 1, 2, 3].map((i) => (
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+        {[0, 1, 2, 3, 4, 5].map((i) => (
           <div key={i} className="bg-line h-24 rounded-2xl" />
         ))}
       </div>

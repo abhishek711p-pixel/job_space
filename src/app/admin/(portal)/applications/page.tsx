@@ -12,7 +12,8 @@ import {
   APPLICATION_STATUS_LABELS,
   isApplicationStatus,
 } from "@/lib/applications/status";
-import { formatIstDate } from "@/lib/qualify/rules";
+import { formatIstDate, formatIstDay, formatIstTime, ROUND_FORMAT } from "@/lib/qualify/rules";
+import { recentBookingsForAdmin } from "@/lib/services/qualify";
 
 export const metadata: Metadata = { title: "Applications · Admin · Job Space" };
 
@@ -59,9 +60,10 @@ async function ApplicationsTable({ searchParams }: { searchParams: SearchParams 
   const status = isApplicationStatus(rawStatus) ? rawStatus : undefined;
   const page = Math.max(1, Number(one(sp.page)) || 1);
 
-  const [{ rows, total, pages, page: current }, jobs] = await Promise.all([
+  const [{ rows, total, pages, page: current }, jobs, booked] = await Promise.all([
     listApplicationsForAdmin({ jobId, status, page }),
     jobsWithApplications(),
+    recentBookingsForAdmin(5, { jobId, forJobsOnly: true }),
   ]);
   const jobName = jobs.find((j) => j.id === jobId);
 
@@ -112,6 +114,47 @@ async function ApplicationsTable({ searchParams }: { searchParams: SearchParams 
         {total} {total === 1 ? "application" : "applications"}
         {jobName ? ` for ${jobName.title}` : ""}
       </p>
+
+      {booked.total > 0 && (
+        <section className="border-line bg-surface mt-4 rounded-2xl border p-4 md:p-5">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-fg text-[17px] font-semibold">
+              Booked a round for a job{" "}
+              <span className="text-subtle font-normal tabular-nums">{booked.total}</span>
+            </h2>
+            <Link
+              href="/admin/rounds"
+              className="text-accent text-sm font-medium underline underline-offset-4"
+            >
+              Open rounds
+            </Link>
+          </div>
+          <p className="text-subtle mt-1 text-sm">
+            These learners started applying. They need a passport first, so they appear as
+            applicants once their result is in and they apply.
+          </p>
+          <ul className="divide-line mt-2 divide-y">
+            {booked.rows.map((b) => (
+              <li key={b.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3">
+                <div className="min-w-0 flex-1">
+                  <p className="text-fg truncate text-[15px] font-medium">
+                    {b.user.name ?? "No name"}{" "}
+                    <span className="text-subtle font-normal">· {formatPhone(b.user.phone)}</span>
+                  </p>
+                  <p className="text-subtle truncate text-sm">
+                    {b.job ? `${b.job.title} at ${b.job.company.name} · ` : ""}
+                    {formatIstDay(b.slotAt)}, {formatIstTime(b.slotAt)} ·{" "}
+                    {b.centre ? b.centre.name : ROUND_FORMAT[b.mode].title}
+                  </p>
+                </div>
+                <span className="bg-canvas text-fg rounded-lg px-2.5 py-1 font-mono text-sm font-semibold">
+                  {b.passCode}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {rows.length === 0 ? (
         <div className="border-line bg-surface mt-4 rounded-2xl border p-10 text-center">

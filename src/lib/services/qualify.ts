@@ -15,6 +15,7 @@ import {
   formatIstDate,
   isBookableSlot,
   isQuickSlot,
+  quickSlotAt,
   istInstant,
   levelForScore,
   makeHunterId,
@@ -175,15 +176,21 @@ export async function createBooking(input: {
   });
   if (!profile?.completedAt) return { ok: false, error: "PROFILE_INCOMPLETE" };
 
+  // Test mode (never in production): the 14 day gap and the Level 3 stop are skipped
+  // for every round, so the same account can be booked again and again.
+  const testing = quickTestSlotMinutes !== undefined;
   const quick =
     quickTestSlotMinutes !== undefined &&
     input.mode === "ONLINE" &&
     isQuickSlot(input.slotAt, now, quickTestSlotMinutes);
+  // A test slot that slipped into the past while the form was open moves to the next mark.
+  const slotAt =
+    quick && input.slotAt.getTime() - now.getTime() < 60_000 ? quickSlotAt(now, 2) : input.slotAt;
 
   const state = await getQualifyState(input.userId, now);
   if (state.upcoming || state.awaitingResult) return { ok: false, error: "ALREADY_BOOKED" };
-  if (!quick && state.passport?.level === 3) return { ok: false, error: "HAS_TOP_LEVEL" };
-  if (!quick && state.nextBookableAt) {
+  if (!testing && state.passport?.level === 3) return { ok: false, error: "HAS_TOP_LEVEL" };
+  if (!testing && state.nextBookableAt) {
     return { ok: false, error: "TOO_SOON", until: state.nextBookableAt };
   }
 
@@ -200,7 +207,7 @@ export async function createBooking(input: {
   }
 
   const format = ROUND_FORMAT[input.mode];
-  const slotKey = `booking-slot:${input.mode}:${centreId ?? "online"}:${input.slotAt.toISOString()}`;
+  const slotKey = `booking-slot:${input.mode}:${centreId ?? "online"}:${slotAt.toISOString()}`;
 
   return prisma.$transaction(
     async (tx) => {
@@ -217,11 +224,11 @@ export async function createBooking(input: {
         where: {
           mode: input.mode,
           status: "BOOKED",
-          slotAt: input.slotAt,
+          slotAt,
           ...(input.mode === "CENTRE" ? { centreId } : {}),
         },
       });
-      if (!quick && !isBookableSlot(input.mode, input.slotAt, now, taken)) {
+      if (!quick && !isBookableSlot(input.mode, slotAt, now, taken)) {
         return { ok: false as const, error: "SLOT_GONE" as const };
       }
 
@@ -242,7 +249,7 @@ export async function createBooking(input: {
           jobId,
           mode: input.mode,
           centreId,
-          slotAt: input.slotAt,
+          slotAt,
           durationMin: format.minutes,
           questions: format.questions,
         },
@@ -349,18 +356,22 @@ export async function getRoundResult(
   };
 }
 
-export type AdminBookingFilter = "awaiting" | "upcoming" | "done";
-
 export const ADMIN_PAGE_SIZE = 50;
 
-export async function listBookingsForAdmin(filter: AdminBookingFilter, page = 1, now = new Date()) {
-  const where: Prisma.QualificationBookingWhereInput =
-    filter === "upcoming"
-      ? { status: "BOOKED", slotAt: { gt: now } }
-      : filter === "awaiting"
-        ? { status: "BOOKED", slotAt: { lte: now } }
-        : { status: { in: ["RESULT_DECLARED", "ABSENT", "CANCELLED"] } };
+export type AdminBookingFilter = "open" | "awaiting" | "upcoming" | "done";
 
+function adminBookingWhere(
+  filter: AdminBookingFilter,
+  now: Date,
+): Prisma.QualificationBookingWhereInput {
+  if (filter === "open") return { status: "BOOKED" };
+  if (filter === "upcoming") return { status: "BOOKED", slotAt: { gt: now } };
+  if (filter === "awaiting") return { status: "BOOKED", slotAt: { lte: now } };
+  return { status: { in: ["RESULT_DECLARED", "ABSENT", "CANCELLED"] } };
+}
+
+export async function listBookingsForAdmin(filter: AdminBookingFilter, page = 1, now = new Date()) {
+  const where = adminBookingWhere(filter, now);
   const safePage = Math.max(1, Math.floor(page));
   const [total, rows] = await Promise.all([
     prisma.qualificationBooking.count({ where }),
@@ -379,6 +390,50 @@ export async function listBookingsForAdmin(filter: AdminBookingFilter, page = 1,
     }),
   ]);
   return { rows, total, page: safePage, pages: Math.max(1, Math.ceil(total / ADMIN_PAGE_SIZE)) };
+}
+
+/** Counts for the admin round tabs. Each is one indexed count. */
+export async function countBookingsForAdmin(
+  now = new Date(),
+): Promise<Record<AdminBookingFilter, number>> {
+  const filters: AdminBookingFilter[] = ["open", "awaiting", "upcoming", "done"];
+  const counts = await Promise.all(
+    filters.map((f) => prisma.qualificationBooking.count({ where: adminBookingWhere(f, now) })),
+  );
+  return Object.fromEntries(filters.map((f, i) => [f, counts[i] ?? 0])) as Record<
+    AdminBookingFilter,
+    number
+  >;
+}
+
+/** The newest open bookings, for the dashboard and the applications page. */
+export async function recentBookingsForAdmin(
+  limit = 5,
+  opts: { jobId?: string; forJobsOnly?: boolean } = {},
+) {
+  const where: Prisma.QualificationBookingWhereInput = {
+    status: "BOOKED",
+    ...(opts.jobId ? { jobId: opts.jobId } : opts.forJobsOnly ? { jobId: { not: null } } : {}),
+  };
+  const [total, rows] = await Promise.all([
+    prisma.qualificationBooking.count({ where }),
+    prisma.qualificationBooking.findMany({
+      where,
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      take: limit,
+      select: {
+        id: true,
+        passCode: true,
+        mode: true,
+        slotAt: true,
+        createdAt: true,
+        user: { select: { name: true, phone: true } },
+        centre: { select: { name: true } },
+        job: { select: { id: true, title: true, company: { select: { name: true } } } },
+      },
+    }),
+  ]);
+  return { total, rows };
 }
 
 type DeclareResult =

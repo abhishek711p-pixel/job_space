@@ -113,7 +113,7 @@ describe("explainMatch", () => {
       signals,
     );
     expect(match.label).toBe("Strong match");
-    expect(match.reasons).toEqual([
+    expect(match.reasons.map((r) => r.text)).toEqual([
       "Your skills: React, TypeScript, SQL +1 more",
       "Close to your role",
       "Fits your 5 years of experience",
@@ -136,7 +136,10 @@ describe("explainMatch", () => {
       signals,
     );
     expect(match.label).toBe("Worth a look");
-    expect(match.reasons).toEqual(["Your skills: SQL", "Needs a Level 3 passport"]);
+    expect(match.reasons).toEqual([
+      { text: "Your skills: SQL" },
+      { text: "Needs a Level 3 passport", need: true },
+    ]);
   });
 });
 

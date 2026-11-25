@@ -12,6 +12,8 @@ import { parseListQuery } from "@/lib/jobs/list-query";
 import { listJobsCached } from "@/lib/services/jobs";
 import { getJobFilterOptions } from "@/lib/services/job-filters";
 import SectionBoundary from "@/components/feedback/SectionBoundary";
+import { RecommendedStrip } from "@/components/jobs/RecommendedJobs";
+import { getSessionUser } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
   title: "Jobs | Job Space by PW Skills",
@@ -37,6 +39,15 @@ async function JobsResults({ searchParams }: { searchParams: SearchParams }) {
       </div>
     </JobsNavProvider>
   );
+}
+
+/** Jobs matched to the learner's resume, above the full list. Only on the unfiltered list. */
+async function ForYou({ searchParams }: { searchParams: SearchParams }) {
+  const filters = pickFilters(await searchParams);
+  if (Object.keys(filters).length > 0) return null;
+  const user = await getSessionUser();
+  if (!user) return null;
+  return <RecommendedStrip user={user} />;
 }
 
 function CardSkeleton() {
@@ -102,6 +113,12 @@ export default function JobsPage({ searchParams }: { searchParams: SearchParams 
               All jobs
             </Link>
             <Link
+              href="/for-you"
+              className="border-line bg-surface text-subtle hover:text-fg rounded-full border px-4 py-1.5 text-[14px] font-semibold transition-colors"
+            >
+              For you
+            </Link>
+            <Link
               href="/saved"
               className="border-line bg-surface text-subtle hover:text-fg rounded-full border px-4 py-1.5 text-[14px] font-semibold transition-colors"
             >
@@ -110,6 +127,11 @@ export default function JobsPage({ searchParams }: { searchParams: SearchParams 
           </nav>
         </div>
         <h1 className="sr-only md:hidden">Jobs</h1>
+        <Suspense fallback={null}>
+          <SectionBoundary what="jobs picked for you">
+            <ForYou searchParams={searchParams} />
+          </SectionBoundary>
+        </Suspense>
         <Suspense fallback={<JobsSkeleton />}>
           <SectionBoundary what="jobs">
             <JobsResults searchParams={searchParams} />

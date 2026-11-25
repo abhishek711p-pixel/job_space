@@ -123,9 +123,15 @@ export function quickSlotAt(now: Date, minutes: number): Date {
   return new Date(Math.ceil((now.getTime() + minutes * 60_000) / FIVE_MINUTES) * FIVE_MINUTES);
 }
 
+/**
+ * A test slot stays bookable for a while after the page loads, so a learner who
+ * takes time over the form never sees it vanish. A stale one is moved forward.
+ */
 export function isQuickSlot(at: Date, now: Date, minutes: number): boolean {
   const ahead = at.getTime() - now.getTime();
-  return at.getTime() % FIVE_MINUTES === 0 && ahead >= 60_000 && ahead <= (minutes + 10) * 60_000;
+  return (
+    at.getTime() % FIVE_MINUTES === 0 && ahead >= -30 * 60_000 && ahead <= (minutes + 60) * 60_000
+  );
 }
 
 export function roundWindow(slotAt: Date, durationMin: number) {
