@@ -9,7 +9,6 @@ import {
   ChevronRight,
   FileText,
   FileWarning,
-  IdCard,
   Loader2,
   Lock,
   Minus,
@@ -17,6 +16,7 @@ import {
   Upload,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { LinkedInIcon } from "@/components/auth/BrandIcons";
 import { readResumeAction, type ResumeFound } from "@/app/jobs/[id]/apply/actions";
 
 type Source = "resume" | "linkedin";
@@ -287,7 +287,7 @@ export default function BuildProfile({ profileHref }: Props) {
         />
         <div className="border-line bg-surface rounded-2xl border">
           <OptionCard
-            icon={IdCard}
+            icon={LinkedInIcon}
             title="Import from LinkedIn"
             detail="Upload your LinkedIn profile PDF"
             onClick={() => linkedinInput.current?.click()}
@@ -357,7 +357,7 @@ function OptionCard({
   href,
   bare = false,
 }: {
-  icon: LucideIcon;
+  icon: LucideIcon | typeof LinkedInIcon;
   title: string;
   detail: string;
   badge?: string;
@@ -371,7 +371,7 @@ function OptionCard({
   const body = (
     <>
       <span className="bg-accent-soft text-accent grid h-11 w-11 shrink-0 place-items-center rounded-xl">
-        <Icon size={20} aria-hidden />
+        <Icon size={20} />
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-2">

@@ -3,7 +3,8 @@
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "@/components/ui/Link";
-import { Check, Globe, Link2 } from "lucide-react";
+import { Check } from "lucide-react";
+import { GoogleIcon, LinkedInIcon } from "@/components/auth/BrandIcons";
 import ApplySteps from "@/components/apply/ApplySteps";
 import DetailsForm from "@/components/auth/DetailsForm";
 import { SYNC_FLAG } from "@/lib/saved-jobs";
@@ -39,8 +40,8 @@ function OtherOptions({
   const button =
     "border-line bg-surface text-fg hover:bg-canvas flex items-center justify-center gap-2.5 rounded-2xl border py-3.5 text-[16px] font-semibold transition-colors";
   const options = [
-    { id: "google" as const, label: "Google", icon: Globe },
-    { id: "linkedin" as const, label: "LinkedIn", icon: Link2 },
+    { id: "google" as const, label: "Google", icon: GoogleIcon },
+    { id: "linkedin" as const, label: "LinkedIn", icon: LinkedInIcon },
   ];
   return (
     <>
@@ -57,7 +58,7 @@ function OtherOptions({
               href={`/api/auth/${id}/start?next=${encodeURIComponent(nextPath)}`}
               className={button}
             >
-              <Icon size={18} aria-hidden />
+              <Icon size={20} />
               {label}
             </a>
           ) : (
@@ -69,7 +70,7 @@ function OtherOptions({
                 setNotice(`${label} sign in is coming soon. Use your mobile number for now.`)
               }
             >
-              <Icon size={18} aria-hidden />
+              <Icon size={20} />
               {label}
             </button>
           ),
