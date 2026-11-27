@@ -2,7 +2,7 @@
 
 A job portal where learners prove themselves once and then apply. A learner signs in
 with their phone, builds a profile (or uploads a resume), takes a Qualification round
-and gets a **PW JOB Passport** with a level (1 to 3). Jobs ask for a level, and the
+and gets a **PW Job Passport** with a level (1 to 3). Jobs ask for a level, and the
 passport is what they apply with. Admins post jobs, enter round results and move
 applications through review.
 

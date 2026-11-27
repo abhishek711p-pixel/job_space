@@ -80,7 +80,7 @@ function rowsFor(r: MyRound, now: Date): Row[] {
           key: `${r.passCode}-cleared`,
           icon: BadgeCheck,
           tone: "good",
-          title: `Cleared · PW JOB Passport issued`,
+          title: `Cleared · PW Job Passport issued`,
           detail: `${attempt}${when}${r.level ? ` · Level ${r.level}` : ""}${r.scorePercent != null ? ` · ${r.scorePercent}%` : ""}`,
           action: { href: "/passport", label: "View passport" },
         }
@@ -118,7 +118,7 @@ async function Qualification() {
           <CalendarDays size={24} className="text-subtle mx-auto" aria-hidden />
           <p className="text-fg mt-3 text-[17px] font-semibold">No rounds yet</p>
           <p className="text-subtle mt-1 text-[15px]">
-            One Qualification round earns your PW JOB Passport.
+            One Qualification round earns your PW Job Passport.
           </p>
           <Link
             href="/qualify/book"

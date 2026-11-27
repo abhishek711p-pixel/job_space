@@ -183,7 +183,7 @@ export default function PassportShowcase() {
         </div>
 
         <div>
-          <SectionTitle id="earn-heading" title="What you earn." rest="The PW JOB Passport." dark />
+          <SectionTitle id="earn-heading" title="What you earn." rest="The PW Job Passport." dark />
           <p className="text-ink-fg/75 mt-3 text-[16px] leading-relaxed">
             One verified ID with your scores. Your level, from 1 to 3, shows employers exactly which
             roles you&apos;re ready for.

@@ -120,7 +120,7 @@ export default function PassportCard({ passport, sample = false, notIssued = fal
         className="bg-accent/80 absolute inset-x-2 top-6 -bottom-3 translate-x-1.5 rotate-[1.2deg] rounded-[26px]"
       />
       <article
-        aria-label={`PW JOB Passport for ${passport.name}`}
+        aria-label={`PW Job Passport for ${passport.name}`}
         className="border-line bg-surface relative overflow-hidden rounded-[26px] border shadow-[0_18px_40px_-18px_rgb(0_0_0/0.35)]"
       >
         <header className="bg-ink flex items-center justify-between gap-3 px-5 py-4">

@@ -7,7 +7,7 @@ const columns = [
     title: "Candidates",
     links: [
       { label: "Browse jobs", href: "/jobs" },
-      { label: "PW JOB Passport", href: "/passport" },
+      { label: "PW Job Passport", href: "/passport" },
       { label: "How it works", href: "/recruiters#how" },
       { label: "My space", href: "/profile" },
     ],

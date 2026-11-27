@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 const LINKS = [
   { label: "Jobs", href: "/jobs", match: ["/jobs"] },
   {
-    label: "PW JOB Passport",
+    label: "PW Job Passport",
     href: "/passport",
     match: ["/passport", "/qualify", "/qualification"],
   },

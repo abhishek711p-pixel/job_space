@@ -25,7 +25,7 @@ const sections: LegalSection[] = [
     points: [
       "Rounds run on LineupX. Online rounds are proctored by camera, microphone and screen sharing. Centre rounds are supervised in person.",
       "Outside help, sharing questions or impersonation voids the attempt and may close your account.",
-      "Each round is for one level, set by the job. A PW JOB Passport is issued when your overall score reaches that level's pass mark: 40% for Level 1, 40% for Level 2 and more than 60% for Level 3. Below the pass mark the round does not qualify. Level 1 and 2 can be earned online, Level 3 only at a PW centre. A learner holds one passport: passing a higher level upgrades it in place, with a fresh 3 months and 3 new applications from that day.",
+      "Each round is for one level, set by the job. A PW Job Passport is issued when your overall score reaches that level's pass mark: 40% for Level 1, 40% for Level 2 and more than 60% for Level 3. Below the pass mark the round does not qualify. Level 1 and 2 can be earned online, Level 3 only at a PW centre. A learner holds one passport: passing a higher level upgrades it in place, with a fresh 3 months and 3 new applications from that day.",
       "Every passport allows 3 applications and is valid for 3 months, whichever ends first. It covers jobs at its level and below. A job's level is set from its pay.",
       "You can reattempt 14 days after an attempt. Reattempts never require a purchase.",
     ],

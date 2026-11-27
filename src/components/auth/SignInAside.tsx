@@ -6,7 +6,7 @@ const NEXT_STEPS = [
   { icon: UserRound, text: "Create your account. About 20 seconds." },
   { icon: FileUp, text: "Add your resume. We fill your profile." },
   { icon: CalendarCheck, text: "Book and take the Qualification round." },
-  { icon: BadgeCheck, text: "Get your PW JOB Passport and apply." },
+  { icon: BadgeCheck, text: "Get your PW Job Passport and apply." },
 ];
 
 function jobIdFrom(nextPath: string): string | null {

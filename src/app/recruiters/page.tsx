@@ -9,7 +9,7 @@ import { getLandingData } from "@/lib/services/landing";
 export const metadata: Metadata = {
   title: "For recruiters | Job Space",
   description:
-    "Hire on proof. Every candidate arrives with a PW JOB Passport: a level and verified scores from one proctored round.",
+    "Hire on proof. Every candidate arrives with a PW Job Passport: a level and verified scores from one proctored round.",
 };
 
 export default async function RecruitersPage() {

@@ -147,7 +147,7 @@ export default function JobsList({ initial, queryKey }: Props) {
         <p className="text-subtle mt-1 text-[15px] leading-relaxed">
           {filtered
             ? "Try changing your search or filters."
-            : "Verified companies are adding jobs. Get your PW JOB Passport now and apply the day they open."}
+            : "Verified companies are adding jobs. Get your PW Job Passport now and apply the day they open."}
         </p>
         {filtered ? (
           <Link
@@ -162,7 +162,7 @@ export default function JobsList({ initial, queryKey }: Props) {
             href="/qualify/book"
             className="bg-fg text-canvas mt-4 block rounded-xl py-3 text-[15px] font-semibold"
           >
-            Get your PW JOB Passport
+            Get your PW Job Passport
           </Link>
         )}
       </div>

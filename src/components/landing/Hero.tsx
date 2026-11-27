@@ -52,7 +52,7 @@ export default function Hero({ totalJobs, cities, chips }: Props) {
           href="/passport"
           className="border-line bg-surface text-fg hover:bg-canvas hidden items-center gap-3 rounded-full border py-1.5 pr-1.5 pl-4 text-[15px] font-medium shadow-sm transition-colors md:inline-flex"
         >
-          New: add skills to your PW JOB Passport
+          New: add skills to your PW Job Passport
           <span className="bg-canvas grid h-7 w-7 place-items-center rounded-full">
             <ArrowRight size={14} aria-hidden />
           </span>

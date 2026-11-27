@@ -11,10 +11,10 @@ export default function PassportActions({ hunterId, name, sample = false, childr
 
   async function share() {
     const url = window.location.href.split("#")[0];
-    const text = sample ? "See what a PW JOB Passport looks like" : `${name}'s PW JOB Passport`;
+    const text = sample ? "See what a PW Job Passport looks like" : `${name}'s PW Job Passport`;
     if (typeof navigator.share === "function") {
       try {
-        await navigator.share({ title: "PW JOB Passport", text, url });
+        await navigator.share({ title: "PW Job Passport", text, url });
         return;
       } catch {
         return;

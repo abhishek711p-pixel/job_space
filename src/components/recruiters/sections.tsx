@@ -29,7 +29,7 @@ export function RecruiterHero({ totalJobs, cities }: { totalJobs: number; cities
         href="/passport"
         className="border-line bg-surface text-fg hover:bg-canvas inline-flex max-w-full items-center gap-2 rounded-full border py-1 pr-1 pl-3.5 text-[14px] font-medium shadow-sm transition-colors"
       >
-        <span className="truncate">New: add skills to your PW JOB Passport</span>
+        <span className="truncate">New: add skills to your PW Job Passport</span>
         <span className="bg-canvas grid h-6 w-6 shrink-0 place-items-center rounded-full">
           <ArrowRight size={13} aria-hidden />
         </span>
@@ -190,7 +190,7 @@ const VALUE_PROPS = [
   {
     icon: BadgeCheck,
     title: "Qualify once, apply with proof",
-    text: "One Qualification round earns a PW JOB Passport employers trust.",
+    text: "One Qualification round earns a PW Job Passport employers trust.",
   },
   {
     icon: RotateCcw,
@@ -374,7 +374,7 @@ export function HiringCard() {
       <div>
         <SectionTitle id="hiring-heading" title="Hiring?" rest="Start with proof." dark />
         <p className="text-ink-fg/75 mt-3 text-[16px] leading-relaxed">
-          Every candidate arrives with a PW JOB Passport and scores against your pass mark, so you
+          Every candidate arrives with a PW Job Passport and scores against your pass mark, so you
           can skip the screening round.
         </p>
         <div className="mt-5 flex flex-col gap-3 sm:flex-row">
@@ -457,7 +457,7 @@ const FAQ = [
     a: "No. Search, filter and read every job freely. You sign in only when you apply.",
   },
   {
-    q: "What is the PW JOB Passport?",
+    q: "What is the PW Job Passport?",
     a: `One verified ID with your Qualification round scores, level and skills. Employers check it instead of a screening call. It lasts ${MONTHS}.`,
   },
   {
@@ -487,7 +487,7 @@ export function Faq() {
       <div>
         <SectionTitle id="faq-heading" title="Questions," rest="answered." />
         <p className="text-subtle mt-3 hidden text-[15px] lg:block">
-          Everything about the PW JOB Passport, levels and scoring.
+          Everything about the PW Job Passport, levels and scoring.
         </p>
       </div>
       <div className="border-line mt-5 border-t lg:mt-0">

@@ -102,7 +102,7 @@ export default function JobsPage({ searchParams }: { searchParams: SearchParams 
             Find your next job.
           </h1>
           <p className="text-subtle mt-2 text-[16px]">
-            Every job is verified by PW. Search freely, apply with your PW JOB Passport.
+            Every job is verified by PW. Search freely, apply with your PW Job Passport.
           </p>
           <nav aria-label="Job lists" className="mt-6 flex gap-2">
             <Link

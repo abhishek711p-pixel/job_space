@@ -8,7 +8,7 @@ const steps = [
     title: "Take the Qualification round",
     text: "Pass at the level the job needs",
   },
-  { icon: BadgeCheck, title: "Apply with your PW JOB Passport", text: "See each result here" },
+  { icon: BadgeCheck, title: "Apply with your PW Job Passport", text: "See each result here" },
 ];
 
 export default function HowItWorksMobile() {

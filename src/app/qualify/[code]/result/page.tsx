@@ -158,7 +158,7 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
           <span className="text-fg font-semibold">
             Level {level} · {LEVEL_INFO[level].name}
           </span>
-          . Your PW JOB Passport is ready, valid till {passport.validTo}, with{" "}
+          . Your PW Job Passport is ready, valid till {passport.validTo}, with{" "}
           {passport.applicationsLeft} applications.
         </p>
         <div className="mt-5 hidden max-w-lg gap-3 lg:flex">{next}</div>
@@ -177,7 +177,7 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
 
         <section className="mt-8" aria-labelledby="passport-heading">
           <h2 id="passport-heading" className="text-fg text-[19px] font-bold">
-            Your PW JOB Passport
+            Your PW Job Passport
           </h2>
           <p className="text-subtle mt-1 text-[15px]">
             Employers see this when you apply. Hunter ID {passport.hunterId}.

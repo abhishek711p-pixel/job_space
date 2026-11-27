@@ -153,7 +153,7 @@ export function buildJobDetailView(job: JobDetailSource, postedDaysAgo: number) 
     },
     { icon: "briefcase" as const, text: `${jobTypeLabel(job.type)} role` },
     ...(benefits[0] ? [{ icon: "rupee" as const, text: benefits[0].title }] : []),
-    { icon: "clock" as const, text: "Apply with your PW JOB Passport" },
+    { icon: "clock" as const, text: "Apply with your PW Job Passport" },
   ];
 
   const headerMeta = [

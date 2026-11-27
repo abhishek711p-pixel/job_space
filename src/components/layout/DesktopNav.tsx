@@ -49,7 +49,7 @@ export default function DesktopNav() {
                 <span className="text-line hidden lg:inline" aria-hidden>
                   |
                 </span>
-                <span className="text-subtle hidden text-[13px] lg:inline">by PW Skills</span>
+                <span className="text-subtle hidden text-[13px] lg:inline">PW Skills</span>
               </Link>
             </div>
             <NavLinks />
