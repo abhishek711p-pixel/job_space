@@ -1,11 +1,12 @@
 "use client";
 
 import Form from "next/form";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Briefcase, Clock, MapPin, Search } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { EXPERIENCE_BANDS, EXPERIENCE_LABELS, JOB_TYPES, JOB_TYPE_LABELS } from "@/lib/constants";
 import Dropdown from "@/components/ui/Dropdown";
+import CityInput from "@/components/ui/CityInput";
 
 type Option = { value: string; label: string };
 
@@ -62,6 +63,7 @@ export default function SearchBar({ initialCount, cities, variant = "compact" }:
   const [type, setType] = useState("");
   const [liveCount, setLiveCount] = useState<{ total: number; capped: boolean } | null>(null);
   const desktopInput = useRef<HTMLInputElement>(null);
+  const cityOptions = useMemo(() => ["Remote", ...cities], [cities]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -181,22 +183,15 @@ export default function SearchBar({ initialCount, cities, variant = "compact" }:
                 >
                   Where
                 </label>
-                <input
+                <CityInput
                   id="location-card"
                   name="location"
-                  list="city-list-card"
                   value={location}
-                  onChange={(e) => setLocation(e.target.value)}
+                  onChange={setLocation}
+                  options={cityOptions}
                   placeholder="Any city or remote"
-                  autoComplete="off"
                   className="text-fg placeholder:text-muted w-full bg-transparent text-[16px] focus:outline-none"
                 />
-                <datalist id="city-list-card">
-                  <option value="Remote" />
-                  {cities.map((c) => (
-                    <option key={c} value={c} />
-                  ))}
-                </datalist>
               </div>
             </div>
             <button
@@ -265,22 +260,15 @@ export default function SearchBar({ initialCount, cities, variant = "compact" }:
                 <label htmlFor="location-desktop" className="text-subtle block text-sm font-medium">
                   Where
                 </label>
-                <input
+                <CityInput
                   id="location-desktop"
                   name="location"
-                  list="city-list"
                   value={location}
-                  onChange={(e) => setLocation(e.target.value)}
+                  onChange={setLocation}
+                  options={cityOptions}
                   placeholder="Any city or remote"
-                  autoComplete="off"
                   className="text-fg placeholder:text-muted w-full bg-transparent text-lg focus:outline-none"
                 />
-                <datalist id="city-list">
-                  <option value="Remote" />
-                  {cities.map((c) => (
-                    <option key={c} value={c} />
-                  ))}
-                </datalist>
               </div>
             </div>
 
