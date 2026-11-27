@@ -255,9 +255,6 @@ export default function SearchBar({ initialCount, cities, variant = "compact" }:
                   className="text-fg placeholder:text-muted w-full bg-transparent text-lg focus:outline-none"
                 />
               </div>
-              <kbd className="border-line bg-canvas text-subtle hidden rounded-md border px-2 py-1 text-xs font-semibold lg:inline-block">
-                ⌘K
-              </kbd>
             </div>
 
             <div className="bg-line h-12 w-px" aria-hidden />
