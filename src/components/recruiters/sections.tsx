@@ -65,7 +65,7 @@ export function JobsPreview({ jobs, total }: { jobs: JobCardData[]; total: numbe
   return (
     <section
       aria-label="Newest jobs"
-      className="border-line bg-surface overflow-hidden rounded-2xl border shadow-sm"
+      className="border-line bg-surface relative overflow-hidden rounded-2xl border shadow-[0_18px_48px_-24px_rgb(0_0_0/0.22)]"
     >
       <div className="border-line bg-canvas flex items-center gap-3 border-b px-4 py-3">
         <span className="flex gap-1.5" aria-hidden>

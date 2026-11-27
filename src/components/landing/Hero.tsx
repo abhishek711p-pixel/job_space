@@ -15,7 +15,7 @@ function HeroWave() {
       aria-hidden
       viewBox="0 0 900 560"
       preserveAspectRatio="none"
-      className="pointer-events-none absolute -right-20 bottom-0 hidden h-[560px] w-[900px] md:block"
+      className="pointer-events-none absolute -right-20 bottom-0 hidden h-[560px] w-[900px] [mask-image:linear-gradient(to_bottom,black_70%,transparent)] md:block"
     >
       <path
         d="M120 560 C 320 420, 420 260, 900 120 L 900 560 Z"
