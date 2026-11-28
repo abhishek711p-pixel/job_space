@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Briefcase, Clock, MapPin, Search } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { EXPERIENCE_BANDS, EXPERIENCE_LABELS, JOB_TYPES, JOB_TYPE_LABELS } from "@/lib/constants";
+import { locationMenu } from "@/lib/jobs/locations";
 import Dropdown from "@/components/ui/Dropdown";
 import CityInput from "@/components/ui/CityInput";
 
@@ -63,7 +64,13 @@ export default function SearchBar({ initialCount, cities, variant = "compact" }:
   const [type, setType] = useState("");
   const [liveCount, setLiveCount] = useState<{ total: number; capped: boolean } | null>(null);
   const desktopInput = useRef<HTMLInputElement>(null);
-  const cityOptions = useMemo(() => ["Remote", ...cities], [cities]);
+  const cityOptions = useMemo(
+    () =>
+      locationMenu(cities)
+        .slice(1)
+        .map((o) => o.value),
+    [cities],
+  );
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -134,11 +141,7 @@ export default function SearchBar({ initialCount, cities, variant = "compact" }:
                 label="Location"
                 value={location}
                 onChange={setLocation}
-                options={[
-                  { value: "", label: "Anywhere" },
-                  { value: "Remote", label: "Remote" },
-                  ...cities.map((c) => ({ value: c, label: c })),
-                ]}
+                options={locationMenu(cities, location)}
                 icon={MapPin}
                 iconClassName="text-fg"
                 chevron="none"

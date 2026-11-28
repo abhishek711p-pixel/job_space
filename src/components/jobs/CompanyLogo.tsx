@@ -2,13 +2,14 @@ import Image from "next/image";
 
 type Props = {
   name: string;
-  color: string;
+  /** Kept for callers; letter tiles are one neutral style, without brand colour. */
+  color?: string;
   logoUrl?: string | null;
   size?: number;
   className?: string;
 };
 
-export default function CompanyLogo({ name, color, logoUrl, size = 48, className = "" }: Props) {
+export default function CompanyLogo({ name, logoUrl, size = 48, className = "" }: Props) {
   const radius = size >= 52 ? "rounded-2xl" : "rounded-xl";
 
   const letter = name.charAt(0);
@@ -34,8 +35,8 @@ export default function CompanyLogo({ name, color, logoUrl, size = 48, className
         <span
           aria-hidden
           data-saver-show=""
-          className="absolute inset-0 grid place-items-center font-semibold text-white"
-          style={{ backgroundColor: color, fontSize }}
+          className="bg-canvas text-fg absolute inset-0 grid place-items-center font-semibold"
+          style={{ fontSize }}
         >
           {letter}
         </span>
@@ -46,13 +47,8 @@ export default function CompanyLogo({ name, color, logoUrl, size = 48, className
   return (
     <span
       aria-hidden
-      className={`grid shrink-0 place-items-center font-semibold text-white ${radius} ${className}`}
-      style={{
-        width: size,
-        height: size,
-        backgroundColor: color,
-        fontSize,
-      }}
+      className={`border-line bg-canvas text-fg grid shrink-0 place-items-center border font-semibold ${radius} ${className}`}
+      style={{ width: size, height: size, fontSize }}
     >
       {letter}
     </span>

@@ -204,15 +204,8 @@ export default function JobForm({ mode, action, categories, centres, initialValu
             {...a11y("company")}
           />
         </Field>
-        <Field label="Logo colour" name="logoColor" hint="Used when there is no logo.">
-          <input
-            id="logoColor"
-            name="logoColor"
-            type="color"
-            defaultValue={value("logoColor") || "#2A2E33"}
-            className="border-line bg-surface h-11 w-20 cursor-pointer rounded-xl border p-1"
-          />
-        </Field>
+        {/* Letter tiles are neutral on the site now; the stored colour is kept as is. */}
+        <input type="hidden" name="logoColor" value={value("logoColor") || "#2A2E33"} />
         <LogoField
           currentUrl={value("logoUrl") || undefined}
           companyName={value("companyName")}

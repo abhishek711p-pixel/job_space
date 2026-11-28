@@ -12,7 +12,7 @@ import { CODING_SITES, CODING_SITE_LABELS, profileUrl, type CodingSite } from "@
 import type { StoredCodingResult } from "@/lib/lineupx/outcome";
 
 export const metadata: Metadata = {
-  title: "Coding profiles | Job Space",
+  title: "Coding Portfolio | Job Space",
   robots: { index: false },
 };
 
@@ -62,7 +62,7 @@ async function Coding() {
         <ArrowLeft size={16} aria-hidden />
         Me
       </Link>
-      <h1 className="text-fg mt-3 text-[28px] font-bold tracking-tight">Coding profiles</h1>
+      <h1 className="text-fg mt-3 text-[28px] font-bold tracking-tight">Coding Portfolio</h1>
       <p className="text-subtle mt-1 text-[15px] leading-relaxed">
         Add your LeetCode, Codeforces, CodeChef, HackerRank and HackerEarth profiles. LineupX reads
         them and scores your work, and PW IOI sees it on the Coding Ranking.

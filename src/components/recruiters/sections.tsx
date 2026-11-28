@@ -1,4 +1,6 @@
 import Link from "@/components/ui/Link";
+import PassportFlip from "@/components/passport/PassportFlip";
+import { SAMPLE_PASSPORT } from "@/lib/passport/sample";
 import {
   ArrowRight,
   BadgeCheck,
@@ -316,54 +318,6 @@ export function LevelsTable() {
   );
 }
 
-const SHORTLIST = [
-  {
-    id: "HNT-FE-26-0917",
-    track: "Frontend Engineer",
-    logic: 88,
-    ui: 84,
-    a11y: 81,
-    comms: 86,
-    city: "Bengaluru",
-  },
-  {
-    id: "HNT-FE-26-1003",
-    track: "Frontend Engineer",
-    logic: 85,
-    ui: 90,
-    a11y: 80,
-    comms: 82,
-    city: "Remote",
-  },
-  {
-    id: "HNT-FE-26-1048",
-    track: "Frontend Engineer",
-    logic: 84,
-    ui: 82,
-    a11y: 83,
-    comms: 85,
-    city: "Bengaluru",
-  },
-  {
-    id: "HNT-DA-26-0331",
-    track: "Data Analyst",
-    logic: 91,
-    ui: 82,
-    a11y: 80,
-    comms: 84,
-    city: "Noida",
-  },
-];
-
-function Score({ n }: { n: number }) {
-  return (
-    <span className="inline-flex items-center gap-1.5">
-      {n}
-      <span className="bg-accent hidden h-[3px] w-5 rounded-full md:inline-block" aria-hidden />
-    </span>
-  );
-}
-
 export function HiringCard() {
   return (
     <section
@@ -384,68 +338,20 @@ export function HiringCard() {
           >
             Post a job
           </a>
-          <a
-            href="#sample-shortlist"
+          <Link
+            href="/passport/sample"
             className="border-ink-fg/25 hover:bg-ink-fg/10 rounded-xl border px-5 py-3.5 text-center text-[16px] font-semibold transition-colors"
           >
-            See a sample shortlist
-          </a>
+            See a sample passport
+          </Link>
         </div>
       </div>
 
-      <div id="sample-shortlist" className="mt-6 scroll-mt-24 rounded-2xl bg-white/5 p-1 lg:mt-0">
-        <table className="w-full text-left">
-          <caption className="text-ink-fg/55 px-3 pt-2 pb-1 text-left text-[12px] font-semibold tracking-[0.12em] uppercase">
-            Sample shortlist
-          </caption>
-          <thead>
-            <tr className="text-ink-fg/55 text-[13px]">
-              <th scope="col" className="px-3 py-2 font-medium">
-                Candidate
-              </th>
-              <th scope="col" className="px-3 py-2 text-right font-medium md:text-left">
-                Logic
-              </th>
-              <th scope="col" className="px-3 py-2 text-right font-medium md:text-left">
-                UI
-              </th>
-              <th scope="col" className="hidden px-3 py-2 font-medium md:table-cell">
-                A11y
-              </th>
-              <th scope="col" className="hidden px-3 py-2 font-medium md:table-cell">
-                Comms
-              </th>
-              <th scope="col" className="hidden px-3 py-2 font-medium xl:table-cell">
-                City
-              </th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-white/10">
-            {SHORTLIST.map((c) => (
-              <tr key={c.id}>
-                <td className="px-3 py-3">
-                  <span className="block font-mono text-[14px] tracking-wide">{c.id}</span>
-                  <span className="text-ink-fg/55 hidden text-[12px] md:block">{c.track}</span>
-                </td>
-                <td className="px-3 py-3 text-right text-[15px] font-semibold md:text-left">
-                  <Score n={c.logic} />
-                </td>
-                <td className="px-3 py-3 text-right text-[15px] font-semibold md:text-left">
-                  <Score n={c.ui} />
-                </td>
-                <td className="hidden px-3 py-3 text-[15px] font-semibold md:table-cell">
-                  <Score n={c.a11y} />
-                </td>
-                <td className="hidden px-3 py-3 text-[15px] font-semibold md:table-cell">
-                  <Score n={c.comms} />
-                </td>
-                <td className="text-ink-fg/80 hidden px-3 py-3 text-[14px] xl:table-cell">
-                  {c.city}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div id="sample-passport" className="mx-auto mt-8 w-full max-w-[420px] lg:mt-0">
+        <p className="text-ink-fg/55 mb-3 text-[12px] font-semibold tracking-[0.12em] uppercase">
+          What you see for every candidate
+        </p>
+        <PassportFlip passport={SAMPLE_PASSPORT} sample bare />
       </div>
     </section>
   );
@@ -471,10 +377,6 @@ const FAQ = [
   {
     q: "What if I don't clear the round?",
     a: `You see your score in each area, so you know what to work on. Book again after ${REATTEMPT_DAYS} days.`,
-  },
-  {
-    q: "Do I have to buy a course?",
-    a: "No. HUNTER Prep is optional. You can book a round without it.",
   },
 ];
 

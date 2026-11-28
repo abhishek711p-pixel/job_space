@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import Link from "@/components/ui/Link";
-import { ArrowRight } from "lucide-react";
 import BrandLogo from "./BrandLogo";
 import ThemeToggle from "./ThemeToggle";
 import NavLinks from "./NavLinks";
@@ -8,29 +7,10 @@ import RailToggle from "./RailToggle";
 import AccountButton from "./AccountButton";
 import { getSessionUser } from "@/lib/auth/session";
 
-function GuestActions() {
-  return (
-    <div className="flex items-center gap-2">
-      <Link
-        href="/signin"
-        className="text-subtle hover:text-fg rounded-lg px-3 py-2 text-[14px] font-medium transition-colors"
-      >
-        Sign in
-      </Link>
-      <Link
-        href="/signin"
-        className="bg-accent shadow-accent flex items-center gap-1.5 rounded-xl px-4 py-2 text-[14px] font-semibold text-white transition hover:brightness-95"
-      >
-        Get started
-        <ArrowRight size={14} aria-hidden />
-      </Link>
-    </div>
-  );
-}
-
 async function NavAccount() {
   const user = await getSessionUser();
-  if (!user) return <GuestActions />;
+  // Signed out: no account buttons. Sign in starts from Apply, Save or My space.
+  if (!user) return null;
   return <AccountButton name={user.name} photoUrl={user.photoUrl} />;
 }
 
@@ -56,7 +36,7 @@ export default function DesktopNav() {
           </div>
           <div className="flex shrink-0 items-center gap-2">
             <ThemeToggle />
-            <Suspense fallback={<GuestActions />}>
+            <Suspense fallback={null}>
               <NavAccount />
             </Suspense>
           </div>

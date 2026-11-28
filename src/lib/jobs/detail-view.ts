@@ -133,7 +133,6 @@ export function buildJobDetailView(job: JobDetailSource, postedDaysAgo: number) 
         ? `${job.officeDaysPerWeek} ${job.officeDaysPerWeek === 1 ? "day" : "days"} a week`
         : workModeLabel(job.workMode),
     },
-    { label: "Joining", value: job.joiningTimeline ?? "Flexible", note: "Notice period" },
     {
       label: "Openings",
       value: job.openings ? String(job.openings) : "Not specified",

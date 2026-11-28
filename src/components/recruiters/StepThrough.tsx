@@ -2,7 +2,7 @@
 
 import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import Link from "@/components/ui/Link";
-import { ArrowLeft, ArrowRight, Check, FileText, Ticket } from "lucide-react";
+import { ArrowRight, Check, FileText, Ticket } from "lucide-react";
 import SectionTitle from "./SectionTitle";
 
 type Step = {
@@ -322,37 +322,17 @@ export default function StepThrough() {
             </div>
           </dl>
 
-          <div className="mt-5 flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={() => go(index - 1)}
-              disabled={index === 0}
-              className="border-line text-fg hover:bg-canvas flex items-center gap-2 rounded-xl border px-4 py-3 text-[15px] font-semibold transition-colors disabled:opacity-40"
+          {!next && (
+            <Link
+              href="/jobs"
+              className="bg-accent mt-5 flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-[15px] font-semibold text-white transition hover:brightness-95"
             >
-              <ArrowLeft size={16} aria-hidden />
-              Back
-            </button>
-            {next ? (
-              <button
-                type="button"
-                onClick={() => go(index + 1)}
-                className="bg-fg text-canvas flex min-w-0 flex-1 items-center justify-center gap-2 rounded-xl px-4 py-3 text-[15px] font-semibold transition-opacity hover:opacity-90"
-              >
-                <span className="truncate">Next: {next.title}</span>
-                <ArrowRight size={16} className="shrink-0" aria-hidden />
-              </button>
-            ) : (
-              <Link
-                href="/jobs"
-                className="bg-accent flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-3 text-[15px] font-semibold text-white transition hover:brightness-95"
-              >
-                Start: search jobs
-                <ArrowRight size={16} aria-hidden />
-              </Link>
-            )}
-          </div>
+              Start: search jobs
+              <ArrowRight size={16} aria-hidden />
+            </Link>
+          )}
           <p className="text-subtle mt-4 hidden text-[13px] md:block">
-            Tip: use ← and → to move between steps.
+            Pick a step above, or use ← and → to move between them.
           </p>
         </div>
 
