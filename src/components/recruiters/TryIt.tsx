@@ -49,7 +49,7 @@ function SalaryCheck() {
           <li
             key={l}
             className={`rounded-xl px-3 py-2.5 text-[13px] transition-colors ${
-              l === level ? "bg-accent text-white" : "bg-white/[0.06] text-ink-fg/55"
+              l === level ? "bg-accent text-white" : "text-ink-fg/55 bg-white/[0.06]"
             }`}
           >
             <span className="block font-semibold">Level {l}</span>

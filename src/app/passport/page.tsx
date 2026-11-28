@@ -3,7 +3,7 @@ import Link from "@/components/ui/Link";
 import { ArrowRight, BadgeCheck, CalendarCheck, Hourglass, RotateCcw } from "lucide-react";
 import AccountShell from "@/components/account/AccountShell";
 import EmptyState from "@/components/account/EmptyState";
-import PassportFlip from "@/components/passport/PassportFlip";
+import PassportPanel from "@/components/passport/PassportPanel";
 import PassportActions from "@/components/passport/PassportActions";
 import { AddSkillRow, LevelsGuide } from "@/components/passport/PassportDetails";
 import SamplePassportView from "@/components/passport/SamplePassportView";
@@ -45,7 +45,7 @@ async function Passport() {
           Valid to {passport.validTo}. Employers see your level, area scores and skills.
         </p>
         <div className="mt-6">
-          <PassportFlip passport={passport} />
+          <PassportPanel passport={passport} />
         </div>
         <PassportActions name={passport.name} />
 
@@ -206,7 +206,7 @@ function PassportPreview() {
       </h2>
       <p className="text-subtle mt-1 text-[15px]">A sample. Yours shows your own scores.</p>
       <div className="mt-5 pb-3">
-        <PassportFlip passport={SAMPLE_PASSPORT} sample bare />
+        <PassportPanel passport={SAMPLE_PASSPORT} sample />
       </div>
     </section>
   );

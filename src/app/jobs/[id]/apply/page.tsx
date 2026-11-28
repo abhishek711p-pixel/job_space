@@ -7,7 +7,7 @@ import FlowAside from "@/components/apply/FlowAside";
 import ApplyJobCard from "@/components/apply/ApplyJobCard";
 import BuildProfile from "@/components/apply/BuildProfile";
 import ApplySteps from "@/components/apply/ApplySteps";
-import PassportFlip from "@/components/passport/PassportFlip";
+import PassportPanel from "@/components/passport/PassportPanel";
 import { requireUser } from "@/lib/auth/session";
 import { signInHref } from "@/lib/auth/next-path";
 import { passMarkLabel } from "@/lib/constants";
@@ -209,7 +209,7 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
         {passport.score}%), valid to {passport.validTo}.
       </p>
       <div className="mx-auto mt-6 max-w-md pb-3">
-        <PassportFlip passport={passport} bare />
+        <PassportPanel passport={passport} />
       </div>
       {sendStep}
       <Link

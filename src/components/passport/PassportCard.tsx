@@ -5,7 +5,6 @@ import {
   initials,
   PASS_MARKS,
   samplePattern,
-  type LevelStamp,
   type PassportView,
 } from "@/lib/passport/types";
 
@@ -169,10 +168,17 @@ type Props = {
   passport: PassportView;
   sample?: boolean;
   notIssued?: boolean;
+  /** Makes the "+N" skills chip a button, for the popup with every skill. */
+  onMoreSkills?: () => void;
 };
 
-/** The front of the passport. Server rendered; the flip and the skills popup wrap it. */
-export default function PassportCard({ passport, sample = false, notIssued = false }: Props) {
+/** The passport card. PassportPanel wraps it with the skills popup. */
+export default function PassportCard({
+  passport,
+  sample = false,
+  notIssued = false,
+  onMoreSkills,
+}: Props) {
   const info = LEVEL_INFO[passport.level];
   const shown = passport.skills.slice(0, CARD_SKILLS);
   const more = passport.skills.length - shown.length;
@@ -286,8 +292,21 @@ export default function PassportCard({ passport, sample = false, notIssued = fal
             </li>
           ))}
           {more > 0 && (
-            <li className="border-line text-fg font-ocr rounded-lg border px-2.5 py-1.5 text-[13px] font-bold">
-              +{more}
+            <li>
+              {onMoreSkills ? (
+                <button
+                  type="button"
+                  onClick={onMoreSkills}
+                  aria-label={`See all ${passport.skills.length} skills`}
+                  className="border-line text-fg font-ocr hover:bg-canvas hover:border-fg/40 rounded-lg border px-2.5 py-1.5 text-[13px] font-bold transition-colors"
+                >
+                  +{more}
+                </button>
+              ) : (
+                <span className="border-line text-fg font-ocr block rounded-lg border px-2.5 py-1.5 text-[13px] font-bold">
+                  +{more}
+                </span>
+              )}
             </li>
           )}
         </ul>
@@ -309,91 +328,6 @@ export default function PassportCard({ passport, sample = false, notIssued = fal
             <span>Valid to {passport.validTo}</span>
           </>
         )}
-      </footer>
-    </article>
-  );
-}
-
-/** The back of the passport: one stamp per level, earned or still open. */
-export function PassportStamps({
-  stamps = [],
-  name,
-  sample = false,
-}: {
-  stamps?: LevelStamp[];
-  name: string;
-  sample?: boolean;
-}) {
-  const byLevel = new Map(stamps.map((s) => [s.level, s]));
-  const top = Math.max(0, ...stamps.map((s) => s.level));
-  return (
-    <article
-      aria-label={`Level stamps for ${name}`}
-      className="border-line bg-surface relative flex h-full flex-col overflow-hidden rounded-[26px] border shadow-[0_18px_40px_-18px_rgb(0_0_0/0.35)]"
-    >
-      <PassportHeader
-        right={
-          <span className="font-ocr text-[12px] font-bold tracking-[0.08em] text-white/80">
-            LEVEL STAMPS
-          </span>
-        }
-      />
-      <div className="flex flex-1 flex-col px-5 py-5">
-        <p className="text-fg text-[16px] font-semibold">
-          {stamps.length === 0
-            ? "No stamps yet"
-            : `Level ${top} reached${sample ? " (sample)" : ""}`}
-        </p>
-        <p className="text-subtle mt-1 text-[14px] leading-relaxed">
-          One passport holds every level. Each pass is stamped here with its date, round and score.
-        </p>
-        <ul className="mt-5 grid flex-1 grid-cols-3 content-center gap-3">
-          {LEVELS.map((level) => {
-            const stamp = byLevel.get(level);
-            return (
-              <li key={level} className="grid place-items-center">
-                {stamp ? (
-                  <div className="border-accent text-accent grid aspect-square w-full -rotate-6 place-items-center rounded-full border-[3px] border-double p-2 text-center">
-                    <span className="font-ocr leading-tight">
-                      <span className="block text-[10px] font-bold tracking-[0.08em]">LEVEL</span>
-                      <span className="block text-[30px] leading-none font-bold">{level}</span>
-                      <span className="block text-[11px] font-bold">{stamp.score}%</span>
-                      <span className="mt-0.5 block text-[9px] font-semibold tracking-[0.04em]">
-                        {stamp.date.toUpperCase()}
-                      </span>
-                      <span className="block text-[9px] font-semibold tracking-[0.04em]">
-                        {stamp.round === "centre" ? "PW CENTRE" : "ONLINE"}
-                      </span>
-                    </span>
-                  </div>
-                ) : level < top ? (
-                  <div className="border-accent/40 text-accent/70 grid aspect-square w-full place-items-center rounded-full border-2 p-2 text-center">
-                    <span className="font-ocr leading-tight">
-                      <span className="block text-[10px] font-bold tracking-[0.08em]">LEVEL</span>
-                      <span className="block text-[26px] leading-none font-bold">{level}</span>
-                      <span className="mt-1 block text-[9px] font-semibold tracking-[0.04em]">
-                        COVERED BY L{top}
-                      </span>
-                    </span>
-                  </div>
-                ) : (
-                  <div className="border-line text-subtle grid aspect-square w-full place-items-center rounded-full border-2 border-dashed p-2 text-center">
-                    <span className="font-ocr leading-tight">
-                      <span className="block text-[10px] font-bold tracking-[0.08em]">LEVEL</span>
-                      <span className="block text-[26px] leading-none font-bold">{level}</span>
-                      <span className="mt-1 block text-[10px] font-semibold">
-                        {passMarkShort(level)}
-                      </span>
-                    </span>
-                  </div>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-      <footer className="bg-ink font-ocr px-5 py-3 text-[11px] font-bold tracking-[0.06em] text-white/80 uppercase">
-        Pass marks · L1 40% · L2 40% · L3 over 60%
       </footer>
     </article>
   );

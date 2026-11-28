@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import Link from "@/components/ui/Link";
 import { BadgeCheck, CircleAlert } from "lucide-react";
-import PassportFlip from "@/components/passport/PassportFlip";
+import PassportPanel from "@/components/passport/PassportPanel";
 import SectionTitle from "./SectionTitle";
 import { SAMPLE_PASSPORT } from "@/lib/passport/sample";
 import { APPLICATIONS_PER_PASSPORT, PASSPORT_VALID_MONTHS } from "@/lib/qualify/rules";
@@ -18,7 +18,6 @@ const BLANK: PassportView = {
   applicationsTotal: APPLICATIONS_PER_PASSPORT,
   validTo: `${PASSPORT_VALID_MONTHS} months`,
   verified: false,
-  stamps: [],
 };
 
 const EARNS = [
@@ -126,13 +125,7 @@ export default function PassportShowcase() {
     <section aria-labelledby="earn-heading" className="bg-ink text-ink-fg mt-16 py-12 md:py-16">
       <div className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-10 px-4 md:grid-cols-2 md:px-6">
         <div className="mx-auto w-full max-w-[420px] text-[var(--fg)]">
-          <PassportFlip passport={BLANK} sample notIssued bare />
-          <p className="text-ink-fg/60 mt-6 text-center text-[14px]">
-            <span className="[@media(hover:hover)]:hidden">Tap the passport for level stamps</span>
-            <span className="hidden [@media(hover:hover)]:inline">
-              Hover the passport for level stamps
-            </span>
-          </p>
+          <PassportPanel passport={BLANK} sample notIssued />
         </div>
 
         <div>

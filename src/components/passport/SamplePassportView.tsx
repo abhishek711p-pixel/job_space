@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "@/components/ui/Link";
-import PassportFlip from "@/components/passport/PassportFlip";
+import PassportPanel from "@/components/passport/PassportPanel";
 import PassportActions from "@/components/passport/PassportActions";
 import { AddSkillRow, LevelsGuide, PassportFacts } from "@/components/passport/PassportDetails";
 import { SAMPLE_PASSPORT } from "@/lib/passport/sample";
@@ -39,7 +39,7 @@ export default function SamplePassportView() {
       </p>
 
       <div className="mt-6">
-        <PassportFlip passport={passport} sample />
+        <PassportPanel passport={passport} sample />
       </div>
 
       <PassportActions name={passport.name} sample />

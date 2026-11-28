@@ -15,16 +15,6 @@ export type PassportView = {
   verified: boolean;
   /** Uploaded photo or sign-in picture. Null shows initials. */
   photoUrl?: string | null;
-  /** One stamp per level earned, newest pass for each level. */
-  stamps?: LevelStamp[];
-};
-
-export type LevelStamp = {
-  level: LevelValue;
-  score: number;
-  /** "12 Nov 2026" */
-  date: string;
-  round: "online" | "centre";
 };
 
 /** Where each level's pass mark sits on the score track: Level 1 and 2 at 40, Level 3 above 60. */

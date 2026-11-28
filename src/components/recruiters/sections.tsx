@@ -1,5 +1,5 @@
 import Link from "@/components/ui/Link";
-import PassportFlip from "@/components/passport/PassportFlip";
+import PassportPanel from "@/components/passport/PassportPanel";
 import { SAMPLE_PASSPORT } from "@/lib/passport/sample";
 import {
   ArrowRight,
@@ -351,7 +351,7 @@ export function HiringCard() {
         <p className="text-ink-fg/55 mb-3 text-[12px] font-semibold tracking-[0.12em] uppercase">
           What you see for every candidate
         </p>
-        <PassportFlip passport={SAMPLE_PASSPORT} sample bare />
+        <PassportPanel passport={SAMPLE_PASSPORT} sample />
       </div>
     </section>
   );

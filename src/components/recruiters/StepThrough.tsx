@@ -256,7 +256,7 @@ export default function StepThrough() {
       <div
         role="tablist"
         aria-label="Steps"
-        className="-mx-4 mt-6 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden"
+        className="-mx-4 mt-6 flex [scrollbar-width:none] gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden"
       >
         {STEPS.map((s, i) => {
           const active = i === index;
@@ -273,7 +273,7 @@ export default function StepThrough() {
               aria-controls="step-panel"
               tabIndex={active ? 0 : -1}
               onClick={() => go(i)}
-              className={`flex w-[150px] shrink-0 items-start gap-2.5 rounded-xl border p-3 text-left transition-colors md:flex-1 ${
+              className={`flex shrink-0 items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-left whitespace-nowrap transition-colors lg:flex-auto ${
                 active ? "border-fg bg-surface" : "border-line hover:bg-surface"
               }`}
             >
@@ -331,9 +331,6 @@ export default function StepThrough() {
               <ArrowRight size={16} aria-hidden />
             </Link>
           )}
-          <p className="text-subtle mt-4 hidden text-[13px] md:block">
-            Pick a step above, or use ← and → to move between them.
-          </p>
         </div>
 
         <div className="bg-ink flex flex-col rounded-2xl p-5" aria-label="Preview">
