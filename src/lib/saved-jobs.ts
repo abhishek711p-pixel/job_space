@@ -60,11 +60,23 @@ export function getSavedIds(): string[] {
   return parse(readRaw());
 }
 
-export function toggleSaved(jobId: string): void {
+/**
+ * Saves or unsaves on this device at once, then on the account. Resolves to
+ * whether the job is now saved and whether the viewer is signed in (null when
+ * the network call failed), so a guest can be offered "Save & sign in".
+ */
+export async function toggleSaved(
+  jobId: string,
+): Promise<{ saved: boolean; signedIn: boolean | null }> {
   const ids = getSavedIds();
   const saved = !ids.includes(jobId);
   write(saved ? [jobId, ...ids] : ids.filter((id) => id !== jobId));
-  void setSavedJobAction(jobId, saved).catch(() => undefined);
+  try {
+    const { signedIn } = await setSavedJobAction(jobId, saved);
+    return { saved, signedIn };
+  } catch {
+    return { saved, signedIn: null };
+  }
 }
 
 export function removeSaved(ids: string[]): void {

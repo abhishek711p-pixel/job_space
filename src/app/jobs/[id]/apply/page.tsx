@@ -10,7 +10,7 @@ import ApplySteps from "@/components/apply/ApplySteps";
 import PassportFlip from "@/components/passport/PassportFlip";
 import { requireUser } from "@/lib/auth/session";
 import { signInHref } from "@/lib/auth/next-path";
-import { LEVEL_INFO, passMarkLabel } from "@/lib/constants";
+import { passMarkLabel } from "@/lib/constants";
 import { getApplyJob } from "@/lib/services/apply-job";
 import { applyProfileStatus } from "@/lib/services/profile";
 import { getQualifyState } from "@/lib/services/qualify";

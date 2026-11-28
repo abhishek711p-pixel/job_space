@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, Link2, MoreHorizontal, Share2 } from "lucide-react";
+import { Check, Link2, MoreHorizontal, Share } from "lucide-react";
 
 type Props = { jobId: string; title: string; companyName: string };
 
@@ -78,7 +78,7 @@ export default function JobCardMenu({ jobId, title, companyName }: Props) {
           className="border-line bg-surface absolute top-10 right-0 w-44 rounded-xl border p-1 shadow-lg"
         >
           <button type="button" role="menuitem" onClick={share} className={item}>
-            <Share2 size={16} aria-hidden />
+            <Share size={16} aria-hidden />
             Share job
           </button>
           <button type="button" role="menuitem" onClick={copy} className={item}>

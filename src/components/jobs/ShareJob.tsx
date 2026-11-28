@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Check, ExternalLink, Link2, Smartphone } from "lucide-react";
+import { Check, Link2 } from "lucide-react";
+import { LinkedInIcon, ThreadsIcon, WhatsAppIcon } from "@/components/auth/BrandIcons";
 
 type Props = { title: string; companyName: string };
 
@@ -43,7 +44,7 @@ export default function ShareJob({ title, companyName }: Props) {
         }
         className={buttonClass}
       >
-        <Smartphone size={18} aria-hidden />
+        <WhatsAppIcon />
         WhatsApp
       </button>
       <button
@@ -55,8 +56,20 @@ export default function ShareJob({ title, companyName }: Props) {
         }
         className={buttonClass}
       >
-        <ExternalLink size={18} aria-hidden />
+        <LinkedInIcon />
         LinkedIn
+      </button>
+      <button
+        type="button"
+        onClick={() =>
+          openShare(
+            `https://www.threads.net/intent/post?text=${encodeURIComponent(`${text} ${currentUrl()}`)}`,
+          )
+        }
+        className={buttonClass}
+      >
+        <ThreadsIcon />
+        Threads
       </button>
       <span role="status" className="sr-only">
         {copied ? "Link copied" : ""}

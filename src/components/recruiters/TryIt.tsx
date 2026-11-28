@@ -7,33 +7,25 @@ import { LEVEL_INFO, type LevelValue } from "@/lib/constants";
 import { APPLICATIONS_PER_PASSPORT, PASSPORT_VALID_MONTHS } from "@/lib/qualify/rules";
 import { jobLevel } from "@/lib/jobs/level";
 
-const PREP_COURSE = {
-  url: "https://pwskills.com",
-  price: "₹1,999",
-  was: "₹3,999",
-  points: [
-    "Practice rounds in the real format",
-    "Drills for every scored area",
-    "Live doubt sessions with mentors",
-  ],
-};
-
 function levelForSalary(lpa: number): LevelValue {
   return jobLevel({ type: "FULL_TIME", salaryMax: Math.round(lpa * 100_000) })?.level ?? 1;
 }
+
+const LEVELS: LevelValue[] = [1, 2, 3];
+
+const CARD = "rounded-2xl border border-white/10 bg-white/[0.04] p-5";
 
 function SalaryCheck() {
   const [lpa, setLpa] = useState(4);
   const level = levelForSalary(lpa);
   const online = LEVEL_INFO[level].online;
-  const apps = APPLICATIONS_PER_PASSPORT;
 
   return (
-    <div className="border-line bg-surface rounded-2xl border p-5">
-      <p className="text-fg text-[17px] font-semibold">Where would you qualify?</p>
-      <label htmlFor="salary" className="text-subtle mt-4 flex items-baseline justify-between">
-        <span className="text-[14px]">Role salary</span>
-        <span className="text-fg text-[20px] font-bold">₹{lpa} LPA</span>
+    <div className={`${CARD} flex flex-col`}>
+      <p className="text-[17px] font-semibold">Where would you qualify?</p>
+      <label htmlFor="salary" className="mt-5 flex items-baseline justify-between gap-3">
+        <span className="text-ink-fg/65 text-[14px]">Role salary</span>
+        <span className="text-[22px] font-bold tabular-nums">₹{lpa} LPA</span>
       </label>
       <input
         id="salary"
@@ -44,60 +36,27 @@ function SalaryCheck() {
         value={lpa}
         onChange={(e) => setLpa(Number(e.target.value))}
         aria-valuetext={`₹${lpa} LPA`}
-        className="accent-accent mt-3 w-full"
+        className="accent-accent mt-4 w-full"
       />
-      <div className="text-subtle flex justify-between text-[12px]" aria-hidden>
-        <span>₹2L</span>
-        <span>₹20L</span>
-      </div>
-      <div className="bg-canvas mt-4 rounded-xl p-4" aria-live="polite">
-        <p className="text-fg text-[16px] font-bold">
-          {online ? "Qualify online" : "Qualify at a PW centre"}
-        </p>
-        <p className="text-subtle mt-1 text-[14px] leading-relaxed">
-          Level {level} job.{" "}
-          {online ? "Online rounds reach Level 2." : "Only centre rounds reach Level 3."} {apps}{" "}
-          applications, {PASSPORT_VALID_MONTHS} months.
-        </p>
-      </div>
-    </div>
-  );
-}
-
-function PrepOffer() {
-  return (
-    <div className="border-line bg-surface flex flex-col rounded-2xl border p-5">
-      <p className="text-fg text-[17px] font-semibold">Walk in prepared</p>
-      <div className="bg-canvas mt-4 flex-1 rounded-xl p-4">
-        <p className="text-subtle text-[12px] font-semibold tracking-wide uppercase">
-          PW Skills course
-        </p>
-        <p className="text-fg text-[19px] font-bold">HUNTER Prep</p>
-        <p className="text-subtle text-[14px]">2-week live sprint</p>
-        <ul className="mt-3 space-y-2">
-          {PREP_COURSE.points.map((p) => (
-            <li key={p} className="text-fg flex gap-2 text-[14px]">
-              <Check size={16} className="text-success mt-0.5 shrink-0" aria-hidden />
-              {p}
-            </li>
-          ))}
-        </ul>
-        <p className="mt-4 flex items-baseline gap-2">
-          <span className="text-fg text-[22px] font-bold">{PREP_COURSE.price}</span>
-          <s className="text-subtle text-[15px]">
-            <span className="sr-only">was </span>
-            {PREP_COURSE.was}
-          </s>
-        </p>
-      </div>
-      <a
-        href={PREP_COURSE.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="border-line text-fg hover:bg-canvas mt-4 rounded-xl border py-3 text-center text-[15px] font-semibold transition-colors"
-      >
-        See the course
-      </a>
+      <p className="mt-5 text-[17px] font-semibold" aria-live="polite">
+        Level {level} · {online ? "qualify online" : "qualify at a PW centre"}
+      </p>
+      <p className="text-ink-fg/55 mt-1 text-[14px]">
+        {APPLICATIONS_PER_PASSPORT} applications · {PASSPORT_VALID_MONTHS} months
+      </p>
+      <ol className="mt-auto grid grid-cols-3 gap-2 pt-6" aria-hidden>
+        {LEVELS.map((l) => (
+          <li
+            key={l}
+            className={`rounded-xl px-3 py-2.5 text-[13px] transition-colors ${
+              l === level ? "bg-accent text-white" : "bg-white/[0.06] text-ink-fg/55"
+            }`}
+          >
+            <span className="block font-semibold">Level {l}</span>
+            {LEVEL_INFO[l].online ? "Online" : "PW centre"}
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }
@@ -162,7 +121,7 @@ function DeviceCheck() {
   }, []);
 
   return (
-    <div className="bg-ink text-ink-fg rounded-2xl p-5 md:col-span-2 lg:col-span-1">
+    <div className={CARD}>
       <p className="text-[17px] font-semibold">Proctored on LineupX</p>
       <p className="text-ink-fg/65 mt-1 text-[14px]">
         Checking this device for the round. Nothing is turned on.
@@ -197,11 +156,13 @@ function DeviceCheck() {
 
 export default function TryIt() {
   return (
-    <section aria-labelledby="try-heading" className="mt-16">
-      <SectionTitle id="try-heading" title="Try the product." rest="These are live." />
-      <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 [&>*]:min-w-0">
+    <section
+      aria-labelledby="try-heading"
+      className="text-ink-fg mt-16 rounded-3xl border border-white/10 bg-linear-to-br from-[#050506] via-[#121316] to-[#24262b] p-5 md:p-8"
+    >
+      <SectionTitle id="try-heading" title="Try the product." rest="These are live." dark />
+      <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 [&>*]:min-w-0">
         <SalaryCheck />
-        <PrepOffer />
         <DeviceCheck />
       </div>
     </section>

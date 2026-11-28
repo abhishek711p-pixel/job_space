@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "@/components/ui/Link";
-import { ExternalLink } from "lucide-react";
+import { Check, Share } from "lucide-react";
 import SaveJobButton from "@/components/jobs/SaveJobButton";
+import { useJobViewer } from "@/lib/jobs/use-job-viewer";
 
 type Props = {
   jobId: string;
@@ -19,6 +20,20 @@ export default function JobActionBar({
   applyHref,
   inline = false,
 }: Props) {
+  const applied = Boolean(useJobViewer(jobId)?.applied);
+  const href = applied ? "/applications" : applyHref;
+  const label = applied ? (
+    <>
+      <Check size={18} aria-hidden />
+      Applied
+    </>
+  ) : (
+    "Apply"
+  );
+  const applyTone = applied
+    ? "bg-success-soft text-success gap-1.5"
+    : "bg-accent shadow-accent text-white hover:brightness-95";
+
   async function share() {
     const url = window.location.href.split("#")[0];
     const data = { title: `${title} at ${companyName}`, url };
@@ -37,16 +52,16 @@ export default function JobActionBar({
           aria-label={`Share ${title}`}
           className="border-line bg-surface text-fg hover:bg-canvas grid h-11 w-11 shrink-0 place-items-center rounded-xl border transition-colors"
         >
-          <ExternalLink size={18} aria-hidden />
+          <Share size={18} aria-hidden />
         </button>
         <span className="border-line bg-surface grid h-11 w-11 place-items-center rounded-xl border">
           <SaveJobButton jobId={jobId} title={title} />
         </span>
         <Link
-          href={applyHref}
-          className="bg-accent shadow-accent flex h-11 items-center rounded-xl px-7 text-[16px] font-semibold text-white transition hover:brightness-95"
+          href={href}
+          className={`${applyTone} flex h-11 items-center rounded-xl px-7 text-[16px] font-semibold transition`}
         >
-          Apply
+          {label}
         </Link>
       </div>
     );
@@ -62,13 +77,13 @@ export default function JobActionBar({
           aria-label={`Share ${title}`}
           className="border-line bg-surface text-fg hover:bg-canvas grid h-13 w-13 shrink-0 place-items-center rounded-2xl border transition-colors"
         >
-          <ExternalLink size={20} aria-hidden />
+          <Share size={20} aria-hidden />
         </button>
         <Link
-          href={applyHref}
-          className="bg-accent shadow-accent flex h-13 flex-1 items-center justify-center rounded-2xl text-lg font-semibold text-white transition hover:brightness-95"
+          href={href}
+          className={`${applyTone} flex h-13 flex-1 items-center justify-center rounded-2xl text-lg font-semibold transition`}
         >
-          Apply
+          {label}
         </Link>
       </div>
     </div>

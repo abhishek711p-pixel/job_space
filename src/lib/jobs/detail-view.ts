@@ -213,10 +213,8 @@ export function buildJobDetailView(job: JobDetailSource, postedDaysAgo: number) 
           ? `${levelInfo.roundMinutes} min · online, from home`
           : `${levelInfo.roundMinutes} min · at a PW centre`,
       },
-      {
-        title: "Apply with your passport",
-        detail: `${company.name} decides. You see the result here`,
-      },
+      { title: "Apply with your passport", detail: "Uses 1 of your 3 applications" },
+      { title: "Applied", detail: `${company.name} decides. You see the result here` },
     ],
     pathNote: `This job is Level ${level}. Its round passes with ${passMarkLabel(level)}${level === 3 ? " at a PW centre" : " or more"}. Every passport gives you 3 applications for 3 months, and moving up a level upgrades the same passport. You can retake after 14 days.`,
     postedBy: {

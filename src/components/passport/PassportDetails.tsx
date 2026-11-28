@@ -1,7 +1,6 @@
 import Link from "@/components/ui/Link";
-import { Check, ChevronRight, Plus } from "lucide-react";
+import { ChevronRight, Plus } from "lucide-react";
 import { LEVEL_INFO, passMarkShort, type LevelValue } from "@/lib/constants";
-import type { PassportView } from "@/lib/passport/types";
 
 const LEVELS: LevelValue[] = [1, 2, 3];
 
