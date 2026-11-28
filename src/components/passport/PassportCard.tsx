@@ -100,10 +100,12 @@ function ScoreTrack({ score, marker = true }: { score: number; marker?: boolean 
         )}
       </div>
       <div className="relative mt-2 h-4 text-[11px] font-semibold text-white/55" aria-hidden>
-        {PASS_MARKS.map((mark) => (
+        {/* The two marks sit close together, so the first label ends at its mark
+            and the second starts at its mark; they never overlap on a phone. */}
+        {PASS_MARKS.map((mark, i) => (
           <span
             key={mark.at}
-            className="absolute -translate-x-1/2 whitespace-nowrap"
+            className={`absolute whitespace-nowrap ${i === 0 ? "-translate-x-full pr-1.5" : "pl-1.5"}`}
             style={{ left: `${mark.at}%` }}
           >
             {mark.label} <span className="text-white/35">{mark.levels}</span>
@@ -178,7 +180,7 @@ export default function PassportCard({ passport, sample = false, notIssued = fal
   return (
     <article
       aria-label={`PW Job Passport for ${passport.name}`}
-      className="border-line bg-surface relative overflow-hidden rounded-[26px] border shadow-[0_18px_40px_-18px_rgb(0_0_0/0.35)]"
+      className="border-line bg-surface @container relative overflow-hidden rounded-[26px] border shadow-[0_18px_40px_-18px_rgb(0_0_0/0.35)]"
     >
       <PassportHeader
         right={
@@ -253,7 +255,7 @@ export default function PassportCard({ passport, sample = false, notIssued = fal
         </div>
       </div>
 
-      <dl className="grid grid-cols-4 gap-3 px-5 pt-5">
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-4 px-5 pt-5 @sm:grid-cols-4 @sm:gap-3">
         {passport.areas.map((area) => (
           <div key={area.label} className="flex min-w-0 flex-col">
             <dt className={`${LABEL} line-clamp-2 min-h-[2.5em] text-[10px] leading-tight`}>

@@ -44,14 +44,14 @@ export default function PassportFlip({ passport, sample = false, notIssued = fal
               setFlipped((f) => !f);
             }
           }}
-          className={`focus-visible:ring-accent relative grid cursor-pointer rounded-[26px] transition-transform duration-700 ease-[cubic-bezier(0.2,0.7,0.2,1)] transform-3d focus:outline-none focus-visible:ring-[3px] motion-reduce:transition-none ${
+          className={`focus-visible:ring-accent relative grid grid-cols-[minmax(0,1fr)] cursor-pointer rounded-[26px] transition-transform duration-700 ease-[cubic-bezier(0.2,0.7,0.2,1)] transform-3d focus:outline-none focus-visible:ring-[3px] motion-reduce:transition-none ${
             flipped ? "rotate-y-180" : "[@media(hover:hover)]:group-hover/pp:rotate-y-180"
           }`}
         >
-          <div className="[grid-area:1/1] backface-hidden">
+          <div className="min-w-0 [grid-area:1/1] backface-hidden">
             <PassportCard passport={passport} sample={sample} notIssued={notIssued} />
           </div>
-          <div className="rotate-y-180 [grid-area:1/1] backface-hidden">
+          <div className="min-w-0 rotate-y-180 [grid-area:1/1] backface-hidden">
             <PassportStamps stamps={passport.stamps} name={passport.name} sample={sample} />
           </div>
         </div>
