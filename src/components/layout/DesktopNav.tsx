@@ -14,6 +14,11 @@ async function NavAccount() {
   return <AccountButton name={user.name} photoUrl={user.photoUrl} />;
 }
 
+async function ViewerNavLinks() {
+  const user = await getSessionUser();
+  return <NavLinks signedIn={Boolean(user)} />;
+}
+
 export default function DesktopNav() {
   return (
     <>
@@ -32,7 +37,9 @@ export default function DesktopNav() {
                 <span className="text-subtle hidden text-[13px] lg:inline">PW Skills</span>
               </Link>
             </div>
-            <NavLinks />
+            <Suspense fallback={<NavLinks />}>
+              <ViewerNavLinks />
+            </Suspense>
           </div>
           <div className="flex shrink-0 items-center gap-2">
             <ThemeToggle />

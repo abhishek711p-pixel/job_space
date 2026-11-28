@@ -9,6 +9,7 @@ import { SAMPLE_PASSPORT } from "@/lib/passport/sample";
 import { APPLICATIONS_PER_PASSPORT, PASSPORT_VALID_MONTHS } from "@/lib/qualify/rules";
 import { verifyHunterIdAction, type VerifyResult } from "@/app/recruiters/actions";
 import type { PassportView } from "@/lib/passport/types";
+import ScrollToHash from "@/components/ui/ScrollToHash";
 
 const BLANK: PassportView = {
   ...SAMPLE_PASSPORT,
@@ -122,7 +123,12 @@ function VerifyBox() {
 
 export default function PassportShowcase() {
   return (
-    <section aria-labelledby="earn-heading" className="bg-ink text-ink-fg mt-16 py-12 md:py-16">
+    <section
+      id="passport"
+      aria-labelledby="earn-heading"
+      className="bg-ink text-ink-fg mt-16 scroll-mt-16 py-12 md:py-16"
+    >
+      <ScrollToHash id="passport" />
       <div className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-10 px-4 md:grid-cols-2 md:px-6">
         <div className="mx-auto w-full max-w-[420px] text-[var(--fg)]">
           <PassportPanel passport={BLANK} sample notIssued />

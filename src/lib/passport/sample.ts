@@ -34,3 +34,6 @@ export const SAMPLE_PASSPORT: PassportView = {
   validTo: "15 Nov 2026",
   verified: true,
 };
+
+/** Where "PW Job Passport" takes someone who is signed out: the passport section. */
+export const GUEST_PASSPORT_HREF = "/recruiters#passport";
