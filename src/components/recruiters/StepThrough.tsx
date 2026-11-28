@@ -32,15 +32,15 @@ function Example() {
 const SKILLS = [
   { name: "React", has: true },
   { name: "TypeScript", has: true },
-  { name: "Accessibility", has: true },
-  { name: "REST APIs", has: false },
+  { name: "Next.js", has: true },
+  { name: "SQL (DBMS)", has: false },
 ];
 
 const AREAS = [
   { label: "JS & logic", score: 84 },
   { label: "UI engineering", score: 82 },
-  { label: "Accessibility", score: 83 },
-  { label: "Communication", score: 85 },
+  { label: "JavaScript / Next.js", score: 83 },
+  { label: "SQL (DBMS) / UI", score: 85 },
 ];
 
 const STEPS: Step[] = [
@@ -114,7 +114,7 @@ const STEPS: Step[] = [
           ))}
         </dl>
         <div className="mt-3 flex flex-wrap gap-2">
-          {["JavaScript", "React", "TypeScript", "Accessibility"].map((s) => (
+          {["JavaScript", "React", "Next.js", "SQL"].map((s) => (
             <Chip key={s}>{s}</Chip>
           ))}
         </div>
