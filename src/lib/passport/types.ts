@@ -13,9 +13,28 @@ export type PassportView = {
   applicationsTotal: number;
   validTo: string;
   verified: boolean;
+  /** Uploaded photo or sign-in picture. Null shows initials. */
+  photoUrl?: string | null;
+  /** One stamp per level earned, newest pass for each level. */
+  stamps?: LevelStamp[];
 };
 
-export const LEVEL_MARKS = [40, 50, 70] as const;
+export type LevelStamp = {
+  level: LevelValue;
+  score: number;
+  /** "12 Nov 2026" */
+  date: string;
+  round: "online" | "centre";
+};
+
+/** Where each level's pass mark sits on the score track: Level 1 and 2 at 40, Level 3 above 60. */
+export const PASS_MARKS = [
+  { at: 40, label: "40", levels: "L1 · L2" },
+  { at: 61, label: "60+", levels: "L3" },
+] as const;
+
+/** Skills shown on the card face. The rest open in a popup. */
+export const CARD_SKILLS = 4;
 
 export function initials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);

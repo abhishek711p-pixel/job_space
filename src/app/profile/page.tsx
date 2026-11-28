@@ -4,7 +4,7 @@ import AccountShell from "@/components/account/AccountShell";
 import MeView from "@/components/account/MeView";
 import { RecommendedPreview } from "@/components/jobs/RecommendedJobs";
 import { requireUser } from "@/lib/auth/session";
-import { initialsOf, isProfileComplete } from "@/lib/auth/profile";
+import { isProfileComplete } from "@/lib/auth/profile";
 
 export const metadata: Metadata = { title: "Me | Job Space", robots: { index: false } };
 
@@ -22,7 +22,7 @@ async function Me() {
   return (
     <MeView
       name={user.name ?? "Your profile"}
-      initials={initialsOf(user.name)}
+      photoUrl={user.photoUrl}
       profileComplete={isProfileComplete(user)}
       whatsappOptIn={user.whatsappOptIn}
       picks={

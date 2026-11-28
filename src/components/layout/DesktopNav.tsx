@@ -31,7 +31,7 @@ function GuestActions() {
 async function NavAccount() {
   const user = await getSessionUser();
   if (!user) return <GuestActions />;
-  return <AccountButton name={user.name} />;
+  return <AccountButton name={user.name} photoUrl={user.photoUrl} />;
 }
 
 export default function DesktopNav() {

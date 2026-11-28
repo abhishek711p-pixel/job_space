@@ -180,6 +180,11 @@ model User {
   college           String?
   gradYear          Int?
   city              String?
+  /// Bumped on every photo upload, so the photo URL changes and caches refresh. Null: no upload.
+  photoVersion      Int?
+  /// The picture from Google or LinkedIn sign-in. Used when there is no uploaded photo.
+  oauthPhotoUrl     String?
+  photo             UserPhoto?
   sessionVersion    Int                    @default(0)
   createdAt         DateTime               @default(now())
   updatedAt         DateTime               @updatedAt
@@ -434,6 +439,16 @@ model Application {
   @@index([status, createdAt(sort: Desc)])
   @@index([passportId])
   @@index([resumeFileId])
+}
+
+/// The learner's own photo, one per user. Bytes live in S3 when it is set up, else here.
+model UserPhoto {
+  userId    String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  key       String?  @unique
+  data      Bytes?
+  mime      String
+  updatedAt DateTime @updatedAt
 }
 
 model ResumeFile {

@@ -14,7 +14,7 @@ import ApplyShell from "@/components/apply/ApplyShell";
 import FlowAside from "@/components/apply/FlowAside";
 import ApplyJobCard from "@/components/apply/ApplyJobCard";
 import ApplySteps from "@/components/apply/ApplySteps";
-import PassportCard from "@/components/passport/PassportCard";
+import PassportFlip from "@/components/passport/PassportFlip";
 import AreaScores from "@/components/qualify/AreaScores";
 import PrepCourseCard from "@/components/qualify/PrepCourseCard";
 import ResultWatcher from "@/components/qualify/ResultWatcher";
@@ -183,7 +183,7 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
             Employers see this when you apply. Hunter ID {passport.hunterId}.
           </p>
           <div className="mx-auto mt-5 max-w-md pb-4">
-            <PassportCard passport={passport} />
+            <PassportFlip passport={passport} />
           </div>
         </section>
 
@@ -318,7 +318,7 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
           A sample. Yours shows your own level, area scores and skills.
         </p>
         <div className="mx-auto mt-5 max-w-md pb-4">
-          <PassportCard passport={SAMPLE_PASSPORT} sample />
+          <PassportFlip passport={SAMPLE_PASSPORT} sample bare />
         </div>
       </section>
 

@@ -77,6 +77,7 @@ export type PendingOAuth = {
   sub: string;
   email: string;
   name: string | null;
+  picture?: string | null;
 };
 
 export function newState(provider: ProviderId, next: string): OAuthState {
@@ -152,7 +153,8 @@ function isPending(value: unknown): value is PendingOAuth {
     isProviderId(v.provider) &&
     typeof v.sub === "string" &&
     typeof v.email === "string" &&
-    (v.name === null || typeof v.name === "string")
+    (v.name === null || typeof v.name === "string") &&
+    (v.picture === undefined || v.picture === null || typeof v.picture === "string")
   );
 }
 

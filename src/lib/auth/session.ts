@@ -7,6 +7,7 @@ import { env, sessionSecret } from "@/lib/env";
 import { SESSION_COOKIE } from "@/lib/auth/cookie";
 import { signInHref } from "@/lib/auth/next-path";
 import { createSessionToken, readSessionToken, SESSION_TTL_SECONDS } from "@/lib/auth/token";
+import { photoUrlFor } from "@/lib/services/photo";
 
 const userSelect = {
   id: true,
@@ -21,6 +22,8 @@ const userSelect = {
   city: true,
   isInternalStudent: true,
   sessionVersion: true,
+  photoVersion: true,
+  oauthPhotoUrl: true,
   createdAt: true,
   profile: { select: { completedAt: true } },
 } as const;
@@ -39,6 +42,8 @@ export type SessionUser = {
   isInternalStudent: boolean;
   createdAt: Date;
   profileDone: boolean;
+  /** Uploaded photo, else the sign-in picture, else null (initials are shown). */
+  photoUrl: string | null;
 };
 
 export const getSessionUser = cache(async function getSessionUser(): Promise<SessionUser | null> {
@@ -64,6 +69,7 @@ export const getSessionUser = cache(async function getSessionUser(): Promise<Ses
     isInternalStudent: user.isInternalStudent,
     createdAt: user.createdAt,
     profileDone: Boolean(user.profile?.completedAt),
+    photoUrl: photoUrlFor(user),
   };
 });
 

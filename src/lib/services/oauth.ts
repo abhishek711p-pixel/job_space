@@ -33,6 +33,11 @@ export async function findOAuthUser(
     }));
   if (!user) return null;
 
+  // The sign-in picture is the fallback photo. It refreshes on each sign-in.
+  if (profile.picture) {
+    await prisma.user.update({ where: { id: user.id }, data: { oauthPhotoUrl: profile.picture } });
+  }
+
   if (!linked) {
     await prisma.oAuthAccount
       .create({
@@ -62,6 +67,9 @@ export async function linkPendingOAuth(userId: string, pending: PendingOAuth): P
     ],
     skipDuplicates: true,
   });
+  if (pending.picture) {
+    await prisma.user.update({ where: { id: userId }, data: { oauthPhotoUrl: pending.picture } });
+  }
 
   const user = await prisma.user.findUnique({
     where: { id: userId },

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore, useTransition } from "react";
+import PhotoPicker from "@/components/account/PhotoPicker";
 import Link from "@/components/ui/Link";
 import { useTheme } from "next-themes";
 import {
@@ -26,7 +27,7 @@ import { setDataSaver, useDataSaver } from "@/lib/data-saver";
 
 type Props = {
   name: string;
-  initials: string;
+  photoUrl: string | null;
   profileComplete: boolean;
   whatsappOptIn: boolean;
   /** Jobs matched to the profile, rendered on the server. */
@@ -65,7 +66,7 @@ function LinkRow({ href, icon: Icon, label }: { href: string; icon: LucideIcon; 
   );
 }
 
-export default function MeView({ name, initials, profileComplete, whatsappOptIn, picks }: Props) {
+export default function MeView({ name, photoUrl, profileComplete, whatsappOptIn, picks }: Props) {
   const { resolvedTheme, setTheme } = useTheme();
   const mounted = useSyncExternalStore(
     () => () => {},
@@ -93,30 +94,27 @@ export default function MeView({ name, initials, profileComplete, whatsappOptIn,
 
   return (
     <>
-      <Link
-        href="/profile/edit"
-        className={`${card} hover:bg-canvas mt-6 flex items-center gap-4 p-4 transition-colors`}
-      >
-        <span
-          aria-hidden
-          className="bg-accent-soft text-accent grid h-16 w-16 shrink-0 place-items-center rounded-full text-xl font-bold"
+      <div className={`${card} mt-6 flex items-center gap-4 p-4`}>
+        <PhotoPicker name={name} photoUrl={photoUrl} />
+        <Link
+          href="/profile/edit"
+          className="hover:bg-canvas -my-2 -mr-2 flex min-w-0 flex-1 items-center gap-3 rounded-xl py-2 pr-2 pl-1 transition-colors"
         >
-          {initials}
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="text-fg block truncate text-[21px] font-bold tracking-tight">
-            {name}
+          <span className="min-w-0 flex-1">
+            <span className="text-fg block truncate text-[21px] font-bold tracking-tight">
+              {name}
+            </span>
+            <span className="text-subtle block text-[16px]">
+              {profileComplete ? "Profile complete · Edit" : "Finish your profile"}
+            </span>
           </span>
-          <span className="text-subtle block text-[16px]">
-            {profileComplete ? "Profile complete · Edit" : "Finish your profile"}
-          </span>
-        </span>
-        <ChevronRight size={20} className="text-subtle shrink-0" aria-hidden />
-      </Link>
+          <ChevronRight size={20} className="text-subtle shrink-0" aria-hidden />
+        </Link>
+      </div>
 
       <ul className={`${card} ${divider} mt-3`}>
         <LinkRow href="/profile/career" icon={Briefcase} label="Career profile and resume" />
-        <LinkRow href="/profile/coding" icon={Code2} label="Coding profiles" />
+        <LinkRow href="/profile/coding" icon={Code2} label="Coding Portfolio" />
         <LinkRow href="/saved" icon={Bookmark} label="Saved jobs" />
       </ul>
 

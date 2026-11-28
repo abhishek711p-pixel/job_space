@@ -2,8 +2,8 @@
 
 import { useState, useTransition } from "react";
 import Link from "@/components/ui/Link";
-import { BadgeCheck, CircleAlert, Stamp } from "lucide-react";
-import PassportCard from "@/components/passport/PassportCard";
+import { BadgeCheck, CircleAlert } from "lucide-react";
+import PassportFlip from "@/components/passport/PassportFlip";
 import SectionTitle from "./SectionTitle";
 import { SAMPLE_PASSPORT } from "@/lib/passport/sample";
 import { APPLICATIONS_PER_PASSPORT, PASSPORT_VALID_MONTHS } from "@/lib/qualify/rules";
@@ -18,6 +18,7 @@ const BLANK: PassportView = {
   applicationsTotal: APPLICATIONS_PER_PASSPORT,
   validTo: `${PASSPORT_VALID_MONTHS} months`,
   verified: false,
+  stamps: [],
 };
 
 const EARNS = [
@@ -38,32 +39,6 @@ const EARNS = [
     text: "Anyone can check a passport is real with its Hunter ID. Try it below.",
   },
 ];
-
-function Stamps() {
-  return (
-    <div className="border-line bg-surface rounded-[26px] border p-5">
-      <p className="text-subtle text-[11px] font-semibold tracking-[0.16em]">ENTRY STAMPS</p>
-      <p className="text-fg mt-1 text-[17px] font-bold">No stamps yet</p>
-      <p className="text-subtle mt-1 text-[14px] leading-relaxed">
-        Every round you take is stamped here with its date, mode and score. Recruiters see the full
-        history.
-      </p>
-      <ul className="mt-5 grid grid-cols-3 gap-3">
-        {["Qualification round", "Next round", "Next round"].map((label, i) => (
-          <li
-            key={i}
-            className="border-line text-subtle grid aspect-square place-items-center rounded-2xl border-2 border-dashed p-2 text-center"
-          >
-            <span>
-              <Stamp size={22} className="mx-auto" aria-hidden />
-              <span className="mt-1.5 block text-[11px] leading-tight font-semibold">{label}</span>
-            </span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
 
 function VerifyBox() {
   const [id, setId] = useState(SAMPLE_PASSPORT.hunterId);
@@ -147,39 +122,17 @@ function VerifyBox() {
 }
 
 export default function PassportShowcase() {
-  const [side, setSide] = useState<"front" | "stamps">("front");
-
   return (
     <section aria-labelledby="earn-heading" className="bg-ink text-ink-fg mt-16 py-12 md:py-16">
       <div className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-10 px-4 md:grid-cols-2 md:px-6">
-        <div>
-          <div
-            role="group"
-            aria-label="Passport side"
-            className="mx-auto mb-5 flex w-fit rounded-full bg-white/10 p-1"
-          >
-            {(
-              [
-                ["front", "Front"],
-                ["stamps", "Entry stamps"],
-              ] as const
-            ).map(([value, label]) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={side === value}
-                onClick={() => setSide(value)}
-                className={`rounded-full px-4 py-2 text-[14px] font-semibold transition-colors ${
-                  side === value ? "bg-ink-fg text-ink" : "text-ink-fg/70 hover:text-ink-fg"
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <div className="mx-auto max-w-[420px]">
-            {side === "front" ? <PassportCard passport={BLANK} sample notIssued /> : <Stamps />}
-          </div>
+        <div className="mx-auto w-full max-w-[420px] text-[var(--fg)]">
+          <PassportFlip passport={BLANK} sample notIssued bare />
+          <p className="text-ink-fg/60 mt-6 text-center text-[14px]">
+            <span className="[@media(hover:hover)]:hidden">Tap the passport for level stamps</span>
+            <span className="hidden [@media(hover:hover)]:inline">
+              Hover the passport for level stamps
+            </span>
+          </p>
         </div>
 
         <div>

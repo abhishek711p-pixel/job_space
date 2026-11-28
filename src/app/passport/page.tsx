@@ -3,9 +3,9 @@ import Link from "@/components/ui/Link";
 import { ArrowRight, BadgeCheck, CalendarCheck, Hourglass, RotateCcw } from "lucide-react";
 import AccountShell from "@/components/account/AccountShell";
 import EmptyState from "@/components/account/EmptyState";
-import PassportCard from "@/components/passport/PassportCard";
+import PassportFlip from "@/components/passport/PassportFlip";
 import PassportActions from "@/components/passport/PassportActions";
-import { AddSkillRow, LevelsGuide, PassportSummary } from "@/components/passport/PassportDetails";
+import { AddSkillRow, LevelsGuide } from "@/components/passport/PassportDetails";
 import SamplePassportView from "@/components/passport/SamplePassportView";
 import { SAMPLE_PASSPORT } from "@/lib/passport/sample";
 import { getSessionUser } from "@/lib/auth/session";
@@ -45,12 +45,9 @@ async function Passport() {
           Valid to {passport.validTo}. Employers see your level, area scores and skills.
         </p>
         <div className="mt-6">
-          <PassportCard passport={passport} />
+          <PassportFlip passport={passport} />
         </div>
-        <PassportActions hunterId={passport.hunterId} name={passport.name}>
-          <PassportCard passport={passport} />
-        </PassportActions>
-        <PassportSummary passport={passport} />
+        <PassportActions name={passport.name} />
 
         <Link
           href="/jobs"
@@ -209,7 +206,7 @@ function PassportPreview() {
       </h2>
       <p className="text-subtle mt-1 text-[15px]">A sample. Yours shows your own scores.</p>
       <div className="mt-5 pb-3">
-        <PassportCard passport={SAMPLE_PASSPORT} sample />
+        <PassportFlip passport={SAMPLE_PASSPORT} sample bare />
       </div>
     </section>
   );

@@ -5,7 +5,8 @@ import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db";
 import { quickTestSlotMinutes } from "@/lib/env";
 import type { LevelValue } from "@/lib/constants";
-import type { PassportView } from "@/lib/passport/types";
+import type { LevelStamp, PassportView } from "@/lib/passport/types";
+import { photoUrlFor } from "@/lib/services/photo";
 import {
   addDays,
   addMonths,
@@ -75,7 +76,7 @@ type QualifyState = {
 };
 
 export async function getQualifyState(userId: string, now = new Date()): Promise<QualifyState> {
-  const [bookings, passport] = await Promise.all([
+  const [bookings, found, stamps] = await Promise.all([
     prisma.qualificationBooking.findMany({
       where: { userId, status: { not: "CANCELLED" } },
       orderBy: { slotAt: "desc" },
@@ -83,7 +84,9 @@ export async function getQualifyState(userId: string, now = new Date()): Promise
       select: bookingSelect,
     }),
     getUserPassport(userId, now),
+    levelStamps(userId),
   ]);
+  const passport = found ? { ...found, stamps } : null;
 
   let upcoming: Booking | null = null;
   let awaitingResult: Booking | null = null;
@@ -304,7 +307,7 @@ const passportSelect = {
   skills: true,
   applicationsTotal: true,
   validTo: true,
-  user: { select: { name: true } },
+  user: { select: { id: true, name: true, photoVersion: true, oauthPhotoUrl: true } },
   _count: { select: { applications: true } },
 } as const;
 
@@ -319,12 +322,35 @@ function toPassportView(p: PassportRow): PassportView {
     score: p.score,
     round: p.round === "CENTRE" ? "centre" : "online",
     areas: readAreaScores(p.areaScores),
-    skills: p.skills.slice(0, 4),
+    skills: p.skills,
     applicationsLeft: Math.max(0, p.applicationsTotal - p._count.applications),
     applicationsTotal: p.applicationsTotal,
     validTo: formatIstDate(p.validTo),
     verified: true,
+    photoUrl: photoUrlFor(p.user),
   };
+}
+
+/** One stamp per level the learner has passed: the newest pass for each. */
+async function levelStamps(userId: string): Promise<LevelStamp[]> {
+  const passes = await prisma.qualificationBooking.findMany({
+    where: { userId, status: "RESULT_DECLARED", level: { not: null } },
+    orderBy: { slotAt: "desc" },
+    take: 30,
+    select: { level: true, scorePercent: true, mode: true, slotAt: true },
+  });
+  const seen = new Map<LevelValue, LevelStamp>();
+  for (const p of passes) {
+    const level = toLevel(p.level);
+    if (!level || seen.has(level)) continue;
+    seen.set(level, {
+      level,
+      score: p.scorePercent ?? 0,
+      date: formatIstDate(p.slotAt),
+      round: p.mode === "CENTRE" ? "centre" : "online",
+    });
+  }
+  return [...seen.values()].sort((a, b) => a.level - b.level);
 }
 
 async function getUserPassport(userId: string, now = new Date()): Promise<PassportView | null> {
@@ -352,7 +378,7 @@ export async function getRoundResult(
   const booking = await getBookingByCode(userId, passCode);
   if (!booking) return null;
   const declared = booking.status === "RESULT_DECLARED" || booking.status === "ABSENT";
-  const [passport, state] = declared
+  const [passport, state, stamps] = declared
     ? await Promise.all([
         booking.level !== null
           ? prisma.passport.findFirst({
@@ -362,11 +388,12 @@ export async function getRoundResult(
             })
           : null,
         getQualifyState(userId, now),
+        levelStamps(userId),
       ])
-    : [null, null];
+    : [null, null, []];
   return {
     booking,
-    passport: passport ? toPassportView(passport) : null,
+    passport: passport ? { ...toPassportView(passport), stamps } : null,
     areas: readAreaScores(booking.areaScores),
     nextBookableAt: state?.nextBookableAt ?? null,
   };
