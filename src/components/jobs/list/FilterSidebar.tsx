@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, Globe, Laptop } from "lucide-react";
+import { ArrowLeftRight, Building2, House } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useJobsNav } from "@/components/jobs/list/JobsNav";
 import {
@@ -16,9 +16,10 @@ import {
 import { hasAnyFilter, type ListFilterKey } from "@/lib/jobs/list-params";
 
 const MODE_ICONS: Record<WorkModeValue, LucideIcon> = {
+  // Office, office and home in turns, home.
   ON_SITE: Building2,
-  HYBRID: Laptop,
-  REMOTE: Globe,
+  HYBRID: ArrowLeftRight,
+  REMOTE: House,
 };
 
 const chip = (on: boolean) =>
@@ -97,7 +98,7 @@ export default function FilterSidebar({
                 type="button"
                 aria-pressed={filters.workMode === v}
                 onClick={() => toggle("workMode", v)}
-                className={`${chip(filters.workMode === v)} flex flex-col items-center gap-1.5 px-1 py-2.5`}
+                className={`${chip(filters.workMode === v)} flex flex-col items-center gap-1.5 px-1 py-2.5 whitespace-nowrap`}
               >
                 <Icon size={16} aria-hidden />
                 {WORK_MODE_LABELS[v]}
