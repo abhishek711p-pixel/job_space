@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import BackButton from "@/components/ui/BackButton";
 import SiteHeader from "@/components/layout/SiteHeader";
 import SignInFlow from "@/components/auth/SignInFlow";
 import { getSessionUser } from "@/lib/auth/session";
@@ -49,6 +50,12 @@ async function SignInGate({ searchParams }: { searchParams: SearchParams }) {
   );
 }
 
+/** Back to the previous page; with no history, to where sign-in was going to send them. */
+async function SignInBack({ searchParams }: { searchParams: SearchParams }) {
+  const sp = await searchParams;
+  return <BackButton fallbackHref={safeNextPath(sp.next)} />;
+}
+
 function SignInSkeleton() {
   return (
     <div className="animate-pulse pt-8" aria-busy="true" aria-label="Loading">
@@ -64,7 +71,12 @@ export default function SignInPage({ searchParams }: { searchParams: SearchParam
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto max-w-md px-4 pb-16 md:px-6 md:pt-10">
+      <div className="px-4 pt-4 md:px-6 md:pt-6">
+        <Suspense fallback={<BackButton />}>
+          <SignInBack searchParams={searchParams} />
+        </Suspense>
+      </div>
+      <main className="mx-auto max-w-md px-4 pb-16 md:px-6 md:pt-4">
         <Suspense fallback={<SignInSkeleton />}>
           <SignInGate searchParams={searchParams} />
         </Suspense>
