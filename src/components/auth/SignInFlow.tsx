@@ -114,6 +114,14 @@ export default function SignInFlow({
   const [pending, startTransition] = useTransition();
   const [connected, setConnected] = useState<ConnectedAccount | null>(connectedProp);
 
+  // Whatever sign-in route follows (code or Google/LinkedIn), the first page
+  // after it should merge saved jobs, including one saved just before signing in.
+  useEffect(() => {
+    try {
+      sessionStorage.removeItem(SYNC_FLAG);
+    } catch {}
+  }, []);
+
   useEffect(() => {
     if (step !== "code" || resendAt <= Date.now()) return;
     const id = setInterval(() => setNow(Date.now()), 1000);

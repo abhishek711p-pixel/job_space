@@ -60,7 +60,7 @@ export default function SavedJobsView() {
       <EmptyState
         icon={Bookmark}
         title="No saved jobs yet"
-        body="Tap the bookmark on any job to keep it here. Saved jobs stay on your account when you're signed in."
+        body="Tap the bookmark on any job to keep it here."
         action={{ href: "/jobs", label: "Browse jobs" }}
       />
     );
