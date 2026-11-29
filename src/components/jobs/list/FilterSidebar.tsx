@@ -22,19 +22,23 @@ const MODE_ICONS: Record<WorkModeValue, LucideIcon> = {
   REMOTE: House,
 };
 
-const chip = (on: boolean) =>
-  `rounded-xl border px-3 py-2 text-[13px] font-medium transition-colors focus:outline-none focus-visible:ring-[3px] focus-visible:ring-accent-soft ${
-    on ? "border-accent bg-accent-soft text-fg" : "border-line bg-surface text-fg hover:bg-canvas"
+const SIDEBAR_KEYS = ["experience", "minSalary", "workMode", "type", "category"] as const;
+
+const option = (on: boolean) =>
+  `flex h-9 items-center justify-center rounded-lg border px-2 text-[13px] font-medium whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-[3px] focus-visible:ring-accent-soft ${
+    on
+      ? "border-accent bg-accent-soft text-accent"
+      : "border-line bg-surface text-fg hover:border-fg/25 hover:bg-canvas"
   }`;
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <fieldset className="border-line border-t p-5 first:border-t-0">
+    <fieldset className="border-line border-t px-5 py-4">
       <legend className="sr-only">{title}</legend>
-      <p className="text-fg text-[14px] font-semibold" aria-hidden>
+      <p className="text-subtle text-[12px] font-semibold tracking-wide uppercase" aria-hidden>
         {title}
       </p>
-      <div className="mt-3">{children}</div>
+      <div className="mt-2.5">{children}</div>
     </fieldset>
   );
 }
@@ -47,21 +51,51 @@ export default function FilterSidebar({
   const { filters, navigate } = useJobsNav();
   const toggle = (key: ListFilterKey, value: string) =>
     navigate({ [key]: filters[key] === value ? null : value });
+  const active = SIDEBAR_KEYS.filter((k) => Boolean(filters[k])).length;
 
   return (
     <aside
       aria-label="Filters"
       className="border-line bg-surface sticky top-24 hidden max-h-[calc(100dvh-7rem)] overflow-y-auto rounded-2xl border shadow-sm lg:block"
     >
+      <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-3">
+        <p className="text-fg text-[16px] font-semibold">
+          Filters
+          {active > 0 && (
+            <span className="bg-accent ml-2 inline-grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[12px] font-semibold text-white tabular-nums">
+              {active}
+            </span>
+          )}
+        </p>
+        <button
+          type="button"
+          disabled={!hasAnyFilter(filters)}
+          onClick={() =>
+            navigate({
+              type: null,
+              category: null,
+              workMode: null,
+              experience: null,
+              minSalary: null,
+              location: null,
+              search: null,
+            })
+          }
+          className="text-accent text-[14px] font-medium hover:underline disabled:invisible"
+        >
+          Clear all
+        </button>
+      </div>
+
       <Section title="Experience">
-        <div className="flex flex-wrap gap-1.5">
+        <div className="grid grid-cols-2 gap-2">
           {EXPERIENCE_BANDS.map((v) => (
             <button
               key={v}
               type="button"
               aria-pressed={filters.experience === v}
               onClick={() => toggle("experience", v)}
-              className={chip(filters.experience === v)}
+              className={option(filters.experience === v)}
             >
               {EXPERIENCE_LABELS[v]}
             </button>
@@ -69,8 +103,16 @@ export default function FilterSidebar({
         </div>
       </Section>
 
-      <Section title="Salary">
-        <div className="flex flex-wrap gap-1.5">
+      <Section title="Minimum salary">
+        <div className="grid grid-cols-3 gap-2">
+          <button
+            type="button"
+            aria-pressed={!filters.minSalary}
+            onClick={() => navigate({ minSalary: null })}
+            className={option(!filters.minSalary)}
+          >
+            Any
+          </button>
           {MIN_SALARY_LPA.map((lpa) => {
             const value = String(lpa * 100_000);
             return (
@@ -78,10 +120,11 @@ export default function FilterSidebar({
                 key={lpa}
                 type="button"
                 aria-pressed={filters.minSalary === value}
+                aria-label={`₹${lpa} LPA or more`}
                 onClick={() => toggle("minSalary", value)}
-                className={chip(filters.minSalary === value)}
+                className={option(filters.minSalary === value)}
               >
-                ₹{lpa} LPA+
+                ₹{lpa}L+
               </button>
             );
           })}
@@ -98,7 +141,7 @@ export default function FilterSidebar({
                 type="button"
                 aria-pressed={filters.workMode === v}
                 onClick={() => toggle("workMode", v)}
-                className={`${chip(filters.workMode === v)} flex flex-col items-center gap-1.5 px-1 py-2.5 whitespace-nowrap`}
+                className={`${option(filters.workMode === v)} h-auto flex-col gap-1 py-2.5`}
               >
                 <Icon size={16} aria-hidden />
                 {WORK_MODE_LABELS[v]}
@@ -109,25 +152,25 @@ export default function FilterSidebar({
       </Section>
 
       <Section title="Job type">
-        <div className="space-y-1">
+        <div role="radiogroup" aria-label="Job type" className="-mx-2 space-y-0.5">
           {JOB_TYPES.map((v) => {
             const on = filters.type === v;
             return (
               <button
                 key={v}
                 type="button"
-                role="checkbox"
+                role="radio"
                 aria-checked={on}
                 onClick={() => toggle("type", v)}
-                className="text-fg hover:bg-canvas flex w-full items-center gap-2.5 rounded-lg px-1 py-1.5 text-left text-[14px]"
+                className="text-fg hover:bg-canvas flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left text-[14px] transition-colors"
               >
                 <span
                   aria-hidden
-                  className={`grid h-4 w-4 shrink-0 place-items-center rounded border ${
-                    on ? "border-accent bg-accent" : "border-line bg-surface"
+                  className={`grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full border transition-colors ${
+                    on ? "border-accent" : "border-line bg-surface"
                   }`}
                 >
-                  {on && <span className="h-1.5 w-1.5 rounded-sm bg-white" />}
+                  {on && <span className="bg-accent h-2.5 w-2.5 rounded-full" />}
                 </span>
                 {JOB_TYPE_LABELS[v]}
               </button>
@@ -138,14 +181,14 @@ export default function FilterSidebar({
 
       {categories.length > 0 && (
         <Section title="Category">
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2">
             {categories.map((c) => (
               <button
                 key={c.slug}
                 type="button"
                 aria-pressed={filters.category === c.slug}
                 onClick={() => toggle("category", c.slug)}
-                className={chip(filters.category === c.slug)}
+                className={option(filters.category === c.slug)}
               >
                 {c.name}
               </button>
@@ -153,27 +196,6 @@ export default function FilterSidebar({
           </div>
         </Section>
       )}
-
-      <div className="border-line border-t p-5">
-        <button
-          type="button"
-          disabled={!hasAnyFilter(filters)}
-          onClick={() =>
-            navigate({
-              type: null,
-              category: null,
-              workMode: null,
-              experience: null,
-              minSalary: null,
-              location: null,
-              search: null,
-            })
-          }
-          className="border-line bg-canvas text-fg hover:bg-surface w-full rounded-xl border py-2.5 text-[14px] font-semibold transition-colors disabled:opacity-50"
-        >
-          Clear all filters
-        </button>
-      </div>
     </aside>
   );
 }
