@@ -89,7 +89,12 @@ export async function createJobAction(
   if (!industry.ok) {
     return failed(formData, "Fix the highlighted fields.", { industry: [industry.error] });
   }
-  const parsed = createJobSchema.safeParse(formDataToJobInput(formData));
+  const archive = formData.get("intent") === "archive";
+  const parsed = createJobSchema.safeParse({
+    ...formDataToJobInput(formData),
+    audience: "PUBLIC",
+    status: archive ? "CLOSED" : "PUBLISHED",
+  });
   if (!parsed.success) {
     return failed(
       formData,
@@ -106,7 +111,12 @@ export async function createJobAction(
     : parsed.data.categorySlug;
 
   try {
-    const job = await createJob({ ...parsed.data, categorySlug });
+    const job = await createJob({
+      ...parsed.data,
+      categorySlug,
+      audience: "PUBLIC",
+      status: archive ? "CLOSED" : "PUBLISHED",
+    });
     await applyLogo(job.company.id, logo);
   } catch (err) {
     if (err instanceof Error && err.message === "CATEGORY_NOT_FOUND") {
@@ -121,7 +131,7 @@ export async function createJobAction(
   }
 
   refreshCaches();
-  redirect("/admin/jobs?saved=created");
+  redirect(archive ? "/admin/jobs?saved=updated" : "/admin/jobs?saved=created");
 }
 
 export async function updateJobAction(
@@ -135,7 +145,13 @@ export async function updateJobAction(
   if (!industry.ok) {
     return failed(formData, "Fix the highlighted fields.", { industry: [industry.error] });
   }
-  const parsed = updateJobSchema.safeParse(formDataToJobInput(formData));
+  const archive = formData.get("intent") === "archive";
+  const input = formDataToJobInput(formData);
+  const parsed = updateJobSchema.safeParse({
+    ...input,
+    audience: "PUBLIC",
+    ...(archive ? { status: "CLOSED" as const } : {}),
+  });
   if (!parsed.success) {
     return failed(
       formData,
@@ -153,7 +169,12 @@ export async function updateJobAction(
 
   let job;
   try {
-    job = await updateJob(id, { ...parsed.data, categorySlug });
+    job = await updateJob(id, {
+      ...parsed.data,
+      categorySlug,
+      audience: "PUBLIC",
+      ...(archive ? { status: "CLOSED" as const } : {}),
+    });
   } catch (err) {
     if (err instanceof Error && err.message === "CATEGORY_NOT_FOUND") {
       return failed(formData, "That industry doesn't exist.", {

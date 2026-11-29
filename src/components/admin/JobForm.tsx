@@ -100,6 +100,7 @@ function Checkbox({ name, label, checked }: { name: string; label: string; check
 
 export default function JobForm({ mode, action, categories, centres, initialValues }: Props) {
   const [state, formAction, pending] = useActionState(action, {});
+  const [submitIntent, setSubmitIntent] = useState<"save" | "archive">("save");
 
   const value = (name: string) =>
     state.values ? (state.values[name] ?? "") : (initialValues[name] ?? "");
@@ -745,12 +746,7 @@ export default function JobForm({ mode, action, categories, centres, initialValu
       </Section>
 
       <Section title="Applications">
-        <Field label="Who can see it" name="audience" error={error("audience")}>
-          <Select id="audience" name="audience" defaultValue={value("audience") || "PUBLIC"}>
-            <option value="PUBLIC">Everyone (public)</option>
-            <option value="INTERNAL">PW students only</option>
-          </Select>
-        </Field>
+        <input type="hidden" name="audience" value="PUBLIC" />
         <Field label="How people apply" name="applicationMode" error={error("applicationMode")}>
           <Select
             id="applicationMode"
@@ -902,10 +898,29 @@ export default function JobForm({ mode, action, categories, centres, initialValu
         </Link>
         <button
           type="submit"
+          name="intent"
+          value="archive"
           disabled={pending}
+          onClick={() => setSubmitIntent("archive")}
+          className="border-line bg-canvas text-fg hover:bg-line/40 rounded-xl border px-4 py-2.5 text-[15px] font-semibold transition-colors disabled:opacity-60"
+        >
+          {pending && submitIntent === "archive" ? "Archiving…" : "Archive"}
+        </button>
+        <button
+          type="submit"
+          name="intent"
+          value="save"
+          disabled={pending}
+          onClick={() => setSubmitIntent("save")}
           className="bg-fg text-canvas rounded-xl px-5 py-3 text-[15px] font-semibold transition-opacity hover:opacity-90 disabled:opacity-60"
         >
-          {pending ? "Saving…" : mode === "create" ? "Publish job" : "Save changes"}
+          {pending && submitIntent === "save"
+            ? mode === "create"
+              ? "Publishing…"
+              : "Saving…"
+            : mode === "create"
+              ? "Publish job"
+              : "Save changes"}
         </button>
       </div>
     </form>

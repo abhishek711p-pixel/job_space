@@ -76,7 +76,10 @@ const jobBase = z.object({
   ppoCtcMax: annualSalary.nullish(),
   openings: z.number().int().min(1).max(100_000).nullish(),
   skills: z.array(z.string().trim().min(1).max(40)).max(20).optional(),
-  audience: z.enum(["PUBLIC", "INTERNAL"]).optional(),
+  audience: z
+    .enum(["PUBLIC", "INTERNAL"])
+    .optional()
+    .transform(() => "PUBLIC" as const),
   applicationMode: z.enum(["IN_PORTAL", "EXTERNAL"]).optional(),
   externalUrl: z.url().nullish(),
   deadline: z.coerce.date().nullish(),
@@ -155,7 +158,9 @@ function checkRanges(d: Partial<JobBase>, ctx: z.RefinementCtx) {
   }
 }
 
-export const createJobSchema = jobBase.superRefine(checkRanges);
+export const createJobSchema = jobBase
+  .extend({ status: z.enum(["PUBLISHED", "CLOSED"]).optional() })
+  .superRefine(checkRanges);
 
 export const updateJobSchema = jobBase
   .partial()

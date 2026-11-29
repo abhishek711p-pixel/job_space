@@ -14,7 +14,9 @@ const validJob = {
 
 describe("createJobSchema", () => {
   it("accepts a valid job without salary (salary optional)", () => {
-    expect(createJobSchema.safeParse(validJob).success).toBe(true);
+    const result = createJobSchema.safeParse(validJob);
+    expect(result.success).toBe(true);
+    if (result.success) expect(result.data.audience).toBe("PUBLIC");
   });
 
   it("accepts an internship without stipend", () => {
@@ -52,12 +54,20 @@ describe("createJobSchema", () => {
     ).toBe(false);
   });
 
-  it("accepts optional packageText", () => {
+  it("accepts optional packageText and status", () => {
     const result = createJobSchema.safeParse({
       ...validJob,
       packageText: "4–7 LPA",
+      status: "CLOSED",
     });
     expect(result.success).toBe(true);
+  });
+
+  it("forces audience to PUBLIC", () => {
+    const omitted = createJobSchema.parse(validJob);
+    const internal = createJobSchema.parse({ ...validJob, audience: "INTERNAL" });
+    expect(omitted.audience).toBe("PUBLIC");
+    expect(internal.audience).toBe("PUBLIC");
   });
 
   it("does not require company stage", () => {
@@ -107,6 +117,11 @@ describe("updateJobSchema", () => {
   it("allows clearing a salary with null", () => {
     const result = updateJobSchema.safeParse({ salaryMin: null, salaryMax: null });
     expect(result.success).toBe(true);
+  });
+
+  it("forces audience to PUBLIC on updates too", () => {
+    const result = updateJobSchema.parse({ audience: "INTERNAL" });
+    expect(result.audience).toBe("PUBLIC");
   });
 });
 

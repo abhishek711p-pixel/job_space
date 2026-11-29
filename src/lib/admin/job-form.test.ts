@@ -68,12 +68,16 @@ describe("formDataToJobInput", () => {
   it("produces input the create schema accepts even without pay or stage", () => {
     const input = formDataToJobInput(form({ ...base, industry: "Tech" }));
     expect(createJobSchema.safeParse(input).success).toBe(true);
+    expect(input.audience).toBe("PUBLIC");
     expect("stage" in input.company).toBe(false);
   });
 
-  it("formats joining working days and packageText", () => {
-    const input = formDataToJobInput(form({ ...base, joiningTimeline: "15", packageText: "6 LPA" }));
+  it("formats joining working days and forces audience to PUBLIC", () => {
+    const input = formDataToJobInput(
+      form({ ...base, joiningTimeline: "15", audience: "INTERNAL", packageText: "6 LPA" }),
+    );
     expect(input.joiningTimeline).toBe("15 working days");
+    expect(input.audience).toBe("PUBLIC");
     expect(input.packageText).toBe("6 LPA");
   });
 

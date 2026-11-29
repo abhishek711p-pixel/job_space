@@ -102,7 +102,7 @@ export function formDataToJobInput(fd: FormData) {
       .split(",")
       .map((s) => s.trim())
       .filter(Boolean),
-    audience: optionalText(fd, "audience"),
+    audience: "PUBLIC" as const,
     applicationMode: optionalText(fd, "applicationMode"),
     externalUrl: clearableText(fd, "externalUrl"),
     deadline: clearableText(fd, "deadline"),
@@ -234,7 +234,7 @@ export function jobToFormValues(job: JobFormSource): Record<string, string> {
     ppoCtcMaxLpa: job.ppoCtcMax == null ? "" : String(job.ppoCtcMax / LAKH),
     openings: str(job.openings),
     skills: job.skills.join(", "),
-    audience: job.audience,
+    audience: "PUBLIC",
     applicationMode: job.applicationMode,
     externalUrl: job.externalUrl ?? "",
     deadline: job.deadline ? job.deadline.toISOString().slice(0, 10) : "",
