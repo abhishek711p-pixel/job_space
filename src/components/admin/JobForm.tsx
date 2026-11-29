@@ -883,26 +883,14 @@ function LevelBox({ level }: { level: ReturnType<typeof levelOf> }) {
   return (
     <div className="border-line bg-canvas flex items-start gap-3 rounded-xl border px-4 py-3">
       <span
-        className={`grid h-9 min-w-9 place-items-center rounded-lg px-2 text-sm font-bold ${
-          level ? "bg-accent text-white" : "bg-line text-subtle"
-        }`}
+        className="bg-accent grid h-9 min-w-9 place-items-center rounded-lg px-2 text-sm font-bold text-white"
         aria-hidden
       >
-        {level ? `L${level.level}` : "?"}
+        L{level.level}
       </span>
       <p className="text-fg text-sm leading-relaxed" aria-live="polite">
-        {level ? (
-          <>
-            <span className="font-semibold">Level {level.level}</span>, set from the pay:{" "}
-            {level.reason}.
-            {level.level === 3 && " The round is at a PW centre, so pick at least one centre."}
-          </>
-        ) : (
-          <>
-            The level is set from the pay. Fill the salary (or the stipend for an internship) to see
-            it.
-          </>
-        )}
+        <span className="font-semibold">Level {level.level}</span>, set from the pay: {level.reason}
+        .{level.level === 3 && " The round is at a PW centre, so pick at least one centre."}
         <span className="text-subtle block text-xs">
           Full time: up to ₹3.5 LPA is L1, up to ₹6 LPA is L2, above is L3. Internship: up to
           ₹10,000 a month is L1, up to ₹20,000 is L2, above is L3. With a PPO, the higher level

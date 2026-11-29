@@ -17,9 +17,6 @@ import { createJobSchema, updateJobSchema } from "@/lib/validators/job";
 import { formDataToJobInput, formDataToValues } from "@/lib/admin/job-form";
 import { assertAdmin } from "@/lib/admin/auth";
 
-const PAY_REQUIRED = "Give the pay. The job's level is set from it.";
-const payField = (fd: FormData) => (fd.get("type") === "INTERNSHIP" ? "stipendMax" : "salaryMax");
-
 const CENTRES_REQUIRED =
   "This job is Level 3 because of its pay, and Level 3 rounds happen only at a PW centre. Pick at least one centre.";
 
@@ -107,11 +104,6 @@ export async function createJobAction(
     if (err instanceof Error && err.message === "CENTRES_REQUIRED") {
       return failed(formData, "Fix the highlighted fields.", { centreIds: [CENTRES_REQUIRED] });
     }
-    if (err instanceof Error && err.message === "PAY_REQUIRED") {
-      return failed(formData, "Fix the highlighted fields.", {
-        [payField(formData)]: [PAY_REQUIRED],
-      });
-    }
     throw err;
   }
 
@@ -153,11 +145,6 @@ export async function updateJobAction(
     }
     if (err instanceof Error && err.message === "CENTRES_REQUIRED") {
       return failed(formData, "Fix the highlighted fields.", { centreIds: [CENTRES_REQUIRED] });
-    }
-    if (err instanceof Error && err.message === "PAY_REQUIRED") {
-      return failed(formData, "Fix the highlighted fields.", {
-        [payField(formData)]: [PAY_REQUIRED],
-      });
     }
     throw err;
   }

@@ -47,15 +47,6 @@ export async function PATCH(req: NextRequest, { params }: Context) {
     if (err instanceof Error && err.message === "CATEGORY_NOT_FOUND") {
       return NextResponse.json({ error: "Category not found" }, { status: 400 });
     }
-    if (err instanceof Error && err.message === "PAY_REQUIRED") {
-      return NextResponse.json(
-        {
-          error:
-            "Give salaryMin/salaryMax (or stipendMin/stipendMax for internships). The level is set from the pay.",
-        },
-        { status: 400 },
-      );
-    }
     if (err instanceof Error && err.message === "CENTRES_REQUIRED") {
       return NextResponse.json(
         { error: "Level 3 jobs need at least one active centre in centreIds" },

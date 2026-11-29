@@ -9,13 +9,27 @@ const validJob = {
   city: "Bengaluru",
   workMode: "HYBRID",
   type: "FULL_TIME",
-  salaryMin: 800000,
-  salaryMax: 1000000,
 };
 
 describe("createJobSchema", () => {
-  it("accepts a valid job", () => {
+  it("accepts a valid job without salary (salary optional)", () => {
     expect(createJobSchema.safeParse(validJob).success).toBe(true);
+  });
+
+  it("accepts an internship without stipend", () => {
+    const result = createJobSchema.safeParse({ ...validJob, type: "INTERNSHIP" });
+    expect(result.success).toBe(true);
+  });
+
+  it("accepts salary when max >= min or only one bound is set", () => {
+    expect(
+      createJobSchema.safeParse({ ...validJob, salaryMin: 800000, salaryMax: 1000000 }).success,
+    ).toBe(true);
+    expect(
+      createJobSchema.safeParse({ ...validJob, salaryMin: 800000, salaryMax: 800000 }).success,
+    ).toBe(true);
+    expect(createJobSchema.safeParse({ ...validJob, salaryMin: 800000 }).success).toBe(true);
+    expect(createJobSchema.safeParse({ ...validJob, salaryMax: 1000000 }).success).toBe(true);
   });
 
   it("rejects salary given in LPA instead of rupees", () => {
@@ -23,9 +37,18 @@ describe("createJobSchema", () => {
     expect(result.success).toBe(false);
   });
 
-  it("rejects a max salary lower than the min", () => {
-    const result = createJobSchema.safeParse({ ...validJob, salaryMin: 900000, salaryMax: 800000 });
-    expect(result.success).toBe(false);
+  it("rejects a max salary or stipend lower than the min", () => {
+    expect(
+      createJobSchema.safeParse({ ...validJob, salaryMin: 900000, salaryMax: 800000 }).success,
+    ).toBe(false);
+    expect(
+      createJobSchema.safeParse({
+        ...validJob,
+        type: "INTERNSHIP",
+        stipendMin: 25000,
+        stipendMax: 15000,
+      }).success,
+    ).toBe(false);
   });
 
   it("requires an external link for external applications", () => {

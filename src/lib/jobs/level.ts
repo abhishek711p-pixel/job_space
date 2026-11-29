@@ -13,7 +13,7 @@ export type JobPay = {
   ppoCtcMax?: number | null;
 };
 
-type JobLevelResult = { level: LevelValue; reason: string } | null;
+type JobLevelResult = { level: LevelValue; reason: string };
 
 function top(min?: number | null, max?: number | null): number | null {
   return max ?? min ?? null;
@@ -35,11 +35,19 @@ function rupees(inr: number): string {
 }
 
 export function jobLevel(pay: JobPay): JobLevelResult {
+  // Pay is optional on job listings. When no applicable salary/stipend (or PPO
+  // for internships) is given, default to Level 1 so the job still works end to
+  // end across job cards, details, filters, and the qualification/apply flow.
   if (pay.type === "INTERNSHIP") {
     const stipend = top(pay.stipendMin, pay.stipendMax);
-    if (stipend === null) return null;
-    const fromStipend = levelFor(stipend, STIPEND_LEVEL_LIMITS);
     const ppo = top(pay.ppoCtcMin, pay.ppoCtcMax);
+    if (stipend === null) {
+      if (ppo !== null) {
+        return { level: levelFor(ppo, SALARY_LEVEL_LIMITS), reason: `PPO up to ${lpa(ppo)}` };
+      }
+      return { level: 1, reason: "no pay specified (defaults to Level 1)" };
+    }
+    const fromStipend = levelFor(stipend, STIPEND_LEVEL_LIMITS);
     const stipendReason = `stipend up to ${rupees(stipend)} a month`;
     if (ppo === null) return { level: fromStipend, reason: stipendReason };
     const fromPpo = levelFor(ppo, SALARY_LEVEL_LIMITS);
@@ -48,6 +56,8 @@ export function jobLevel(pay: JobPay): JobLevelResult {
       : { level: fromStipend, reason: `${stipendReason} (PPO up to ${lpa(ppo)})` };
   }
   const salary = top(pay.salaryMin, pay.salaryMax);
-  if (salary === null) return null;
+  if (salary === null) {
+    return { level: 1, reason: "no pay specified (defaults to Level 1)" };
+  }
   return { level: levelFor(salary, SALARY_LEVEL_LIMITS), reason: `salary up to ${lpa(salary)}` };
 }

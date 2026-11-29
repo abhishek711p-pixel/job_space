@@ -154,28 +154,7 @@ function checkRanges(d: Partial<JobBase>, ctx: z.RefinementCtx) {
   }
 }
 
-function checkPayGiven(d: JobBase, ctx: z.RefinementCtx) {
-  if (d.type === "INTERNSHIP") {
-    if (d.stipendMin == null && d.stipendMax == null) {
-      ctx.addIssue({
-        code: "custom",
-        message: "Give the stipend. The job's level is set from it.",
-        path: ["stipendMax"],
-      });
-    }
-  } else if (d.salaryMin == null && d.salaryMax == null) {
-    ctx.addIssue({
-      code: "custom",
-      message: "Give the salary. The job's level is set from it.",
-      path: ["salaryMax"],
-    });
-  }
-}
-
-export const createJobSchema = jobBase.superRefine((d, ctx) => {
-  checkRanges(d, ctx);
-  checkPayGiven(d, ctx);
-});
+export const createJobSchema = jobBase.superRefine(checkRanges);
 
 export const updateJobSchema = jobBase
   .partial()

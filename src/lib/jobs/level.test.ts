@@ -37,13 +37,18 @@ describe("jobLevel", () => {
     });
   });
 
-  it("ignores salary on an internship and stipend on a full time job", () => {
-    expect(jobLevel({ type: "INTERNSHIP", salaryMax: 900_000 })).toBeNull();
-    expect(jobLevel({ type: "FULL_TIME", stipendMax: 30_000 })).toBeNull();
+  it("ignores salary on an internship and stipend on a full time job, defaulting to level 1", () => {
+    expect(jobLevel({ type: "INTERNSHIP", salaryMax: 900_000 }).level).toBe(1);
+    expect(jobLevel({ type: "FULL_TIME", stipendMax: 30_000 }).level).toBe(1);
+  });
+
+  it("defaults to level 1 when no pay is specified", () => {
+    expect(jobLevel({ type: "FULL_TIME" }).level).toBe(1);
+    expect(jobLevel({ type: "INTERNSHIP" }).level).toBe(1);
   });
 
   it("explains the level", () => {
-    expect(jobLevel({ type: "FULL_TIME", salaryMax: 450_000 })?.reason).toBe(
+    expect(jobLevel({ type: "FULL_TIME", salaryMax: 450_000 }).reason).toBe(
       "salary up to ₹4.5 LPA",
     );
   });

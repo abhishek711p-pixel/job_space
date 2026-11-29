@@ -153,9 +153,7 @@ async function resolveCentres(
 }
 
 function levelFromPay(pay: JobPay): number {
-  const result = jobLevel(pay);
-  if (!result) throw new Error("PAY_REQUIRED");
-  return result.level;
+  return jobLevel(pay).level;
 }
 
 const PAY_FIELDS = [
