@@ -54,11 +54,10 @@ describe("createJobSchema", () => {
     ).toBe(false);
   });
 
-  it("accepts optional packageText and status", () => {
+  it("does not require company stage", () => {
     const result = createJobSchema.safeParse({
       ...validJob,
-      packageText: "4–7 LPA",
-      status: "CLOSED",
+      company: { name: "Northstar Labs" },
     });
     expect(result.success).toBe(true);
   });
@@ -70,10 +69,11 @@ describe("createJobSchema", () => {
     expect(internal.audience).toBe("PUBLIC");
   });
 
-  it("does not require company stage", () => {
+  it("accepts optional packageText and status", () => {
     const result = createJobSchema.safeParse({
       ...validJob,
-      company: { name: "Northstar Labs" },
+      packageText: "4–7 LPA",
+      status: "CLOSED",
     });
     expect(result.success).toBe(true);
   });

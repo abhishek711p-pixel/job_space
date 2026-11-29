@@ -15,7 +15,7 @@ type Params = Promise<{ id: string }>;
 
 export default function EditJobPage({ params }: { params: Params }) {
   return (
-    <>
+    <div className="mx-auto w-full max-w-[820px]">
       <Link
         href="/admin/jobs"
         className="text-subtle hover:text-fg inline-flex items-center gap-1.5 text-sm font-medium"
@@ -33,7 +33,7 @@ export default function EditJobPage({ params }: { params: Params }) {
           <EditJobForm params={params} />
         </Suspense>
       </div>
-    </>
+    </div>
   );
 }
 

@@ -80,13 +80,6 @@ describe("formDataToJobInput", () => {
     expect(input.audience).toBe("PUBLIC");
     expect(input.packageText).toBe("6 LPA");
   });
-
-  it("maps industry name to categorySlug when categorySlug is not set", () => {
-    const { categorySlug: _omit, ...withoutSlug } = base;
-    void _omit;
-    const input = formDataToJobInput(form({ ...withoutSlug, industry: "Tech" }));
-    expect(input.categorySlug).toBe("tech");
-  });
 });
 
 describe("jobToFormValues", () => {

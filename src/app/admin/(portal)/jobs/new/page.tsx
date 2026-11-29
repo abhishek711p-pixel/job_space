@@ -22,7 +22,7 @@ const DEFAULTS: Record<string, string> = {
 
 export default function NewJobPage() {
   return (
-    <>
+    <div className="mx-auto w-full max-w-[820px]">
       <Link
         href="/admin/jobs"
         className="text-subtle hover:text-fg inline-flex items-center gap-1.5 text-sm font-medium"
@@ -40,7 +40,7 @@ export default function NewJobPage() {
           <NewJobForm />
         </Suspense>
       </div>
-    </>
+    </div>
   );
 }
 
