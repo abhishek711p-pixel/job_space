@@ -5,6 +5,7 @@ import Link from "@/components/ui/Link";
 import { ArrowRight, Check, FileText, Ticket } from "lucide-react";
 import SectionTitle from "./SectionTitle";
 import ScrollToHash from "@/components/ui/ScrollToHash";
+import { EXAMPLE_AREAS, EXAMPLE_JOB_AREAS } from "@/lib/passport/sample";
 
 type Step = {
   title: string;
@@ -35,13 +36,6 @@ const SKILLS = [
   { name: "TypeScript", has: true },
   { name: "Next.js", has: true },
   { name: "SQL (DBMS)", has: false },
-];
-
-const AREAS = [
-  { label: "JS & logic", score: 84 },
-  { label: "UI engineering", score: 82 },
-  { label: "JavaScript / Next.js", score: 83 },
-  { label: "SQL (DBMS) / UI", score: 85 },
 ];
 
 const STEPS: Step[] = [
@@ -167,7 +161,7 @@ const STEPS: Step[] = [
       <>
         <p className="text-[16px] font-bold text-white">PW centre round · 90 min</p>
         <ul className="mt-4 space-y-3">
-          {AREAS.map((a) => (
+          {EXAMPLE_AREAS.map((a) => (
             <li key={a.label}>
               <div className="flex justify-between text-[14px]">
                 <span className="text-white/70">{a.label}</span>
@@ -179,6 +173,10 @@ const STEPS: Step[] = [
             </li>
           ))}
         </ul>
+        <p className="mt-3 text-[13px] text-white/55">
+          +{EXAMPLE_JOB_AREAS.length} more for this job:{" "}
+          {EXAMPLE_JOB_AREAS.map((a) => a.label).join(", ")}
+        </p>
         <p className="mt-4 text-[14px] font-semibold text-white">Overall 84% · Level 3</p>
       </>
     ),

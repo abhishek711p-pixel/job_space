@@ -1,5 +1,25 @@
 import type { PassportView } from "@/lib/passport/types";
 
+/**
+ * The four areas every example shows, in the same order everywhere: the sample
+ * passport, How it works and the recruiter pages.
+ */
+export const EXAMPLE_AREAS = [
+  { label: "JS & logic", score: 84 },
+  { label: "UI engineering", score: 82 },
+  { label: "JavaScript / Next.js", score: 83 },
+  { label: "SQL (DBMS) / UI", score: 85 },
+];
+
+/**
+ * Areas that come from the job, after the four. The sample is a Frontend
+ * engineering job; a data or sales job would list its own here.
+ */
+export const EXAMPLE_JOB_AREAS = [
+  { label: "React & state", score: 81 },
+  { label: "Web performance", score: 79 },
+];
+
 export const SAMPLE_PASSPORT: PassportView = {
   hunterId: "HNT-FE-26-1048",
   name: "Aarav Shah",
@@ -7,12 +27,7 @@ export const SAMPLE_PASSPORT: PassportView = {
   level: 3,
   score: 84,
   round: "centre",
-  areas: [
-    { label: "JS & logic", score: 84 },
-    { label: "UI eng.", score: 82 },
-    { label: "JavaScript / Next.js", score: 83 },
-    { label: "SQL (DBMS) / UI", score: 85 },
-  ],
+  areas: [...EXAMPLE_AREAS, ...EXAMPLE_JOB_AREAS],
   skills: [
     "JS",
     "React",

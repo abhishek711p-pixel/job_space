@@ -1,6 +1,7 @@
 import BrandLogo from "@/components/layout/BrandLogo";
 import { LEVEL_INFO, LEVELS, passMarkShort } from "@/lib/constants";
 import {
+  CARD_AREAS,
   CARD_SKILLS,
   initials,
   PASS_MARKS,
@@ -170,6 +171,8 @@ type Props = {
   notIssued?: boolean;
   /** Makes the "+N" skills chip a button, for the popup with every skill. */
   onMoreSkills?: () => void;
+  /** Makes "+N more areas" a button, for the popup with every area score. */
+  onMoreAreas?: () => void;
 };
 
 /** The passport card. PassportPanel wraps it with the skills popup. */
@@ -178,9 +181,12 @@ export default function PassportCard({
   sample = false,
   notIssued = false,
   onMoreSkills,
+  onMoreAreas,
 }: Props) {
   const info = LEVEL_INFO[passport.level];
   const shown = passport.skills.slice(0, CARD_SKILLS);
+  const areas = passport.areas.slice(0, CARD_AREAS);
+  const moreAreas = passport.areas.length - areas.length;
   const more = passport.skills.length - shown.length;
 
   return (
@@ -262,7 +268,7 @@ export default function PassportCard({
       </div>
 
       <dl className="grid grid-cols-2 gap-x-4 gap-y-4 px-5 pt-5 @sm:grid-cols-4 @sm:gap-3">
-        {passport.areas.map((area) => (
+        {areas.map((area) => (
           <div key={area.label} className="flex min-w-0 flex-col">
             <dt className={`${LABEL} line-clamp-2 min-h-[2.5em] text-[10px] leading-tight`}>
               {area.label}
@@ -279,6 +285,23 @@ export default function PassportCard({
           </div>
         ))}
       </dl>
+      {moreAreas > 0 && (
+        <div className="flex justify-end px-5 pt-3">
+          {onMoreAreas ? (
+            <button
+              type="button"
+              onClick={onMoreAreas}
+              className={`${LABEL} border-line hover:bg-canvas hover:border-fg/40 rounded-lg border px-2.5 py-1 transition-colors`}
+            >
+              +{moreAreas} more {moreAreas === 1 ? "area" : "areas"}
+            </button>
+          ) : (
+            <span className={LABEL}>
+              +{moreAreas} more {moreAreas === 1 ? "area" : "areas"}
+            </span>
+          )}
+        </div>
+      )}
 
       <div className="border-line mt-5 flex items-center justify-between gap-3 border-t px-5 py-3.5">
         <span className={LABEL}>Skills</span>

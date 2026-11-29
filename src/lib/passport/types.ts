@@ -25,6 +25,8 @@ export const PASS_MARKS = [
 
 /** Skills shown on the card face. The rest open in a popup. */
 export const CARD_SKILLS = 4;
+/** Areas on the card; the rest, which depend on the job, open from "+N more". */
+export const CARD_AREAS = 4;
 
 export function initials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
