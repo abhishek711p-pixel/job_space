@@ -1,5 +1,14 @@
-import Link from "@/components/ui/Link";
+"use client";
 
+import { useEffect, useId, useRef, useState } from "react";
+import { ChevronDown, LogOut, UserRound } from "lucide-react";
+import Link from "@/components/ui/Link";
+import SignOutButton from "@/components/account/SignOutButton";
+
+const ITEM =
+  "text-fg hover:bg-canvas flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[14px] font-medium transition-colors";
+
+/** The signed-in user's chip in the header. Opens a menu: View profile, Sign out. */
 export default function AccountButton({
   name,
   photoUrl = null,
@@ -7,33 +16,91 @@ export default function AccountButton({
   name: string | null;
   photoUrl?: string | null;
 }) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const menuId = useId();
   const first = name?.trim().split(/\s+/)[0] || "Account";
   const initial = (name?.trim()[0] ?? "?").toUpperCase();
 
+  // Close on outside click and Escape; the menu items close it themselves.
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
   return (
-    <Link
-      href="/profile"
-      title="My space"
-      className="border-line bg-surface text-fg hover:border-accent/50 flex items-center gap-2 rounded-full border py-1 pr-4 pl-1 text-[14px] font-medium transition-colors"
-    >
-      {photoUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={photoUrl}
-          alt=""
-          referrerPolicy="no-referrer"
-          className="bg-accent-soft h-7 w-7 rounded-full object-cover"
-        />
-      ) : (
-        <span
+    <div ref={rootRef} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-controls={menuId}
+        aria-haspopup="menu"
+        className="border-line bg-surface text-fg hover:border-accent/50 flex items-center gap-2 rounded-full border py-1 pr-3 pl-1 text-[14px] font-medium transition-colors"
+      >
+        {photoUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={photoUrl}
+            alt=""
+            referrerPolicy="no-referrer"
+            className="bg-accent-soft h-7 w-7 rounded-full object-cover"
+          />
+        ) : (
+          <span
+            aria-hidden
+            className="bg-accent-soft text-accent grid h-7 w-7 place-items-center rounded-full text-[13px] font-bold"
+          >
+            {initial}
+          </span>
+        )}
+        <span className="max-w-[8rem] truncate">{first}</span>
+        <ChevronDown
+          size={15}
           aria-hidden
-          className="bg-accent-soft text-accent grid h-7 w-7 place-items-center rounded-full text-[13px] font-bold"
+          className={`text-subtle transition-transform ${open ? "rotate-180" : ""}`}
+        />
+        <span className="sr-only">, account menu</span>
+      </button>
+
+      {open && (
+        <div
+          id={menuId}
+          role="menu"
+          className="border-line bg-surface absolute top-full right-0 z-50 mt-2 w-56 rounded-2xl border p-1.5 shadow-lg"
         >
-          {initial}
-        </span>
+          {name && (
+            <p className="text-subtle truncate px-3 pt-1.5 pb-2 text-[13px]">
+              Signed in as <span className="text-fg font-medium">{name}</span>
+            </p>
+          )}
+          <Link
+            href="/profile/edit"
+            role="menuitem"
+            onClick={() => setOpen(false)}
+            className={ITEM}
+          >
+            <UserRound size={17} className="text-subtle" aria-hidden />
+            View profile
+          </Link>
+          <div className="border-line my-1 border-t" />
+          <SignOutButton className={ITEM}>
+            <LogOut size={17} className="text-subtle" aria-hidden />
+            Sign out
+          </SignOutButton>
+        </div>
       )}
-      <span className="max-w-[8rem] truncate">{first}</span>
-      <span className="sr-only">, open My space</span>
-    </Link>
+    </div>
   );
 }

@@ -2,19 +2,8 @@
 
 import Link from "@/components/ui/Link";
 import { usePathname } from "next/navigation";
-import {
-  ArrowLeft,
-  BadgeCheck,
-  Bookmark,
-  CalendarDays,
-  Home,
-  Inbox,
-  LogIn,
-  Sparkles,
-  UserRound,
-} from "lucide-react";
+import { BadgeCheck, Bookmark, CalendarDays, Home, Inbox, Sparkles } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import SignOutButton from "@/components/account/SignOutButton";
 import { railSection, showRail, type RailSection } from "@/lib/account/rail";
 import { useSavedIds } from "@/lib/saved-jobs";
 
@@ -28,8 +17,6 @@ const MAIN: Item[] = [
   { key: "qualification", href: "/qualification", label: "Qualification", icon: CalendarDays },
   { key: "passport", href: "/passport", label: "Passport", icon: BadgeCheck },
 ];
-
-const PROFILE: Item = { key: "profile", href: "/profile/edit", label: "Profile", icon: UserRound };
 
 const row =
   "relative flex h-11 w-full items-center justify-center gap-3 rounded-xl border text-[15px] transition-colors rail-open:justify-start rail-open:px-4";
@@ -97,19 +84,6 @@ export default function AppRailNav({
             count={counts[item.key]}
           />
         ))}
-        <div className="border-line my-4 border-t" />
-        <RailLink item={PROFILE} active={current === "profile"} />
-        {signedIn ? (
-          <SignOutButton className={`${row} ${off}`}>
-            <ArrowLeft size={18} className="shrink-0" aria-hidden />
-            <span className={label}>Sign out</span>
-          </SignOutButton>
-        ) : (
-          <Link href="/signin" title="Sign in" className={`${row} ${off}`}>
-            <LogIn size={18} className="shrink-0" aria-hidden />
-            <span className={label}>Sign in</span>
-          </Link>
-        )}
       </nav>
     </aside>
   );

@@ -8,15 +8,8 @@ const columns = [
     links: [
       { label: "Browse jobs", href: "/jobs" },
       { label: "PW Job Passport", href: "/passport" },
-      { label: "How it works", href: "/recruiters#how" },
+      { label: "How it works", href: "/#how" },
       { label: "My space", href: "/profile" },
-    ],
-  },
-  {
-    title: "Employers",
-    links: [
-      { label: "Hire HUNTERs", href: "/recruiters" },
-      { label: "Post a job", href: "/recruiters" },
     ],
   },
   {
@@ -54,7 +47,7 @@ export default async function Footer({ reserveBottomBar = false }: FooterProps) 
           Get hired on evidence.
         </p>
 
-        <div className="mt-10 grid grid-cols-2 gap-8 md:grid-cols-3">
+        <div className="mt-10 grid grid-cols-2 gap-8 md:grid-cols-2">
           {columns.map((col) => (
             <nav key={col.title} aria-label={col.title}>
               <p className="text-[15px] font-semibold">{col.title}</p>
