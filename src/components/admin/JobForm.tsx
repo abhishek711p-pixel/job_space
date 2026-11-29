@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "@/components/ui/Link";
-import { useActionState, useState } from "react";
+import { useActionState, useCallback, useEffect, useRef, useState } from "react";
 import LogoField from "@/components/admin/LogoField";
 import CentrePicker from "@/components/admin/CentrePicker";
 import SkillsTagInput from "@/components/admin/SkillsTagInput";
 import type { Centre } from "@/lib/qualify/centres";
 import type { JobFormState } from "@/app/admin/actions";
+import { formDataToValues } from "@/lib/admin/job-form";
 import Select from "@/components/ui/Select";
 import { JOB_TYPE_LABELS, JOB_TYPES, WORK_MODE_LABELS, WORK_MODES } from "@/lib/constants";
 import { jobLevel } from "@/lib/jobs/level";
@@ -21,6 +22,8 @@ const PAY_INPUTS = [
   "ppoCtcMaxLpa",
 ] as const;
 type PayInputs = Record<(typeof PAY_INPUTS)[number], string>;
+
+const AUTOSAVE_DEBOUNCE_MS = 800;
 
 function num(v: string, scale = 1): number | null {
   const n = Number(v);
@@ -39,8 +42,47 @@ function levelOf(p: PayInputs) {
   });
 }
 
+function payFromValues(values: Record<string, string>): PayInputs {
+  return Object.fromEntries(
+    PAY_INPUTS.map((k) => [k, k === "type" ? values[k] || JOB_TYPES[0] : (values[k] ?? "")]),
+  ) as PayInputs;
+}
+
+function readDraft(key: string): Record<string, string> | null {
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return null;
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+    const entries = Object.entries(parsed).filter(
+      (entry): entry is [string, string] => typeof entry[1] === "string",
+    );
+    return Object.fromEntries(entries);
+  } catch {
+    return null;
+  }
+}
+
+function writeDraft(key: string, values: Record<string, string>): boolean {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(values));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function removeDraft(key: string) {
+  try {
+    window.localStorage.removeItem(key);
+  } catch {
+    // Ignore storage errors (e.g. private mode or disabled storage).
+  }
+}
+
 type Props = {
   mode: "create" | "edit";
+  jobId?: string;
   action: (prev: JobFormState, formData: FormData) => Promise<JobFormState>;
   categories: { slug: string; name: string }[];
   centres: Centre[];
@@ -98,25 +140,106 @@ function Checkbox({ name, label, checked }: { name: string; label: string; check
   );
 }
 
-export default function JobForm({ mode, action, categories, centres, initialValues }: Props) {
-  const [state, formAction, pending] = useActionState(action, {});
+export default function JobForm({
+  mode,
+  jobId,
+  action,
+  categories,
+  centres,
+  initialValues,
+}: Props) {
+  const draftKey = mode === "create" ? "jobform:new" : `jobform:${jobId ?? "edit"}`;
+  const formRef = useRef<HTMLFormElement>(null);
+  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const submittingRef = useRef(false);
+
+  const [draftValues, setDraftValues] = useState<Record<string, string> | null>(null);
+  const [draftRestored, setDraftRestored] = useState(false);
+  const [formVersion, setFormVersion] = useState(0);
+  const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved">("idle");
   const [submitIntent, setSubmitIntent] = useState<"save" | "archive">("save");
 
-  const value = (name: string) =>
-    state.values ? (state.values[name] ?? "") : (initialValues[name] ?? "");
-  const error = (name: string) => state.fieldErrors?.[name]?.[0];
-  const a11y = (name: string) =>
-    error(name) ? { "aria-invalid": true, "aria-describedby": `${name}-error` } : {};
+  const clearPendingSave = useCallback(() => {
+    if (saveTimerRef.current) {
+      clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
+    }
+  }, []);
 
-  const initialPay = () =>
-    Object.fromEntries(
-      PAY_INPUTS.map((k) => [k, k === "type" ? value(k) || JOB_TYPES[0] : value(k)]),
-    ) as PayInputs;
-  const [pay, setPay] = useState<PayInputs>(initialPay);
+  const [state, formAction, pending] = useActionState(
+    async (prev: JobFormState, formData: FormData): Promise<JobFormState> => {
+      clearPendingSave();
+      submittingRef.current = true;
+      try {
+        const result = await action(prev, formData);
+        if (result?.message || result?.fieldErrors) {
+          submittingRef.current = false;
+          return result;
+        }
+        removeDraft(draftKey);
+        submittingRef.current = false;
+        return result;
+      } catch (err) {
+        const isRedirect =
+          typeof err === "object" &&
+          err !== null &&
+          "digest" in err &&
+          typeof (err as { digest?: unknown }).digest === "string" &&
+          (err as { digest: string }).digest.startsWith("NEXT_REDIRECT");
+        if (isRedirect) {
+          removeDraft(draftKey);
+        } else {
+          submittingRef.current = false;
+        }
+        throw err;
+      }
+    },
+    {},
+  );
+
+  // Local-only draft stored in browser localStorage (never saved to the DB).
+  useEffect(() => {
+    const restored = readDraft(draftKey);
+    if (!restored) return;
+    queueMicrotask(() => {
+      setDraftValues(restored);
+      setDraftRestored(true);
+      setPay(payFromValues(restored));
+      setFormVersion((v) => v + 1);
+    });
+  }, [draftKey]);
+
+  useEffect(() => {
+    return () => {
+      clearPendingSave();
+      if (submittingRef.current) {
+        removeDraft(draftKey);
+      }
+    };
+  }, [clearPendingSave, draftKey]);
+
+  const scheduleSave = useCallback(() => {
+    clearPendingSave();
+    setSaveStatus("saving");
+    saveTimerRef.current = setTimeout(() => {
+      saveTimerRef.current = null;
+      if (!formRef.current) return;
+      const serialized = formDataToValues(new FormData(formRef.current));
+      setSaveStatus(writeDraft(draftKey, serialized) ? "saved" : "idle");
+    }, AUTOSAVE_DEBOUNCE_MS);
+  }, [clearPendingSave, draftKey]);
+
+  const activeValues = state.values ?? draftValues ?? initialValues;
+  const value = (name: string) => activeValues[name] ?? "";
+  const error = (name: string) => state.fieldErrors?.[name]?.[0];
+  const a11y = (name: string, errorId = `${name}-error`) =>
+    error(name) ? { "aria-invalid": true, "aria-describedby": errorId } : {};
+
+  const [pay, setPay] = useState<PayInputs>(() => payFromValues(initialValues));
   const [payKey, setPayKey] = useState(state.submittedAt);
   if (payKey !== state.submittedAt) {
     setPayKey(state.submittedAt);
-    setPay(initialPay());
+    setPay(payFromValues(state.values ?? initialValues));
   }
   const level = levelOf(pay);
   const internship = pay.type === "INTERNSHIP";
@@ -132,12 +255,24 @@ export default function JobForm({ mode, action, categories, centres, initialValu
     categories.find((c) => c.slug === value("categorySlug"))?.name ||
     value("newCategoryName");
 
+  function discardDraft() {
+    clearPendingSave();
+    removeDraft(draftKey);
+    setDraftValues(null);
+    setDraftRestored(false);
+    setSaveStatus("idle");
+    setPay(payFromValues(initialValues));
+    setFormVersion((v) => v + 1);
+  }
+
   return (
     <form
-      key={state.submittedAt ?? 0}
+      ref={formRef}
+      key={`${state.submittedAt ?? 0}-${formVersion}`}
       action={formAction}
       className="space-y-6"
       noValidate
+      onInput={scheduleSave}
       onChange={(e) => {
         const t: EventTarget = e.target;
         if (
@@ -146,8 +281,24 @@ export default function JobForm({ mode, action, categories, centres, initialValu
         ) {
           setPay((p) => ({ ...p, [t.name]: t.value }));
         }
+        scheduleSave();
       }}
     >
+      {draftRestored && (
+        <div
+          role="status"
+          className="border-line bg-surface flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm"
+        >
+          <span className="text-fg font-medium">Draft restored</span>
+          <button
+            type="button"
+            onClick={discardDraft}
+            className="border-line text-fg hover:bg-canvas rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors"
+          >
+            Discard
+          </button>
+        </div>
+      )}
       {state.message && (
         <p
           role="alert"
@@ -399,6 +550,7 @@ export default function JobForm({ mode, action, categories, centres, initialValu
             initialValue={value("skills")}
             invalid={Boolean(error("skills"))}
             describedBy={error("skills") ? "skills-error" : undefined}
+            onValueChange={scheduleSave}
           />
         </Field>
       </Section>
@@ -409,10 +561,10 @@ export default function JobForm({ mode, action, categories, centres, initialValu
         </div>
         <div className="md:col-span-2">
           <CentrePicker
-            key={state.submittedAt ?? 0}
             centres={centres}
             initial={value("centreIds").split(",").filter(Boolean)}
             error={error("centreIds")}
+            onChange={scheduleSave}
           />
         </div>
       </Section>
@@ -890,6 +1042,11 @@ export default function JobForm({ mode, action, categories, centres, initialValu
       </Section>
 
       <div className="border-line bg-canvas/95 sticky bottom-0 -mx-4 flex items-center justify-end gap-3 border-t px-4 py-4 backdrop-blur md:static md:mx-0 md:border-0 md:bg-transparent md:p-0">
+        {saveStatus !== "idle" && (
+          <div className="text-subtle mr-auto text-xs font-medium" aria-live="polite">
+            {saveStatus === "saving" ? "Saving…" : "Saved just now"}
+          </div>
+        )}
         <Link
           href="/admin/jobs"
           className="border-line text-fg hover:bg-surface rounded-xl border px-5 py-3 text-[15px] font-semibold transition-colors"

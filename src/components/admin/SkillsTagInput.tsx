@@ -13,6 +13,7 @@ type Props = {
   maxTags?: number;
   invalid?: boolean;
   describedBy?: string;
+  onValueChange?: () => void;
 };
 
 function parseInitialTags(raw: string, maxTags: number): string[] {
@@ -37,6 +38,7 @@ export default function SkillsTagInput({
   maxTags = DEFAULT_MAX_TAGS,
   invalid,
   describedBy,
+  onValueChange,
 }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [tags, setTags] = useState<string[]>(() => parseInitialTags(initialValue, maxTags));
@@ -46,6 +48,7 @@ export default function SkillsTagInput({
     const next = compute(tags);
     if (next === tags) return;
     setTags(next);
+    onValueChange?.();
   }
 
   function commitTags(candidates: string[]) {

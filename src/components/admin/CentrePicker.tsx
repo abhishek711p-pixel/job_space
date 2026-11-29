@@ -10,10 +10,12 @@ export default function CentrePicker({
   centres,
   initial,
   error,
+  onChange,
 }: {
   centres: Centre[];
   initial: string[];
   error?: string;
+  onChange?: () => void;
 }) {
   const [picked, setPicked] = useState<Set<string>>(
     () => new Set(initial.filter((id) => centres.some((c) => c.id === id))),
@@ -42,6 +44,7 @@ export default function CentrePicker({
       else next.delete(id);
       return next;
     });
+    queueMicrotask(() => onChange?.());
   }
 
   if (centres.length === 0) {
@@ -133,7 +136,10 @@ export default function CentrePicker({
           <button
             type="button"
             className="text-subtle font-semibold"
-            onClick={() => setPicked(new Set())}
+            onClick={() => {
+              setPicked(new Set());
+              queueMicrotask(() => onChange?.());
+            }}
           >
             Clear
           </button>

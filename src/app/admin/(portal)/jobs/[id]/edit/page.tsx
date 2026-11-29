@@ -52,6 +52,7 @@ async function EditJobForm({ params }: { params: Params }) {
   return (
     <JobForm
       mode="edit"
+      jobId={job.id}
       action={updateJobAction.bind(null, job.id)}
       categories={categories}
       centres={centres}
