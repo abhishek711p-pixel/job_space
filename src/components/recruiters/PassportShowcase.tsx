@@ -9,7 +9,7 @@ import { SAMPLE_PASSPORT } from "@/lib/passport/sample";
 import { APPLICATIONS_PER_PASSPORT, PASSPORT_VALID_MONTHS } from "@/lib/qualify/rules";
 import { verifyHunterIdAction, type VerifyResult } from "@/app/recruiters/actions";
 import type { PassportView } from "@/lib/passport/types";
-import ScrollToHash from "@/components/ui/ScrollToHash";
+import ScrollToHash, { scrollToSection } from "@/components/ui/ScrollToHash";
 
 const BLANK: PassportView = {
   ...SAMPLE_PASSPORT,
@@ -168,6 +168,9 @@ export default function PassportShowcase() {
             </Link>
             <a
               href="#how"
+              onClick={(e) => {
+                if (scrollToSection("how")) e.preventDefault();
+              }}
               className="hover:bg-ink-fg/10 rounded-xl border border-white/25 px-5 py-3.5 text-center text-[16px] font-semibold transition-colors"
             >
               How qualifying works

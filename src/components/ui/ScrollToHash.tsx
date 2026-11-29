@@ -2,10 +2,19 @@
 
 import { useEffect } from "react";
 
+/** Scrolls to a section on this page without leaving "#id" in the address bar. */
+export function scrollToSection(id: string, smooth = true): boolean {
+  const el = document.getElementById(id);
+  if (!el) return false;
+  el.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
+  return true;
+}
+
 /**
- * Scrolls to the element with this id when the URL ends in #id. Next.js does this
- * on its own most of the time, but misses it when the target streams in after the
- * navigation finishes (for example "PW Job Passport" from another page to /#passport).
+ * When the page opens on "#id" (for example "PW Job Passport" from another page,
+ * or /passport sending a signed-out visitor to /recruiters#passport), scrolls to
+ * the section and then removes "#id" from the address bar, so the URL stays the
+ * plain page URL. Next.js also misses the scroll when the section streams in late.
  */
 export default function ScrollToHash({ id }: { id: string }) {
   useEffect(() => {
@@ -13,9 +22,13 @@ export default function ScrollToHash({ id }: { id: string }) {
     const el = document.getElementById(id);
     if (!el) return;
     const top = el.getBoundingClientRect().top;
-    // Already in place (Next.js scrolled, or the browser did on a full load).
-    if (top >= 0 && top < 120) return;
-    el.scrollIntoView({ block: "start" });
+    if (top < 0 || top >= 120) scrollToSection(id, false);
+    // Keep Next.js's own history state; only the URL text changes.
+    window.history.replaceState(
+      window.history.state,
+      "",
+      window.location.pathname + window.location.search,
+    );
   }, [id]);
   return null;
 }

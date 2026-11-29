@@ -4,6 +4,7 @@ import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import Link from "@/components/ui/Link";
 import { ArrowRight, Check, FileText, Ticket } from "lucide-react";
 import SectionTitle from "./SectionTitle";
+import ScrollToHash from "@/components/ui/ScrollToHash";
 
 type Step = {
   title: string;
@@ -244,6 +245,7 @@ export default function StepThrough() {
       onKeyDown={onKeyDown}
       className="mt-16 scroll-mt-20"
     >
+      <ScrollToHash id="how" />
       <SectionTitle
         id="how-step-heading"
         title="How it works."

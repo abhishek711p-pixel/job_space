@@ -1,5 +1,6 @@
 import Link from "@/components/ui/Link";
 import { BadgeCheck, ClipboardCheck, Search } from "lucide-react";
+import ScrollToHash from "@/components/ui/ScrollToHash";
 
 const steps = [
   { icon: Search, title: "Find a job", text: "Salary and the round shown upfront" },
@@ -18,6 +19,7 @@ export default function HowItWorksMobile() {
       aria-labelledby="how-heading"
       className="mt-10 scroll-mt-20 px-4 md:hidden"
     >
+      <ScrollToHash id="how-it-works" />
       <h2 id="how-heading" className="text-fg text-[22px] font-bold tracking-tight">
         How Job Space works
       </h2>
