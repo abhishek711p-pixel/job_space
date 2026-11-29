@@ -65,17 +65,16 @@ describe("formDataToJobInput", () => {
     expect(input.company.verified).toBe(true);
   });
 
-  it("produces input the create schema accepts", () => {
-    const input = formDataToJobInput(
-      form({ ...base, salaryMinLpa: "4", salaryMaxLpa: "5", packageText: "6 LPA" }),
-    );
+  it("produces input the create schema accepts even without pay or stage", () => {
+    const input = formDataToJobInput(form({ ...base, industry: "Tech" }));
     expect(createJobSchema.safeParse(input).success).toBe(true);
-    expect(input.packageText).toBe("6 LPA");
+    expect("stage" in input.company).toBe(false);
   });
 
-  it("formats joining working days", () => {
-    const input = formDataToJobInput(form({ ...base, joiningTimeline: "15" }));
+  it("formats joining working days and packageText", () => {
+    const input = formDataToJobInput(form({ ...base, joiningTimeline: "15", packageText: "6 LPA" }));
     expect(input.joiningTimeline).toBe("15 working days");
+    expect(input.packageText).toBe("6 LPA");
   });
 
   it("maps industry name to categorySlug when categorySlug is not set", () => {

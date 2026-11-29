@@ -60,6 +60,14 @@ describe("createJobSchema", () => {
     expect(result.success).toBe(true);
   });
 
+  it("does not require company stage", () => {
+    const result = createJobSchema.safeParse({
+      ...validJob,
+      company: { name: "Northstar Labs" },
+    });
+    expect(result.success).toBe(true);
+  });
+
   it("requires an external link for external applications", () => {
     const result = createJobSchema.safeParse({ ...validJob, applicationMode: "EXTERNAL" });
     expect(result.success).toBe(false);

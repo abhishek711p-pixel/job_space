@@ -82,7 +82,6 @@ export function formDataToJobInput(fd: FormData) {
       description: clearableText(fd, "companyDescription"),
       foundedYear: clearableNumber(fd, "foundedYear"),
       teamSize: clearableText(fd, "teamSize"),
-      stage: clearableText(fd, "stage"),
       website: clearableText(fd, "website"),
     },
     categorySlug: text(fd, "categorySlug") || slugifyCategory(text(fd, "industry")),
@@ -161,7 +160,7 @@ type JobFormSource = {
     description: string | null;
     foundedYear: number | null;
     teamSize: string | null;
-    stage: string | null;
+    stage?: string | null;
     website: string | null;
   };
   category: { slug: string; name?: string };
@@ -243,7 +242,6 @@ export function jobToFormValues(job: JobFormSource): Record<string, string> {
     companyDescription: job.company.description ?? "",
     foundedYear: str(job.company.foundedYear),
     teamSize: job.company.teamSize ?? "",
-    stage: job.company.stage ?? "",
     website: job.company.website ?? "",
     fixedPayMinLpa: job.fixedPayMin == null ? "" : String(job.fixedPayMin / LAKH),
     fixedPayMaxLpa: job.fixedPayMax == null ? "" : String(job.fixedPayMax / LAKH),

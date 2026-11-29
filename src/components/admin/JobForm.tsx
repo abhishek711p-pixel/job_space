@@ -271,17 +271,7 @@ export default function JobForm({ mode, action, categories, centres, initialValu
             {...a11y("company")}
           />
         </Field>
-        <Field label="Stage" name="stage" error={error("company")}>
-          <input
-            id="stage"
-            name="stage"
-            defaultValue={value("stage")}
-            className="ui-input"
-            placeholder="Profitable"
-            {...a11y("company")}
-          />
-        </Field>
-        <Field label="Website" name="website" error={error("company")}>
+        <Field label="Website" name="website" error={error("company")} wide>
           <input
             id="website"
             name="website"
