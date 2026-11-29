@@ -2,6 +2,22 @@ import { parseBenefits } from "@/lib/jobs/detail-view";
 
 const LAKH = 100_000;
 
+export function formatJoiningWorkingDays(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  if (/^\d+$/.test(trimmed)) {
+    const days = Number(trimmed);
+    return `${days} ${days === 1 ? "working day" : "working days"}`;
+  }
+  return trimmed;
+}
+
+export function parseJoiningWorkingDays(value: string | null | undefined): string {
+  if (!value) return "";
+  const match = /^\s*(\d+)/.exec(value);
+  return match ? match[1] : "";
+}
+
 function text(fd: FormData, key: string): string {
   const v = fd.get(key);
   return typeof v === "string" ? v.trim() : "";
@@ -96,7 +112,7 @@ export function formDataToJobInput(fd: FormData) {
     fixedPayMax: lpaToRupees(clearableNumber(fd, "fixedPayMaxLpa")),
     variablePay: clearableText(fd, "variablePay"),
     packageText: clearableText(fd, "packageText"),
-    joiningTimeline: clearableText(fd, "joiningTimeline"),
+    joiningTimeline: formatJoiningWorkingDays(text(fd, "joiningTimeline")),
     officeDaysPerWeek: clearableNumber(fd, "officeDaysPerWeek"),
     teamDescription: clearableText(fd, "teamDescription"),
     reportsTo: clearableText(fd, "reportsTo"),
@@ -231,7 +247,11 @@ export function jobToFormValues(job: JobFormSource): Record<string, string> {
     fixedPayMaxLpa: job.fixedPayMax == null ? "" : String(job.fixedPayMax / LAKH),
     variablePay: job.variablePay ?? "",
     packageText: job.packageText ?? "",
-    joiningTimeline: job.joiningTimeline ?? "",
+    joiningTimeline: parseJoiningWorkingDays(job.joiningTimeline),
+    joiningTimelineLegacy:
+      job.joiningTimeline && !parseJoiningWorkingDays(job.joiningTimeline)
+        ? job.joiningTimeline
+        : "",
     officeDaysPerWeek: str(job.officeDaysPerWeek),
     teamDescription: job.teamDescription ?? "",
     reportsTo: job.reportsTo ?? "",

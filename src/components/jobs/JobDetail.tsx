@@ -239,6 +239,14 @@ export default function JobDetail({ detail }: { detail: JobDetailData }) {
                   <dt className="text-subtle text-sm">Reports to</dt>
                   <dd className="text-fg mt-1 text-[15px] font-semibold">{view.reportsTo}</dd>
                 </div>
+                {view.joiningTimeline && (
+                  <div className="p-4">
+                    <dt className="text-subtle text-sm">Joining</dt>
+                    <dd className="text-fg mt-1 text-[15px] font-semibold">
+                      {view.joiningTimeline}
+                    </dd>
+                  </div>
+                )}
               </dl>
             </section>
 

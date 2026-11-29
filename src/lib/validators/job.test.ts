@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createJobSchema, jobQuerySchema, updateJobSchema } from "@/lib/validators/job";
+import { formatJoiningWorkingDays, parseJoiningWorkingDays } from "@/lib/admin/job-form";
 
 const validJob = {
   title: "Frontend Engineer",
@@ -72,6 +73,21 @@ describe("createJobSchema", () => {
   it("rejects an unknown work mode", () => {
     const result = createJobSchema.safeParse({ ...validJob, workMode: "MOON" });
     expect(result.success).toBe(false);
+  });
+});
+
+describe("joining working days parsing", () => {
+  it("formats numeric working days into a display string", () => {
+    expect(formatJoiningWorkingDays("15")).toBe("15 working days");
+    expect(formatJoiningWorkingDays("1")).toBe("1 working day");
+    expect(formatJoiningWorkingDays("  ")).toBeNull();
+  });
+
+  it("parses the leading number and falls back gracefully on legacy free text", () => {
+    expect(parseJoiningWorkingDays("15 working days")).toBe("15");
+    expect(parseJoiningWorkingDays("30 days")).toBe("30");
+    expect(parseJoiningWorkingDays("Within 30 days")).toBe("");
+    expect(parseJoiningWorkingDays(null)).toBe("");
   });
 });
 

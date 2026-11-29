@@ -121,6 +121,11 @@ export default function JobForm({ mode, action, categories, centres, initialValu
   const level = levelOf(pay);
   const internship = pay.type === "INTERNSHIP";
 
+  const joiningHint =
+    !value("joiningTimeline") && initialValues.joiningTimelineLegacy
+      ? `Previous value: "${initialValues.joiningTimelineLegacy}". Enter working days to update.`
+      : undefined;
+
   return (
     <form
       key={state.submittedAt ?? 0}
@@ -440,13 +445,21 @@ export default function JobForm({ mode, action, categories, centres, initialValu
             {...a11y("reportsTo")}
           />
         </Field>
-        <Field label="Joining" name="joiningTimeline" error={error("joiningTimeline")}>
+        <Field
+          label="Joining (working days)"
+          name="joiningTimeline"
+          hint={joiningHint}
+          error={error("joiningTimeline")}
+        >
           <input
             id="joiningTimeline"
             name="joiningTimeline"
+            type="number"
+            min="0"
+            step="1"
             defaultValue={value("joiningTimeline")}
             className="ui-input"
-            placeholder="Within 30 days"
+            placeholder="15"
             {...a11y("joiningTimeline")}
           />
         </Field>

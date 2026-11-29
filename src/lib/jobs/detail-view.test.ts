@@ -108,7 +108,7 @@ describe("buildJobDetailView", () => {
     expect(buildJobDetailView({ ...base, replyTimeDays: null }, 0).postedBy.reply).toBeNull();
   });
 
-  it("includes packageText only when present and handles missing pay", () => {
+  it("includes packageText and joiningTimeline only when present and handles missing pay", () => {
     const noPay = buildJobDetailView(
       {
         ...base,
@@ -120,10 +120,12 @@ describe("buildJobDetailView", () => {
         fixedPayMin: null,
         fixedPayMax: null,
         packageText: "4–7 LPA",
+        joiningTimeline: "15 working days",
       },
       0,
     );
     expect(noPay.packageText).toBe("4–7 LPA");
+    expect(noPay.joiningTimeline).toBe("15 working days");
     expect(noPay.pay.total).toBeNull();
     expect(noPay.facts[0].value).toBe("4–7 LPA");
     expect(view.packageText).toBeNull();

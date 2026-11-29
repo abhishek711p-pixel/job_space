@@ -72,6 +72,11 @@ describe("formDataToJobInput", () => {
     expect(createJobSchema.safeParse(input).success).toBe(true);
     expect(input.packageText).toBe("6 LPA");
   });
+
+  it("formats joining working days", () => {
+    const input = formDataToJobInput(form({ ...base, joiningTimeline: "15" }));
+    expect(input.joiningTimeline).toBe("15 working days");
+  });
 });
 
 describe("jobToFormValues", () => {
@@ -116,7 +121,7 @@ describe("jobToFormValues", () => {
       fixedPayMax: null,
       variablePay: null,
       packageText: "4–5.5 LPA",
-      joiningTimeline: null,
+      joiningTimeline: "15 working days",
       officeDaysPerWeek: null,
       teamDescription: null,
       reportsTo: null,
@@ -145,5 +150,6 @@ describe("jobToFormValues", () => {
     expect(values.benefits).toBe("Leave | As per policy");
     expect(values.foundedYear).toBe("2019");
     expect(values.packageText).toBe("4–5.5 LPA");
+    expect(values.joiningTimeline).toBe("15");
   });
 });
