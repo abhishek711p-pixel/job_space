@@ -2,8 +2,10 @@
 
 import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import Link from "@/components/ui/Link";
-import { ArrowLeft, ArrowRight, Check, FileText, Ticket } from "lucide-react";
+import { ArrowRight, Check, FileText, Ticket } from "lucide-react";
 import SectionTitle from "./SectionTitle";
+import ScrollToHash from "@/components/ui/ScrollToHash";
+import { EXAMPLE_AREAS, EXAMPLE_JOB_AREAS } from "@/lib/passport/sample";
 
 type Step = {
   title: string;
@@ -32,15 +34,8 @@ function Example() {
 const SKILLS = [
   { name: "React", has: true },
   { name: "TypeScript", has: true },
-  { name: "Accessibility", has: true },
-  { name: "REST APIs", has: false },
-];
-
-const AREAS = [
-  { label: "JS & logic", score: 84 },
-  { label: "UI engineering", score: 82 },
-  { label: "Accessibility", score: 83 },
-  { label: "Communication", score: 85 },
+  { name: "Next.js", has: true },
+  { name: "SQL (DBMS)", has: false },
 ];
 
 const STEPS: Step[] = [
@@ -114,7 +109,7 @@ const STEPS: Step[] = [
           ))}
         </dl>
         <div className="mt-3 flex flex-wrap gap-2">
-          {["JavaScript", "React", "TypeScript", "Accessibility"].map((s) => (
+          {["JavaScript", "React", "Next.js", "SQL"].map((s) => (
             <Chip key={s}>{s}</Chip>
           ))}
         </div>
@@ -166,7 +161,7 @@ const STEPS: Step[] = [
       <>
         <p className="text-[16px] font-bold text-white">PW centre round · 90 min</p>
         <ul className="mt-4 space-y-3">
-          {AREAS.map((a) => (
+          {EXAMPLE_AREAS.map((a) => (
             <li key={a.label}>
               <div className="flex justify-between text-[14px]">
                 <span className="text-white/70">{a.label}</span>
@@ -178,6 +173,10 @@ const STEPS: Step[] = [
             </li>
           ))}
         </ul>
+        <p className="mt-3 text-[13px] text-white/55">
+          +{EXAMPLE_JOB_AREAS.length} more for this job:{" "}
+          {EXAMPLE_JOB_AREAS.map((a) => a.label).join(", ")}
+        </p>
         <p className="mt-4 text-[14px] font-semibold text-white">Overall 84% · Level 3</p>
       </>
     ),
@@ -244,6 +243,7 @@ export default function StepThrough() {
       onKeyDown={onKeyDown}
       className="mt-16 scroll-mt-20"
     >
+      <ScrollToHash id="how" />
       <SectionTitle
         id="how-step-heading"
         title="How it works."
@@ -256,7 +256,7 @@ export default function StepThrough() {
       <div
         role="tablist"
         aria-label="Steps"
-        className="-mx-4 mt-6 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden"
+        className="-mx-4 mt-6 flex [scrollbar-width:none] gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden"
       >
         {STEPS.map((s, i) => {
           const active = i === index;
@@ -273,7 +273,7 @@ export default function StepThrough() {
               aria-controls="step-panel"
               tabIndex={active ? 0 : -1}
               onClick={() => go(i)}
-              className={`flex w-[150px] shrink-0 items-start gap-2.5 rounded-xl border p-3 text-left transition-colors md:flex-1 ${
+              className={`flex shrink-0 items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-left whitespace-nowrap transition-colors lg:flex-auto ${
                 active ? "border-fg bg-surface" : "border-line hover:bg-surface"
               }`}
             >
@@ -322,38 +322,15 @@ export default function StepThrough() {
             </div>
           </dl>
 
-          <div className="mt-5 flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={() => go(index - 1)}
-              disabled={index === 0}
-              className="border-line text-fg hover:bg-canvas flex items-center gap-2 rounded-xl border px-4 py-3 text-[15px] font-semibold transition-colors disabled:opacity-40"
+          {!next && (
+            <Link
+              href="/jobs"
+              className="bg-accent mt-5 flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-[15px] font-semibold text-white transition hover:brightness-95"
             >
-              <ArrowLeft size={16} aria-hidden />
-              Back
-            </button>
-            {next ? (
-              <button
-                type="button"
-                onClick={() => go(index + 1)}
-                className="bg-fg text-canvas flex min-w-0 flex-1 items-center justify-center gap-2 rounded-xl px-4 py-3 text-[15px] font-semibold transition-opacity hover:opacity-90"
-              >
-                <span className="truncate">Next: {next.title}</span>
-                <ArrowRight size={16} className="shrink-0" aria-hidden />
-              </button>
-            ) : (
-              <Link
-                href="/jobs"
-                className="bg-accent flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-3 text-[15px] font-semibold text-white transition hover:brightness-95"
-              >
-                Start: search jobs
-                <ArrowRight size={16} aria-hidden />
-              </Link>
-            )}
-          </div>
-          <p className="text-subtle mt-4 hidden text-[13px] md:block">
-            Tip: use ← and → to move between steps.
-          </p>
+              Start: search jobs
+              <ArrowRight size={16} aria-hidden />
+            </Link>
+          )}
         </div>
 
         <div className="bg-ink flex flex-col rounded-2xl p-5" aria-label="Preview">

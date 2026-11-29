@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { ListFilter, Search, X } from "lucide-react";
+import { locationMenu } from "@/lib/jobs/locations";
 import Dropdown from "@/components/ui/Dropdown";
 import FilterSheet from "@/components/jobs/list/FilterSheet";
 import { useJobsNav } from "@/components/jobs/list/JobsNav";
@@ -43,10 +44,6 @@ export default function JobsToolbar({ cities, categories }: Props) {
   }
 
   const location = filters.location ?? "";
-  const locationOptions =
-    location && !cities.includes(location) && location !== "Remote"
-      ? [location, ...cities]
-      : cities;
 
   const quick = [
     { label: "Remote", key: "workMode" as const, value: QUICK_REMOTE },
@@ -136,11 +133,7 @@ export default function JobsToolbar({ cities, categories }: Props) {
               label="Location"
               value={location}
               onChange={(value) => navigate({ location: value || null })}
-              options={[
-                { value: "", label: "Anywhere" },
-                { value: "Remote", label: "Remote" },
-                ...locationOptions.map((c) => ({ value: c, label: c })),
-              ]}
+              options={locationMenu(cities, location)}
               chevron="none"
               align="right"
               triggerClassName="bg-canvas text-fg max-w-[9.5rem] rounded-xl px-3.5 py-2.5 text-[15px] font-semibold"

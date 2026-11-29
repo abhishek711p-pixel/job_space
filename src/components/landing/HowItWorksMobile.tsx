@@ -1,5 +1,6 @@
 import Link from "@/components/ui/Link";
 import { BadgeCheck, ClipboardCheck, Search } from "lucide-react";
+import ScrollToHash from "@/components/ui/ScrollToHash";
 
 const steps = [
   { icon: Search, title: "Find a job", text: "Salary and the round shown upfront" },
@@ -11,6 +12,9 @@ const steps = [
   { icon: BadgeCheck, title: "Apply with your PW Job Passport", text: "See each result here" },
 ];
 
+// "How it works" links point at /#how; on phones this is the section that shows.
+const HASHES = ["how-it-works", "how"];
+
 export default function HowItWorksMobile() {
   return (
     <section
@@ -18,6 +22,7 @@ export default function HowItWorksMobile() {
       aria-labelledby="how-heading"
       className="mt-10 scroll-mt-20 px-4 md:hidden"
     >
+      <ScrollToHash id="how-it-works" hashes={HASHES} />
       <h2 id="how-heading" className="text-fg text-[22px] font-bold tracking-tight">
         How Job Space works
       </h2>

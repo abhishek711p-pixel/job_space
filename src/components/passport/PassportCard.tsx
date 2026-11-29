@@ -1,6 +1,13 @@
 import BrandLogo from "@/components/layout/BrandLogo";
 import { LEVEL_INFO } from "@/lib/constants";
-import { initials, LEVEL_MARKS, samplePattern, type PassportView } from "@/lib/passport/types";
+import {
+  CARD_AREAS,
+  CARD_SKILLS,
+  initials,
+  PASS_MARKS,
+  samplePattern,
+  type PassportView,
+} from "@/lib/passport/types";
 
 function PatternCode({ seed, label }: { seed: string; label: string }) {
   const grid = samplePattern(seed);
@@ -53,7 +60,7 @@ function LevelRing({ level, score }: { level: number | string; score: number }) 
       <div className="absolute inset-0 grid place-items-center text-center">
         <span>
           <span className="block text-[30px] leading-none font-bold text-white">{level}</span>
-          <span className="mt-1 block text-[10px] font-semibold tracking-[0.2em] text-white/70">
+          <span className="mt-1 block text-[10px] font-semibold tracking-[0.12em] text-white/70">
             LEVEL
           </span>
         </span>
@@ -62,27 +69,27 @@ function LevelRing({ level, score }: { level: number | string; score: number }) 
   );
 }
 
+/**
+ * Score track with the pass marks: below 40 does not qualify, 40 to 60 is
+ * Level 1 and Level 2, above 60 is Level 3.
+ */
 function ScoreTrack({ score, marker = true }: { score: number; marker?: boolean }) {
-  const [l1, l2, l3] = LEVEL_MARKS;
+  const [low, high] = PASS_MARKS;
   const clamp = Math.min(100, Math.max(0, score));
   return (
     <div className="mt-3">
       <div className="relative h-2 rounded-full bg-white/12">
         <span
           className="absolute inset-y-0 rounded-l-full bg-white/10"
-          style={{ left: 0, width: `${l1}%` }}
+          style={{ left: 0, width: `${low.at}%` }}
         />
         <span
-          className="bg-accent/35 absolute inset-y-0"
-          style={{ left: `${l1}%`, width: `${l2 - l1}%` }}
-        />
-        <span
-          className="bg-accent/65 absolute inset-y-0"
-          style={{ left: `${l2}%`, width: `${l3 - l2}%` }}
+          className="bg-accent/50 absolute inset-y-0"
+          style={{ left: `${low.at}%`, width: `${high.at - low.at}%` }}
         />
         <span
           className="bg-accent absolute inset-y-0 rounded-r-full"
-          style={{ left: `${l3}%`, width: `${100 - l3}%` }}
+          style={{ left: `${high.at}%`, width: `${100 - high.at}%` }}
         />
         {marker && (
           <span
@@ -93,9 +100,15 @@ function ScoreTrack({ score, marker = true }: { score: number; marker?: boolean 
         )}
       </div>
       <div className="relative mt-2 h-4 text-[11px] font-semibold text-white/55" aria-hidden>
-        {LEVEL_MARKS.map((mark) => (
-          <span key={mark} className="absolute -translate-x-1/2" style={{ left: `${mark}%` }}>
-            {mark}
+        {/* The two marks sit close together, so the first label ends at its mark
+            and the second starts at its mark; they never overlap on a phone. */}
+        {PASS_MARKS.map((mark, i) => (
+          <span
+            key={mark.at}
+            className={`absolute whitespace-nowrap ${i === 0 ? "-translate-x-full pr-1.5" : "pl-1.5"}`}
+            style={{ left: `${mark.at}%` }}
+          >
+            {mark.label} <span className="text-white/35">{mark.levels}</span>
           </span>
         ))}
       </div>
@@ -103,164 +116,242 @@ function ScoreTrack({ score, marker = true }: { score: number; marker?: boolean 
   );
 }
 
+export function PassportPhoto({
+  name,
+  photoUrl,
+  className = "",
+}: {
+  name: string;
+  photoUrl?: string | null;
+  className?: string;
+}) {
+  return photoUrl ? (
+    // A learner's own photo: small, private, not worth the image optimiser.
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={photoUrl}
+      alt=""
+      referrerPolicy="no-referrer"
+      className={`bg-accent-soft shrink-0 object-cover ${className}`}
+    />
+  ) : (
+    <span
+      aria-hidden
+      className={`bg-accent-soft text-accent grid shrink-0 place-items-center font-bold ${className}`}
+    >
+      {initials(name)}
+    </span>
+  );
+}
+
+function PassportHeader({ right }: { right: React.ReactNode }) {
+  return (
+    <header className="bg-ink flex items-center justify-between gap-3 px-5 py-4">
+      <div className="flex items-center gap-3">
+        <span className="grid h-9 w-9 place-items-center rounded-full bg-white">
+          <BrandLogo size={26} className="text-[#1B2124]" />
+        </span>
+        <span className="font-ocr leading-tight">
+          <span className="block text-[17px] font-bold tracking-[0.18em] text-white">PW JOB</span>
+          <span className="block text-[11px] font-semibold tracking-[0.24em] text-white/70">
+            PASSPORT
+          </span>
+        </span>
+      </div>
+      {right}
+    </header>
+  );
+}
+
+const LABEL = "text-subtle font-ocr text-[11px] font-semibold tracking-[0.08em] uppercase";
+
 type Props = {
   passport: PassportView;
   sample?: boolean;
   notIssued?: boolean;
+  /** Makes the "+N" skills chip a button, for the popup with every skill. */
+  onMoreSkills?: () => void;
+  /** Makes "+N more areas" a button, for the popup with every area score. */
+  onMoreAreas?: () => void;
 };
 
-export default function PassportCard({ passport, sample = false, notIssued = false }: Props) {
+/** The passport card. PassportPanel wraps it with the skills popup. */
+export default function PassportCard({
+  passport,
+  sample = false,
+  notIssued = false,
+  onMoreSkills,
+  onMoreAreas,
+}: Props) {
   const info = LEVEL_INFO[passport.level];
-  const caption = sample ? "Sample" : "Show to verify";
+  const shown = passport.skills.slice(0, CARD_SKILLS);
+  const areas = passport.areas.slice(0, CARD_AREAS);
+  const moreAreas = passport.areas.length - areas.length;
+  const more = passport.skills.length - shown.length;
 
   return (
-    <div className="relative">
-      <div
-        aria-hidden
-        className="bg-accent/80 absolute inset-x-2 top-6 -bottom-3 translate-x-1.5 rotate-[1.2deg] rounded-[26px]"
-      />
-      <article
-        aria-label={`PW Job Passport for ${passport.name}`}
-        className="border-line bg-surface relative overflow-hidden rounded-[26px] border shadow-[0_18px_40px_-18px_rgb(0_0_0/0.35)]"
-      >
-        <header className="bg-ink flex items-center justify-between gap-3 px-5 py-4">
-          <div className="flex items-center gap-3">
-            <span className="grid h-9 w-9 place-items-center rounded-full bg-white">
-              <BrandLogo size={26} className="text-[#1B2124]" />
-            </span>
-            <span className="leading-tight">
-              <span className="block text-[17px] font-bold tracking-[0.22em] text-white">
-                PW JOB
-              </span>
-              <span className="block text-[11px] font-semibold tracking-[0.32em] text-white/70">
-                PASSPORT
-              </span>
-            </span>
-          </div>
-          {notIssued ? (
-            <span className="rounded-full border border-white/30 px-2.5 py-1 text-[11px] font-bold tracking-[0.14em] text-white/80">
+    <article
+      aria-label={`PW Job Passport for ${passport.name}`}
+      className="border-line bg-surface @container relative overflow-hidden rounded-[26px] border shadow-[0_18px_40px_-18px_rgb(0_0_0/0.35)]"
+    >
+      <PassportHeader
+        right={
+          notIssued ? (
+            <span className="font-ocr rounded-full border border-white/30 px-2.5 py-1 text-[11px] font-bold tracking-[0.08em] text-white/80">
               NOT ISSUED
             </span>
           ) : (
             passport.verified && (
-              <span className="flex items-center gap-2 text-[12px] font-bold tracking-[0.14em] text-white">
+              <span className="font-ocr flex items-center gap-2 text-[12px] font-bold tracking-[0.08em] text-white">
                 <span className="bg-success h-2 w-2 rounded-full" aria-hidden />
                 VERIFIED
               </span>
             )
-          )}
-        </header>
+          )
+        }
+      />
 
-        <div className="flex gap-3 px-4 pt-5 sm:gap-4 sm:px-5">
-          <span
-            aria-hidden
-            className="bg-accent-soft text-accent grid h-16 w-16 shrink-0 place-items-center rounded-xl text-2xl font-bold sm:h-20 sm:w-20"
-          >
-            {initials(passport.name)}
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="text-subtle text-[11px] font-semibold tracking-[0.16em]">HUNTER</p>
-            <p className="text-fg mt-0.5 truncate text-[21px] font-bold tracking-tight">
-              {passport.name}
-            </p>
-            <p className="text-subtle truncate text-[15px]">{passport.track}</p>
-            <p className="text-subtle mt-4 text-[11px] font-semibold tracking-[0.16em]">
-              HUNTER ID
-            </p>
-            <p className="text-accent mt-0.5 text-[15px] font-bold tracking-wide whitespace-nowrap sm:text-[17px]">
-              {passport.hunterId}
-            </p>
+      <div className="flex gap-3 px-4 pt-5 sm:gap-4 sm:px-5">
+        <PassportPhoto
+          name={passport.name}
+          photoUrl={passport.photoUrl}
+          className="h-16 w-16 rounded-xl text-2xl sm:h-20 sm:w-20"
+        />
+        <div className="min-w-0 flex-1">
+          <p className={LABEL}>Hunter</p>
+          <p className="text-fg font-ocr mt-0.5 truncate text-[20px] font-bold tracking-[0.01em]">
+            {passport.name}
+          </p>
+          <p className="text-subtle font-ocr truncate text-[14px] tracking-[0.01em]">
+            {passport.track}
+          </p>
+          <p className={`${LABEL} mt-4`}>Hunter ID</p>
+          <p className="text-accent font-ocr mt-0.5 text-[15px] font-bold tracking-[0.04em] whitespace-nowrap sm:text-[17px]">
+            {passport.hunterId}
+          </p>
+        </div>
+        <div className="w-[72px] shrink-0 text-center sm:w-[84px]">
+          <div className="border-line rounded-lg border bg-white p-1.5">
+            <PatternCode
+              seed={passport.hunterId}
+              label={
+                sample
+                  ? "Sample code, not scannable"
+                  : `Pattern for ${passport.hunterId}, verify by Hunter ID`
+              }
+            />
           </div>
-          <div className="w-[72px] shrink-0 text-center sm:w-[84px]">
-            <div className="border-line rounded-lg border bg-white p-1.5">
-              <PatternCode
-                seed={passport.hunterId}
-                label={
-                  sample
-                    ? "Sample code, not scannable"
-                    : `Pattern for ${passport.hunterId}, verify by Hunter ID`
-                }
+          {sample && <p className={`${LABEL} mt-2 text-[10px]`}>Sample</p>}
+        </div>
+      </div>
+
+      <div className="bg-ink mx-3 mt-5 flex items-center gap-4 rounded-2xl px-4 py-4">
+        <LevelRing
+          level={notIssued ? "–" : passport.level}
+          score={notIssued ? 0 : passport.score}
+        />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-baseline justify-between">
+            <span className="text-accent font-ocr text-[13px] font-bold tracking-[0.08em] uppercase">
+              {notIssued ? "Earn your level" : info.name}
+            </span>
+            {notIssued ? (
+              <span className="text-[13px] font-semibold text-white/80">
+                {PASS_MARKS[0].at}% to qualify
+              </span>
+            ) : (
+              <span className="font-ocr text-[20px] font-bold text-white">{passport.score}%</span>
+            )}
+          </div>
+          <ScoreTrack score={passport.score} marker={!notIssued} />
+        </div>
+      </div>
+
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-4 px-5 pt-5 @sm:grid-cols-4 @sm:gap-3">
+        {areas.map((area) => (
+          <div key={area.label} className="flex min-w-0 flex-col">
+            <dt className={`${LABEL} line-clamp-2 min-h-[2.5em] text-[10px] leading-tight`}>
+              {area.label}
+            </dt>
+            <dd className="text-fg font-ocr mt-1 text-[20px] font-bold">
+              {notIssued ? "–" : area.score}
+            </dd>
+            <div className="bg-line mt-2 h-1 rounded-full" aria-hidden>
+              <div
+                className="bg-fg h-full rounded-full"
+                style={{ width: `${notIssued ? 0 : area.score}%` }}
               />
             </div>
-            <p className="text-subtle mt-2 text-[10px] leading-snug font-semibold tracking-[0.14em] uppercase">
-              {caption}
-            </p>
           </div>
-        </div>
-
-        <div className="bg-ink mx-3 mt-5 flex items-center gap-4 rounded-2xl px-4 py-4">
-          <LevelRing
-            level={notIssued ? "–" : passport.level}
-            score={notIssued ? 0 : passport.score}
-          />
-          <div className="min-w-0 flex-1">
-            <div className="flex items-baseline justify-between">
-              <span className="text-accent text-[13px] font-bold tracking-[0.16em] uppercase">
-                {notIssued ? "Earn your level" : info.name}
-              </span>
-              {notIssued ? (
-                <span className="text-[13px] font-semibold text-white/80">
-                  {LEVEL_MARKS[0]}% to qualify
-                </span>
-              ) : (
-                <span className="text-[20px] font-bold text-white">{passport.score}%</span>
-              )}
-            </div>
-            <ScoreTrack score={passport.score} marker={!notIssued} />
-          </div>
-        </div>
-
-        <dl className="grid grid-cols-4 gap-3 px-5 pt-5">
-          {passport.areas.map((area) => (
-            <div key={area.label} className="min-w-0">
-              <dt className="text-subtle truncate text-[10px] font-semibold tracking-[0.12em] uppercase">
-                {area.label}
-              </dt>
-              <dd className="text-fg mt-1.5 text-[20px] font-bold">
-                {notIssued ? "–" : area.score}
-              </dd>
-              <div className="bg-line mt-2 h-1 rounded-full" aria-hidden>
-                <div
-                  className="bg-fg h-full rounded-full"
-                  style={{ width: `${notIssued ? 0 : area.score}%` }}
-                />
-              </div>
-            </div>
-          ))}
-        </dl>
-
-        <div className="border-line mt-5 flex items-center justify-between gap-3 border-t px-5 py-3.5">
-          <span className="text-subtle text-[11px] font-semibold tracking-[0.16em]">SKILLS</span>
-          <ul className="flex flex-wrap justify-end gap-1.5">
-            {passport.skills.map((skill) => (
-              <li
-                key={skill}
-                className="bg-ink rounded-lg px-2.5 py-1.5 text-[13px] font-bold text-white"
-              >
-                {skill}
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <footer className="bg-accent flex items-center justify-between gap-3 px-5 py-3 text-[11px] font-bold tracking-[0.1em] text-[#2a1510] uppercase">
-          {notIssued ? (
-            <>
-              <span>
-                {passport.applicationsTotal} applications · {passport.validTo}
-              </span>
-              <span>Not issued</span>
-            </>
+        ))}
+      </dl>
+      {moreAreas > 0 && (
+        <div className="flex justify-end px-5 pt-3">
+          {onMoreAreas ? (
+            <button
+              type="button"
+              onClick={onMoreAreas}
+              className={`${LABEL} border-line hover:bg-canvas hover:border-fg/40 rounded-lg border px-2.5 py-1 transition-colors`}
+            >
+              +{moreAreas} more {moreAreas === 1 ? "area" : "areas"}
+            </button>
           ) : (
-            <>
-              <span>
-                {passport.applicationsLeft} of {passport.applicationsTotal} applications left
-              </span>
-              <span>Valid to {passport.validTo}</span>
-            </>
+            <span className={LABEL}>
+              +{moreAreas} more {moreAreas === 1 ? "area" : "areas"}
+            </span>
           )}
-        </footer>
-      </article>
-    </div>
+        </div>
+      )}
+
+      <div className="border-line mt-5 flex items-center justify-between gap-3 border-t px-5 py-3.5">
+        <span className={LABEL}>Skills</span>
+        <ul className="flex flex-wrap justify-end gap-1.5">
+          {shown.map((skill) => (
+            <li
+              key={skill}
+              className="bg-ink font-ocr rounded-lg px-2.5 py-1.5 text-[13px] font-bold text-white"
+            >
+              {skill}
+            </li>
+          ))}
+          {more > 0 && (
+            <li>
+              {onMoreSkills ? (
+                <button
+                  type="button"
+                  onClick={onMoreSkills}
+                  aria-label={`See all ${passport.skills.length} skills`}
+                  className="border-line text-fg font-ocr hover:bg-canvas hover:border-fg/40 rounded-lg border px-2.5 py-1.5 text-[13px] font-bold transition-colors"
+                >
+                  +{more}
+                </button>
+              ) : (
+                <span className="border-line text-fg font-ocr block rounded-lg border px-2.5 py-1.5 text-[13px] font-bold">
+                  +{more}
+                </span>
+              )}
+            </li>
+          )}
+        </ul>
+      </div>
+
+      <footer className="bg-accent font-ocr flex items-center justify-between gap-3 px-5 py-3 text-[11px] font-bold tracking-[0.06em] text-[#2a1510] uppercase">
+        {notIssued ? (
+          <>
+            <span>
+              {passport.applicationsTotal} applications · {passport.validTo}
+            </span>
+            <span>Not issued</span>
+          </>
+        ) : (
+          <>
+            <span>
+              {passport.applicationsLeft} of {passport.applicationsTotal} applications left
+            </span>
+            <span>Valid to {passport.validTo}</span>
+          </>
+        )}
+      </footer>
+    </article>
   );
 }

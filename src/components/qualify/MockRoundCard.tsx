@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { ExternalLink, Mail, Sparkles } from "lucide-react";
+import { ExternalLink, Mail, Timer } from "lucide-react";
 import { emailMockLinkAction } from "@/app/qualify/actions";
 
 export default function MockRoundCard({
@@ -17,7 +17,7 @@ export default function MockRoundCard({
   return (
     <section className="bg-ink mt-6 rounded-2xl p-5 text-white">
       <p className="flex items-center gap-2 text-[17px] font-bold">
-        <Sparkles size={18} className="text-accent" aria-hidden />
+        <Timer size={18} className="text-accent" aria-hidden />
         Try a free mock round
       </p>
       <p className="mt-1.5 text-[15px] leading-relaxed text-white/75">

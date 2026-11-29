@@ -16,6 +16,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 import JobActionBar from "@/components/jobs/JobActionBar";
 import ShareJob from "@/components/jobs/ShareJob";
+import ApplyPath from "@/components/jobs/ApplyPath";
 import CompanyLogo from "@/components/jobs/CompanyLogo";
 import BackButton from "@/components/ui/BackButton";
 import { buildJobDetailView, type BenefitIcon } from "@/lib/jobs/detail-view";
@@ -448,47 +449,12 @@ export default function JobDetail({ detail }: { detail: JobDetailData }) {
           </div>
 
           <aside className="lg:sticky lg:top-24">
-            <section
-              aria-labelledby="path"
-              className="border-line bg-surface mt-10 rounded-2xl border p-5 lg:mt-0"
-            >
-              <h2 id="path" className="text-fg text-[22px] font-bold tracking-tight">
-                Your path to this job
-              </h2>
-              <p className="text-subtle mt-1 text-[15px]">0 of {view.path.length} done</p>
-              <ol className="mt-5">
-                {view.path.map((step, i) => (
-                  <li key={step.title} className="relative flex gap-4 pb-6 last:pb-0">
-                    {i < view.path.length - 1 && (
-                      <span
-                        aria-hidden
-                        className="bg-line absolute top-10 bottom-1 left-[19px] w-px"
-                      />
-                    )}
-                    <span
-                      className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-sm font-semibold ${
-                        i === 0
-                          ? "bg-accent text-white"
-                          : "bg-canvas text-subtle border-line border"
-                      }`}
-                    >
-                      {i + 1}
-                    </span>
-                    <div className="pt-1.5">
-                      <p className="text-fg text-[16px] font-semibold">{step.title}</p>
-                      <p className="text-subtle mt-0.5 text-[15px]">{step.detail}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-              <Link
-                href={applyHref}
-                className="bg-accent shadow-accent mt-6 flex h-12 items-center justify-center rounded-xl text-[16px] font-semibold text-white transition hover:brightness-95"
-              >
-                Start
-              </Link>
-              <p className="text-subtle mt-4 text-sm leading-relaxed">{view.pathNote}</p>
-            </section>
+            <ApplyPath
+              jobId={job.id}
+              steps={view.path}
+              note={view.pathNote}
+              applyHref={applyHref}
+            />
 
             <section className="border-line bg-surface mt-4 rounded-2xl border p-5">
               <p className="text-subtle text-sm">Posted by</p>

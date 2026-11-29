@@ -6,6 +6,8 @@ import { prisma } from "@/lib/db";
 import { quickTestSlotMinutes } from "@/lib/env";
 import type { LevelValue } from "@/lib/constants";
 import type { PassportView } from "@/lib/passport/types";
+import { mergeSkills } from "@/lib/passport/skills";
+import { photoUrlFor } from "@/lib/services/photo";
 import {
   addDays,
   addMonths,
@@ -304,7 +306,15 @@ const passportSelect = {
   skills: true,
   applicationsTotal: true,
   validTo: true,
-  user: { select: { name: true } },
+  user: {
+    select: {
+      id: true,
+      name: true,
+      photoVersion: true,
+      oauthPhotoUrl: true,
+      profile: { select: { skills: true } },
+    },
+  },
   _count: { select: { applications: true } },
 } as const;
 
@@ -319,11 +329,12 @@ function toPassportView(p: PassportRow): PassportView {
     score: p.score,
     round: p.round === "CENTRE" ? "centre" : "online",
     areas: readAreaScores(p.areaScores),
-    skills: p.skills.slice(0, 4),
+    skills: mergeSkills(p.skills, p.user.profile?.skills ?? []),
     applicationsLeft: Math.max(0, p.applicationsTotal - p._count.applications),
     applicationsTotal: p.applicationsTotal,
     validTo: formatIstDate(p.validTo),
     verified: true,
+    photoUrl: photoUrlFor(p.user),
   };
 }
 

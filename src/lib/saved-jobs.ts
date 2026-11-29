@@ -60,11 +60,59 @@ export function getSavedIds(): string[] {
   return parse(readRaw());
 }
 
-export function toggleSaved(jobId: string): void {
+// Learned from the first save call of this page load. A known guest is sent to
+// sign in without the bookmark flashing on first.
+let viewerSignedIn: boolean | null = null;
+
+/**
+ * Saves or unsaves the job. Signed-in users see it at once and the account is
+ * updated in the background. Saving needs an account: for a guest nothing is
+ * kept and `needsSignIn` is true, so the caller can send them to sign in.
+ */
+export async function toggleSaved(
+  jobId: string,
+): Promise<{ saved: boolean; needsSignIn: boolean }> {
   const ids = getSavedIds();
   const saved = !ids.includes(jobId);
+  if (saved && viewerSignedIn === false) return { saved: false, needsSignIn: true };
+
   write(saved ? [jobId, ...ids] : ids.filter((id) => id !== jobId));
-  void setSavedJobAction(jobId, saved).catch(() => undefined);
+  try {
+    const { signedIn } = await setSavedJobAction(jobId, saved);
+    viewerSignedIn = signedIn;
+    if (!signedIn && saved) {
+      write(getSavedIds().filter((id) => id !== jobId));
+      return { saved: false, needsSignIn: true };
+    }
+  } catch {
+    // Offline or a server error: keep it on this device; it syncs on the next visit.
+  }
+  return { saved, needsSignIn: false };
+}
+
+const PENDING_KEY = "jobspace:pending-save";
+
+/** Remembers the job a guest tried to save, so it is saved once they sign in. */
+export function setPendingSave(jobId: string): void {
+  try {
+    sessionStorage.setItem(PENDING_KEY, jobId);
+    // Make the saved list sync again on the first page after sign-in.
+    sessionStorage.removeItem(SYNC_FLAG);
+  } catch {}
+}
+
+export function readPendingSave(): string | null {
+  try {
+    return sessionStorage.getItem(PENDING_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function clearPendingSave(): void {
+  try {
+    sessionStorage.removeItem(PENDING_KEY);
+  } catch {}
 }
 
 export function removeSaved(ids: string[]): void {
@@ -78,6 +126,7 @@ export function replaceSaved(ids: string[]): void {
 }
 
 export function clearSaved(): void {
+  viewerSignedIn = null;
   write([]);
   try {
     sessionStorage.removeItem(SYNC_FLAG);

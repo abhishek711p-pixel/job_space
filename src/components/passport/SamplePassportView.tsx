@@ -1,13 +1,8 @@
 import { Suspense } from "react";
 import Link from "@/components/ui/Link";
-import PassportCard from "@/components/passport/PassportCard";
+import PassportPanel from "@/components/passport/PassportPanel";
 import PassportActions from "@/components/passport/PassportActions";
-import {
-  AddSkillRow,
-  LevelsGuide,
-  PassportFacts,
-  PassportSummary,
-} from "@/components/passport/PassportDetails";
+import { AddSkillRow, LevelsGuide, PassportFacts } from "@/components/passport/PassportDetails";
 import { SAMPLE_PASSPORT } from "@/lib/passport/sample";
 import { signInHref } from "@/lib/auth/next-path";
 import { jobsCoveredByLevel } from "@/lib/services/passport-coverage";
@@ -44,14 +39,10 @@ export default function SamplePassportView() {
       </p>
 
       <div className="mt-6">
-        <PassportCard passport={passport} sample />
+        <PassportPanel passport={passport} sample />
       </div>
 
-      <PassportActions hunterId={passport.hunterId} name={passport.name} sample>
-        <PassportCard passport={passport} sample />
-      </PassportActions>
-
-      <PassportSummary passport={passport} />
+      <PassportActions name={passport.name} sample />
       <LevelsGuide current={passport.level} />
       <AddSkillRow href={getYours} />
 

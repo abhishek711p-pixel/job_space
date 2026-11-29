@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import Link from "@/components/ui/Link";
 import { ArrowRight, BadgeCheck, CalendarCheck, Hourglass, RotateCcw } from "lucide-react";
 import AccountShell from "@/components/account/AccountShell";
 import EmptyState from "@/components/account/EmptyState";
-import PassportCard from "@/components/passport/PassportCard";
+import PassportPanel from "@/components/passport/PassportPanel";
 import PassportActions from "@/components/passport/PassportActions";
-import { AddSkillRow, LevelsGuide, PassportSummary } from "@/components/passport/PassportDetails";
-import SamplePassportView from "@/components/passport/SamplePassportView";
-import { SAMPLE_PASSPORT } from "@/lib/passport/sample";
+import { AddSkillRow, LevelsGuide } from "@/components/passport/PassportDetails";
+import { GUEST_PASSPORT_HREF, SAMPLE_PASSPORT } from "@/lib/passport/sample";
 import { getSessionUser } from "@/lib/auth/session";
 import { getQualifyState } from "@/lib/services/qualify";
 import {
@@ -25,7 +25,9 @@ const ADD_SKILL_HREF = `/profile/career/edit?from=edit&next=${encodeURIComponent
 
 async function Passport() {
   const user = await getSessionUser();
-  if (!user) return <SamplePassportView />;
+  // Signed out: the passport section of the home page, not a sample passport here.
+  // /recruiters carries the same section on every screen size; home hides it on phones.
+  if (!user) redirect(GUEST_PASSPORT_HREF);
 
   const first = user.name?.split(" ")[0] ?? "";
   const state = await getQualifyState(user.id);
@@ -45,12 +47,9 @@ async function Passport() {
           Valid to {passport.validTo}. Employers see your level, area scores and skills.
         </p>
         <div className="mt-6">
-          <PassportCard passport={passport} />
+          <PassportPanel passport={passport} />
         </div>
-        <PassportActions hunterId={passport.hunterId} name={passport.name}>
-          <PassportCard passport={passport} />
-        </PassportActions>
-        <PassportSummary passport={passport} />
+        <PassportActions name={passport.name} />
 
         <Link
           href="/jobs"
@@ -209,7 +208,7 @@ function PassportPreview() {
       </h2>
       <p className="text-subtle mt-1 text-[15px]">A sample. Yours shows your own scores.</p>
       <div className="mt-5 pb-3">
-        <PassportCard passport={SAMPLE_PASSPORT} sample />
+        <PassportPanel passport={SAMPLE_PASSPORT} sample />
       </div>
     </section>
   );

@@ -10,7 +10,16 @@ describe("readProfile", () => {
         email_verified: true,
         name: " Aarav Shah ",
       }),
-    ).toEqual({ sub: "123", email: "aarav@gmail.com", name: "Aarav Shah" });
+    ).toEqual({ sub: "123", email: "aarav@gmail.com", name: "Aarav Shah", picture: null });
+  });
+
+  it("keeps an https picture and drops anything else", () => {
+    const base = { sub: "1", email: "a@b.co", email_verified: true };
+    expect(readProfile({ ...base, picture: "https://lh3.example.com/a.jpg" })?.picture).toBe(
+      "https://lh3.example.com/a.jpg",
+    );
+    expect(readProfile({ ...base, picture: "javascript:alert(1)" })?.picture).toBe(null);
+    expect(readProfile({ ...base, picture: "http://x.com/a.jpg" })?.picture).toBe(null);
   });
 
   it("accepts LinkedIn's string flag", () => {

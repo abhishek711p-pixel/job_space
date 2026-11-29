@@ -1,4 +1,5 @@
 import "server-only";
+import { MAJOR_CITIES, OTHER_CITY } from "@/lib/jobs/locations";
 import { Prisma } from "@/generated/prisma/client";
 import type { JobSortValue } from "@/lib/constants";
 import type { FeedCursor } from "@/lib/pagination";
@@ -39,7 +40,12 @@ export function jobFilterSql(
     const location = query.location.trim();
     const lower = location.toLowerCase();
     if (lower === "remote") conditions.push(Prisma.sql`j."workMode" = 'REMOTE'`);
-    else if (lower !== "anywhere") {
+    else if (lower === OTHER_CITY.toLowerCase()) {
+      // Every on-site or hybrid job outside the major cities.
+      conditions.push(
+        Prisma.sql`j."workMode" <> 'REMOTE' AND lower(j."city") <> ALL(${MAJOR_CITIES.map((c) => c.toLowerCase())}::text[])`,
+      );
+    } else if (lower !== "anywhere") {
       conditions.push(Prisma.sql`j."city" ILIKE ${`%${escapeLike(location)}%`}`);
     }
   }

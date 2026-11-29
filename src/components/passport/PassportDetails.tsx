@@ -1,52 +1,8 @@
 import Link from "@/components/ui/Link";
-import { Check, ChevronRight, Plus } from "lucide-react";
+import { ChevronRight, Plus } from "lucide-react";
 import { LEVEL_INFO, passMarkShort, type LevelValue } from "@/lib/constants";
-import type { PassportView } from "@/lib/passport/types";
 
 const LEVELS: LevelValue[] = [1, 2, 3];
-
-export function PassportSummary({ passport }: { passport: PassportView }) {
-  const info = LEVEL_INFO[passport.level];
-  const round = passport.round === "centre" ? "PW centre round" : "Online round";
-  return (
-    <section className="border-line bg-surface mt-6 rounded-2xl border p-5">
-      <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span className="text-fg flex items-center gap-2 text-[16px] font-semibold">
-          <span className="bg-accent h-2.5 w-2.5 rounded-full" aria-hidden />
-          Level {passport.level} · {info.name}
-        </span>
-        <span className="text-subtle text-[15px]">
-          {passport.score}% · {round}
-        </span>
-      </p>
-      <p className="text-subtle mt-2 text-[15px]">Valid to {passport.validTo}</p>
-
-      <ul className="mt-4 space-y-2.5">
-        {info.perks.map((perk) => (
-          <li key={perk} className="text-fg flex items-center gap-3 text-[16px]">
-            <Check size={16} className="text-success shrink-0" aria-hidden />
-            {perk}
-          </li>
-        ))}
-      </ul>
-
-      <div className="mt-5 flex items-center justify-between">
-        <span className="text-fg text-[16px]">Applications left</span>
-        <span className="text-fg text-[18px] font-bold">
-          {passport.applicationsLeft} of {passport.applicationsTotal}
-        </span>
-      </div>
-      <div className="mt-3 flex gap-1.5" aria-hidden>
-        {Array.from({ length: passport.applicationsTotal }, (_, i) => (
-          <span
-            key={i}
-            className={`h-1.5 flex-1 rounded-full ${i < passport.applicationsLeft ? "bg-accent" : "bg-line"}`}
-          />
-        ))}
-      </div>
-    </section>
-  );
-}
 
 export function LevelsGuide({ current }: { current?: LevelValue }) {
   return (
@@ -69,7 +25,7 @@ export function LevelsGuide({ current }: { current?: LevelValue }) {
                   <span className="font-bold">Level {level}</span>
                   <span className="ml-2 font-semibold">{info.name}</span>
                 </p>
-                <span className="text-subtle text-[15px] font-semibold">
+                <span className="bg-accent-soft text-accent shrink-0 rounded-full px-2.5 py-0.5 text-[13px] font-semibold">
                   {passMarkShort(level)}
                 </span>
               </div>

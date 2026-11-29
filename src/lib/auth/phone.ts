@@ -7,7 +7,9 @@ export function normalizeIndianMobile(input: string): string | null {
   return INDIAN_MOBILE.test(digits) ? `+91${digits}` : null;
 }
 
-export function formatPhone(e164: string): string {
+/** "+91 98765 43210". Accounts made with Google or LinkedIn may have no number. */
+export function formatPhone(e164: string | null): string {
+  if (!e164) return "No mobile number";
   const local = e164.replace(/^\+91/, "");
   return local.length === 10 ? `+91 ${local.slice(0, 5)} ${local.slice(5)}` : e164;
 }

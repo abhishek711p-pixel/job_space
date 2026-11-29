@@ -7,6 +7,7 @@ import { extractResumeText } from "@/lib/resume/extract";
 import { checkResumeFile, cleanFileName, RESUME_MIME } from "@/lib/resume/file";
 import { isReadableText } from "@/lib/resume/parse";
 import { setCurrentResume } from "@/lib/services/resume";
+import { MAX_PHOTO_BYTES, removePhoto, savePhoto, sniffPhoto } from "@/lib/services/photo";
 
 type ReplaceResumeResult = { ok: true; name: string } | { ok: false; error: string };
 
@@ -62,5 +63,34 @@ export async function setThemeAction(theme: unknown): Promise<{ ok: boolean }> {
   if (user.theme === theme) return { ok: true };
   if (!(await hitRateLimit(`prefs:${user.id}`, LIMITS.prefsPerUser)).ok) return { ok: false };
   await prisma.user.update({ where: { id: user.id }, data: { theme } });
+  return { ok: true };
+}
+
+type PhotoResult = { ok: true } | { ok: false; error: string };
+
+export async function uploadPhotoAction(formData: FormData): Promise<PhotoResult> {
+  const user = await getSessionUser();
+  if (!user) return { ok: false, error: "Your session ended. Sign in again." };
+
+  const limited = await hitRateLimit(`photo:${user.id}`, LIMITS.resumeUploadPerUser);
+  if (!limited.ok) {
+    return { ok: false, error: `Too many uploads. ${retryText(limited.retryInSeconds)}` };
+  }
+
+  const file = formData.get("photo");
+  if (!(file instanceof File) || file.size === 0) return { ok: false, error: "Choose a photo." };
+  if (file.size > MAX_PHOTO_BYTES) return { ok: false, error: "That photo is too large." };
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const mime = sniffPhoto(bytes);
+  if (!mime) return { ok: false, error: "Use a JPG, PNG or WebP photo." };
+
+  await savePhoto(user.id, bytes, mime);
+  return { ok: true };
+}
+
+export async function removePhotoAction(): Promise<PhotoResult> {
+  const user = await getSessionUser();
+  if (!user) return { ok: false, error: "Your session ended. Sign in again." };
+  await removePhoto(user.id);
   return { ok: true };
 }
