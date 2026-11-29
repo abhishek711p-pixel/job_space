@@ -1,5 +1,5 @@
 import Link from "@/components/ui/Link";
-import { ArrowRight, FileText, Sparkles } from "lucide-react";
+import { ArrowRight, BriefcaseBusiness, FileText } from "lucide-react";
 import EmptyState from "@/components/account/EmptyState";
 import MatchCard from "@/components/jobs/MatchCard";
 import type { SessionUser } from "@/lib/auth/session";
@@ -25,7 +25,7 @@ export async function RecommendedList({ user }: { user: SessionUser }) {
   if (recs.items.length === 0) {
     return (
       <EmptyState
-        icon={Sparkles}
+        icon={BriefcaseBusiness}
         title="No close matches right now"
         body="New jobs are added every week. Add more skills to your profile to widen your matches."
         action={{ href: "/jobs", label: "Browse all jobs" }}
@@ -122,7 +122,7 @@ export async function RecommendedStrip({ user }: { user: SessionUser }) {
         className="border-line bg-surface hover:bg-canvas mb-6 flex items-center gap-4 rounded-2xl border p-4 transition-colors"
       >
         <span className="bg-accent-soft text-accent grid h-11 w-11 shrink-0 place-items-center rounded-xl">
-          <Sparkles size={20} aria-hidden />
+          <FileText size={20} aria-hidden />
         </span>
         <span className="min-w-0 flex-1">
           <span className="text-fg block text-[16px] font-semibold">
@@ -143,11 +143,7 @@ export async function RecommendedStrip({ user }: { user: SessionUser }) {
     <section aria-labelledby="picks-title" className="mb-8">
       <div className="mb-3 flex items-baseline justify-between gap-3">
         <div className="min-w-0">
-          <h2
-            id="picks-title"
-            className="text-fg flex items-center gap-2 text-[20px] font-bold tracking-tight"
-          >
-            <Sparkles size={18} className="text-accent shrink-0" aria-hidden />
+          <h2 id="picks-title" className="text-fg text-[20px] font-bold tracking-tight">
             Picked for you
           </h2>
           <p className="text-subtle mt-0.5 truncate text-[14px]">
