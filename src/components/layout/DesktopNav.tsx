@@ -5,12 +5,13 @@ import ThemeToggle from "./ThemeToggle";
 import NavLinks from "./NavLinks";
 import RailToggle from "./RailToggle";
 import AccountButton from "./AccountButton";
+import SignInButton from "./SignInButton";
 import { getSessionUser } from "@/lib/auth/session";
 
 async function NavAccount() {
   const user = await getSessionUser();
-  // Signed out: no account buttons. Sign in starts from Apply, Save or My space.
-  if (!user) return null;
+  // Signed out: a plain Sign in button (no "Get started" box).
+  if (!user) return <SignInButton />;
   return <AccountButton name={user.name} photoUrl={user.photoUrl} />;
 }
 
