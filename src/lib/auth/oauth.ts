@@ -1,6 +1,5 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
-import { cookies } from "next/headers";
 import { seal, unseal } from "@/lib/auth/sealed";
 import { env, sessionSecret } from "@/lib/env";
 import { readProfile, type OAuthProfile } from "@/lib/auth/oauth-profile";

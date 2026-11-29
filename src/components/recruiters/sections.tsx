@@ -1,12 +1,13 @@
 import Link from "@/components/ui/Link";
 import PassportPanel from "@/components/passport/PassportPanel";
+import FaqList from "@/components/recruiters/FaqList";
+import PassportSectionLink from "@/components/recruiters/PassportSectionLink";
 import { SAMPLE_PASSPORT } from "@/lib/passport/sample";
 import {
   ArrowRight,
   BadgeCheck,
   Bookmark,
   Inbox,
-  Plus,
   RotateCcw,
   Search,
   ShieldCheck,
@@ -283,7 +284,11 @@ export function LevelsTable() {
                   <span className="text-subtle block text-[12px] font-semibold md:text-[14px]">
                     {LEVEL_INFO[l].name}
                   </span>
-                  <span className="text-accent block text-[13px] font-bold">
+                  <span
+                    className={`text-accent mt-2 inline-flex rounded-full px-2 py-0.5 text-[12px] font-semibold whitespace-nowrap md:text-[13px] ${
+                      l === 3 ? "bg-surface" : "bg-accent-soft"
+                    }`}
+                  >
                     {passMarkShort(l)}
                   </span>
                 </th>
@@ -392,21 +397,7 @@ export function Faq() {
           Everything about the PW Job Passport, levels and scoring.
         </p>
       </div>
-      <div className="border-line mt-5 border-t lg:mt-0">
-        {FAQ.map(({ q, a }, i) => (
-          <details key={q} open={i === 0} className="group border-line border-b">
-            <summary className="text-fg hover:text-accent flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-[17px] font-semibold transition-colors [&::-webkit-details-marker]:hidden">
-              {q}
-              <Plus
-                size={20}
-                className="text-subtle shrink-0 transition-transform group-open:rotate-45"
-                aria-hidden
-              />
-            </summary>
-            <p className="text-subtle pb-5 text-[15px] leading-relaxed">{a}</p>
-          </details>
-        ))}
-      </div>
+      <FaqList items={FAQ} />
     </section>
   );
 }
@@ -424,12 +415,9 @@ export function FinalCta({ total }: { total: number }) {
         >
           {total > 0 ? `Browse ${total.toLocaleString("en-IN")} jobs` : "Browse jobs"}
         </Link>
-        <Link
-          href="/passport/sample"
-          className="border-ink-fg/25 hover:bg-ink-fg/10 rounded-xl border px-5 py-3.5 text-center text-[16px] font-semibold transition-colors"
-        >
+        <PassportSectionLink className="border-ink-fg/25 hover:bg-ink-fg/10 rounded-xl border px-5 py-3.5 text-center text-[16px] font-semibold transition-colors">
           About the passport
-        </Link>
+        </PassportSectionLink>
       </div>
     </section>
   );

@@ -67,9 +67,9 @@ export function passMarkLabel(level: LevelValue): string {
   return level === 3 ? "more than 60%" : `${LEVEL_INFO[level].minScore}%`;
 }
 
-/** Short form for tables and badges: "40%+" or "Over 60%". */
+/** Short form for tables and badges: "Pass 40%", or "Pass 61%" for Level 3 (over 60%). */
 export function passMarkShort(level: LevelValue): string {
-  return level === 3 ? "Over 60%" : `${LEVEL_INFO[level].minScore}%+`;
+  return `Pass ${LEVEL_INFO[level].minScore}%`;
 }
 
 export const LEVEL_INFO: Record<

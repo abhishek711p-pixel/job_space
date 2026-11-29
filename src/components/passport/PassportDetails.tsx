@@ -25,7 +25,7 @@ export function LevelsGuide({ current }: { current?: LevelValue }) {
                   <span className="font-bold">Level {level}</span>
                   <span className="ml-2 font-semibold">{info.name}</span>
                 </p>
-                <span className="text-subtle text-[15px] font-semibold">
+                <span className="bg-accent-soft text-accent shrink-0 rounded-full px-2.5 py-0.5 text-[13px] font-semibold">
                   {passMarkShort(level)}
                 </span>
               </div>

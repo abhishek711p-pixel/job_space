@@ -1,5 +1,5 @@
 import BrandLogo from "@/components/layout/BrandLogo";
-import { LEVEL_INFO, LEVELS, passMarkShort } from "@/lib/constants";
+import { LEVEL_INFO } from "@/lib/constants";
 import {
   CARD_AREAS,
   CARD_SKILLS,

@@ -3,7 +3,6 @@
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "@/components/ui/Link";
-import { Check } from "lucide-react";
 import { GoogleIcon, LinkedInIcon } from "@/components/auth/BrandIcons";
 import ApplySteps from "@/components/apply/ApplySteps";
 import DetailsForm from "@/components/auth/DetailsForm";
