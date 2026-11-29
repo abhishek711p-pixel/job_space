@@ -95,6 +95,7 @@ export function formDataToJobInput(fd: FormData) {
     fixedPayMin: lpaToRupees(clearableNumber(fd, "fixedPayMinLpa")),
     fixedPayMax: lpaToRupees(clearableNumber(fd, "fixedPayMaxLpa")),
     variablePay: clearableText(fd, "variablePay"),
+    packageText: clearableText(fd, "packageText"),
     joiningTimeline: clearableText(fd, "joiningTimeline"),
     officeDaysPerWeek: clearableNumber(fd, "officeDaysPerWeek"),
     teamDescription: clearableText(fd, "teamDescription"),
@@ -169,6 +170,7 @@ type JobFormSource = {
   fixedPayMin: number | null;
   fixedPayMax: number | null;
   variablePay: string | null;
+  packageText?: string | null;
   joiningTimeline: string | null;
   officeDaysPerWeek: number | null;
   teamDescription: string | null;
@@ -228,6 +230,7 @@ export function jobToFormValues(job: JobFormSource): Record<string, string> {
     fixedPayMinLpa: job.fixedPayMin == null ? "" : String(job.fixedPayMin / LAKH),
     fixedPayMaxLpa: job.fixedPayMax == null ? "" : String(job.fixedPayMax / LAKH),
     variablePay: job.variablePay ?? "",
+    packageText: job.packageText ?? "",
     joiningTimeline: job.joiningTimeline ?? "",
     officeDaysPerWeek: str(job.officeDaysPerWeek),
     teamDescription: job.teamDescription ?? "",

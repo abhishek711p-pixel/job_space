@@ -102,6 +102,7 @@ model Job {
   fixedPayMin         Int?
   fixedPayMax         Int?
   variablePay         String?
+  packageText         String?
   joiningTimeline     String?
   officeDaysPerWeek   Int?
   teamDescription     String?

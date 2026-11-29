@@ -34,6 +34,7 @@ export type JobDetailSource = {
   fixedPayMin: number | null;
   fixedPayMax: number | null;
   variablePay: string | null;
+  packageText?: string | null;
   joiningTimeline: string | null;
   officeDaysPerWeek: number | null;
   level: number;
@@ -114,7 +115,7 @@ export function buildJobDetailView(job: JobDetailSource, postedDaysAgo: number) 
   const facts = [
     {
       label: "CTC",
-      value: salary ?? (stipend ? `${stipend} /mo` : "Not disclosed"),
+      value: salary ?? (stipend ? `${stipend} /mo` : job.packageText?.trim() || "Not disclosed"),
       note: fixed
         ? `Fixed ${fixed}`
         : isInternship && stipend && salary
@@ -192,6 +193,7 @@ export function buildJobDetailView(job: JobDetailSource, postedDaysAgo: number) 
     goodToHaves: job.goodToHaves,
     tools: job.tools,
     education: job.education,
+    packageText: job.packageText?.trim() || null,
     pay: {
       total: salary ?? (stipend ? `${stipend} /mo` : null),
       totalNote: isInternship && salary ? "Stipend shown per year" : null,

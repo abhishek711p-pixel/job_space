@@ -84,6 +84,7 @@ const jobBase = z.object({
   fixedPayMin: annualSalary.nullish(),
   fixedPayMax: annualSalary.nullish(),
   variablePay: text(60),
+  packageText: text(80),
   joiningTimeline: text(60),
   officeDaysPerWeek: z.number().int().min(1).max(7).nullish(),
   teamDescription: text(300),

@@ -556,6 +556,22 @@ export default function JobForm({ mode, action, categories, centres, initialValu
         <div className="md:col-span-2">
           <LevelBox level={level} />
         </div>
+        <Field
+          label="Package"
+          name="packageText"
+          hint="Optional display text, for example: 6 LPA or 4–7 LPA"
+          error={error("packageText")}
+          wide
+        >
+          <input
+            id="packageText"
+            name="packageText"
+            defaultValue={value("packageText")}
+            className="ui-input"
+            placeholder="6 LPA"
+            {...a11y("packageText")}
+          />
+        </Field>
         {!internship && (
           <>
             <Field

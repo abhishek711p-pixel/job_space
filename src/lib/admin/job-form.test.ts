@@ -66,8 +66,11 @@ describe("formDataToJobInput", () => {
   });
 
   it("produces input the create schema accepts", () => {
-    const input = formDataToJobInput(form({ ...base, salaryMinLpa: "4", salaryMaxLpa: "5" }));
+    const input = formDataToJobInput(
+      form({ ...base, salaryMinLpa: "4", salaryMaxLpa: "5", packageText: "6 LPA" }),
+    );
     expect(createJobSchema.safeParse(input).success).toBe(true);
+    expect(input.packageText).toBe("6 LPA");
   });
 });
 
@@ -112,6 +115,7 @@ describe("jobToFormValues", () => {
       fixedPayMin: 350000,
       fixedPayMax: null,
       variablePay: null,
+      packageText: "4–5.5 LPA",
       joiningTimeline: null,
       officeDaysPerWeek: null,
       teamDescription: null,
@@ -140,5 +144,6 @@ describe("jobToFormValues", () => {
     expect(values.responsibilities).toBe("Build dashboards\nTalk to ops");
     expect(values.benefits).toBe("Leave | As per policy");
     expect(values.foundedYear).toBe("2019");
+    expect(values.packageText).toBe("4–5.5 LPA");
   });
 });

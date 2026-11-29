@@ -51,6 +51,14 @@ describe("createJobSchema", () => {
     ).toBe(false);
   });
 
+  it("accepts optional packageText", () => {
+    const result = createJobSchema.safeParse({
+      ...validJob,
+      packageText: "4–7 LPA",
+    });
+    expect(result.success).toBe(true);
+  });
+
   it("requires an external link for external applications", () => {
     const result = createJobSchema.safeParse({ ...validJob, applicationMode: "EXTERNAL" });
     expect(result.success).toBe(false);
