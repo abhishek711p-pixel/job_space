@@ -54,15 +54,24 @@ async function applyLogo(companyId: string, change: LogoChange) {
   else if (change.kind === "remove") await clearCompanyLogo(companyId);
 }
 
-function readNewCategory(
+function resolveIndustry(
   formData: FormData,
-): { ok: true; create?: { name: string; slug: string } } | { ok: false; error: string } {
-  const raw = formData.get("newCategoryName");
-  if (typeof raw !== "string" || !raw.trim() || formData.get("categorySlug")) return { ok: true };
+): { ok: true; category?: { name: string; slug: string } } | { ok: false; error: string } {
+  const explicitSlug = formData.get("categorySlug");
+  const rawIndustry = formData.get("industry");
+  if (typeof explicitSlug === "string" && explicitSlug.trim() && typeof rawIndustry !== "string") {
+    return { ok: true };
+  }
+  const raw =
+    typeof rawIndustry === "string"
+      ? rawIndustry
+      : typeof formData.get("newCategoryName") === "string"
+        ? String(formData.get("newCategoryName"))
+        : "";
   const check = checkCategoryName(raw);
   if (!check.ok) return check;
   formData.set("categorySlug", check.slug);
-  return { ok: true, create: { name: check.name, slug: check.slug } };
+  return { ok: true, category: { name: check.name, slug: check.slug } };
 }
 
 function refreshCaches() {
@@ -76,9 +85,9 @@ export async function createJobAction(
 ): Promise<JobFormState> {
   await assertAdmin();
 
-  const newCategory = readNewCategory(formData);
-  if (!newCategory.ok) {
-    return failed(formData, "Fix the highlighted fields.", { categorySlug: [newCategory.error] });
+  const industry = resolveIndustry(formData);
+  if (!industry.ok) {
+    return failed(formData, "Fix the highlighted fields.", { industry: [industry.error] });
   }
   const parsed = createJobSchema.safeParse(formDataToJobInput(formData));
   if (!parsed.success) {
@@ -92,14 +101,18 @@ export async function createJobAction(
   if (logo.kind === "error") {
     return failed(formData, "Fix the highlighted fields.", { logo: [logo.message] });
   }
-  if (newCategory.create) await ensureCategory(newCategory.create.name, newCategory.create.slug);
+  const categorySlug = industry.category
+    ? await ensureCategory(industry.category.name, industry.category.slug)
+    : parsed.data.categorySlug;
 
   try {
-    const job = await createJob(parsed.data);
+    const job = await createJob({ ...parsed.data, categorySlug });
     await applyLogo(job.company.id, logo);
   } catch (err) {
     if (err instanceof Error && err.message === "CATEGORY_NOT_FOUND") {
-      return failed(formData, "That category doesn't exist.");
+      return failed(formData, "That industry doesn't exist.", {
+        industry: ["Choose or enter a valid industry."],
+      });
     }
     if (err instanceof Error && err.message === "CENTRES_REQUIRED") {
       return failed(formData, "Fix the highlighted fields.", { centreIds: [CENTRES_REQUIRED] });
@@ -118,9 +131,9 @@ export async function updateJobAction(
 ): Promise<JobFormState> {
   await assertAdmin();
 
-  const newCategory = readNewCategory(formData);
-  if (!newCategory.ok) {
-    return failed(formData, "Fix the highlighted fields.", { categorySlug: [newCategory.error] });
+  const industry = resolveIndustry(formData);
+  if (!industry.ok) {
+    return failed(formData, "Fix the highlighted fields.", { industry: [industry.error] });
   }
   const parsed = updateJobSchema.safeParse(formDataToJobInput(formData));
   if (!parsed.success) {
@@ -134,14 +147,18 @@ export async function updateJobAction(
   if (logo.kind === "error") {
     return failed(formData, "Fix the highlighted fields.", { logo: [logo.message] });
   }
-  if (newCategory.create) await ensureCategory(newCategory.create.name, newCategory.create.slug);
+  const categorySlug = industry.category
+    ? await ensureCategory(industry.category.name, industry.category.slug)
+    : parsed.data.categorySlug;
 
   let job;
   try {
-    job = await updateJob(id, parsed.data);
+    job = await updateJob(id, { ...parsed.data, categorySlug });
   } catch (err) {
     if (err instanceof Error && err.message === "CATEGORY_NOT_FOUND") {
-      return failed(formData, "That category doesn't exist.");
+      return failed(formData, "That industry doesn't exist.", {
+        industry: ["Choose or enter a valid industry."],
+      });
     }
     if (err instanceof Error && err.message === "CENTRES_REQUIRED") {
       return failed(formData, "Fix the highlighted fields.", { centreIds: [CENTRES_REQUIRED] });

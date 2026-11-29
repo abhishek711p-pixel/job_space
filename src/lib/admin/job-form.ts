@@ -1,4 +1,5 @@
 import { parseBenefits } from "@/lib/jobs/detail-view";
+import { slugifyCategory } from "@/lib/admin/category";
 
 const LAKH = 100_000;
 
@@ -84,7 +85,7 @@ export function formDataToJobInput(fd: FormData) {
       stage: clearableText(fd, "stage"),
       website: clearableText(fd, "website"),
     },
-    categorySlug: text(fd, "categorySlug"),
+    categorySlug: text(fd, "categorySlug") || slugifyCategory(text(fd, "industry")),
     city: text(fd, "city"),
     workMode: text(fd, "workMode"),
     type: text(fd, "type"),
@@ -163,7 +164,7 @@ type JobFormSource = {
     stage: string | null;
     website: string | null;
   };
-  category: { slug: string };
+  category: { slug: string; name?: string };
   city: string;
   workMode: string;
   type: string;
@@ -219,6 +220,7 @@ export function jobToFormValues(job: JobFormSource): Record<string, string> {
     verified: job.company.verified ? "on" : "",
     rating: str(job.company.rating),
     categorySlug: job.category.slug,
+    industry: job.category.name ?? "",
     city: job.city,
     workMode: job.workMode,
     type: job.type,

@@ -3,7 +3,6 @@
 import Link from "@/components/ui/Link";
 import { useActionState, useState } from "react";
 import LogoField from "@/components/admin/LogoField";
-import CategoryCombobox from "@/components/admin/CategoryCombobox";
 import CentrePicker from "@/components/admin/CentrePicker";
 import SkillsTagInput from "@/components/admin/SkillsTagInput";
 import type { Centre } from "@/lib/qualify/centres";
@@ -125,6 +124,12 @@ export default function JobForm({ mode, action, categories, centres, initialValu
     !value("joiningTimeline") && initialValues.joiningTimelineLegacy
       ? `Previous value: "${initialValues.joiningTimelineLegacy}". Enter working days to update.`
       : undefined;
+
+  const industryError = error("industry") ?? error("categorySlug");
+  const initialIndustry =
+    value("industry") ||
+    categories.find((c) => c.slug === value("categorySlug"))?.name ||
+    value("newCategoryName");
 
   return (
     <form
@@ -290,19 +295,28 @@ export default function JobForm({ mode, action, categories, centres, initialValu
 
       <Section title="Role">
         <Field
-          label="Category"
-          name="categorySlug"
-          hint="Type to search. Not in the list? Type a new name to add it."
-          error={error("categorySlug")}
+          label="Industry"
+          name="industry"
+          hint="Pick a suggestion or enter a new industry."
+          error={industryError}
         >
-          <CategoryCombobox
-            id="categorySlug"
-            categories={categories}
-            initialSlug={value("categorySlug")}
-            initialNewName={value("newCategoryName")}
-            invalid={Boolean(error("categorySlug"))}
-            describedBy={error("categorySlug") ? "categorySlug-error" : undefined}
+          <input
+            id="industry"
+            name="industry"
+            list="industry-options"
+            defaultValue={initialIndustry}
+            required
+            autoComplete="off"
+            className="ui-input"
+            placeholder="Tech"
+            aria-invalid={Boolean(industryError) || undefined}
+            aria-describedby={industryError ? "industry-error" : undefined}
           />
+          <datalist id="industry-options">
+            {categories.map((c) => (
+              <option key={c.slug} value={c.name} />
+            ))}
+          </datalist>
         </Field>
         <Field label="Job type" name="type" error={error("type")}>
           <Select id="type" name="type" defaultValue={value("type")} {...a11y("type")}>

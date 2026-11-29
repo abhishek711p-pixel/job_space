@@ -77,6 +77,13 @@ describe("formDataToJobInput", () => {
     const input = formDataToJobInput(form({ ...base, joiningTimeline: "15" }));
     expect(input.joiningTimeline).toBe("15 working days");
   });
+
+  it("maps industry name to categorySlug when categorySlug is not set", () => {
+    const { categorySlug: _omit, ...withoutSlug } = base;
+    void _omit;
+    const input = formDataToJobInput(form({ ...withoutSlug, industry: "Tech" }));
+    expect(input.categorySlug).toBe("tech");
+  });
 });
 
 describe("jobToFormValues", () => {
@@ -97,7 +104,7 @@ describe("jobToFormValues", () => {
         stage: null,
         website: null,
       },
-      category: { slug: "tech" },
+      category: { slug: "tech", name: "Tech" },
       city: "Noida",
       workMode: "ON_SITE",
       type: "FULL_TIME",
@@ -149,6 +156,7 @@ describe("jobToFormValues", () => {
     expect(values.responsibilities).toBe("Build dashboards\nTalk to ops");
     expect(values.benefits).toBe("Leave | As per policy");
     expect(values.foundedYear).toBe("2019");
+    expect(values.industry).toBe("Tech");
     expect(values.packageText).toBe("4–5.5 LPA");
     expect(values.joiningTimeline).toBe("15");
   });
