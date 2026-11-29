@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import SiteHeader from "@/components/layout/SiteHeader";
 import SignInFlow from "@/components/auth/SignInFlow";
-import SignInAside from "@/components/auth/SignInAside";
 import { getSessionUser } from "@/lib/auth/session";
 import { isApplyPath, safeNextPath } from "@/lib/auth/next-path";
 import { enabledProviders, PROVIDER_NAMES, readPendingOAuth } from "@/lib/auth/oauth";
@@ -37,20 +36,15 @@ async function SignInGate({ searchParams }: { searchParams: SearchParams }) {
 
   if (user?.name) redirect(nextPath);
   return (
-    <div className="md:grid md:grid-cols-2 md:items-start md:gap-10 lg:gap-14">
-      <div className="md:max-w-md md:pt-6">
-        <SignInFlow
-          nextPath={nextPath}
-          applying={applying}
-          initialStep={user ? "details" : "phone"}
-          providers={enabledProviders()}
-          connected={connected}
-          notice={error}
-        />
-      </div>
-      <div className="hidden md:block md:pt-6">
-        <SignInAside nextPath={nextPath} />
-      </div>
+    <div className="md:pt-6">
+      <SignInFlow
+        nextPath={nextPath}
+        applying={applying}
+        initialStep={user ? "details" : "phone"}
+        providers={enabledProviders()}
+        connected={connected}
+        notice={error}
+      />
     </div>
   );
 }
@@ -70,7 +64,7 @@ export default function SignInPage({ searchParams }: { searchParams: SearchParam
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto max-w-md px-4 pb-16 md:max-w-5xl md:px-6 md:pt-6">
+      <main className="mx-auto max-w-md px-4 pb-16 md:px-6 md:pt-10">
         <Suspense fallback={<SignInSkeleton />}>
           <SignInGate searchParams={searchParams} />
         </Suspense>

@@ -7,7 +7,9 @@ import { signInHref } from "@/lib/auth/next-path";
 /** Header Sign in for signed-out visitors; brings them back to this page after. */
 export default function SignInButton() {
   const pathname = usePathname();
-  const next = !pathname || pathname.startsWith("/signin") ? "/" : pathname;
+  // Already on the sign-in page: the button would only point back to itself.
+  if (pathname?.startsWith("/signin")) return null;
+  const next = pathname || "/";
   return (
     <Link
       href={signInHref(next)}
