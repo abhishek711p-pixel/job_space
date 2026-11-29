@@ -5,6 +5,7 @@ import { useActionState, useState } from "react";
 import LogoField from "@/components/admin/LogoField";
 import CategoryCombobox from "@/components/admin/CategoryCombobox";
 import CentrePicker from "@/components/admin/CentrePicker";
+import SkillsTagInput from "@/components/admin/SkillsTagInput";
 import type { Centre } from "@/lib/qualify/centres";
 import type { JobFormState } from "@/app/admin/actions";
 import Select from "@/components/ui/Select";
@@ -378,17 +379,16 @@ export default function JobForm({ mode, action, categories, centres, initialValu
         <Field
           label="Skills"
           name="skills"
-          hint="Comma separated, for example: React, TypeScript, REST APIs"
+          hint="Press Enter or comma to add up to 20 skills."
           error={error("skills")}
           wide
         >
-          <input
+          <SkillsTagInput
             id="skills"
             name="skills"
-            defaultValue={value("skills")}
-            className="ui-input"
-            placeholder="React, TypeScript, REST APIs"
-            {...a11y("skills")}
+            initialValue={value("skills")}
+            invalid={Boolean(error("skills"))}
+            describedBy={error("skills") ? "skills-error" : undefined}
           />
         </Field>
       </Section>
