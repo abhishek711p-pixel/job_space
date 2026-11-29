@@ -552,14 +552,14 @@ export default function JobForm({ mode, action, categories, centres, initialValu
             {...a11y("tools")}
           />
         </Field>
-        <Field label="Education" name="education" error={error("education")} wide>
-          <textarea
+        <Field label="Qualification year" name="education" error={error("education")} wide>
+          <input
             id="education"
             name="education"
-            rows={2}
+            type="text"
             defaultValue={value("education")}
             className="ui-input"
-            placeholder="Any graduate. Final year students can apply."
+            placeholder="2025, 2026"
             {...a11y("education")}
           />
         </Field>

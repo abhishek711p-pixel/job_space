@@ -307,7 +307,7 @@ export default function JobDetail({ detail }: { detail: JobDetailData }) {
                   </Accordion>
                 )}
                 {view.education && (
-                  <Accordion title="Education">
+                  <Accordion title="Qualification year">
                     <p className="whitespace-pre-line">{view.education}</p>
                   </Accordion>
                 )}
