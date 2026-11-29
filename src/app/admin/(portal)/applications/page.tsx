@@ -4,6 +4,7 @@ import Link from "@/components/ui/Link";
 import { connection } from "next/server";
 import { Download, Inbox } from "lucide-react";
 import { requireAdmin } from "@/lib/admin/auth";
+import { formatPhone } from "@/lib/auth/phone";
 import ApplicationStatusForm from "@/components/admin/ApplicationStatusForm";
 import StatusPill from "@/components/applications/StatusPill";
 import { jobsWithApplications, listApplicationsForAdmin } from "@/lib/services/applications";
@@ -30,11 +31,6 @@ function hrefWith(params: { job?: string; status?: string; page?: number }) {
   if (params.page && params.page > 1) q.set("page", String(params.page));
   const s = q.toString();
   return `/admin/applications${s ? `?${s}` : ""}`;
-}
-
-function formatPhone(e164: string): string {
-  const m = /^\+91(\d{5})(\d{5})$/.exec(e164);
-  return m ? `+91 ${m[1]} ${m[2]}` : e164;
 }
 
 export default function AdminApplicationsPage({ searchParams }: { searchParams: SearchParams }) {
@@ -176,7 +172,7 @@ async function ApplicationsTable({ searchParams }: { searchParams: SearchParams 
                     <StatusPill status={a.status} />
                   </div>
                   <p className="text-subtle mt-0.5 text-sm">
-                    {[formatPhone(a.user.phone), a.user.email, a.user.city]
+                    {[a.user.phone && formatPhone(a.user.phone), a.user.email, a.user.city]
                       .filter(Boolean)
                       .join(" · ")}
                   </p>

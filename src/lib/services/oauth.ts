@@ -1,7 +1,7 @@
 import "server-only";
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db";
-import { PROVIDER_ENUM, type PendingOAuth, type ProviderId } from "@/lib/auth/oauth";
+import { PROVIDER_ENUM, type ProviderId } from "@/lib/auth/oauth";
 import type { OAuthProfile } from "@/lib/auth/oauth-profile";
 
 type OAuthUser = { userId: string; sessionVersion: number; hasName: boolean };
@@ -55,39 +55,43 @@ export async function findOAuthUser(
   return { userId: user.id, sessionVersion: user.sessionVersion, hasName: Boolean(user.name) };
 }
 
-export async function linkPendingOAuth(userId: string, pending: PendingOAuth): Promise<void> {
-  await prisma.oAuthAccount.createMany({
-    data: [
-      {
-        provider: PROVIDER_ENUM[pending.provider],
-        providerAccountId: pending.sub,
-        userId,
-        email: pending.email,
+/**
+ * A first Google or LinkedIn sign-in creates the account straight away: name,
+ * verified email and picture come from the provider, and no mobile number is
+ * needed. The learner goes on to add their resume like any new account.
+ */
+export async function createOAuthUser(
+  provider: ProviderId,
+  profile: OAuthProfile,
+): Promise<OAuthUser> {
+  const create = (email: string | null) =>
+    prisma.user.create({
+      data: {
+        email,
+        emailVerifiedAt: email ? new Date() : null,
+        name: profile.name,
+        oauthPhotoUrl: profile.picture,
+        oauthAccounts: {
+          create: {
+            provider: PROVIDER_ENUM[provider],
+            providerAccountId: profile.sub,
+            email: profile.email,
+          },
+        },
       },
-    ],
-    skipDuplicates: true,
-  });
-  if (pending.picture) {
-    await prisma.user.update({ where: { id: userId }, data: { oauthPhotoUrl: pending.picture } });
-  }
-
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { email: true, emailVerifiedAt: true },
-  });
-  if (!user) return;
-
-  if (user.email === pending.email) {
-    if (!user.emailVerifiedAt) {
-      await prisma.user.update({ where: { id: userId }, data: { emailVerifiedAt: new Date() } });
-    }
-    return;
-  }
-  if (user.email) return;
-
-  await prisma.user
-    .update({ where: { id: userId }, data: { email: pending.email, emailVerifiedAt: new Date() } })
-    .catch((err) => {
-      if (!isUniqueError(err)) throw err;
+      select: userFields,
     });
+
+  let user;
+  try {
+    user = await create(profile.email);
+  } catch (err) {
+    if (!isUniqueError(err)) throw err;
+    // The same sign-in finished twice at once: use the account the other one made.
+    const again = await findOAuthUser(provider, profile);
+    if (again) return again;
+    // The email sits unverified on another account; this account starts without it.
+    user = await create(null);
+  }
+  return { userId: user.id, sessionVersion: user.sessionVersion, hasName: Boolean(user.name) };
 }

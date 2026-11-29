@@ -30,7 +30,7 @@ const userSelect = {
 
 export type SessionUser = {
   id: string;
-  phone: string;
+  phone: string | null;
   email: string | null;
   name: string | null;
   careerStage: "STUDENT" | "WORKING" | "BETWEEN_JOBS" | null;

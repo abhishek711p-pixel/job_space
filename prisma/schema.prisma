@@ -167,7 +167,8 @@ enum ThemePref {
 model User {
   id                String                 @id @default(cuid())
   /// E.164, for example "+919876543210". The join key with PW's LMS records.
-  phone             String                 @unique
+  /// Null for accounts made with Google or LinkedIn until they add a number.
+  phone             String?                @unique
   phoneVerifiedAt   DateTime?
   email             String?                @unique
   emailVerifiedAt   DateTime?

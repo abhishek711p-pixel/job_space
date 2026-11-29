@@ -21,16 +21,18 @@ async function Edit() {
       </Link>
       <h1 className="text-fg mt-4 text-[28px] font-bold tracking-tight">Your details</h1>
 
-      <div className="border-line bg-surface mt-6 flex items-center justify-between gap-3 rounded-2xl border px-4 py-3.5">
-        <span>
-          <span className="text-subtle block text-sm">Mobile</span>
-          <span className="text-fg block text-[16px]">{formatPhone(user.phone)}</span>
-        </span>
-        <span className="bg-success-soft text-success flex items-center gap-1 rounded-lg px-2 py-1 text-sm font-medium">
-          <BadgeCheck size={14} aria-hidden />
-          Verified
-        </span>
-      </div>
+      {user.phone && (
+        <div className="border-line bg-surface mt-6 flex items-center justify-between gap-3 rounded-2xl border px-4 py-3.5">
+          <span>
+            <span className="text-subtle block text-sm">Mobile</span>
+            <span className="text-fg block text-[16px]">{formatPhone(user.phone)}</span>
+          </span>
+          <span className="bg-success-soft text-success flex items-center gap-1 rounded-lg px-2 py-1 text-sm font-medium">
+            <BadgeCheck size={14} aria-hidden />
+            Verified
+          </span>
+        </div>
+      )}
 
       <div className="mt-6">
         <EditDetails

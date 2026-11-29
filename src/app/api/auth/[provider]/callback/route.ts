@@ -2,17 +2,15 @@ import { timingSafeEqual } from "node:crypto";
 import { NextResponse, connection, type NextRequest } from "next/server";
 import {
   PENDING_COOKIE,
-  PENDING_TTL_SECONDS,
   STATE_COOKIE,
   fetchProfile,
   isProviderId,
   readState,
   redirectUri,
-  sealPending,
 } from "@/lib/auth/oauth";
 import { sessionCookie } from "@/lib/auth/session";
 import { env } from "@/lib/env";
-import { findOAuthUser } from "@/lib/services/oauth";
+import { createOAuthUser, findOAuthUser } from "@/lib/services/oauth";
 
 function sameText(a: string, b: string): boolean {
   const left = Buffer.from(a);
@@ -50,25 +48,18 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ prov
   }
   if (!profile) return fail("oauth_unverified");
 
-  const found = await findOAuthUser(provider, profile);
-  if (found) {
-    const res = go(
-      found.hasName
-        ? `/welcome?next=${encodeURIComponent(next)}`
-        : `/signin?next=${encodeURIComponent(next)}`,
-    );
-    const cookie = sessionCookie(found.userId, found.sessionVersion);
-    res.cookies.set(cookie.name, cookie.value, cookie.options);
-    return res;
-  }
-
-  const res = go(`/signin?next=${encodeURIComponent(next)}`);
-  res.cookies.set(PENDING_COOKIE, sealPending({ provider, ...profile }), {
-    httpOnly: true,
-    secure,
-    sameSite: "lax",
-    path: "/",
-    maxAge: PENDING_TTL_SECONDS,
-  });
+  // Signed in with Google or LinkedIn: no mobile number step. A new account goes
+  // through /welcome to adding the resume, the same as after a phone sign-in.
+  const user =
+    (await findOAuthUser(provider, profile)) ?? (await createOAuthUser(provider, profile));
+  const res = go(
+    user.hasName
+      ? `/welcome?next=${encodeURIComponent(next)}`
+      : `/signin?next=${encodeURIComponent(next)}`,
+  );
+  const cookie = sessionCookie(user.userId, user.sessionVersion);
+  res.cookies.set(cookie.name, cookie.value, cookie.options);
+  // Drop any half-finished sign-in left from before this change.
+  res.cookies.set(PENDING_COOKIE, "", { path: "/", maxAge: 0, httpOnly: true, secure });
   return res;
 }

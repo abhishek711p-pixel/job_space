@@ -9,20 +9,17 @@ import ApplySteps from "@/components/apply/ApplySteps";
 import DetailsForm from "@/components/auth/DetailsForm";
 import { SYNC_FLAG } from "@/lib/saved-jobs";
 import OtpInput from "@/components/auth/OtpInput";
-import { cancelOAuthAction, sendCodeAction, verifyCodeAction } from "@/app/signin/actions";
+import { sendCodeAction, verifyCodeAction } from "@/app/signin/actions";
 import { formatPhone, formatTypedMobile } from "@/lib/auth/phone";
 import { OTP_LENGTH } from "@/lib/auth/token";
 
 type Step = "phone" | "code" | "details";
-
-type ConnectedAccount = { provider: string; email: string; name: string | null };
 
 type Props = {
   nextPath: string;
   applying: boolean;
   initialStep?: Step;
   providers?: { google: boolean; linkedin: boolean };
-  connected?: ConnectedAccount | null;
   notice?: string | null;
 };
 
@@ -99,7 +96,6 @@ export default function SignInFlow({
   applying,
   initialStep = "phone",
   providers = { google: false, linkedin: false },
-  connected: connectedProp = null,
   notice = null,
 }: Props) {
   const router = useRouter();
@@ -112,7 +108,6 @@ export default function SignInFlow({
   const [resendAt, setResendAt] = useState(0);
   const [now, setNow] = useState(() => Date.now());
   const [pending, startTransition] = useTransition();
-  const [connected, setConnected] = useState<ConnectedAccount | null>(connectedProp);
 
   // Whatever sign-in route follows (code or Google/LinkedIn), the first page
   // after it should merge saved jobs, including one saved just before signing in.
@@ -175,19 +170,13 @@ export default function SignInFlow({
   }
 
   const heading = {
-    phone: connected
-      ? "Add your mobile number"
-      : applying
-        ? "Sign in to apply"
-        : "Sign in to Job Space",
+    phone: applying ? "Sign in to apply" : "Sign in to Job Space",
     code: "Check your messages",
     details: "Nice to meet you",
   }[step];
 
   const subheading = {
-    phone: connected
-      ? `We text round bookings and reminders here. ${connected.provider} doesn't share it.`
-      : "New or returning, it's the same step. We'll text you a 6-digit code.",
+    phone: "New or returning, it's the same step. We'll text you a 6-digit code.",
     code: "Enter the 6-digit code. It expires in 10 minutes.",
     details: "Two quick details and your account is ready. About 20 seconds.",
   }[step];
@@ -196,38 +185,13 @@ export default function SignInFlow({
     <div className="pt-4">
       {applying && <ApplySteps current={1} />}
 
-      {notice && !connected && (
+      {notice && (
         <p
           role="alert"
           className="border-danger/30 bg-danger-soft text-fg mt-6 rounded-xl border px-4 py-3 text-[15px]"
         >
           {notice}
         </p>
-      )}
-
-      {connected && step !== "details" && (
-        <div className="bg-success-soft mt-6 flex items-center gap-3 rounded-xl px-4 py-3 text-[15px]">
-          <span className="bg-success grid h-6 w-6 shrink-0 place-items-center rounded-full text-white">
-            <Check size={14} strokeWidth={3} aria-hidden />
-          </span>
-          <span className="text-fg min-w-0 flex-1 truncate">
-            <span className="font-semibold">{connected.provider} connected</span> ·{" "}
-            {connected.email}
-          </span>
-          <button
-            type="button"
-            disabled={pending}
-            onClick={() =>
-              startTransition(async () => {
-                await cancelOAuthAction();
-                setConnected(null);
-              })
-            }
-            className="text-subtle hover:text-fg shrink-0 text-sm underline underline-offset-2"
-          >
-            Use another way
-          </button>
-        </div>
       )}
 
       <h1
@@ -279,7 +243,7 @@ export default function SignInFlow({
               {pending ? "Sending…" : "Send code"}
             </button>
           </form>
-          {!connected && <OtherOptions nextPath={nextPath} providers={providers} />}
+          <OtherOptions nextPath={nextPath} providers={providers} />
         </>
       )}
 
@@ -363,19 +327,13 @@ export default function SignInFlow({
               </button>
             )}
           </div>
-          {!connected && <OtherOptions nextPath={nextPath} providers={providers} />}
+          <OtherOptions nextPath={nextPath} providers={providers} />
         </>
       )}
 
       {step === "details" && (
         <div className="mt-8">
-          <DetailsForm
-            submitLabel="Create account"
-            onSaved={finish}
-            initial={
-              connected ? { name: connected.name ?? undefined, email: connected.email } : undefined
-            }
-          />
+          <DetailsForm submitLabel="Create account" onSaved={finish} />
         </div>
       )}
     </div>

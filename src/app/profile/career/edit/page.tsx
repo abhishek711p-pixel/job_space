@@ -56,7 +56,7 @@ async function CareerEdit({ searchParams }: { searchParams: SearchParams }) {
         roleOptions={options.roles}
         skillOptions={options.skills}
         initial={state.draft}
-        phone={formatPhone(user.phone)}
+        phone={user.phone ? formatPhone(user.phone) : ""}
         from={from}
         resumeName={state.resumeName}
         resumeUploaded={state.resumeUploadedAt ? formatIstDate(state.resumeUploadedAt) : null}

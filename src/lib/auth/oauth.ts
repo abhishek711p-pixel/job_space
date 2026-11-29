@@ -66,19 +66,11 @@ export function enabledProviders(): Record<ProviderId, boolean> {
 const oauthSecret = createHash("sha256").update(`oauth:${sessionSecret}`).digest("hex");
 
 export const STATE_COOKIE = "js_oauth_state";
+/** Set by an older sign-in flow; the callback clears any that is left. */
 export const PENDING_COOKIE = "js_oauth_pending";
 export const STATE_TTL_SECONDS = 10 * 60;
-export const PENDING_TTL_SECONDS = 15 * 60;
 
 type OAuthState = { provider: ProviderId; state: string; verifier: string; next: string };
-
-export type PendingOAuth = {
-  provider: ProviderId;
-  sub: string;
-  email: string;
-  name: string | null;
-  picture?: string | null;
-};
 
 export function newState(provider: ProviderId, next: string): OAuthState {
   return {
@@ -143,32 +135,6 @@ export async function fetchProfile(
     headers: { Authorization: `Bearer ${token.access_token}`, Accept: "application/json" },
   });
   return readProfile(info);
-}
-
-function isPending(value: unknown): value is PendingOAuth {
-  if (!value || typeof value !== "object") return false;
-  const v = value as Record<string, unknown>;
-  return (
-    typeof v.provider === "string" &&
-    isProviderId(v.provider) &&
-    typeof v.sub === "string" &&
-    typeof v.email === "string" &&
-    (v.name === null || typeof v.name === "string") &&
-    (v.picture === undefined || v.picture === null || typeof v.picture === "string")
-  );
-}
-
-export function sealPending(pending: PendingOAuth): string {
-  return seal(pending, oauthSecret, PENDING_TTL_SECONDS);
-}
-
-export async function readPendingOAuth(): Promise<PendingOAuth | null> {
-  const value = unseal((await cookies()).get(PENDING_COOKIE)?.value, oauthSecret);
-  return isPending(value) ? value : null;
-}
-
-export async function clearPendingOAuth(): Promise<void> {
-  (await cookies()).set(PENDING_COOKIE, "", { path: "/", maxAge: 0 });
 }
 
 export function readState(token: string | undefined): OAuthState | null {

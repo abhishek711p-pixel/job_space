@@ -10,8 +10,6 @@ import { showDevOtp } from "@/lib/env";
 import { normalizeIndianMobile } from "@/lib/auth/phone";
 import { endSession, getSessionUser, startSession } from "@/lib/auth/session";
 import { requestOtp, verifyOtp } from "@/lib/services/otp";
-import { clearPendingOAuth, readPendingOAuth } from "@/lib/auth/oauth";
-import { linkPendingOAuth } from "@/lib/services/oauth";
 import { accountDetailsSchema, type AccountDetails } from "@/lib/validators/account";
 import { OTP_LENGTH } from "@/lib/auth/token";
 
@@ -66,18 +64,8 @@ export async function verifyCodeAction(
   const result = await verifyOtp(phone, code.data);
   if (!result.ok) return result;
 
-  const pending = await readPendingOAuth();
-  if (pending) {
-    await linkPendingOAuth(result.userId, pending);
-    await clearPendingOAuth();
-  }
-
   await startSession(result.userId, result.sessionVersion);
   return { ok: true, needsDetails: !result.hasName };
-}
-
-export async function cancelOAuthAction(): Promise<void> {
-  await clearPendingOAuth();
 }
 
 type SaveDetailsResult =

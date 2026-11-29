@@ -315,16 +315,18 @@ export default function ProfileForm({
             />
             <FieldError message={errors.email} />
           </div>
-          <div>
-            <span className={fieldLabel}>Mobile</span>
-            <div className="border-line bg-canvas mt-2 flex h-12 items-center justify-between rounded-xl border px-4">
-              <span className="text-fg text-[16px]">{phone}</span>
-              <span className="text-success flex items-center gap-1 text-sm font-medium">
-                <BadgeCheck size={15} aria-hidden />
-                Verified
-              </span>
+          {phone && (
+            <div>
+              <span className={fieldLabel}>Mobile</span>
+              <div className="border-line bg-canvas mt-2 flex h-12 items-center justify-between rounded-xl border px-4">
+                <span className="text-fg text-[16px]">{phone}</span>
+                <span className="text-success flex items-center gap-1 text-sm font-medium">
+                  <BadgeCheck size={15} aria-hidden />
+                  Verified
+                </span>
+              </div>
             </div>
-          </div>
+          )}
           <div>
             <label htmlFor="pf-city" className={fieldLabel}>
               Current city

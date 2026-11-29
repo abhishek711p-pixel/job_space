@@ -6,7 +6,7 @@ import SiteHeader from "@/components/layout/SiteHeader";
 import SignInFlow from "@/components/auth/SignInFlow";
 import { getSessionUser } from "@/lib/auth/session";
 import { isApplyPath, safeNextPath } from "@/lib/auth/next-path";
-import { enabledProviders, PROVIDER_NAMES, readPendingOAuth } from "@/lib/auth/oauth";
+import { enabledProviders } from "@/lib/auth/oauth";
 
 const OAUTH_ERRORS: Record<string, string> = {
   oauth_unavailable: "That sign in option isn't available yet. Use your mobile number.",
@@ -29,11 +29,7 @@ async function SignInGate({ searchParams }: { searchParams: SearchParams }) {
   const nextPath = safeNextPath(sp.next);
   const error = typeof sp.error === "string" ? (OAUTH_ERRORS[sp.error] ?? null) : null;
   const applying = isApplyPath(nextPath);
-  const [user, pending] = await Promise.all([getSessionUser(), readPendingOAuth()]);
-  const connected =
-    pending && !user
-      ? { provider: PROVIDER_NAMES[pending.provider], email: pending.email, name: pending.name }
-      : null;
+  const user = await getSessionUser();
 
   if (user?.name) redirect(nextPath);
   return (
@@ -43,7 +39,6 @@ async function SignInGate({ searchParams }: { searchParams: SearchParams }) {
         applying={applying}
         initialStep={user ? "details" : "phone"}
         providers={enabledProviders()}
-        connected={connected}
         notice={error}
       />
     </div>
