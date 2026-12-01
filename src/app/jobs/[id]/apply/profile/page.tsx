@@ -43,7 +43,7 @@ async function Profile({ params, searchParams }: { params: Params; searchParams:
   return (
     <>
       <div className="pt-4">
-        <ApplySteps current={2} />
+        <ApplySteps current={2} jobId={job.id} />
       </div>
       <ApplyJobCard job={job} />
       <ProfileForm

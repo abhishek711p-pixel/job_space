@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import {
   BadgeCheck,
   Briefcase,
@@ -126,7 +125,6 @@ export default function ProfileForm({
   hasResume,
   forApply = false,
 }: Props) {
-  const router = useRouter();
   const [draft, setDraft] = useState<ProfileDraft>(initial);
   const [expectedText, setExpectedText] = useState(lpaText(initial.expectedCtcLpa));
   const [currentText, setCurrentText] = useState(lpaText(initial.currentCtcLpa));
@@ -155,8 +153,7 @@ export default function ProfileForm({
     startTransition(async () => {
       const result = await saveProfileAction(draft, forApply);
       if (result.ok) {
-        router.push(doneHref);
-        router.refresh();
+        window.location.assign(doneHref);
         return;
       }
       setErrors(result.fieldErrors ?? {});

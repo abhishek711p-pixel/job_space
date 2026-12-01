@@ -78,7 +78,7 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
     return (
       <>
         <div className="pt-4">
-          <ApplySteps current={2} />
+          <ApplySteps current={2} jobId={job.id} />
         </div>
         <ApplyJobCard job={job} />
         <BuildProfile profileHref={`${here}/profile`} />
@@ -105,7 +105,7 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
     return (
       <>
         <div className="pt-4">
-          <ApplySteps current={4} />
+          <ApplySteps current={4} jobId={job.id} />
         </div>
         <ApplyJobCard job={job} />
         <span className="bg-accent-soft text-accent mt-7 grid h-12 w-12 place-items-center rounded-2xl">
@@ -201,7 +201,7 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
   return (
     <>
       <div className="pt-4">
-        <ApplySteps current={4} />
+        <ApplySteps current={4} jobId={job.id} />
       </div>
       <ApplyJobCard job={job} />
       <span className="bg-success-soft text-success mt-7 grid h-12 w-12 place-items-center rounded-2xl">

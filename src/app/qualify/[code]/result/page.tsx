@@ -114,7 +114,7 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
   const header = (
     <>
       <div className="pt-4">
-        <ApplySteps current={4} />
+        <ApplySteps current={4} jobId={job?.id} />
       </div>
       {job && <ApplyJobCard job={job} />}
     </>

@@ -59,7 +59,7 @@ async function Booked({ params, searchParams }: { params: Params; searchParams: 
   const header = (
     <>
       <div className="pt-4">
-        <ApplySteps current={3} />
+        <ApplySteps current={3} jobId={job?.id} />
       </div>
       {job && <ApplyJobCard job={job} />}
     </>
