@@ -65,9 +65,20 @@ describe("formDataToJobInput", () => {
     expect(input.company.verified).toBe(true);
   });
 
-  it("produces input the create schema accepts", () => {
-    const input = formDataToJobInput(form({ ...base, salaryMinLpa: "4", salaryMaxLpa: "5" }));
+  it("produces input the create schema accepts even without pay or stage", () => {
+    const input = formDataToJobInput(form({ ...base, industry: "Tech" }));
     expect(createJobSchema.safeParse(input).success).toBe(true);
+    expect(input.audience).toBe("PUBLIC");
+    expect("stage" in input.company).toBe(false);
+  });
+
+  it("formats joining working days and forces audience to PUBLIC", () => {
+    const input = formDataToJobInput(
+      form({ ...base, joiningTimeline: "15", audience: "INTERNAL", packageText: "6 LPA" }),
+    );
+    expect(input.joiningTimeline).toBe("15 working days");
+    expect(input.audience).toBe("PUBLIC");
+    expect(input.packageText).toBe("6 LPA");
   });
 });
 
@@ -89,7 +100,7 @@ describe("jobToFormValues", () => {
         stage: null,
         website: null,
       },
-      category: { slug: "tech" },
+      category: { slug: "tech", name: "Tech" },
       city: "Noida",
       workMode: "ON_SITE",
       type: "FULL_TIME",
@@ -112,7 +123,8 @@ describe("jobToFormValues", () => {
       fixedPayMin: 350000,
       fixedPayMax: null,
       variablePay: null,
-      joiningTimeline: null,
+      packageText: "4–5.5 LPA",
+      joiningTimeline: "15 working days",
       officeDaysPerWeek: null,
       teamDescription: null,
       reportsTo: null,
@@ -140,5 +152,8 @@ describe("jobToFormValues", () => {
     expect(values.responsibilities).toBe("Build dashboards\nTalk to ops");
     expect(values.benefits).toBe("Leave | As per policy");
     expect(values.foundedYear).toBe("2019");
+    expect(values.industry).toBe("Tech");
+    expect(values.packageText).toBe("4–5.5 LPA");
+    expect(values.joiningTimeline).toBe("15");
   });
 });

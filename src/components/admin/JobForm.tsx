@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "@/components/ui/Link";
-import { useActionState, useState } from "react";
+import { useActionState, useCallback, useEffect, useRef, useState } from "react";
 import LogoField from "@/components/admin/LogoField";
-import CategoryCombobox from "@/components/admin/CategoryCombobox";
 import CentrePicker from "@/components/admin/CentrePicker";
+import SkillsTagInput from "@/components/admin/SkillsTagInput";
 import type { Centre } from "@/lib/qualify/centres";
 import type { JobFormState } from "@/app/admin/actions";
+import { formDataToValues } from "@/lib/admin/job-form";
 import Select from "@/components/ui/Select";
 import { JOB_TYPE_LABELS, JOB_TYPES, WORK_MODE_LABELS, WORK_MODES } from "@/lib/constants";
 import { jobLevel } from "@/lib/jobs/level";
@@ -21,6 +22,8 @@ const PAY_INPUTS = [
   "ppoCtcMaxLpa",
 ] as const;
 type PayInputs = Record<(typeof PAY_INPUTS)[number], string>;
+
+const AUTOSAVE_DEBOUNCE_MS = 800;
 
 function num(v: string, scale = 1): number | null {
   const n = Number(v);
@@ -39,8 +42,47 @@ function levelOf(p: PayInputs) {
   });
 }
 
+function payFromValues(values: Record<string, string>): PayInputs {
+  return Object.fromEntries(
+    PAY_INPUTS.map((k) => [k, k === "type" ? values[k] || JOB_TYPES[0] : (values[k] ?? "")]),
+  ) as PayInputs;
+}
+
+function readDraft(key: string): Record<string, string> | null {
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return null;
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+    const entries = Object.entries(parsed).filter(
+      (entry): entry is [string, string] => typeof entry[1] === "string",
+    );
+    return Object.fromEntries(entries);
+  } catch {
+    return null;
+  }
+}
+
+function writeDraft(key: string, values: Record<string, string>): boolean {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(values));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function removeDraft(key: string) {
+  try {
+    window.localStorage.removeItem(key);
+  } catch {
+    // Ignore storage errors (e.g. private mode or disabled storage).
+  }
+}
+
 type Props = {
   mode: "create" | "edit";
+  jobId?: string;
   action: (prev: JobFormState, formData: FormData) => Promise<JobFormState>;
   categories: { slug: string; name: string }[];
   centres: Centre[];
@@ -53,7 +95,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
       <legend className="text-subtle float-left mb-4 w-full text-sm font-semibold tracking-wide uppercase">
         {title}
       </legend>
-      <div className="clear-both grid gap-x-4 gap-y-5 md:grid-cols-2">{children}</div>
+      <div className="clear-both grid gap-x-4 gap-y-5 sm:grid-cols-2 [&>*]:min-w-0">{children}</div>
     </fieldset>
   );
 }
@@ -74,12 +116,12 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <div className={wide ? "md:col-span-2" : undefined}>
+    <div className={wide ? "min-w-0 sm:col-span-2" : "min-w-0"}>
       <label htmlFor={name} className="text-fg mb-1.5 block text-sm font-medium">
         {label}
       </label>
       {children}
-      {hint && !error && <p className="text-subtle mt-1.5 text-xs">{hint}</p>}
+      {hint && !error && <p className="text-subtle mt-1.5 text-xs leading-relaxed">{hint}</p>}
       {error && (
         <p id={`${name}-error`} className="text-danger mt-1.5 text-xs font-medium">
           {error}
@@ -91,41 +133,146 @@ function Field({
 
 function Checkbox({ name, label, checked }: { name: string; label: string; checked: boolean }) {
   return (
-    <label className="text-fg flex min-h-11 cursor-pointer items-center gap-2.5 text-[15px] md:mt-7">
+    <label className="text-fg flex min-h-11 cursor-pointer items-center gap-2.5 text-[15px] sm:mt-6">
       <input name={name} type="checkbox" defaultChecked={checked} className="ui-checkbox" />
       {label}
     </label>
   );
 }
 
-export default function JobForm({ mode, action, categories, centres, initialValues }: Props) {
-  const [state, formAction, pending] = useActionState(action, {});
+export default function JobForm({
+  mode,
+  jobId,
+  action,
+  categories,
+  centres,
+  initialValues,
+}: Props) {
+  const draftKey = mode === "create" ? "jobform:new" : `jobform:${jobId ?? "edit"}`;
+  const formRef = useRef<HTMLFormElement>(null);
+  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const submittingRef = useRef(false);
 
-  const value = (name: string) =>
-    state.values ? (state.values[name] ?? "") : (initialValues[name] ?? "");
+  const [draftValues, setDraftValues] = useState<Record<string, string> | null>(null);
+  const [draftRestored, setDraftRestored] = useState(false);
+  const [formVersion, setFormVersion] = useState(0);
+  const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved">("idle");
+  const [submitIntent, setSubmitIntent] = useState<"save" | "archive">("save");
+
+  const clearPendingSave = useCallback(() => {
+    if (saveTimerRef.current) {
+      clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
+    }
+  }, []);
+
+  const [state, formAction, pending] = useActionState(
+    async (prev: JobFormState, formData: FormData): Promise<JobFormState> => {
+      clearPendingSave();
+      submittingRef.current = true;
+      try {
+        const result = await action(prev, formData);
+        if (result?.message || result?.fieldErrors) {
+          submittingRef.current = false;
+          return result;
+        }
+        removeDraft(draftKey);
+        submittingRef.current = false;
+        return result;
+      } catch (err) {
+        const isRedirect =
+          typeof err === "object" &&
+          err !== null &&
+          "digest" in err &&
+          typeof (err as { digest?: unknown }).digest === "string" &&
+          (err as { digest: string }).digest.startsWith("NEXT_REDIRECT");
+        if (isRedirect) {
+          removeDraft(draftKey);
+        } else {
+          submittingRef.current = false;
+        }
+        throw err;
+      }
+    },
+    {},
+  );
+
+  // Local-only draft stored in browser localStorage (never saved to the DB).
+  useEffect(() => {
+    const restored = readDraft(draftKey);
+    if (!restored) return;
+    queueMicrotask(() => {
+      setDraftValues(restored);
+      setDraftRestored(true);
+      setPay(payFromValues(restored));
+      setFormVersion((v) => v + 1);
+    });
+  }, [draftKey]);
+
+  useEffect(() => {
+    return () => {
+      clearPendingSave();
+      if (submittingRef.current) {
+        removeDraft(draftKey);
+      }
+    };
+  }, [clearPendingSave, draftKey]);
+
+  const scheduleSave = useCallback(() => {
+    clearPendingSave();
+    setSaveStatus("saving");
+    saveTimerRef.current = setTimeout(() => {
+      saveTimerRef.current = null;
+      if (!formRef.current) return;
+      const serialized = formDataToValues(new FormData(formRef.current));
+      setSaveStatus(writeDraft(draftKey, serialized) ? "saved" : "idle");
+    }, AUTOSAVE_DEBOUNCE_MS);
+  }, [clearPendingSave, draftKey]);
+
+  const activeValues = state.values ?? draftValues ?? initialValues;
+  const value = (name: string) => activeValues[name] ?? "";
   const error = (name: string) => state.fieldErrors?.[name]?.[0];
-  const a11y = (name: string) =>
-    error(name) ? { "aria-invalid": true, "aria-describedby": `${name}-error` } : {};
+  const a11y = (name: string, errorId = `${name}-error`) =>
+    error(name) ? { "aria-invalid": true, "aria-describedby": errorId } : {};
 
-  const initialPay = () =>
-    Object.fromEntries(
-      PAY_INPUTS.map((k) => [k, k === "type" ? value(k) || JOB_TYPES[0] : value(k)]),
-    ) as PayInputs;
-  const [pay, setPay] = useState<PayInputs>(initialPay);
+  const [pay, setPay] = useState<PayInputs>(() => payFromValues(initialValues));
   const [payKey, setPayKey] = useState(state.submittedAt);
   if (payKey !== state.submittedAt) {
     setPayKey(state.submittedAt);
-    setPay(initialPay());
+    setPay(payFromValues(state.values ?? initialValues));
   }
   const level = levelOf(pay);
   const internship = pay.type === "INTERNSHIP";
 
+  const industryError = error("industry") ?? error("categorySlug");
+  const initialIndustry =
+    value("industry") ||
+    categories.find((c) => c.slug === value("categorySlug"))?.name ||
+    value("newCategoryName");
+
+  const joiningHint =
+    !value("joiningTimeline") && initialValues.joiningTimelineLegacy
+      ? `Previous value: "${initialValues.joiningTimelineLegacy}". Enter working days to update.`
+      : undefined;
+
+  function discardDraft() {
+    clearPendingSave();
+    removeDraft(draftKey);
+    setDraftValues(null);
+    setDraftRestored(false);
+    setSaveStatus("idle");
+    setPay(payFromValues(initialValues));
+    setFormVersion((v) => v + 1);
+  }
+
   return (
     <form
-      key={state.submittedAt ?? 0}
+      ref={formRef}
+      key={`${state.submittedAt ?? 0}-${formVersion}`}
       action={formAction}
       className="space-y-6"
       noValidate
+      onInput={scheduleSave}
       onChange={(e) => {
         const t: EventTarget = e.target;
         if (
@@ -134,8 +281,25 @@ export default function JobForm({ mode, action, categories, centres, initialValu
         ) {
           setPay((p) => ({ ...p, [t.name]: t.value }));
         }
+        scheduleSave();
       }}
     >
+      {draftRestored && (
+        <div
+          role="status"
+          className="border-line bg-surface flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm"
+        >
+          <span className="text-fg font-medium">Draft restored</span>
+          <button
+            type="button"
+            onClick={discardDraft}
+            className="border-line text-fg hover:bg-canvas rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors"
+          >
+            Discard
+          </button>
+        </div>
+      )}
+
       {state.message && (
         <p
           role="alert"
@@ -174,13 +338,13 @@ export default function JobForm({ mode, action, categories, centres, initialValu
             {...a11y("summary")}
           />
         </Field>
-        <Field label="Full description" name="description" error={error("description")} wide>
+        <Field label="Job Description (JD)" name="description" error={error("description")} wide>
           <textarea
             id="description"
             name="description"
-            rows={6}
+            rows={10}
             defaultValue={value("description")}
-            className="ui-input"
+            className="ui-input min-h-[220px]"
             placeholder="Responsibilities, requirements, benefits"
             {...a11y("description")}
           />
@@ -206,12 +370,14 @@ export default function JobForm({ mode, action, categories, centres, initialValu
         </Field>
         {/* Letter tiles are neutral on the site now; the stored colour is kept as is. */}
         <input type="hidden" name="logoColor" value={value("logoColor") || "#2A2E33"} />
-        <LogoField
-          currentUrl={value("logoUrl") || undefined}
-          companyName={value("companyName")}
-          color={value("logoColor") || "#2A2E33"}
-          error={error("logo")}
-        />
+        <div className="min-w-0 sm:col-span-2">
+          <LogoField
+            currentUrl={value("logoUrl") || undefined}
+            companyName={value("companyName")}
+            color={value("logoColor") || "#2A2E33"}
+            error={error("logo")}
+          />
+        </div>
         <Field label="Rating (0 to 5)" name="rating">
           <input
             id="rating"
@@ -260,17 +426,7 @@ export default function JobForm({ mode, action, categories, centres, initialValu
             {...a11y("company")}
           />
         </Field>
-        <Field label="Stage" name="stage" error={error("company")}>
-          <input
-            id="stage"
-            name="stage"
-            defaultValue={value("stage")}
-            className="ui-input"
-            placeholder="Profitable"
-            {...a11y("company")}
-          />
-        </Field>
-        <Field label="Website" name="website" error={error("company")}>
+        <Field label="Website" name="website" error={error("company")} wide>
           <input
             id="website"
             name="website"
@@ -284,19 +440,28 @@ export default function JobForm({ mode, action, categories, centres, initialValu
 
       <Section title="Role">
         <Field
-          label="Category"
-          name="categorySlug"
-          hint="Type to search. Not in the list? Type a new name to add it."
-          error={error("categorySlug")}
+          label="Industry"
+          name="industry"
+          hint="Pick a suggestion or enter a new industry."
+          error={industryError}
         >
-          <CategoryCombobox
-            id="categorySlug"
-            categories={categories}
-            initialSlug={value("categorySlug")}
-            initialNewName={value("newCategoryName")}
-            invalid={Boolean(error("categorySlug"))}
-            describedBy={error("categorySlug") ? "categorySlug-error" : undefined}
+          <input
+            id="industry"
+            name="industry"
+            list="industry-options"
+            defaultValue={initialIndustry}
+            required
+            autoComplete="off"
+            className="ui-input"
+            placeholder="Tech"
+            aria-invalid={Boolean(industryError) || undefined}
+            aria-describedby={industryError ? "industry-error" : undefined}
           />
+          <datalist id="industry-options">
+            {categories.map((c) => (
+              <option key={c.slug} value={c.name} />
+            ))}
+          </datalist>
         </Field>
         <Field label="Job type" name="type" error={error("type")}>
           <Select id="type" name="type" defaultValue={value("type")} {...a11y("type")}>
@@ -378,31 +543,31 @@ export default function JobForm({ mode, action, categories, centres, initialValu
         <Field
           label="Skills"
           name="skills"
-          hint="Comma separated, for example: React, TypeScript, REST APIs"
+          hint="Press Enter or comma to add up to 20 skills."
           error={error("skills")}
           wide
         >
-          <input
+          <SkillsTagInput
             id="skills"
             name="skills"
-            defaultValue={value("skills")}
-            className="ui-input"
-            placeholder="React, TypeScript, REST APIs"
-            {...a11y("skills")}
+            initialValue={value("skills")}
+            invalid={Boolean(error("skills"))}
+            describedBy={error("skills") ? "skills-error" : undefined}
+            onValueChange={scheduleSave}
           />
         </Field>
       </Section>
 
       <Section title="Qualification round centres">
-        <div className="md:col-span-2">
+        <div className="min-w-0 sm:col-span-2">
           <LevelBox level={level} />
         </div>
-        <div className="md:col-span-2">
+        <div className="min-w-0 sm:col-span-2">
           <CentrePicker
-            key={state.submittedAt ?? 0}
             centres={centres}
             initial={value("centreIds").split(",").filter(Boolean)}
             error={error("centreIds")}
+            onChange={scheduleSave}
           />
         </div>
       </Section>
@@ -440,13 +605,21 @@ export default function JobForm({ mode, action, categories, centres, initialValu
             {...a11y("reportsTo")}
           />
         </Field>
-        <Field label="Joining" name="joiningTimeline" error={error("joiningTimeline")}>
+        <Field
+          label="Joining (working days)"
+          name="joiningTimeline"
+          hint={joiningHint}
+          error={error("joiningTimeline")}
+        >
           <input
             id="joiningTimeline"
             name="joiningTimeline"
+            type="number"
+            min="0"
+            step="1"
             defaultValue={value("joiningTimeline")}
             className="ui-input"
-            placeholder="Within 30 days"
+            placeholder="15"
             {...a11y("joiningTimeline")}
           />
         </Field>
@@ -539,23 +712,39 @@ export default function JobForm({ mode, action, categories, centres, initialValu
             {...a11y("tools")}
           />
         </Field>
-        <Field label="Education" name="education" error={error("education")} wide>
-          <textarea
+        <Field label="Qualification year" name="education" error={error("education")} wide>
+          <input
             id="education"
             name="education"
-            rows={2}
+            type="text"
             defaultValue={value("education")}
             className="ui-input"
-            placeholder="Any graduate. Final year students can apply."
+            placeholder="2025, 2026"
             {...a11y("education")}
           />
         </Field>
       </Section>
 
       <Section title="Pay">
-        <div className="md:col-span-2">
+        <div className="min-w-0 sm:col-span-2">
           <LevelBox level={level} />
         </div>
+        <Field
+          label="Package"
+          name="packageText"
+          hint="Optional display text, for example: 6 LPA or 4–7 LPA"
+          error={error("packageText")}
+          wide
+        >
+          <input
+            id="packageText"
+            name="packageText"
+            defaultValue={value("packageText")}
+            className="ui-input"
+            placeholder="6 LPA"
+            {...a11y("packageText")}
+          />
+        </Field>
         {!internship && (
           <>
             <Field
@@ -712,12 +901,7 @@ export default function JobForm({ mode, action, categories, centres, initialValu
       </Section>
 
       <Section title="Applications">
-        <Field label="Who can see it" name="audience" error={error("audience")}>
-          <Select id="audience" name="audience" defaultValue={value("audience") || "PUBLIC"}>
-            <option value="PUBLIC">Everyone (public)</option>
-            <option value="INTERNAL">PW students only</option>
-          </Select>
-        </Field>
+        <input type="hidden" name="audience" value="PUBLIC" />
         <Field label="How people apply" name="applicationMode" error={error("applicationMode")}>
           <Select
             id="applicationMode"
@@ -860,20 +1044,48 @@ export default function JobForm({ mode, action, categories, centres, initialValu
         </Field>
       </Section>
 
-      <div className="border-line bg-canvas/95 sticky bottom-0 -mx-4 flex items-center justify-end gap-3 border-t px-4 py-4 backdrop-blur md:static md:mx-0 md:border-0 md:bg-transparent md:p-0">
-        <Link
-          href="/admin/jobs"
-          className="border-line text-fg hover:bg-surface rounded-xl border px-5 py-3 text-[15px] font-semibold transition-colors"
-        >
-          Cancel
-        </Link>
-        <button
-          type="submit"
-          disabled={pending}
-          className="bg-fg text-canvas rounded-xl px-5 py-3 text-[15px] font-semibold transition-opacity hover:opacity-90 disabled:opacity-60"
-        >
-          {pending ? "Saving…" : mode === "create" ? "Publish job" : "Save changes"}
-        </button>
+      <div className="border-line bg-surface/95 flex flex-col gap-3 rounded-2xl border px-4 py-3.5 shadow-sm backdrop-blur sm:flex-row sm:items-center sm:justify-between md:sticky md:bottom-3 md:z-20 md:px-6 md:py-4">
+        {saveStatus !== "idle" ? (
+          <div className="text-subtle text-xs font-medium" aria-live="polite">
+            {saveStatus === "saving" ? "Saving…" : "Saved just now"}
+          </div>
+        ) : (
+          <div className="hidden sm:block" aria-live="polite" />
+        )}
+        <div className="flex flex-wrap items-center justify-end gap-2.5 sm:gap-3">
+          <Link
+            href="/admin/jobs"
+            className="border-line text-fg hover:bg-canvas rounded-xl border px-4 py-2.5 text-[15px] font-semibold transition-colors"
+          >
+            Cancel
+          </Link>
+          <button
+            type="submit"
+            name="intent"
+            value="archive"
+            disabled={pending}
+            onClick={() => setSubmitIntent("archive")}
+            className="border-line bg-canvas text-fg hover:bg-line/40 rounded-xl border px-4 py-2.5 text-[15px] font-semibold transition-colors disabled:opacity-60"
+          >
+            {pending && submitIntent === "archive" ? "Archiving…" : "Archive"}
+          </button>
+          <button
+            type="submit"
+            name="intent"
+            value="save"
+            disabled={pending}
+            onClick={() => setSubmitIntent("save")}
+            className="bg-fg text-canvas rounded-xl px-5 py-2.5 text-[15px] font-semibold transition-opacity hover:opacity-90 disabled:opacity-60"
+          >
+            {pending && submitIntent === "save"
+              ? mode === "create"
+                ? "Publishing…"
+                : "Saving…"
+              : mode === "create"
+                ? "Publish job"
+                : "Save changes"}
+          </button>
+        </div>
       </div>
     </form>
   );
@@ -883,27 +1095,15 @@ function LevelBox({ level }: { level: ReturnType<typeof levelOf> }) {
   return (
     <div className="border-line bg-canvas flex items-start gap-3 rounded-xl border px-4 py-3">
       <span
-        className={`grid h-9 min-w-9 place-items-center rounded-lg px-2 text-sm font-bold ${
-          level ? "bg-accent text-white" : "bg-line text-subtle"
-        }`}
+        className="bg-accent grid h-9 min-w-9 place-items-center rounded-lg px-2 text-sm font-bold text-white"
         aria-hidden
       >
-        {level ? `L${level.level}` : "?"}
+        L{level.level}
       </span>
       <p className="text-fg text-sm leading-relaxed" aria-live="polite">
-        {level ? (
-          <>
-            <span className="font-semibold">Level {level.level}</span>, set from the pay:{" "}
-            {level.reason}.
-            {level.level === 3 && " The round is at a PW centre, so pick at least one centre."}
-          </>
-        ) : (
-          <>
-            The level is set from the pay. Fill the salary (or the stipend for an internship) to see
-            it.
-          </>
-        )}
-        <span className="text-subtle block text-xs">
+        <span className="font-semibold">Level {level.level}</span>, set from the pay: {level.reason}
+        .{level.level === 3 && " The round is at a PW centre, so pick at least one centre."}
+        <span className="text-subtle mt-0.5 block text-xs">
           Full time: up to ₹3.5 LPA is L1, up to ₹6 LPA is L2, above is L3. Internship: up to
           ₹10,000 a month is L1, up to ₹20,000 is L2, above is L3. With a PPO, the higher level
           wins.

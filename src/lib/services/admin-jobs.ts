@@ -73,7 +73,12 @@ export function getCategoryOptions() {
 }
 
 export async function ensureCategory(name: string, slug: string) {
-  const existing = await prisma.category.findUnique({ where: { slug }, select: { slug: true } });
+  const existing = await prisma.category.findFirst({
+    where: {
+      OR: [{ slug }, { name: { equals: name, mode: "insensitive" } }],
+    },
+    select: { slug: true },
+  });
   if (existing) return existing.slug;
 
   const last = await prisma.category.findFirst({

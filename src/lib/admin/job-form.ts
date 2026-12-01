@@ -1,6 +1,23 @@
 import { parseBenefits } from "@/lib/jobs/detail-view";
+import { slugifyCategory } from "@/lib/admin/category";
 
 const LAKH = 100_000;
+
+export function formatJoiningWorkingDays(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  if (/^\d+$/.test(trimmed)) {
+    const days = Number(trimmed);
+    return `${days} ${days === 1 ? "working day" : "working days"}`;
+  }
+  return trimmed;
+}
+
+export function parseJoiningWorkingDays(value: string | null | undefined): string {
+  if (!value) return "";
+  const match = /^\s*(\d+)/.exec(value);
+  return match ? match[1] : "";
+}
 
 function text(fd: FormData, key: string): string {
   const v = fd.get(key);
@@ -65,10 +82,9 @@ export function formDataToJobInput(fd: FormData) {
       description: clearableText(fd, "companyDescription"),
       foundedYear: clearableNumber(fd, "foundedYear"),
       teamSize: clearableText(fd, "teamSize"),
-      stage: clearableText(fd, "stage"),
       website: clearableText(fd, "website"),
     },
-    categorySlug: text(fd, "categorySlug"),
+    categorySlug: text(fd, "categorySlug") || slugifyCategory(text(fd, "industry")),
     city: text(fd, "city"),
     workMode: text(fd, "workMode"),
     type: text(fd, "type"),
@@ -86,7 +102,7 @@ export function formDataToJobInput(fd: FormData) {
       .split(",")
       .map((s) => s.trim())
       .filter(Boolean),
-    audience: optionalText(fd, "audience"),
+    audience: "PUBLIC" as const,
     applicationMode: optionalText(fd, "applicationMode"),
     externalUrl: clearableText(fd, "externalUrl"),
     deadline: clearableText(fd, "deadline"),
@@ -95,7 +111,8 @@ export function formDataToJobInput(fd: FormData) {
     fixedPayMin: lpaToRupees(clearableNumber(fd, "fixedPayMinLpa")),
     fixedPayMax: lpaToRupees(clearableNumber(fd, "fixedPayMaxLpa")),
     variablePay: clearableText(fd, "variablePay"),
-    joiningTimeline: clearableText(fd, "joiningTimeline"),
+    packageText: clearableText(fd, "packageText"),
+    joiningTimeline: formatJoiningWorkingDays(text(fd, "joiningTimeline")),
     officeDaysPerWeek: clearableNumber(fd, "officeDaysPerWeek"),
     teamDescription: clearableText(fd, "teamDescription"),
     reportsTo: clearableText(fd, "reportsTo"),
@@ -143,10 +160,10 @@ type JobFormSource = {
     description: string | null;
     foundedYear: number | null;
     teamSize: string | null;
-    stage: string | null;
+    stage?: string | null;
     website: string | null;
   };
-  category: { slug: string };
+  category: { slug: string; name?: string };
   city: string;
   workMode: string;
   type: string;
@@ -169,6 +186,7 @@ type JobFormSource = {
   fixedPayMin: number | null;
   fixedPayMax: number | null;
   variablePay: string | null;
+  packageText?: string | null;
   joiningTimeline: string | null;
   officeDaysPerWeek: number | null;
   teamDescription: string | null;
@@ -201,6 +219,7 @@ export function jobToFormValues(job: JobFormSource): Record<string, string> {
     verified: job.company.verified ? "on" : "",
     rating: str(job.company.rating),
     categorySlug: job.category.slug,
+    industry: job.category.name ?? "",
     city: job.city,
     workMode: job.workMode,
     type: job.type,
@@ -215,7 +234,7 @@ export function jobToFormValues(job: JobFormSource): Record<string, string> {
     ppoCtcMaxLpa: job.ppoCtcMax == null ? "" : String(job.ppoCtcMax / LAKH),
     openings: str(job.openings),
     skills: job.skills.join(", "),
-    audience: job.audience,
+    audience: "PUBLIC",
     applicationMode: job.applicationMode,
     externalUrl: job.externalUrl ?? "",
     deadline: job.deadline ? job.deadline.toISOString().slice(0, 10) : "",
@@ -223,12 +242,16 @@ export function jobToFormValues(job: JobFormSource): Record<string, string> {
     companyDescription: job.company.description ?? "",
     foundedYear: str(job.company.foundedYear),
     teamSize: job.company.teamSize ?? "",
-    stage: job.company.stage ?? "",
     website: job.company.website ?? "",
     fixedPayMinLpa: job.fixedPayMin == null ? "" : String(job.fixedPayMin / LAKH),
     fixedPayMaxLpa: job.fixedPayMax == null ? "" : String(job.fixedPayMax / LAKH),
     variablePay: job.variablePay ?? "",
-    joiningTimeline: job.joiningTimeline ?? "",
+    packageText: job.packageText ?? "",
+    joiningTimeline: parseJoiningWorkingDays(job.joiningTimeline),
+    joiningTimelineLegacy:
+      job.joiningTimeline && !parseJoiningWorkingDays(job.joiningTimeline)
+        ? job.joiningTimeline
+        : "",
     officeDaysPerWeek: str(job.officeDaysPerWeek),
     teamDescription: job.teamDescription ?? "",
     reportsTo: job.reportsTo ?? "",

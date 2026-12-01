@@ -76,7 +76,10 @@ const jobBase = z.object({
   ppoCtcMax: annualSalary.nullish(),
   openings: z.number().int().min(1).max(100_000).nullish(),
   skills: z.array(z.string().trim().min(1).max(40)).max(20).optional(),
-  audience: z.enum(["PUBLIC", "INTERNAL"]).optional(),
+  audience: z
+    .enum(["PUBLIC", "INTERNAL"])
+    .optional()
+    .transform(() => "PUBLIC" as const),
   applicationMode: z.enum(["IN_PORTAL", "EXTERNAL"]).optional(),
   externalUrl: z.url().nullish(),
   deadline: z.coerce.date().nullish(),
@@ -84,6 +87,7 @@ const jobBase = z.object({
   fixedPayMin: annualSalary.nullish(),
   fixedPayMax: annualSalary.nullish(),
   variablePay: text(60),
+  packageText: text(80),
   joiningTimeline: text(60),
   officeDaysPerWeek: z.number().int().min(1).max(7).nullish(),
   teamDescription: text(300),
@@ -154,28 +158,9 @@ function checkRanges(d: Partial<JobBase>, ctx: z.RefinementCtx) {
   }
 }
 
-function checkPayGiven(d: JobBase, ctx: z.RefinementCtx) {
-  if (d.type === "INTERNSHIP") {
-    if (d.stipendMin == null && d.stipendMax == null) {
-      ctx.addIssue({
-        code: "custom",
-        message: "Give the stipend. The job's level is set from it.",
-        path: ["stipendMax"],
-      });
-    }
-  } else if (d.salaryMin == null && d.salaryMax == null) {
-    ctx.addIssue({
-      code: "custom",
-      message: "Give the salary. The job's level is set from it.",
-      path: ["salaryMax"],
-    });
-  }
-}
-
-export const createJobSchema = jobBase.superRefine((d, ctx) => {
-  checkRanges(d, ctx);
-  checkPayGiven(d, ctx);
-});
+export const createJobSchema = jobBase
+  .extend({ status: z.enum(["PUBLISHED", "CLOSED"]).optional() })
+  .superRefine(checkRanges);
 
 export const updateJobSchema = jobBase
   .partial()

@@ -239,6 +239,14 @@ export default function JobDetail({ detail }: { detail: JobDetailData }) {
                   <dt className="text-subtle text-sm">Reports to</dt>
                   <dd className="text-fg mt-1 text-[15px] font-semibold">{view.reportsTo}</dd>
                 </div>
+                {view.joiningTimeline && (
+                  <div className="p-4">
+                    <dt className="text-subtle text-sm">Joining</dt>
+                    <dd className="text-fg mt-1 text-[15px] font-semibold">
+                      {view.joiningTimeline}
+                    </dd>
+                  </div>
+                )}
               </dl>
             </section>
 
@@ -299,27 +307,41 @@ export default function JobDetail({ detail }: { detail: JobDetailData }) {
                   </Accordion>
                 )}
                 {view.education && (
-                  <Accordion title="Education">
+                  <Accordion title="Qualification year">
                     <p className="whitespace-pre-line">{view.education}</p>
                   </Accordion>
                 )}
               </div>
             )}
 
-            {(view.pay.total || view.benefits.length > 0) && (
+            {(view.packageText || view.pay.total || view.benefits.length > 0) && (
               <section aria-labelledby="pay" className="mt-10">
                 <SectionTitle id="pay">Pay and benefits</SectionTitle>
-                {view.pay.total && (
+                {(view.pay.total || view.packageText) && (
                   <div className="border-line bg-surface mt-4 rounded-2xl border">
-                    <div className="p-5">
-                      <p className="text-subtle text-sm">Total CTC</p>
-                      <p className="text-fg mt-1 text-3xl font-bold tracking-tight">
-                        {view.pay.total}
-                      </p>
-                      {view.pay.totalNote && (
-                        <p className="text-subtle mt-1 text-sm">{view.pay.totalNote}</p>
-                      )}
-                    </div>
+                    {view.pay.total && (
+                      <div className="p-5">
+                        <p className="text-subtle text-sm">Total CTC</p>
+                        <p className="text-fg mt-1 text-3xl font-bold tracking-tight">
+                          {view.pay.total}
+                        </p>
+                        {view.pay.totalNote && (
+                          <p className="text-subtle mt-1 text-sm">{view.pay.totalNote}</p>
+                        )}
+                      </div>
+                    )}
+                    {view.packageText && (
+                      <div className={view.pay.total ? "border-line border-t p-5" : "p-5"}>
+                        <p className="text-subtle text-sm">Package</p>
+                        <p
+                          className={`text-fg mt-1 font-bold tracking-tight ${
+                            view.pay.total ? "text-[18px]" : "text-3xl"
+                          }`}
+                        >
+                          {view.packageText}
+                        </p>
+                      </div>
+                    )}
                     {(view.pay.fixed || view.pay.variable) && (
                       <dl className="border-line grid grid-cols-2 border-t p-5">
                         <div>

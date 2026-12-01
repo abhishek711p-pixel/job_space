@@ -153,9 +153,7 @@ async function resolveCentres(
 }
 
 function levelFromPay(pay: JobPay): number {
-  const result = jobLevel(pay);
-  if (!result) throw new Error("PAY_REQUIRED");
-  return result.level;
+  return jobLevel(pay).level;
 }
 
 const PAY_FIELDS = [
@@ -169,7 +167,7 @@ const PAY_FIELDS = [
 ] as const;
 
 export async function createJob(input: CreateJobInput) {
-  const { company, categorySlug, benefits, centreIds, ...fields } = input;
+  const { company, categorySlug, benefits, centreIds, status = "PUBLISHED", ...fields } = input;
   const level = levelFromPay(fields);
   const centres = (await resolveCentres(level, centreIds)) ?? [];
 
@@ -192,8 +190,8 @@ export async function createJob(input: CreateJobInput) {
         city: fields.city,
         skills: fields.skills ?? [],
       }),
-      status: "PUBLISHED",
-      publishedAt: new Date(),
+      status,
+      publishedAt: status === "PUBLISHED" ? new Date() : null,
       category: { connect: { id: category.id } },
       company: { connect: { id: companyRow.id } },
       centres: { create: centres.map((centreId) => ({ centreId })) },
