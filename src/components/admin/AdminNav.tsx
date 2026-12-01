@@ -139,7 +139,7 @@ function ContentNavGroup({
         <nav
           id={submenuId}
           aria-label="Content sections"
-          className="border-line mt-1 ml-3 border-l pl-2"
+          className="border-line bg-fg/[0.04] mt-1.5 ml-2.5 rounded-2xl border p-2"
         >
           <ul className="space-y-0.5">
             {CMS_CATEGORIES.map(({ id, label, icon: Icon }) => {
@@ -148,17 +148,16 @@ function ContentNavGroup({
                 <li key={id}>
                   <Link
                     href={`${CONTENT_HREF}?section=${id}`}
-                    title={label}
                     aria-current={isSectionActive ? "page" : undefined}
                     onClick={onNavigate}
-                    className={`flex min-h-10 items-center gap-2 rounded-xl px-2.5 py-2 text-[13px] font-medium transition-colors ${
+                    className={`flex min-h-10 items-center gap-2 rounded-xl px-2.5 py-2 text-[13px] leading-snug font-medium transition-colors ${
                       isSectionActive
                         ? "bg-fg text-canvas font-semibold"
-                        : "text-subtle hover:bg-canvas hover:text-fg"
+                        : "text-subtle hover:bg-fg/[0.08] hover:text-fg"
                     }`}
                   >
                     <Icon size={16} aria-hidden className="shrink-0" />
-                    <span className="truncate">{label}</span>
+                    <span>{label}</span>
                   </Link>
                 </li>
               );
