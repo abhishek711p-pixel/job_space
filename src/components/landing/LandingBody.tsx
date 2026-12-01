@@ -1,7 +1,6 @@
 import {
   Faq,
   FinalCta,
-  HiringCard,
   JobsPreview,
   LevelsTable,
   ValueProps,
@@ -36,7 +35,6 @@ export default function LandingBody({
       <div className={COLUMN}>
         <LevelsTable cms={cms} />
         <TryIt cms={cms} />
-        <HiringCard cms={cms} />
         <Faq cms={cms} />
         <FinalCta total={total} cms={cms} />
       </div>

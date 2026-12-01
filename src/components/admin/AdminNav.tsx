@@ -124,7 +124,7 @@ export default function AdminShell({
 
   return (
     <div className="bg-canvas min-h-dvh">
-      <header className="border-line bg-surface/95 sticky top-0 z-40 h-16 border-b backdrop-blur">
+      <header className="border-line bg-surface relative z-40 h-16 border-b">
         <div className="flex h-full w-full items-center gap-3 px-4 sm:px-5">
           <button
             type="button"

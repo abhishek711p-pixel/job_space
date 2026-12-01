@@ -28,7 +28,7 @@ export function buildSamplePassport(
 ): PassportView {
   return {
     hunterId: "HNT-FE-26-1048",
-    name: "Aarav Shah",
+    name: "XXXX XXXX",
     track: "Frontend engineering",
     level: 3,
     score: 84,
@@ -64,4 +64,4 @@ export const SAMPLE_PASSPORT: PassportView = buildSamplePassport({
 });
 
 /** Where "PW Job Passport" takes someone who is signed out: the passport section. */
-export const GUEST_PASSPORT_HREF = "/recruiters#passport";
+export const GUEST_PASSPORT_HREF = "/passport/sample";

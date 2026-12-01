@@ -17,8 +17,16 @@ export default function ThemeSync({ saved }: { saved: Pref | null }) {
     if (theme !== "light" && theme !== "dark") return;
     if (!started.current) {
       started.current = true;
-      if (last.current && last.current !== theme) setTheme(last.current);
-      return;
+      // Preserve an explicit local choice (e.g. Dark Mode toggled before login);
+      // only hydrate from the DB if this browser has no stored preference yet.
+      let stored: string | null = null;
+      try {
+        stored = localStorage.getItem("jobspace-theme");
+      } catch {}
+      if (stored !== "light" && stored !== "dark" && last.current && last.current !== theme) {
+        setTheme(last.current);
+        return;
+      }
     }
     if (theme === last.current) return;
     last.current = theme;

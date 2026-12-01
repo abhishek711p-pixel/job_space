@@ -19,7 +19,7 @@ export default function ErrorPage({
 
   return (
     <>
-      <header className="border-line bg-canvas/90 sticky top-0 z-40 border-b backdrop-blur">
+      <header className="border-line bg-canvas relative z-40 border-b">
         <div className="mx-auto flex h-14 max-w-6xl items-center px-4 md:h-16 md:px-6">
           <Link href="/" className="flex items-center gap-2.5">
             <BrandLogo size={30} />

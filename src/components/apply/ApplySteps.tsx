@@ -1,8 +1,8 @@
 import { Check } from "lucide-react";
 
-const LABELS = ["Sign in", "Profile", "Qualify", "Apply", "Done"] as const;
+const LABELS = ["Sign in", "Profile", "Qualify", "Apply"] as const;
 
-export default function ApplySteps({ current }: { current: 1 | 2 | 3 | 4 | 5 }) {
+export default function ApplySteps({ current }: { current: 1 | 2 | 3 | 4 }) {
   return (
     <ol
       aria-label={`Step ${current} of ${LABELS.length}: ${LABELS[current - 1]}`}
