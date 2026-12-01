@@ -1,6 +1,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { prismaRead } from "@/lib/db";
+import { CMS_CACHE_TAG } from "@/lib/services/cms";
 import { JOBS_CACHE_TAG, PUBLIC_JOB_WHERE } from "@/lib/services/job-scope";
 import { findSimilarJobIds } from "@/lib/services/similar-jobs";
 
@@ -12,7 +13,7 @@ function daysSince(date: Date | null, now: number): number {
 
 export async function getJobDetail(id: string) {
   "use cache";
-  cacheTag(JOBS_CACHE_TAG, `job:${id}`);
+  cacheTag(JOBS_CACHE_TAG, CMS_CACHE_TAG, `job:${id}`);
   cacheLife("hours");
 
   const job = await prismaRead.job.findFirst({

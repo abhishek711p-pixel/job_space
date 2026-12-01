@@ -23,14 +23,18 @@ import {
   type ListFilterKey,
 } from "@/lib/jobs/list-params";
 
-type Props = { cities: string[]; categories: { slug: string; name: string }[] };
+type Props = {
+  cities: string[];
+  categories: { slug: string; name: string }[];
+  salarySteps?: readonly number[];
+};
 
 const chipBase =
   "flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border text-[15px] font-medium transition-colors focus:outline-none focus-visible:ring-[3px] focus-visible:ring-accent-soft";
 const chipOff = "border-line bg-surface text-fg hover:bg-canvas px-4";
 const chipOn = "border-fg bg-fg text-canvas pl-4 pr-2.5";
 
-export default function JobsToolbar({ cities, categories }: Props) {
+export default function JobsToolbar({ cities, categories, salarySteps }: Props) {
   const { filters, navigate } = useJobsNav();
   const inputRef = useRef<HTMLInputElement>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -210,7 +214,12 @@ export default function JobsToolbar({ cities, categories }: Props) {
         <li aria-hidden className="w-4 shrink-0" />
       </ul>
 
-      <FilterSheet open={sheetOpen} onClose={() => setSheetOpen(false)} categories={categories} />
+      <FilterSheet
+        open={sheetOpen}
+        onClose={() => setSheetOpen(false)}
+        categories={categories}
+        salarySteps={salarySteps}
+      />
     </div>
   );
 }

@@ -42,6 +42,7 @@ describe("parseResume", () => {
     expect(parsed.email).toBe("aarav.shah@gmail.com");
     expect(parsed.phone).toBe("9876543210");
     expect(parsed.city).toBe("Pune");
+    expect(parsed.targetRole).toBe("Frontend Developer");
     expect(parsed.linkedin).toBe("https://linkedin.com/in/aarav-shah");
     expect(parsed.github).toBe("https://github.com/aaravs");
     expect(parsed.portfolio).toBe("https://aarav.dev");
@@ -82,6 +83,114 @@ describe("parseResume", () => {
 
   it("does not take an email domain as a portfolio", () => {
     expect(parseResume("Riya Verma\nriya@outlook.com\n", TODAY).portfolio).toBe("");
+  });
+
+  it("ignores project websites for github/portfolio and leaves missing links empty", () => {
+    const cv = `ABHISHEK JAIN
+abhishek@example.com | +91 98765 12345 | Mumbai
+
+Experience
+E-commerce Executive | Nykaa
+06/24 - Present | Mumbai
+• Built product catalogues and managed category listings
+
+Projects
+Rulers Studio
+Live site: https://rulersstudio.com/
+• Built with Next.js, PostgreSQL, Supabase, Prisma ORM
+
+Skills
+Backend (PostgreSQL, Supabase, Prisma ORM, relational schema design, data modelling for catalogues, listings and users)
+E-commerce Modules: Product catalogue, listing pages, category management, search, filters, admin dashboards for orders`;
+    const r = parseResume(cv, TODAY);
+    expect(r.github).toBe("");
+    expect(r.linkedin).toBe("");
+    expect(r.portfolio).toBe("");
+    expect(r.experiences).toHaveLength(1);
+    expect(r.experiences[0]).toMatchObject({
+      title: "E-commerce Executive",
+      company: "Nykaa",
+      start: "2024-06",
+      current: true,
+    });
+    expect(r.skills).toContain("PostgreSQL");
+    expect(r.skills).toContain("Supabase");
+    expect(r.skills).toContain("Prisma");
+    expect(r.skills).toContain("Next.js");
+    expect(r.skills).toContain("Category management");
+    expect(r.skills.some((s) => /[():]/.test(s))).toBe(false);
+    expect(r.skills).not.toContain("listings and");
+    expect(r.skills).not.toContain("admin dashboards for");
+  });
+
+  it("extracts undated roles and drops wrapped prose phrases in skills", () => {
+    const cv = `ABHISHEK JAIN
+Full Stack Web Developer | E-commerce Ready | Next.js, React.js, Node.js, PostgreSQL
+Bengaluru, India | 7568864993 | abhishek.711p@gmail.com
+LinkedIn: linkedin.com/in/abhishek-jain-a80a02357 | GitHub: github.com/abhishek711p-pixel
+
+SKILLS
+• Frontend: React.js, Next.js, JavaScript (ES6+), HTML5, CSS3, Tailwind CSS, responsive and mobile-first design,
+UI/UX implementation from Figma
+• Backend & APIs: Node.js, RESTful API design, CRUD operations
+• Database: PostgreSQL (Neon, Supabase), Prisma ORM, data modelling for catalogues, listings and
+users
+
+EXPERIENCE
+Developer Intern | Noerax
+• Built responsive web pages using React.js and Next.js.
+Software Developer | LeapX Open-Source Program, PW IOI | 3 months
+• Shipped 6 web applications in a team.`;
+    const r = parseResume(cv, TODAY);
+    expect(r.name).toBe("Abhishek Jain");
+    expect(r.city).toBe("Bengaluru");
+    expect(r.targetRole).toBe("Full Stack Web Developer");
+    expect(r.experiences.map((e) => [e.title, e.company])).toEqual([
+      ["Developer Intern", "Noerax"],
+      ["Software Developer", "LeapX Open-Source Program"],
+    ]);
+    expect(r.skills).toContain("React");
+    expect(r.skills).toContain("Figma");
+    expect(r.skills).not.toContain("UI/UX implementation from Figma");
+    expect(r.skills).not.toContain("CRUD operations");
+    expect(r.skills).not.toContain("Operations");
+    expect(r.skills).not.toContain("users");
+  });
+
+  it("normalises qualified skills, category labels, and compound tokens without noise", () => {
+    const cv = `PRIYA NAIR
+priya.nair@gmail.com | +91 98765 11223 | Bengaluru
+
+SKILLS
+• Frontend: React.js, Next.js (App Router), JavaScript (ES6+), HTML5/CSS3, Tailwind CSS
+• Backend & APIs: Node.js, Express, RESTful API design, JWT
+• Database & ORM: PostgreSQL (Neon, Supabase), Prisma ORM
+• Tools & Deployment: Git & GitHub, Postman, Vercel, Docker`;
+    const r = parseResume(cv, TODAY);
+    expect(r.skills).toEqual([
+      "React",
+      "Next.js",
+      "JavaScript",
+      "HTML",
+      "CSS",
+      "Tailwind CSS",
+      "Node.js",
+      "Express",
+      "REST APIs",
+      "JWT",
+      "PostgreSQL",
+      "Neon",
+      "Supabase",
+      "Prisma",
+      "Git",
+      "GitHub",
+      "Postman",
+      "Vercel",
+      "Docker",
+    ]);
+    expect(r.skills).not.toContain("App Router");
+    expect(r.skills).not.toContain("Git & GitHub");
+    expect(r.skills).not.toContain("RESTful API design");
   });
 });
 
@@ -167,8 +276,12 @@ describe("helpers", () => {
     expect(isReadableText(RESUME)).toBe(true);
   });
 
-  it("matches skills on word edges", () => {
+  it("matches skills on word edges without matching substrings of compound skills", () => {
     expect(findSkills("Worked with JavaScript daily")).toEqual(["JavaScript"]);
+    expect(findSkills("Built mobile screens with React Native and Tailwind CSS")).toEqual([
+      "Tailwind CSS",
+      "React Native",
+    ]);
     expect(canonicalSkill("reactjs")).toBe("React");
     expect(canonicalSkill("  Storybook ")).toBe("Storybook");
   });

@@ -13,6 +13,8 @@ import { getApplyJob } from "@/lib/services/apply-job";
 import { isLearnerProfileComplete } from "@/lib/services/profile";
 import { centreSeatsTaken, getQualifyState, seatsTaken } from "@/lib/services/qualify";
 import { centresForBooking } from "@/lib/services/centres";
+import { getPublishedCmsConfig } from "@/lib/services/cms";
+import { isCentreOnlyLevel } from "@/lib/cms/helpers";
 import {
   bookableDays,
   formatIstDate,
@@ -33,11 +35,17 @@ export const metadata: Metadata = {
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-function toOptions(mode: RoundModeValue, days: string[], now: Date, taken: Record<string, number>) {
+function toOptions(
+  mode: RoundModeValue,
+  days: string[],
+  now: Date,
+  taken: Record<string, number>,
+  rules: Awaited<ReturnType<typeof getPublishedCmsConfig>>["rules"],
+) {
   return Object.fromEntries(
     days.map((day) => [
       day,
-      slotsForDay(mode, day, now, taken).map((s): SlotOption => ({
+      slotsForDay(mode, day, now, taken, rules).map((s): SlotOption => ({
         at: s.at.toISOString(),
         label: formatIstTime(s.at),
         open: s.open,
@@ -67,7 +75,8 @@ async function Book({ searchParams }: { searchParams: SearchParams }) {
   if (!user.name) redirect(signInHref(here));
 
   const now = new Date();
-  const [job, profileDone, state] = await Promise.all([
+  const [cms, job, profileDone, state] = await Promise.all([
+    getPublishedCmsConfig(),
     jobParam ? getApplyJob(jobParam) : null,
     isLearnerProfileComplete(user.id),
     getQualifyState(user.id, now),
@@ -93,7 +102,8 @@ async function Book({ searchParams }: { searchParams: SearchParams }) {
     quickTestSlotMinutes !== undefined ? quickSlotAt(now, quickTestSlotMinutes) : null;
 
   const held = state.passport?.level ?? 0;
-  const jobLevel = job ? toLevel(job.level) : null;
+  const maxLevel = cms.levels[cms.levels.length - 1]?.level ?? 3;
+  const jobLevel = job ? toLevel(job.level, cms.levels) : null;
   if (!quickAt && job && jobLevel !== null && held >= jobLevel) {
     return (
       <>
@@ -118,9 +128,7 @@ async function Book({ searchParams }: { searchParams: SearchParams }) {
       </>
     );
   }
-  // Moving up over a valid passport never waits. Only a retake waits 14 days.
-  const canUpgrade = held > 0 && held < 3 && (jobLevel ?? 3) > held;
-  if (!quickAt && ((jobLevel === null && held === 3) || (state.nextBookableAt && !canUpgrade))) {
+  if (!quickAt && ((jobLevel === null && held >= maxLevel) || state.nextBookableAt)) {
     return (
       <>
         {header}
@@ -129,12 +137,12 @@ async function Book({ searchParams }: { searchParams: SearchParams }) {
             <CalendarClock size={22} aria-hidden />
           </span>
           <h1 className="text-fg mt-3 text-[22px] font-bold">
-            {state.passport?.level === 3
-              ? "You're already at Level 3"
-              : "You can reattempt after 14 days"}
+            {state.passport && state.passport.level >= maxLevel
+              ? `You're already at Level ${maxLevel}`
+              : `Your next round opens after ${cms.rules.reattemptDays} days`}
           </h1>
           <p className="text-subtle mx-auto mt-2 max-w-sm text-[15px] leading-relaxed">
-            {state.passport?.level === 3
+            {state.passport && state.passport.level >= maxLevel
               ? `Your passport is valid to ${state.passport.validTo}. There's no higher level to take.`
               : `Your next round can be booked from ${formatIstDate(state.nextBookableAt ?? now)}. Use the time to practise the areas that held you back.`}
           </p>
@@ -150,7 +158,7 @@ async function Book({ searchParams }: { searchParams: SearchParams }) {
   }
 
   const centres = await centresForBooking(job?.id ?? null);
-  const dayKeys = bookableDays(now);
+  const dayKeys = bookableDays(now, cms.rules.bookingWindowDays);
   if (quickAt && !dayKeys.includes(istDayKey(quickAt))) dayKeys.unshift(istDayKey(quickAt));
   const [onlineTaken, centreTaken] = await Promise.all([
     seatsTaken("ONLINE", null, now),
@@ -160,7 +168,7 @@ async function Book({ searchParams }: { searchParams: SearchParams }) {
     ),
   ]);
 
-  if (job?.level === 3 && centres.length === 0) {
+  if (job && isCentreOnlyLevel(job.level, cms.levels) && centres.length === 0) {
     return (
       <>
         {header}
@@ -170,8 +178,8 @@ async function Book({ searchParams }: { searchParams: SearchParams }) {
           </span>
           <h1 className="text-fg mt-3 text-[22px] font-bold">No centre is open for this job yet</h1>
           <p className="text-subtle mx-auto mt-2 max-w-sm text-[15px] leading-relaxed">
-            This job needs Level 3, which is given only at a PW centre. The team is adding centres
-            for it. Check back in a few days.
+            This job needs Level {job.level}, which is given only at a PW centre. The team is adding
+            centres for it. Check back in a few days.
           </p>
           <Link
             href={`/jobs/${job.id}`}
@@ -200,15 +208,24 @@ async function Book({ searchParams }: { searchParams: SearchParams }) {
       <BookingForm
         jobId={job?.id ?? null}
         days={days}
-        onlineSlots={withQuickSlot(toOptions("ONLINE", dayKeys, now, onlineTaken ?? {}), quickAt)}
+        onlineSlots={withQuickSlot(
+          toOptions("ONLINE", dayKeys, now, onlineTaken ?? {}, cms.rules),
+          quickAt,
+        )}
         centreSlots={Object.fromEntries(
-          centres.map((c) => [c.id, toOptions("CENTRE", dayKeys, now, centreTaken[c.id] ?? {})]),
+          centres.map((c) => [
+            c.id,
+            toOptions("CENTRE", dayKeys, now, centreTaken[c.id] ?? {}, cms.rules),
+          ]),
         )}
         centres={centres}
         userCity={user.city}
         hasPassportLevel={state.passport?.level ?? null}
         lastScore={state.lastResult?.scorePercent ?? null}
         jobLevel={jobLevel}
+        levels={cms.levels}
+        rules={cms.rules}
+        copy={cms.content.passport}
       />
     </>
   );

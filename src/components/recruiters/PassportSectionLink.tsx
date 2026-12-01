@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import Link from "@/components/ui/Link";
 import { scrollToSection } from "@/components/ui/ScrollToHash";
 
@@ -16,7 +16,6 @@ export default function PassportSectionLink({
   className?: string;
   children: React.ReactNode;
 }) {
-  const pathname = usePathname();
   const router = useRouter();
   return (
     <Link
@@ -26,6 +25,7 @@ export default function PassportSectionLink({
         e.preventDefault();
         const wide = window.matchMedia("(min-width: 768px)").matches;
         // Already on a page that shows the section at this size: just scroll.
+        const pathname = window.location.pathname;
         if ((pathname === "/" || !wide) && scrollToSection("passport")) return;
         router.push(wide ? "/#passport" : "/recruiters#passport");
       }}

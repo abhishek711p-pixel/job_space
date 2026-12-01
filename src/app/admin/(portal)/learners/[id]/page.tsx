@@ -6,15 +6,17 @@ import { connection } from "next/server";
 import { ArrowLeft } from "lucide-react";
 import { requireAdmin } from "@/lib/admin/auth";
 import { formatPhone } from "@/lib/auth/phone";
-import { LEVEL_INFO, passMarkLabel } from "@/lib/constants";
+import { passMarkLabel } from "@/lib/constants";
 import { formatLpa } from "@/lib/format";
 import {
   formatIstDate,
   formatIstDay,
   formatIstTime,
-  ROUND_FORMAT,
+  roundFormatFor,
   toLevel,
 } from "@/lib/qualify/rules";
+import { getPublishedCmsConfig } from "@/lib/services/cms";
+import { findLevelConfig } from "@/lib/cms/helpers";
 import { readAreaScores } from "@/lib/services/qualify";
 import { getLearnerForAdmin } from "@/lib/services/admin-learners";
 import StatusPill from "@/components/applications/StatusPill";
@@ -32,7 +34,7 @@ export default function AdminLearnerPage({ params }: { params: Params }) {
         className="text-subtle hover:text-fg inline-flex items-center gap-1.5 text-sm font-medium"
       >
         <ArrowLeft size={15} aria-hidden />
-        All learners
+        Back
       </Link>
       <Suspense fallback={<div className="bg-line mt-4 h-96 animate-pulse rounded-2xl" />}>
         <Learner params={params} />
@@ -54,13 +56,15 @@ async function Learner({ params }: { params: Params }) {
   await connection();
   const { id } = await params;
   await requireAdmin(`/admin/learners/${id}`);
-  const learner = await getLearnerForAdmin(id);
+  const [cms, learner] = await Promise.all([getPublishedCmsConfig(), getLearnerForAdmin(id)]);
   if (!learner) notFound();
+  const formatMap = roundFormatFor(cms.rules, cms.levels);
 
   const now = new Date();
   const passport = learner.passports[0] ?? null;
   const valid = passport ? passport.validTo > now : false;
-  const level = toLevel(passport?.level);
+  const level = toLevel(passport?.level, cms.levels);
+  const levelDef = level ? findLevelConfig(cms.levels, level) : null;
   const profile = learner.profile;
   const taken = learner.bookings.filter(
     (b) => b.status === "RESULT_DECLARED" || b.status === "ABSENT",
@@ -71,7 +75,7 @@ async function Learner({ params }: { params: Params }) {
     <>
       <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-fg text-[28px] font-bold tracking-tight">
+          <h1 className="text-fg text-2xl font-bold tracking-tight md:text-3xl">
             {learner.name ?? "No name"}
           </h1>
           <p className="text-subtle mt-1 text-[15px]">
@@ -80,20 +84,20 @@ async function Learner({ params }: { params: Params }) {
             {learner.city ? ` · ${learner.city}` : ""}
           </p>
         </div>
-        <PassportBadge level={passport?.level ?? null} valid={valid} />
+        <PassportBadge level={passport?.level ?? null} valid={valid} levels={cms.levels} />
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
         <section className="border-line bg-surface rounded-2xl border p-4 md:p-5 lg:col-span-2">
           <h2 className="text-fg text-[17px] font-semibold">Passport</h2>
-          {passport && level ? (
+          {passport && level && levelDef ? (
             <>
               <p className="text-subtle mt-1 text-sm">
                 One passport per learner. Passing a higher level upgrades it in place and restarts
-                the 3 months.
+                the {cms.rules.passportValidMonths} months.
               </p>
               <dl className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
-                <Fact label="Level" value={`Level ${level} · ${LEVEL_INFO[level].name}`} />
+                <Fact label="Level" value={`Level ${level} · ${levelDef.name}`} />
                 <Fact
                   label="Hunter ID"
                   value={<span className="font-mono">{passport.hunterId}</span>}
@@ -106,7 +110,7 @@ async function Learner({ params }: { params: Params }) {
                   value={`${passport._count.applications} used of ${passport.applicationsTotal}`}
                 />
                 <Fact label="Score" value={`${passport.score}%`} />
-                <Fact label="Earned" value={ROUND_FORMAT[passport.round].title} />
+                <Fact label="Earned" value={formatMap[passport.round].title} />
                 <Fact label="Track" value={passport.track} />
               </dl>
             </>
@@ -166,17 +170,17 @@ async function Learner({ params }: { params: Params }) {
         ) : (
           <ul className="divide-line mt-2 divide-y">
             {learner.bookings.map((b) => {
-              const target = toLevel(b.targetLevel) ?? 1;
+              const target = toLevel(b.targetLevel, cms.levels) ?? 1;
               const areas = readAreaScores(b.areaScores);
               return (
                 <li key={b.id} className="flex flex-wrap items-start gap-x-4 gap-y-2 py-3.5">
                   <div className="min-w-0 flex-1">
                     <p className="text-fg text-[15px] font-semibold">
-                      Level {target} round · {b.centre ? b.centre.name : ROUND_FORMAT[b.mode].title}
+                      Level {target} round · {b.centre ? b.centre.name : formatMap[b.mode].title}
                     </p>
                     <p className="text-subtle text-sm">
                       {formatIstDay(b.slotAt)}, {formatIstTime(b.slotAt)} · pass mark{" "}
-                      {passMarkLabel(target)}
+                      {passMarkLabel(target, cms.levels)}
                       {b.job ? ` · for ${b.job.title} at ${b.job.company.name}` : ""}
                     </p>
                     {areas.length > 0 && (
@@ -191,7 +195,7 @@ async function Learner({ params }: { params: Params }) {
                         {b.scorePercent}%
                       </span>
                     )}
-                    <AttemptResult attempt={b} />
+                    <AttemptResult attempt={b} levels={cms.levels} />
                     <span className="bg-canvas text-fg rounded-lg px-2 py-1 font-mono text-xs font-semibold">
                       {b.passCode}
                     </span>

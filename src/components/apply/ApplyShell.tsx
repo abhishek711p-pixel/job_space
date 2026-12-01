@@ -24,7 +24,7 @@ export default function ApplyShell({
     return (
       <>
         <SiteHeader />
-        <main className="mx-auto max-w-2xl px-4 pb-36 lg:pb-20">
+        <main className="mx-auto w-full max-w-2xl px-4 pt-2 pb-32 md:px-6 md:pt-6 md:pb-20 lg:pb-20">
           <Suspense fallback={<ApplySkeleton />}>{children}</Suspense>
         </main>
       </>
@@ -33,11 +33,11 @@ export default function ApplyShell({
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto max-w-2xl px-4 pb-36 lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-12 lg:px-6 lg:pb-20">
+      <main className="mx-auto w-full max-w-2xl px-4 pt-2 pb-32 md:max-w-3xl md:px-6 md:pt-6 md:pb-32 lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-12 lg:px-8 lg:pt-8 lg:pb-20">
         <div className="min-w-0">
           <Suspense fallback={<ApplySkeleton />}>{children}</Suspense>
         </div>
-        <aside aria-label="About this step" className="sticky top-24 hidden pt-6 lg:block">
+        <aside aria-label="About this step" className="sticky top-24 hidden pt-4 lg:block">
           <Suspense fallback={null}>{aside}</Suspense>
         </aside>
       </main>

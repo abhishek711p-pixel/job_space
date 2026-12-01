@@ -1,13 +1,9 @@
-import Link from "@/components/ui/Link";
-import { ArrowRight, Check } from "lucide-react";
+import { Check } from "lucide-react";
+import PassportPromoPill from "./PassportPromoPill";
 import SearchBar from "./SearchBar";
 import CategoryChips, { type Chip } from "./CategoryChips";
-
-const trustPoints = [
-  "Every employer verified by PW",
-  "Salary on every job",
-  "No sign-up to search",
-];
+import { DEFAULT_CMS_CONFIG } from "@/lib/cms/defaults";
+import type { CmsContentConfig } from "@/lib/cms/types";
 
 function HeroWave() {
   return (
@@ -41,43 +37,45 @@ function HeroWave() {
   );
 }
 
-type Props = { totalJobs: number; cities: string[]; chips: Chip[] };
+type Props = {
+  totalJobs: number;
+  cities: string[];
+  chips: Chip[];
+  copy?: CmsContentConfig["hero"];
+};
 
-export default function Hero({ totalJobs, cities, chips }: Props) {
+export default function Hero({
+  totalJobs,
+  cities,
+  chips,
+  copy = DEFAULT_CMS_CONFIG.content.hero,
+}: Props) {
   return (
     <section className="relative overflow-x-clip">
       <HeroWave />
-      <div className="relative mx-auto max-w-6xl px-4 pt-6 pb-8 md:px-6 md:pt-24 md:pb-16">
-        <Link
-          href="/passport"
-          className="border-line bg-surface text-fg hover:bg-canvas hidden items-center gap-3 rounded-full border py-1.5 pr-1.5 pl-4 text-[15px] font-medium shadow-sm transition-colors md:inline-flex"
-        >
-          New: add skills to your PW Job Passport
-          <span className="bg-canvas grid h-7 w-7 place-items-center rounded-full">
-            <ArrowRight size={14} aria-hidden />
-          </span>
-        </Link>
+      <div className="relative mx-auto max-w-6xl px-4 pt-6 pb-8 md:px-6 md:pt-16 md:pb-12">
+        <PassportPromoPill visible={copy.promoPillVisible} text={copy.promoPillText} />
 
-        <h1 className="text-fg font-bold tracking-[-0.035em] md:mt-8 md:max-w-4xl">
+        <h1 className="text-fg font-bold tracking-[-0.035em] md:mt-6 md:max-w-4xl">
           <span className="block text-[34px] leading-[1.08] md:text-6xl lg:text-[72px] lg:leading-[1.02]">
-            Jobs that hire on proof.
+            {copy.headlinePrimary}
           </span>
           <span className="text-accent block text-[34px] leading-[1.08] md:hidden">
-            Qualify once.
+            {copy.headlineMobileAccent}
           </span>
           <span className="text-muted hidden md:block md:text-6xl lg:text-[72px] lg:leading-[1.02]">
-            Qualify once, then skip the screening call.
+            {copy.headlineSecondary}
           </span>
         </h1>
 
-        <div className="mt-6 md:mt-12 md:max-w-4xl">
+        <div className="mt-6 md:mt-10 md:max-w-4xl">
           <SearchBar initialCount={totalJobs} cities={cities} />
         </div>
 
         <CategoryChips chips={chips} />
 
         <ul className="mt-6 hidden flex-wrap gap-x-8 gap-y-2 md:flex">
-          {trustPoints.map((t) => (
+          {copy.trustPoints.map((t) => (
             <li key={t} className="text-subtle flex items-center gap-2 text-[15px] font-medium">
               <Check size={16} className="text-success" aria-hidden />
               {t}

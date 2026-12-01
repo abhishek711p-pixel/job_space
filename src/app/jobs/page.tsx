@@ -14,6 +14,7 @@ import { getJobFilterOptions } from "@/lib/services/job-filters";
 import SectionBoundary from "@/components/feedback/SectionBoundary";
 import { RecommendedStrip } from "@/components/jobs/RecommendedJobs";
 import { getSessionUser } from "@/lib/auth/session";
+import { getPublishedCmsConfig } from "@/lib/services/cms";
 
 export const metadata: Metadata = {
   title: "Jobs | Job Space by PW Skills",
@@ -24,20 +25,49 @@ export const metadata: Metadata = {
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 async function JobsResults({ searchParams }: { searchParams: SearchParams }) {
-  const { query, filters } = parseListQuery(pickFilters(await searchParams));
+  const [{ query, filters }, cms] = await Promise.all([
+    Promise.resolve(parseListQuery(pickFilters(await searchParams))),
+    getPublishedCmsConfig(),
+  ]);
   const [result, options] = await Promise.all([listJobsCached(query), getJobFilterOptions()]);
   const queryKey = filtersQuery(filters);
 
   return (
     <JobsNavProvider filters={filters}>
       <div className="lg:grid lg:grid-cols-[272px_minmax(0,1fr)] lg:items-start lg:gap-8">
-        <FilterSidebar categories={options.categories} />
+        <FilterSidebar
+          categories={options.categories}
+          salarySteps={cms.rules.salaryFilterStepsLpa}
+        />
         <div className="min-w-0">
-          <JobsToolbar cities={options.cities} categories={options.categories} />
-          <JobsList key={queryKey} initial={result} queryKey={queryKey} />
+          <JobsToolbar
+            cities={options.cities}
+            categories={options.categories}
+            salarySteps={cms.rules.salaryFilterStepsLpa}
+          />
+          <JobsList
+            key={queryKey}
+            initial={result}
+            queryKey={queryKey}
+            levels={cms.levels}
+            jobsCopy={cms.content.jobs}
+            heroCopy={cms.content.hero}
+          />
         </div>
       </div>
     </JobsNavProvider>
+  );
+}
+
+async function JobsIntro() {
+  const cms = await getPublishedCmsConfig();
+  return (
+    <>
+      <h1 className="text-fg text-[44px] leading-tight font-bold tracking-[-0.035em] lg:text-[56px]">
+        {cms.content.jobs.jobsPageTitle}
+      </h1>
+      <p className="text-subtle mt-2 text-[16px]">{cms.content.jobs.jobsPageSubtitle}</p>
+    </>
   );
 }
 
@@ -96,14 +126,9 @@ export default function JobsPage({ searchParams }: { searchParams: SearchParams 
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto max-w-2xl px-4 pb-32 md:max-w-3xl md:px-6 md:pb-20 lg:max-w-6xl">
-        <div className="hidden md:block md:pt-10 md:pb-6">
-          <h1 className="text-fg text-[44px] leading-tight font-bold tracking-[-0.035em] lg:text-[56px]">
-            Find your next job.
-          </h1>
-          <p className="text-subtle mt-2 text-[16px]">
-            Every job is verified by PW. Search freely, apply with your PW Job Passport.
-          </p>
+      <main className="mx-auto w-full max-w-2xl px-4 pb-28 md:max-w-3xl md:px-6 md:pb-16 lg:max-w-6xl lg:pb-20">
+        <div className="hidden md:block md:pt-8 md:pb-5">
+          <JobsIntro />
           <nav aria-label="Job lists" className="mt-6 flex gap-2">
             <Link
               href="/jobs"

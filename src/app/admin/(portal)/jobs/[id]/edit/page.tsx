@@ -10,18 +10,19 @@ import { getCategoryOptions } from "@/lib/services/admin-jobs";
 import { getJobById } from "@/lib/services/jobs";
 import { jobToFormValues } from "@/lib/admin/job-form";
 import { activeCentres, jobCentreIds } from "@/lib/services/centres";
+import { getPublishedCmsConfig } from "@/lib/services/cms";
 
 type Params = Promise<{ id: string }>;
 
 export default function EditJobPage({ params }: { params: Params }) {
   return (
-    <div className="mx-auto w-full max-w-[820px]">
+    <div className="w-full max-w-5xl">
       <Link
         href="/admin/jobs"
         className="text-subtle hover:text-fg inline-flex items-center gap-1.5 text-sm font-medium"
       >
         <ArrowLeft size={16} aria-hidden />
-        All jobs
+        Back
       </Link>
       <h1 className="text-fg mt-3 text-2xl font-bold tracking-tight md:text-3xl">Edit job</h1>
       <p className="text-subtle mt-1 text-[15px]">
@@ -41,11 +42,12 @@ async function EditJobForm({ params }: { params: Params }) {
   await connection();
   await requireAdmin("/admin/jobs");
   const { id } = await params;
-  const [job, categories, centres, picked] = await Promise.all([
+  const [job, categories, centres, picked, cms] = await Promise.all([
     getJobById(id, true),
     getCategoryOptions(),
     activeCentres(),
     jobCentreIds(id),
+    getPublishedCmsConfig(),
   ]);
   if (!job) notFound();
 
@@ -57,6 +59,7 @@ async function EditJobForm({ params }: { params: Params }) {
       categories={categories}
       centres={centres}
       initialValues={{ ...jobToFormValues(job), centreIds: picked.join(",") }}
+      levels={cms.levels}
     />
   );
 }

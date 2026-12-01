@@ -14,7 +14,7 @@ import {
   type MatchSignals,
 } from "@/lib/jobs/match";
 import { JOB_CARD_SELECT } from "@/lib/services/job-card";
-import { JOBS_CACHE_TAG } from "@/lib/services/job-scope";
+import { JOBS_CACHE_TAG, PUBLIC_JOB_WHERE } from "@/lib/services/job-scope";
 import { tsQuerySql } from "@/lib/services/job-sql";
 import { readExperiences } from "@/lib/validators/profile";
 
@@ -189,4 +189,29 @@ export async function getRecommendations(user: SessionUser, limit = 20): Promise
   if (!canRecommend(signals)) return { state: "needs-profile" };
   const items = await rankJobs(signals, Math.min(Math.max(limit, 1), MAX_LIMIT));
   return { state: "ready", items, skills: signals.skills };
+}
+
+/**
+ * Every other open job, newest first, for the list below the matches on /for-you.
+ * `exclude` is the matched jobs already shown above it.
+ */
+export async function listOtherJobs(
+  exclude: string[],
+  limit: number,
+): Promise<{ items: JobCardData[]; hasMore: boolean }> {
+  "use cache";
+  cacheTag(JOBS_CACHE_TAG);
+  cacheLife("minutes");
+
+  const rows = await prismaRead.job.findMany({
+    where: { ...PUBLIC_JOB_WHERE, id: { notIn: exclude } },
+    orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
+    take: limit + 1,
+    select: JOB_CARD_SELECT,
+  });
+  const now = Date.now();
+  return {
+    items: rows.slice(0, limit).map((row) => toJobCard(row, now)),
+    hasMore: rows.length > limit,
+  };
 }

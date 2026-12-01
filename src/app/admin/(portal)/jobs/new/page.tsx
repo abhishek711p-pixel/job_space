@@ -7,6 +7,7 @@ import JobForm from "@/components/admin/JobForm";
 import { createJobAction } from "@/app/admin/actions";
 import { getCategoryOptions } from "@/lib/services/admin-jobs";
 import { activeCentres } from "@/lib/services/centres";
+import { getPublishedCmsConfig } from "@/lib/services/cms";
 
 const DEFAULTS: Record<string, string> = {
   logoColor: "#2A2E33",
@@ -22,13 +23,13 @@ const DEFAULTS: Record<string, string> = {
 
 export default function NewJobPage() {
   return (
-    <div className="mx-auto w-full max-w-[820px]">
+    <div className="w-full max-w-5xl">
       <Link
         href="/admin/jobs"
         className="text-subtle hover:text-fg inline-flex items-center gap-1.5 text-sm font-medium"
       >
         <ArrowLeft size={16} aria-hidden />
-        All jobs
+        Back
       </Link>
       <h1 className="text-fg mt-3 text-2xl font-bold tracking-tight md:text-3xl">Post a job</h1>
       <p className="text-subtle mt-1 text-[15px]">
@@ -47,7 +48,11 @@ export default function NewJobPage() {
 async function NewJobForm() {
   await connection();
   await requireAdmin("/admin/jobs/new");
-  const [categories, centres] = await Promise.all([getCategoryOptions(), activeCentres()]);
+  const [categories, centres, cms] = await Promise.all([
+    getCategoryOptions(),
+    activeCentres(),
+    getPublishedCmsConfig(),
+  ]);
   return (
     <JobForm
       mode="create"
@@ -55,6 +60,7 @@ async function NewJobForm() {
       categories={categories}
       centres={centres}
       initialValues={DEFAULTS}
+      levels={cms.levels}
     />
   );
 }

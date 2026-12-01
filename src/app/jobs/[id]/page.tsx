@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import SiteHeader from "@/components/layout/SiteHeader";
 import Footer from "@/components/layout/Footer";
 import JobDetail from "@/components/jobs/JobDetail";
+import { getPublishedCmsConfig } from "@/lib/services/cms";
 import { getJobDetail } from "@/lib/services/job-detail";
 
 type Params = Promise<{ id: string }>;
@@ -37,15 +38,15 @@ export default function JobPage({ params }: { params: Params }) {
 
 async function JobDetailLoader({ params }: { params: Params }) {
   const { id } = await params;
-  const detail = await getJobDetail(id);
+  const [detail, cms] = await Promise.all([getJobDetail(id), getPublishedCmsConfig()]);
   if (!detail) notFound();
-  return <JobDetail detail={detail} />;
+  return <JobDetail detail={detail} cms={cms} />;
 }
 
 function JobDetailSkeleton() {
   return (
     <div
-      className="mx-auto max-w-2xl animate-pulse px-4 pt-4 pb-14"
+      className="mx-auto w-full max-w-2xl animate-pulse px-4 pt-4 pb-14 md:max-w-3xl md:px-6 lg:max-w-6xl lg:pt-8"
       aria-busy="true"
       aria-label="Loading job"
     >

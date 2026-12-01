@@ -129,6 +129,7 @@ const empty: ProfileDraft = {
   name: "",
   email: "",
   city: "",
+  targetRole: "",
   experiences: [],
   education: [],
   skills: [],
@@ -138,6 +139,8 @@ const empty: ProfileDraft = {
   noticePeriod: null,
   workModes: [],
   portfolioUrl: "",
+  githubUrl: "",
+  linkedinUrl: "",
 };
 
 describe("profile strength", () => {

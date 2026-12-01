@@ -1,75 +1,24 @@
-import type { Metadata } from "next";
-import Link from "@/components/ui/Link";
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
-import ApplyShell from "@/components/apply/ApplyShell";
-import FlowAside from "@/components/apply/FlowAside";
-import ApplySteps from "@/components/apply/ApplySteps";
-import ProfileForm from "@/components/apply/ProfileForm";
-import { requireUser } from "@/lib/auth/session";
-import { safeNextPath, signInHref } from "@/lib/auth/next-path";
-import { formatPhone } from "@/lib/auth/phone";
-import { getProfileState } from "@/lib/services/profile";
-import { getProfileOptions } from "@/lib/services/profile-options";
-import { formatIstDate } from "@/lib/qualify/rules";
-
-export const metadata: Metadata = { title: "Career profile | Job Space", robots: { index: false } };
+import { safeNextPath } from "@/lib/auth/next-path";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-const FROM = ["resume", "linkedin", "manual", "edit"] as const;
-
-async function CareerEdit({ searchParams }: { searchParams: SearchParams }) {
+async function RedirectToCareer({ searchParams }: { searchParams: SearchParams }): Promise<null> {
   const sp = await searchParams;
-  const from = FROM.find((f) => f === sp.from) ?? "manual";
   const next = safeNextPath(sp.next, "/profile");
-  const onboarding = next.startsWith("/qualify/book");
-  const here = `/profile/career/edit?from=${from}&next=${encodeURIComponent(next)}`;
-  const user = await requireUser(here, { allowUnfinished: true });
-  if (!user.name) redirect(signInHref(here));
-  const [state, options] = await Promise.all([getProfileState(user), getProfileOptions()]);
-
-  return (
-    <>
-      {!user.profileDone ? (
-        <p className="text-accent mt-5 text-sm font-semibold tracking-wide uppercase">
-          Last step to finish signing up
-        </p>
-      ) : onboarding ? (
-        <div className="pt-4">
-          <ApplySteps current={2} />
-        </div>
-      ) : (
-        <Link
-          href="/profile"
-          className="text-subtle hover:text-fg mt-4 inline-flex items-center gap-1.5 text-[15px] font-medium"
-        >
-          <ArrowLeft size={16} aria-hidden />
-          Me
-        </Link>
-      )}
-      <ProfileForm
-        doneHref={next}
-        uploadHref={`/profile/career?start=1&next=${encodeURIComponent(next)}`}
-        companyName="Employers"
-        jobSkills={[]}
-        roleOptions={options.roles}
-        skillOptions={options.skills}
-        initial={state.draft}
-        phone={user.phone ? formatPhone(user.phone) : ""}
-        from={from}
-        resumeName={state.resumeName}
-        resumeUploaded={state.resumeUploadedAt ? formatIstDate(state.resumeUploadedAt) : null}
-        hasResume={state.hasResume}
-      />
-    </>
-  );
+  const q = new URLSearchParams();
+  if (sp.from === "resume" || sp.from === "linkedin") q.set("from", sp.from);
+  else if (sp.from === "manual") q.set("edit", "1");
+  if (next === "/passport" || next.startsWith("/qualify/book")) q.set("next", next);
+  redirect(`/profile/career${q.size ? `?${q}` : ""}`);
+  return null;
 }
 
 export default function CareerEditPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <ApplyShell aside={<FlowAside kind="profile" searchParams={searchParams} />}>
-      <CareerEdit searchParams={searchParams} />
-    </ApplyShell>
+    <Suspense fallback={null}>
+      <RedirectToCareer searchParams={searchParams} />
+    </Suspense>
   );
 }

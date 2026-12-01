@@ -8,6 +8,9 @@ import type { CreateJobInput, JobQuery, UpdateJobInput } from "@/lib/validators/
 import { buildSearchText } from "@/lib/search-text";
 import { companyLogoPath } from "@/lib/admin/logo";
 import { JOBS_CACHE_TAG, PUBLIC_JOB_WHERE } from "@/lib/services/job-scope";
+import { CMS_CACHE_TAG, getPublishedCmsConfig } from "@/lib/services/cms";
+import { findLevelConfig } from "@/lib/cms/helpers";
+import type { CmsLevelConfig } from "@/lib/cms/types";
 import { expandQuery } from "@/lib/search/smart-search";
 import { jobFilterSql, keysetSql, orderBySql } from "@/lib/services/job-sql";
 import { COUNT_CAP, encodeCursor, MAX_PAGE } from "@/lib/pagination";
@@ -40,7 +43,7 @@ type IdRow = { id: string; publishedAt: Date | string | null };
 
 export async function listJobsCached(query: JobQuery) {
   "use cache";
-  cacheTag(JOBS_CACHE_TAG);
+  cacheTag(JOBS_CACHE_TAG, CMS_CACHE_TAG);
   cacheLife("minutes");
   return listJobs(query);
 }
@@ -140,6 +143,7 @@ function benefitsValue(benefits: CreateJobInput["benefits"]) {
 async function resolveCentres(
   level: number,
   ids: string[] | undefined,
+  levels: readonly CmsLevelConfig[],
   jobId?: string,
 ): Promise<string[] | undefined> {
   const chosen =
@@ -148,12 +152,13 @@ async function resolveCentres(
       : jobId
         ? await existingActiveCentreIds(await jobCentreIds(jobId))
         : [];
-  if (level === 3 && chosen.length === 0) throw new Error("CENTRES_REQUIRED");
+  const centreOnly = !findLevelConfig(levels, level).online;
+  if (centreOnly && chosen.length === 0) throw new Error("CENTRES_REQUIRED");
   return ids !== undefined ? chosen : undefined;
 }
 
-function levelFromPay(pay: JobPay): number {
-  return jobLevel(pay).level;
+function levelFromPay(pay: JobPay, levels: readonly CmsLevelConfig[]): number {
+  return jobLevel(pay, levels).level;
 }
 
 const PAY_FIELDS = [
@@ -168,8 +173,9 @@ const PAY_FIELDS = [
 
 export async function createJob(input: CreateJobInput) {
   const { company, categorySlug, benefits, centreIds, status = "PUBLISHED", ...fields } = input;
-  const level = levelFromPay(fields);
-  const centres = (await resolveCentres(level, centreIds)) ?? [];
+  const cms = await getPublishedCmsConfig();
+  const level = levelFromPay(fields, cms.levels);
+  const centres = (await resolveCentres(level, centreIds, cms.levels)) ?? [];
 
   const category = await prisma.category.findUnique({
     where: { slug: categorySlug },
@@ -208,21 +214,25 @@ export async function updateJob(id: string, input: UpdateJobInput) {
   if (!existing) return null;
 
   const { company, categorySlug, status, benefits, centreIds, ...fields } = input;
+  const cms = await getPublishedCmsConfig();
   const payChanged = PAY_FIELDS.some((k) => fields[k] !== undefined);
   const level = payChanged
-    ? levelFromPay({
-        type: fields.type ?? existing.type,
-        salaryMin: fields.salaryMin !== undefined ? fields.salaryMin : existing.salaryMin,
-        salaryMax: fields.salaryMax !== undefined ? fields.salaryMax : existing.salaryMax,
-        stipendMin: fields.stipendMin !== undefined ? fields.stipendMin : existing.stipendMin,
-        stipendMax: fields.stipendMax !== undefined ? fields.stipendMax : existing.stipendMax,
-        ppoCtcMin: fields.ppoCtcMin !== undefined ? fields.ppoCtcMin : existing.ppoCtcMin,
-        ppoCtcMax: fields.ppoCtcMax !== undefined ? fields.ppoCtcMax : existing.ppoCtcMax,
-      })
+    ? levelFromPay(
+        {
+          type: fields.type ?? existing.type,
+          salaryMin: fields.salaryMin !== undefined ? fields.salaryMin : existing.salaryMin,
+          salaryMax: fields.salaryMax !== undefined ? fields.salaryMax : existing.salaryMax,
+          stipendMin: fields.stipendMin !== undefined ? fields.stipendMin : existing.stipendMin,
+          stipendMax: fields.stipendMax !== undefined ? fields.stipendMax : existing.stipendMax,
+          ppoCtcMin: fields.ppoCtcMin !== undefined ? fields.ppoCtcMin : existing.ppoCtcMin,
+          ppoCtcMax: fields.ppoCtcMax !== undefined ? fields.ppoCtcMax : existing.ppoCtcMax,
+        },
+        cms.levels,
+      )
     : existing.level;
   const centres =
     centreIds !== undefined || level !== existing.level
-      ? await resolveCentres(level, centreIds, id)
+      ? await resolveCentres(level, centreIds, cms.levels, id)
       : undefined;
 
   let categoryId: string | undefined;

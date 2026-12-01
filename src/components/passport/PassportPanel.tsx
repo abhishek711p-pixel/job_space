@@ -3,16 +3,23 @@
 import { useRef, useState } from "react";
 import { X } from "lucide-react";
 import PassportCard from "@/components/passport/PassportCard";
+import type { CmsLevelConfig } from "@/lib/cms/types";
 import type { PassportView } from "@/lib/passport/types";
 
 type Props = {
   passport: PassportView;
   sample?: boolean;
   notIssued?: boolean;
+  levels?: readonly CmsLevelConfig[];
 };
 
 /** The passport card. "+N" on skills or areas opens the full list in a popup. */
-export default function PassportPanel({ passport, sample = false, notIssued = false }: Props) {
+export default function PassportPanel({
+  passport,
+  sample = false,
+  notIssued = false,
+  levels,
+}: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [view, setView] = useState<"skills" | "areas">("skills");
   const open = (next: "skills" | "areas") => {
@@ -26,6 +33,7 @@ export default function PassportPanel({ passport, sample = false, notIssued = fa
         passport={passport}
         sample={sample}
         notIssued={notIssued}
+        levels={levels}
         onMoreSkills={() => open("skills")}
         onMoreAreas={() => open("areas")}
       />

@@ -4,7 +4,8 @@ import { env } from "@/lib/env";
 import { hitRateLimit, LIMITS } from "@/lib/rate-limit";
 import { lineupxConfig } from "@/lib/services/coding";
 import { declareResult } from "@/lib/services/qualify";
-import { AREA_LABELS, ROUND_FORMAT, roundWindow, type RoundModeValue } from "@/lib/qualify/rules";
+import { getPublishedCmsConfig } from "@/lib/services/cms";
+import { roundFormatFor, roundWindow, type RoundModeValue } from "@/lib/qualify/rules";
 import {
   areaScoresFrom,
   attemptInWindow,
@@ -95,7 +96,7 @@ export async function getTestLink(
   if (answer.kind === "no_account") {
     await prisma.qualificationBooking.update({
       where: { id: booking.id },
-      data: { resultNote: `No LineupX account for ${email} (${answer.code})` },
+      data: { resultNote: `No assessment account for ${email} (${answer.code})` },
     });
     return { kind: "no_account", email };
   }
@@ -104,10 +105,10 @@ export async function getTestLink(
     kind: "error",
     message:
       answer.kind === "retry"
-        ? "LineupX is busy. Refresh this page in a minute."
+        ? "Assessment service is busy. Refresh this page in a minute."
         : answer.kind === "auth"
-          ? "LineupX didn't accept our key (LineupX said: unauthorised)."
-          : `We couldn't get your test link from LineupX (${answer.code}: ${answer.message}).`,
+          ? "Assessment authentication failed (unauthorised)."
+          : `We couldn't get your test link (${answer.code}: ${answer.message}).`,
   };
 }
 
@@ -143,7 +144,7 @@ async function checkBookingResult(bookingId: string, now = new Date()): Promise<
 
   const email = booking.user.email?.toLowerCase();
   if (!email || !booking.user.emailVerifiedAt) {
-    await note("Email not verified, so LineupX can't be asked. Declare by hand.");
+    await note("Email not verified, so automated results can't be fetched. Declare by hand.");
     return "left_for_admin";
   }
 
@@ -154,11 +155,11 @@ async function checkBookingResult(bookingId: string, now = new Date()): Promise<
     return "auth";
   }
   if (answer.kind === "no_account") {
-    await note(`No LineupX account for ${email}. Declare by hand.`);
+    await note(`No assessment account for ${email}. Declare by hand.`);
     return "left_for_admin";
   }
   if (answer.kind === "bad") {
-    await note(`LineupX refused the result request: ${answer.code}`);
+    await note(`Result request refused: ${answer.code}`);
     return "left_for_admin";
   }
 
@@ -168,13 +169,14 @@ async function checkBookingResult(bookingId: string, now = new Date()): Promise<
   if (attempt) {
     if (answer.state !== "completed") {
       await note(
-        answer.state === "evaluating" ? "LineupX is evaluating" : "Attempt not finished yet",
+        answer.state === "evaluating" ? "Attempt is being evaluated" : "Attempt not finished yet",
       );
       return "waiting";
     }
-    const areas = areaScoresFrom(attempt, AREA_LABELS);
+    const cms = await getPublishedCmsConfig();
+    const areas = areaScoresFrom(attempt, cms.rules.areaLabels);
     if (!areas) {
-      await note("LineupX sent no percentage. Declare by hand.");
+      await note("No percentage returned. Declare by hand.");
       return "left_for_admin";
     }
     const done = await declareResult(booking.id, { areas }, now);
@@ -183,7 +185,7 @@ async function checkBookingResult(bookingId: string, now = new Date()): Promise<
       data: {
         resultCheckedAt: now,
         violations: attempt.violations,
-        resultNote: `From LineupX: ${attempt.percent === null ? "?" : Math.round(attempt.percent)}%${
+        resultNote: `Auto-scored: ${attempt.percent === null ? "?" : Math.round(attempt.percent)}%${
           attempt.violations ? `, ${attempt.violations} proctoring violations` : ""
         }`,
       },
@@ -192,11 +194,11 @@ async function checkBookingResult(bookingId: string, now = new Date()): Promise<
   }
 
   if (answer.state === "in_progress" || answer.state === "evaluating") {
-    await note("LineupX shows an attempt in progress");
+    await note("Attempt in progress");
     return "waiting";
   }
   if (answer.attempts.some((a) => !a.startedAt)) {
-    await note("LineupX attempts have no start time. Declare by hand.");
+    await note("Attempt has no start time. Declare by hand.");
     return "left_for_admin";
   }
   if (!over) {
@@ -204,7 +206,7 @@ async function checkBookingResult(bookingId: string, now = new Date()): Promise<
     return "waiting";
   }
   const done = await declareResult(booking.id, { absent: true }, now);
-  await note("No attempt in the slot on LineupX: marked absent");
+  await note("No attempt in the slot: marked absent");
   return done.ok ? "absent" : "skipped";
 }
 
@@ -238,6 +240,8 @@ export async function runResultChecks({ maxMs = 240_000 } = {}): Promise<ResultR
   const started = Date.now();
   const seen = new Set<string>();
   try {
+    const cms = await getPublishedCmsConfig();
+    const format = roundFormatFor(cms.rules, cms.levels);
     while (Date.now() - started < maxMs) {
       const now = new Date();
       const recent = minutesAgo(now, 6 * 60);
@@ -248,7 +252,7 @@ export async function runResultChecks({ maxMs = 240_000 } = {}): Promise<ResultR
           OR: modes.map((mode) => ({
             mode,
             slotAt: {
-              lte: minutesAgo(now, ROUND_FORMAT[mode].minutes),
+              lte: minutesAgo(now, format[mode].minutes),
               gte: minutesAgo(now, CHECK_FOR_DAYS * 24 * 60),
             },
           })),

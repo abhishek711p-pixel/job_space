@@ -3,13 +3,12 @@ import Link from "@/components/ui/Link";
 import { CheckCircle2, FileText, Inbox } from "lucide-react";
 import AccountShell from "@/components/account/AccountShell";
 import EmptyState from "@/components/account/EmptyState";
-import MyJobsTabs from "@/components/account/MyJobsTabs";
 import CompanyLogo from "@/components/jobs/CompanyLogo";
 import StatusPill from "@/components/applications/StatusPill";
 import { requireUser } from "@/lib/auth/session";
 import { listMyApplications, passportSlots } from "@/lib/services/applications";
-import { APPLICATION_STATUS_HELP } from "@/lib/applications/status";
 import { formatIstDate } from "@/lib/qualify/rules";
+import { getPublishedCmsConfig } from "@/lib/services/cms";
 import { workModeLabel } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Applied | Job Space", robots: { index: false } };
@@ -21,17 +20,18 @@ async function Applications({ searchParams }: { searchParams: SearchParams }) {
   const sp = await searchParams;
   const justApplied = typeof sp.applied === "string" ? sp.applied : null;
 
-  const [applications, slots] = await Promise.all([
+  const [applications, slots, cms] = await Promise.all([
     listMyApplications(user.id),
     passportSlots(user.id),
+    getPublishedCmsConfig(),
   ]);
   const left = slots.reduce((sum, s) => sum + Math.max(0, s.applicationsTotal - s.used), 0);
   const sent = applications.find((a) => a.job.id === justApplied);
+  const copy = cms.content.jobs;
 
   return (
     <>
-      <MyJobsTabs current="applied" />
-      <h1 className="text-fg mt-4 text-[28px] font-bold tracking-tight">Applied</h1>
+      <h1 className="text-fg mt-4 text-[28px] font-bold tracking-tight">{copy.appliedTitle}</h1>
       <p className="text-subtle mt-1 text-[15px]">
         {slots.length > 0
           ? `${left} ${left === 1 ? "application" : "applications"} left on your passport.`
@@ -45,8 +45,8 @@ async function Applications({ searchParams }: { searchParams: SearchParams }) {
         >
           <CheckCircle2 size={20} className="text-success mt-0.5 shrink-0" aria-hidden />
           <span>
-            <span className="font-semibold">Sent to {sent.job.companyName}.</span> They see your
-            profile, resume and passport scores. Status updates show up here.
+            <span className="font-semibold">Sent to {sent.job.companyName}.</span>{" "}
+            {copy.appliedSentBannerBody}
           </span>
         </p>
       )}
@@ -54,8 +54,8 @@ async function Applications({ searchParams }: { searchParams: SearchParams }) {
       {applications.length === 0 ? (
         <EmptyState
           icon={Inbox}
-          title="No applications yet"
-          body="Find a job you like and apply. You'll see when it's reviewed, shortlisted or moved to interview."
+          title={copy.appliedEmptyTitle}
+          body={copy.appliedEmptyBody}
           action={{ href: "/jobs", label: "Browse jobs" }}
         />
       ) : (
@@ -89,7 +89,7 @@ async function Applications({ searchParams }: { searchParams: SearchParams }) {
                 <StatusPill status={a.status} />
               </div>
               <p className="text-subtle mt-3 text-[14px] leading-relaxed">
-                {a.statusNote ?? APPLICATION_STATUS_HELP[a.status]}
+                {a.statusNote ?? copy.statusHelp[a.status]}
               </p>
               <p className="text-subtle border-line mt-3 border-t pt-3 text-[13px]">
                 Applied {formatIstDate(a.createdAt)} with {a.hunterId} · Level {a.level}

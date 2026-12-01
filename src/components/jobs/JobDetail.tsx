@@ -19,6 +19,8 @@ import ShareJob from "@/components/jobs/ShareJob";
 import ApplyPath from "@/components/jobs/ApplyPath";
 import CompanyLogo from "@/components/jobs/CompanyLogo";
 import BackButton from "@/components/ui/BackButton";
+import { DEFAULT_CMS_CONFIG } from "@/lib/cms/defaults";
+import type { CmsConfig } from "@/lib/cms/types";
 import { buildJobDetailView, type BenefitIcon } from "@/lib/jobs/detail-view";
 import type { JobDetailData } from "@/lib/services/job-detail";
 import {
@@ -39,8 +41,6 @@ const BENEFIT_ICONS: Record<BenefitIcon, LucideIcon> = {
   laptop: Laptop,
   gift: Gift,
 };
-
-const HIGHLIGHT_ICONS = { star: Star, briefcase: Briefcase, rupee: IndianRupee, clock: Clock };
 
 const EMPLOYMENT_TYPE = {
   FULL_TIME: "FULL_TIME",
@@ -136,10 +136,19 @@ function JobPostingJsonLd({ detail }: { detail: JobDetailData }) {
   );
 }
 
-export default function JobDetail({ detail }: { detail: JobDetailData }) {
+export default function JobDetail({
+  detail,
+  cms = DEFAULT_CMS_CONFIG,
+}: {
+  detail: JobDetailData;
+  cms?: CmsConfig;
+}) {
   const { job, postedDaysAgo, similar } = detail;
-  const view = buildJobDetailView(job, postedDaysAgo);
+  const view = buildJobDetailView(job, postedDaysAgo, cms);
   const applyHref = `/jobs/${job.id}/apply`;
+  const applyLabel = cms.content.jobs.detailApplyCta;
+  const appliedLabel = cms.content.jobs.detailAppliedLabel;
+  const supportEmail = cms.content.footer.supportEmail;
 
   return (
     <>
@@ -172,60 +181,52 @@ export default function JobDetail({ detail }: { detail: JobDetailData }) {
                 </span>
               )}
             </p>
-            <p className="text-subtle mt-2 text-[15px]">{view.place}</p>
-            <ul className="mt-3 flex flex-wrap gap-2">
+            <div className="mt-3 flex flex-wrap items-center gap-2.5">
               {view.chips.map((chip) => (
-                <li
+                <span
                   key={chip}
                   className="bg-line/60 text-fg rounded-lg px-3 py-1 text-sm font-medium"
                 >
                   {chip}
-                </li>
+                </span>
               ))}
-            </ul>
-            <p className="text-subtle mt-3 text-sm">{view.headerMeta.join(" · ")}</p>
+              <p className="text-subtle text-sm">{view.headerMeta.join(" · ")}</p>
+            </div>
           </div>
           <div className="ml-auto hidden shrink-0 lg:block">
             <JobActionBar
               jobId={job.id}
               title={job.title}
-              companyName={job.company.name}
               applyHref={applyHref}
+              applyLabel={applyLabel}
+              appliedLabel={appliedLabel}
               inline
             />
           </div>
         </header>
 
         <dl className="border-line bg-surface divide-line mt-8 grid grid-cols-2 overflow-hidden rounded-2xl border lg:flex lg:divide-x">
-          {view.facts.map((fact, i) => (
-            <div
-              key={fact.label}
-              className={`border-line p-4 lg:min-w-0 lg:flex-1 lg:border-0 lg:p-5 ${i % 2 === 0 ? "border-r" : ""} ${
-                i < view.facts.length - 2 ? "border-b" : ""
-              }`}
-            >
-              <dt className="text-subtle text-sm">{fact.label}</dt>
-              <dd className="text-fg mt-2 text-[17px] font-bold">{fact.value}</dd>
-              {fact.note && <dd className="text-subtle mt-1 text-sm">{fact.note}</dd>}
-            </div>
-          ))}
+          {view.facts.map((fact, i) => {
+            const oddLast = view.facts.length % 2 === 1 && i === view.facts.length - 1;
+            const rowCutoff = view.facts.length - (view.facts.length % 2 === 1 ? 1 : 2);
+            return (
+              <div
+                key={fact.label}
+                className={`border-line p-4 lg:min-w-0 lg:flex-1 lg:border-0 lg:p-5 ${
+                  i % 2 === 0 && !oddLast ? "border-r" : ""
+                } ${i < rowCutoff ? "border-b" : ""} ${oddLast ? "col-span-2 lg:col-span-1" : ""}`}
+              >
+                <dt className="text-subtle text-sm">{fact.label}</dt>
+                <dd className="text-fg mt-2 text-[17px] font-bold">{fact.value}</dd>
+                {fact.note && <dd className="text-subtle mt-1 text-sm">{fact.note}</dd>}
+              </div>
+            );
+          })}
         </dl>
 
-        <div className="lg:mt-8 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-10">
+        <div className="mt-8 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-10">
           <div className="min-w-0">
-            <ul className="bg-accent-soft mt-6 space-y-3 rounded-2xl p-5 lg:mt-0 lg:grid lg:grid-cols-2 lg:space-y-0 lg:gap-x-6 lg:gap-y-3">
-              {view.highlights.map(({ icon, text }) => {
-                const Icon = HIGHLIGHT_ICONS[icon];
-                return (
-                  <li key={text} className="text-fg flex items-center gap-3 text-[16px]">
-                    <Icon size={18} aria-hidden className="text-accent shrink-0" />
-                    {text}
-                  </li>
-                );
-              })}
-            </ul>
-
-            <section aria-labelledby="about-role" className="mt-10">
+            <section aria-labelledby="about-role">
               <SectionTitle id="about-role">About the role</SectionTitle>
               <p className="text-fg/80 mt-3 text-[16px] leading-relaxed whitespace-pre-line">
                 {view.about}
@@ -314,7 +315,11 @@ export default function JobDetail({ detail }: { detail: JobDetailData }) {
               </div>
             )}
 
-            {(view.packageText || view.pay.total || view.benefits.length > 0) && (
+            {(view.pay.totalNote ||
+              view.pay.fixed ||
+              view.pay.variable ||
+              (view.pay.total && view.packageText) ||
+              view.benefits.length > 0) && (
               <section aria-labelledby="pay" className="mt-10">
                 <SectionTitle id="pay">Pay and benefits</SectionTitle>
                 {(view.pay.total || view.packageText) && (
@@ -462,7 +467,7 @@ export default function JobDetail({ detail }: { detail: JobDetailData }) {
             <p className="text-subtle mt-8 text-sm leading-relaxed">
               {view.equalOpportunity}{" "}
               <a
-                href={`mailto:support@pwskills.com?subject=${encodeURIComponent(`Report job ${job.id}`)}`}
+                href={`mailto:${supportEmail}?subject=${encodeURIComponent(`Report job ${job.id}`)}`}
                 className="text-fg font-medium underline underline-offset-4"
               >
                 Report this job
@@ -573,8 +578,9 @@ export default function JobDetail({ detail }: { detail: JobDetailData }) {
       <JobActionBar
         jobId={job.id}
         title={job.title}
-        companyName={job.company.name}
         applyHref={applyHref}
+        applyLabel={applyLabel}
+        appliedLabel={appliedLabel}
       />
     </>
   );

@@ -4,7 +4,6 @@ import { z } from "zod";
 import { CheckCircle2, MapPin, Plus, Search } from "lucide-react";
 import Link from "@/components/ui/Link";
 import Select from "@/components/ui/Select";
-import CentreImport from "@/components/admin/CentreImport";
 import { requireAdmin } from "@/lib/admin/auth";
 import { listCentresForAdmin } from "@/lib/services/centres";
 import { CENTRE_BRAND_LABELS, mapsUrl } from "@/lib/qualify/centres";
@@ -44,10 +43,6 @@ export default function AdminCentresPage({ searchParams }: { searchParams: Searc
           <Plus size={18} aria-hidden />
           Add centre
         </Link>
-      </div>
-
-      <div className="mt-6">
-        <CentreImport />
       </div>
 
       <Suspense fallback={<ListSkeleton />}>

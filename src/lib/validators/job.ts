@@ -159,12 +159,12 @@ function checkRanges(d: Partial<JobBase>, ctx: z.RefinementCtx) {
 }
 
 export const createJobSchema = jobBase
-  .extend({ status: z.enum(["PUBLISHED", "CLOSED"]).optional() })
+  .extend({ status: z.enum(["PUBLISHED", "CLOSED", "DRAFT"]).optional() })
   .superRefine(checkRanges);
 
 export const updateJobSchema = jobBase
   .partial()
-  .extend({ status: z.enum(["PUBLISHED", "CLOSED"]).optional() })
+  .extend({ status: z.enum(["PUBLISHED", "CLOSED", "DRAFT"]).optional() })
   .superRefine(checkRanges);
 
 export type CreateJobInput = z.infer<typeof createJobSchema>;

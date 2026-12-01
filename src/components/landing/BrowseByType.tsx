@@ -3,13 +3,19 @@ import { CATEGORY_ICONS, FALLBACK_ICON } from "@/lib/icons";
 
 type BrowseItem = { label: string; href: string; icon: string; count: number };
 
-export default function BrowseByType({ items }: { items: BrowseItem[] }) {
+export default function BrowseByType({
+  items,
+  heading = "Browse by type",
+}: {
+  items: BrowseItem[];
+  heading?: string;
+}) {
   if (items.length === 0) return null;
 
   return (
     <section aria-labelledby="browse-heading" className="mt-10 px-4 md:hidden">
       <h2 id="browse-heading" className="text-fg text-[22px] font-bold tracking-tight">
-        Browse by type
+        {heading}
       </h2>
       <ul className="mt-4 grid grid-cols-2 gap-3">
         {items.map(({ label, href, icon, count }) => {

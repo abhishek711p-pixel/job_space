@@ -4,15 +4,17 @@ import SaveJobButton from "@/components/jobs/SaveJobButton";
 import CompanyLogo from "@/components/jobs/CompanyLogo";
 import JobCardMenu from "@/components/jobs/JobCardMenu";
 import { buildJobCardView, type JobCardData } from "@/lib/jobs/card";
+import type { CmsLevelConfig } from "@/lib/cms/types";
 
 type Props = {
   job: JobCardData;
   variant?: "list" | "carousel";
+  levels?: readonly CmsLevelConfig[];
 };
 
-export default function JobCard({ job, variant = "list" }: Props) {
+export default function JobCard({ job, variant = "list", levels }: Props) {
   const isList = variant === "list";
-  const view = buildJobCardView(job, { showFullTime: !isList });
+  const view = buildJobCardView(job, { showFullTime: !isList, levels });
   const wide = isList ? "md:grid md:grid-cols-[minmax(0,1fr)_230px]" : "";
 
   const pay = view.pay ? (

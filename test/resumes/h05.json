@@ -1,42 +1,35 @@
 {
- "name": "Rahul Joshi",
- "email": "rahul.joshi.art@gmail.com",
- "phone": "9123498765",
- "city": "Indore",
- "linkedin": false,
- "github": false,
- "portfolio": true,
- "skills": [
-  "Photoshop",
-  "Illustrator",
-  "InDesign",
-  "After Effects",
-  "Branding",
-  "Typography"
- ],
- "experiences": [
-  {
-   "title": "Graphic Designer",
-   "company": "Dentsu",
-   "start": "2021",
-   "end": "",
-   "current": true
-  },
-  {
-   "title": "Junior Designer",
-   "company": "Pixel Studio",
-   "start": "2019",
-   "end": "2021",
-   "current": false
-  }
- ],
- "education": [
-  {
-   "degree": "Bachelor of Fine Arts",
-   "institution": "Devi Ahilya Vishwavidyalaya",
-   "endYear": 2019,
-   "grade": ""
-  }
- ],
- "yearOnly": true
+  "name": "Rahul Joshi",
+  "email": "rahul.joshi.art@gmail.com",
+  "phone": "9123498765",
+  "city": "Indore",
+  "linkedin": false,
+  "github": false,
+  "portfolio": true,
+  "skills": ["Photoshop", "Illustrator", "InDesign", "After Effects", "Branding", "Typography"],
+  "experiences": [
+    {
+      "title": "Graphic Designer",
+      "company": "Dentsu",
+      "start": "2021",
+      "end": "",
+      "current": true
+    },
+    {
+      "title": "Junior Designer",
+      "company": "Pixel Studio",
+      "start": "2019",
+      "end": "2021",
+      "current": false
+    }
+  ],
+  "education": [
+    {
+      "degree": "Bachelor of Fine Arts",
+      "institution": "Devi Ahilya Vishwavidyalaya",
+      "endYear": 2019,
+      "grade": ""
+    }
+  ],
+  "yearOnly": true
 }

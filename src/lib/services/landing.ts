@@ -1,16 +1,19 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { prismaRead as prisma } from "@/lib/db";
+import { CMS_CACHE_TAG, getPublishedCmsConfig } from "@/lib/services/cms";
 import { JOBS_CACHE_TAG, PUBLIC_JOB_WHERE } from "@/lib/services/job-scope";
 import { JOB_CARD_SELECT } from "@/lib/services/job-card";
 import { toJobCard } from "@/lib/jobs/card";
 
 export async function getLandingData() {
   "use cache";
-  cacheTag(JOBS_CACHE_TAG);
+  cacheTag(JOBS_CACHE_TAG, CMS_CACHE_TAG);
   cacheLife("hours");
 
   const now = Date.now();
+  const cms = await getPublishedCmsConfig();
+  const takeFresh = Math.max(6, cms.rules.freshJobsCount, cms.rules.landingPreviewCount);
 
   const [total, freshRows, categories, internships, freshers, remote, cityRows] = await Promise.all(
     [
@@ -18,7 +21,7 @@ export async function getLandingData() {
       prisma.job.findMany({
         where: PUBLIC_JOB_WHERE,
         orderBy: { publishedAt: "desc" },
-        take: 6,
+        take: takeFresh,
         select: JOB_CARD_SELECT,
       }),
       prisma.category.findMany({

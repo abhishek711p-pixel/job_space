@@ -9,10 +9,11 @@ import {
   formatIstDate,
   formatIstDay,
   formatIstTime,
-  LINK_OPENS_EARLY_MINUTES,
-  ROUND_FORMAT,
+  roundFormatFor,
   type RoundModeValue,
 } from "@/lib/qualify/rules";
+import { getPublishedCmsConfig } from "@/lib/services/cms";
+import type { CmsConfig } from "@/lib/cms/types";
 import {
   cancelBooking,
   createBooking,
@@ -22,20 +23,39 @@ import {
 
 type BookRoundResult = { ok: true; passCode: string } | { ok: false; error: string };
 
-const BOOK_ERRORS = {
-  PROFILE_INCOMPLETE: "Finish your profile before booking.",
-  ALREADY_BOOKED: "You already have a round booked.",
-  TOO_SOON: "You can book your next round 14 days after the last one.",
-  BAD_CENTRE: "Choose a PW centre.",
-  CENTRE_ONLY: "Level 3 rounds run only at a PW centre. Book a centre round.",
-  SLOT_GONE: "That time is no longer open. Pick another time.",
-  ALREADY_COVERED: "Your passport already covers this level. Apply straight away.",
-} as const;
+function bookErrorMessage(
+  err: Exclude<Awaited<ReturnType<typeof createBooking>>, { ok: true }>["error"],
+  cms: CmsConfig,
+  until?: Date,
+): string {
+  switch (err) {
+    case "TOO_SOON":
+      return until
+        ? `You can book your next round from ${formatIstDate(until)}.`
+        : `You can book your next round ${cms.rules.reattemptDays} days after the last one.`;
+    case "PROFILE_INCOMPLETE":
+      return "Finish your profile before booking.";
+    case "ALREADY_BOOKED":
+      return "You already have a round booked.";
+    case "BAD_CENTRE":
+      return "Choose a PW centre.";
+    case "CENTRE_ONLY":
+      return "This level runs only at a PW centre. Book a centre round.";
+    case "SLOT_GONE":
+      return "That time is no longer open. Pick another time.";
+    case "ALREADY_COVERED":
+      return "Your passport already covers this level. Apply straight away.";
+  }
+}
 
-function bookingEmail(booking: Booking, link: string): { subject: string; text: string } {
+function bookingEmail(
+  booking: Booking,
+  link: string,
+  cms: CmsConfig,
+): { subject: string; text: string } {
   const when = `${formatIstDay(booking.slotAt)}, ${formatIstTime(booking.slotAt)} IST`;
   const centre = booking.centre;
-  const format = ROUND_FORMAT[booking.mode];
+  const format = roundFormatFor(cms.rules, cms.levels)[booking.mode];
   const lines = [
     `Your Qualification round is booked: ${when}.`,
     `${format.title} · ${booking.questions} questions · ${booking.durationMin} min.`,
@@ -43,7 +63,7 @@ function bookingEmail(booking: Booking, link: string): { subject: string; text: 
     "",
     centre
       ? `Where: ${centre.name}, ${centre.address}. Bring a government photo ID and arrive 20 minutes early.`
-      : `Your test link: ${link}\nIt opens ${LINK_OPENS_EARLY_MINUTES} minutes before your slot. Use a laptop or desktop; the round doesn't run on a phone.`,
+      : `Your test link: ${link}\nIt opens ${cms.rules.linkOpensEarlyMinutes} minutes before your slot. Use a laptop or desktop; the round doesn't run on a phone.`,
     "",
     "Job Space by PW Skills",
   ];
@@ -71,6 +91,8 @@ export async function bookRoundAction(input: {
   const slotAt = new Date(String(input.slotAt));
   if (Number.isNaN(slotAt.getTime())) return { ok: false, error: "Pick a time." };
 
+  const cms = await getPublishedCmsConfig();
+
   const result = await createBooking({
     userId: user.id,
     mode,
@@ -79,12 +101,17 @@ export async function bookRoundAction(input: {
     jobId: typeof input.jobId === "string" && input.jobId ? input.jobId : null,
     targetLevel: typeof input.targetLevel === "number" ? input.targetLevel : null,
   });
-  if (!result.ok) return { ok: false, error: BOOK_ERRORS[result.error] };
+  if (!result.ok) {
+    return {
+      ok: false,
+      error: bookErrorMessage(result.error, cms, result.until),
+    };
+  }
 
   if (user.email) {
     const link = `${await appOrigin()}/qualify/${result.booking.passCode}/start`;
     try {
-      await sendEmail({ to: user.email, ...bookingEmail(result.booking, link) });
+      await sendEmail({ to: user.email, ...bookingEmail(result.booking, link, cms) });
     } catch (err) {
       console.warn("[email] booking email not sent", err);
     }
@@ -107,13 +134,15 @@ export async function emailTestLinkAction(passCode: string): Promise<EmailResult
   if (!booking || booking.mode !== "ONLINE") return { ok: false, error: "Booking not found." };
 
   const link = `${await appOrigin()}/qualify/${booking.passCode}/start`;
+  const [cms, outcome] = await Promise.all([getPublishedCmsConfig(), Promise.resolve(null)]);
+  void outcome;
   try {
-    const outcome = await sendEmail({
+    const sent = await sendEmail({
       to: user.email,
       subject: "Your Qualification round link",
-      text: `Open this on a laptop or desktop: ${link}\nIt opens at ${formatIstTime(booking.slotAt)} IST on ${formatIstDay(booking.slotAt)}, ${LINK_OPENS_EARLY_MINUTES} minutes early.`,
+      text: `Open this on a laptop or desktop: ${link}\nIt opens at ${formatIstTime(booking.slotAt)} IST on ${formatIstDay(booking.slotAt)}, ${cms.rules.linkOpensEarlyMinutes} minutes early.`,
     });
-    if (outcome === "logged") return { ok: false, error: NO_EMAIL };
+    if (sent === "logged") return { ok: false, error: NO_EMAIL };
   } catch (err) {
     console.warn("[email] test link not sent", err);
     return { ok: false, error: "We couldn't send the email. Copy the link instead." };

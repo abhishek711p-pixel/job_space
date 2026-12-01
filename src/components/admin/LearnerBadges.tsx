@@ -1,14 +1,24 @@
 import { LEVEL_INFO, passMarkLabel, type LevelValue } from "@/lib/constants";
+import type { CmsLevelConfig } from "@/lib/cms/types";
+import { findLevelConfig } from "@/lib/cms/helpers";
 import { toLevel } from "@/lib/qualify/rules";
 
-const LEVEL_TONE: Record<LevelValue, string> = {
+const LEVEL_TONE: Record<number, string> = {
   1: "bg-canvas text-fg border-line border",
   2: "bg-accent-soft text-accent",
   3: "bg-success-soft text-success",
 };
 
-export function PassportBadge({ level, valid }: { level: number | null; valid: boolean }) {
-  const l = toLevel(level);
+export function PassportBadge({
+  level,
+  valid,
+  levels,
+}: {
+  level: number | null;
+  valid: boolean;
+  levels?: readonly CmsLevelConfig[];
+}) {
+  const l = toLevel(level, levels);
   if (!l) {
     return (
       <span className="border-line text-subtle inline-flex rounded-full border px-2.5 py-1 text-[13px] font-semibold">
@@ -16,12 +26,14 @@ export function PassportBadge({ level, valid }: { level: number | null; valid: b
       </span>
     );
   }
+  const info = levels ? findLevelConfig(levels, l) : LEVEL_INFO[l];
+  const tone = LEVEL_TONE[l] ?? "bg-accent-soft text-accent";
   return (
     <span
       className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[13px] font-semibold ${
-        valid ? LEVEL_TONE[l] : "bg-canvas text-subtle border-line border line-through"
+        valid ? tone : "bg-canvas text-subtle border-line border line-through"
       }`}
-      title={valid ? LEVEL_INFO[l].name : "Expired"}
+      title={valid ? (info?.name ?? `Level ${l}`) : "Expired"}
     >
       Level {l}
       {!valid && <span className="no-underline"> · expired</span>}
@@ -37,8 +49,14 @@ type Attempt = {
 };
 
 /** Passed, Failed, Absent, Booked or Cancelled, with the pass mark on a fail. */
-export function AttemptResult({ attempt }: { attempt: Attempt }) {
-  const target = toLevel(attempt.targetLevel) ?? 1;
+export function AttemptResult({
+  attempt,
+  levels,
+}: {
+  attempt: Attempt;
+  levels?: readonly CmsLevelConfig[];
+}) {
+  const target: LevelValue = toLevel(attempt.targetLevel, levels) ?? 1;
   if (attempt.status === "RESULT_DECLARED") {
     return attempt.level ? (
       <span className="bg-success-soft text-success inline-flex rounded-full px-2.5 py-1 text-[13px] font-semibold">
@@ -47,7 +65,7 @@ export function AttemptResult({ attempt }: { attempt: Attempt }) {
     ) : (
       <span
         className="bg-danger-soft text-danger inline-flex rounded-full px-2.5 py-1 text-[13px] font-semibold"
-        title={`Needed ${passMarkLabel(target)}`}
+        title={`Needed ${passMarkLabel(target, levels)}`}
       >
         Failed
       </span>

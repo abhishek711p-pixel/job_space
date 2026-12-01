@@ -3,22 +3,25 @@
 import { useEffect, useState } from "react";
 import { Check, CircleAlert, Loader2 } from "lucide-react";
 import SectionTitle from "./SectionTitle";
-import { LEVEL_INFO, type LevelValue } from "@/lib/constants";
-import { APPLICATIONS_PER_PASSPORT, PASSPORT_VALID_MONTHS } from "@/lib/qualify/rules";
+import { type LevelValue } from "@/lib/constants";
 import { jobLevel } from "@/lib/jobs/level";
+import { DEFAULT_CMS_CONFIG } from "@/lib/cms/defaults";
+import { findLevelConfig, sortedLevels } from "@/lib/cms/helpers";
+import type { CmsConfig } from "@/lib/cms/types";
 
-function levelForSalary(lpa: number): LevelValue {
-  return jobLevel({ type: "FULL_TIME", salaryMax: Math.round(lpa * 100_000) })?.level ?? 1;
+function levelForSalary(lpa: number, cms: CmsConfig): LevelValue {
+  return (
+    jobLevel({ type: "FULL_TIME", salaryMax: Math.round(lpa * 100_000) }, cms.levels)?.level ?? 1
+  );
 }
-
-const LEVELS: LevelValue[] = [1, 2, 3];
 
 const CARD = "rounded-2xl border border-white/10 bg-white/[0.04] p-5";
 
-function SalaryCheck() {
+function SalaryCheck({ cms }: { cms: CmsConfig }) {
   const [lpa, setLpa] = useState(4);
-  const level = levelForSalary(lpa);
-  const online = LEVEL_INFO[level].online;
+  const levels = sortedLevels(cms.levels);
+  const level = levelForSalary(lpa, cms);
+  const online = findLevelConfig(levels, level).online;
 
   return (
     <div className={`${CARD} flex flex-col`}>
@@ -42,18 +45,18 @@ function SalaryCheck() {
         Level {level} · {online ? "qualify online" : "qualify at a PW centre"}
       </p>
       <p className="text-ink-fg/55 mt-1 text-[14px]">
-        {APPLICATIONS_PER_PASSPORT} applications · {PASSPORT_VALID_MONTHS} months
+        {cms.rules.applicationsPerPassport} applications · {cms.rules.passportValidMonths} months
       </p>
       <ol className="mt-auto grid grid-cols-3 gap-2 pt-6" aria-hidden>
-        {LEVELS.map((l) => (
+        {levels.map((lvl) => (
           <li
-            key={l}
+            key={lvl.level}
             className={`rounded-xl px-3 py-2.5 text-[13px] transition-colors ${
-              l === level ? "bg-accent text-white" : "text-ink-fg/55 bg-white/[0.06]"
+              lvl.level === level ? "bg-accent text-white" : "text-ink-fg/55 bg-white/[0.06]"
             }`}
           >
-            <span className="block font-semibold">Level {l}</span>
-            {LEVEL_INFO[l].online ? "Online" : "PW centre"}
+            <span className="block font-semibold">Level {lvl.level}</span>
+            {lvl.online ? "Online" : "PW centre"}
           </li>
         ))}
       </ol>
@@ -122,7 +125,7 @@ function DeviceCheck() {
 
   return (
     <div className={CARD}>
-      <p className="text-[17px] font-semibold">Proctored on LineupX</p>
+      <p className="text-[17px] font-semibold">Proctored assessment</p>
       <p className="text-ink-fg/65 mt-1 text-[14px]">
         Checking this device for the round. Nothing is turned on.
       </p>
@@ -154,7 +157,7 @@ function DeviceCheck() {
   );
 }
 
-export default function TryIt() {
+export default function TryIt({ cms = DEFAULT_CMS_CONFIG }: { cms?: CmsConfig }) {
   return (
     <section
       aria-labelledby="try-heading"
@@ -162,7 +165,7 @@ export default function TryIt() {
     >
       <SectionTitle id="try-heading" title="Try the product." rest="These are live." dark />
       <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 [&>*]:min-w-0">
-        <SalaryCheck />
+        <SalaryCheck cms={cms} />
         <DeviceCheck />
       </div>
     </section>

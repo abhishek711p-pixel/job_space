@@ -20,7 +20,8 @@ export default function AccountButton({
   const rootRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
   const first = name?.trim().split(/\s+/)[0] || "Account";
-  const initial = (name?.trim()[0] ?? "?").toUpperCase();
+  // Mid sign-up the account has no name yet: show a person icon, not "?".
+  const initial = name?.trim()[0]?.toUpperCase() ?? null;
 
   // Close on outside click and Escape; the menu items close it themselves.
   useEffect(() => {
@@ -62,7 +63,7 @@ export default function AccountButton({
             aria-hidden
             className="bg-accent-soft text-accent grid h-7 w-7 place-items-center rounded-full text-[13px] font-bold"
           >
-            {initial}
+            {initial ?? <UserRound size={15} />}
           </span>
         )}
         <span className="max-w-[8rem] truncate">{first}</span>

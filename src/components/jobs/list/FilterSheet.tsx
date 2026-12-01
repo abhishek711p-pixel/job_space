@@ -19,6 +19,7 @@ type Props = {
   open: boolean;
   onClose: () => void;
   categories: { slug: string; name: string }[];
+  salarySteps?: readonly number[];
 };
 
 type Option = { value: string; label: string };
@@ -66,7 +67,12 @@ function Pills({
 
 const any = (label = "Any"): Option => ({ value: "", label });
 
-export default function FilterSheet({ open, onClose, categories }: Props) {
+export default function FilterSheet({
+  open,
+  onClose,
+  categories,
+  salarySteps = MIN_SALARY_LPA,
+}: Props) {
   const { filters, navigate } = useJobsNav();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [draft, setDraft] = useState<ListFilters>(filters);
@@ -181,7 +187,7 @@ export default function FilterSheet({ open, onClose, categories }: Props) {
             onChange={set("minSalary")}
             options={[
               any(),
-              ...MIN_SALARY_LPA.map((lpa) => ({
+              ...salarySteps.map((lpa) => ({
                 value: String(lpa * 100_000),
                 label: `₹${lpa} LPA+`,
               })),

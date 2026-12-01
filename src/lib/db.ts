@@ -13,11 +13,27 @@ const globalForPrisma = globalThis as unknown as {
   prismaRead?: PrismaClient;
 };
 
-export const prisma = globalForPrisma.prisma ?? createClient(env.DATABASE_URL);
+function hasCmsModels(client: PrismaClient | undefined): client is PrismaClient {
+  if (!client) return false;
+  const candidate = client as unknown as {
+    cmsConfigState?: { findUnique?: unknown };
+    cmsRevision?: { findMany?: unknown };
+  };
+  return (
+    typeof candidate.cmsConfigState?.findUnique === "function" &&
+    typeof candidate.cmsRevision?.findMany === "function"
+  );
+}
+
+const cachedPrimary = hasCmsModels(globalForPrisma.prisma) ? globalForPrisma.prisma : undefined;
+const cachedRead = hasCmsModels(globalForPrisma.prismaRead)
+  ? globalForPrisma.prismaRead
+  : undefined;
+
+export const prisma = cachedPrimary ?? createClient(env.DATABASE_URL);
 
 export const prismaRead =
-  globalForPrisma.prismaRead ??
-  (env.DATABASE_READ_URL ? createClient(env.DATABASE_READ_URL) : prisma);
+  cachedRead ?? (env.DATABASE_READ_URL ? createClient(env.DATABASE_READ_URL) : prisma);
 
 if (env.NODE_ENV !== "production") {
   globalForPrisma.prisma = prisma;

@@ -1,55 +1,48 @@
 {
- "name": "Tanvi Malhotra",
- "email": "tanvi.malhotra@gmail.com",
- "phone": "9910044556",
- "city": "Noida",
- "linkedin": true,
- "github": false,
- "portfolio": false,
- "skills": [
-  "Roadmapping",
-  "A/B testing",
-  "SQL",
-  "Mixpanel",
-  "Jira",
-  "Figma"
- ],
- "experiences": [
-  {
-   "title": "Product Manager",
-   "company": "Paytm",
-   "start": "2022-07",
-   "end": "",
-   "current": true
-  },
-  {
-   "title": "Associate Product Manager",
-   "company": "MakeMyTrip",
-   "start": "2020-07",
-   "end": "2022-06",
-   "current": false
-  },
-  {
-   "title": "Business Analyst",
-   "company": "Mu Sigma",
-   "start": "2018-07",
-   "end": "2020-06",
-   "current": false
-  }
- ],
- "education": [
-  {
-   "degree": "MBA",
-   "institution": "Faculty of Management Studies, University of Delhi",
-   "endYear": 2018,
-   "grade": "7.9 CGPA"
-  },
-  {
-   "degree": "B.Tech in Mechanical Engineering",
-   "institution": "Delhi Technological University",
-   "endYear": 2016,
-   "grade": "74%"
-  }
- ],
- "yearOnly": false
+  "name": "Tanvi Malhotra",
+  "email": "tanvi.malhotra@gmail.com",
+  "phone": "9910044556",
+  "city": "Noida",
+  "linkedin": true,
+  "github": false,
+  "portfolio": false,
+  "skills": ["Roadmapping", "A/B testing", "SQL", "Mixpanel", "Jira", "Figma"],
+  "experiences": [
+    {
+      "title": "Product Manager",
+      "company": "Paytm",
+      "start": "2022-07",
+      "end": "",
+      "current": true
+    },
+    {
+      "title": "Associate Product Manager",
+      "company": "MakeMyTrip",
+      "start": "2020-07",
+      "end": "2022-06",
+      "current": false
+    },
+    {
+      "title": "Business Analyst",
+      "company": "Mu Sigma",
+      "start": "2018-07",
+      "end": "2020-06",
+      "current": false
+    }
+  ],
+  "education": [
+    {
+      "degree": "MBA",
+      "institution": "Faculty of Management Studies, University of Delhi",
+      "endYear": 2018,
+      "grade": "7.9 CGPA"
+    },
+    {
+      "degree": "B.Tech in Mechanical Engineering",
+      "institution": "Delhi Technological University",
+      "endYear": 2016,
+      "grade": "74%"
+    }
+  ],
+  "yearOnly": false
 }

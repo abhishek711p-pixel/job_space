@@ -8,10 +8,11 @@ import {
   formatIstDate,
   formatIstDay,
   formatIstTime,
-  ROUND_FORMAT,
+  roundFormatFor,
   toLevel,
 } from "@/lib/qualify/rules";
 import { passMarkLabel } from "@/lib/constants";
+import { getPublishedCmsConfig } from "@/lib/services/cms";
 import {
   countBookingsForAdmin,
   listBookingsForAdmin,
@@ -45,7 +46,7 @@ export default function AdminRoundsPage({ searchParams }: { searchParams: Search
         Each round is for one level, set by the job. Level 1 and Level 2 pass at 40%, Level 3 passes
         above 60% and runs only at a PW centre. Below the pass mark the round fails. A pass issues
         the passport, or upgrades the learner&apos;s passport in place, valid for 3 months from that
-        day. Rounds with a LineupX test id get results automatically; enter the rest here.
+        day. Rounds with an automated test id get results automatically; enter the rest here.
       </p>
       <Suspense
         fallback={
@@ -65,10 +66,12 @@ async function Rounds({ searchParams }: { searchParams: SearchParams }) {
   const tab = TABS.find((t) => t.key === sp.tab)?.key ?? "open";
   const requested = Number(typeof sp.page === "string" ? sp.page : 1);
   const now = new Date();
-  const [{ rows, total, page, pages }, counts] = await Promise.all([
+  const [cms, { rows, total, page, pages }, counts] = await Promise.all([
+    getPublishedCmsConfig(),
     listBookingsForAdmin(tab, Number.isFinite(requested) ? requested : 1, now),
     countBookingsForAdmin(now),
   ]);
+  const formatMap = roundFormatFor(cms.rules, cms.levels);
   const pageHref = (p: number) => `/admin/rounds?tab=${tab}${p > 1 ? `&page=${p}` : ""}`;
 
   return (
@@ -110,7 +113,7 @@ async function Rounds({ searchParams }: { searchParams: SearchParams }) {
                     </p>
                     <p className="text-subtle text-sm">
                       {formatIstDay(b.slotAt)}, {formatIstTime(b.slotAt)} ·{" "}
-                      {centre ? centre.name : ROUND_FORMAT[b.mode].title}
+                      {centre ? centre.name : formatMap[b.mode].title}
                       {b.job ? ` · for ${b.job.title} at ${b.job.company.name}` : ""}
                     </p>
                   </div>
@@ -129,7 +132,9 @@ async function Rounds({ searchParams }: { searchParams: SearchParams }) {
                     <ResultForm
                       bookingId={b.id}
                       early={b.slotAt > now}
-                      target={toLevel(b.targetLevel) ?? 1}
+                      target={toLevel(b.targetLevel, cms.levels) ?? 1}
+                      levels={cms.levels}
+                      areaLabels={cms.rules.areaLabels}
                     />
                   ) : (
                     <p className="text-fg text-sm">
@@ -137,7 +142,7 @@ async function Rounds({ searchParams }: { searchParams: SearchParams }) {
                         {b.status === "RESULT_DECLARED"
                           ? b.level
                             ? `Passed Level ${b.level}`
-                            : `Failed (needed ${passMarkLabel(toLevel(b.targetLevel) ?? 1)})`
+                            : `Failed (needed ${passMarkLabel(toLevel(b.targetLevel, cms.levels) ?? 1, cms.levels)})`
                           : STATUS_LABEL[b.status]}
                       </span>
                       {b.scorePercent !== null && ` · ${b.scorePercent}%`}
@@ -157,7 +162,7 @@ async function Rounds({ searchParams }: { searchParams: SearchParams }) {
                   )}
                   {(b.resultNote || b.violations) && (
                     <p className="text-subtle mt-2 text-sm">
-                      LineupX: {b.resultNote ?? ""}
+                      Sync note: {b.resultNote ?? ""}
                       {b.violations && !b.resultNote?.includes("violations")
                         ? ` · ${b.violations} proctoring violations`
                         : ""}

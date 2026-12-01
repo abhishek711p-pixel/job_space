@@ -1,6 +1,6 @@
 "use server";
 
-import { refresh } from "next/cache";
+import { refresh, revalidatePath } from "next/cache";
 import { getSessionUser } from "@/lib/auth/session";
 import { hitRateLimit, LIMITS, retryText } from "@/lib/rate-limit";
 import { extractResumeText } from "@/lib/resume/extract";
@@ -75,6 +75,9 @@ export async function readResumeAction(formData: FormData): Promise<ReadResumeRe
     { bytes, mime: RESUME_MIME[check.kind], name: cleanFileName(file.name, check.kind) },
     source,
   );
+  revalidatePath("/for-you");
+  revalidatePath("/jobs");
+  revalidatePath("/profile/career");
 
   return {
     ok: true,
@@ -135,6 +138,9 @@ export async function saveProfileAction(
       fieldErrors: { email: "This email is already used by another account." },
     };
   }
+  revalidatePath("/for-you");
+  revalidatePath("/jobs");
+  revalidatePath("/profile/career");
   return { ok: true };
 }
 
@@ -170,5 +176,7 @@ export async function submitApplicationAction(
     };
   }
   refresh();
+  revalidatePath("/for-you");
+  revalidatePath("/jobs");
   return { ok: true };
 }

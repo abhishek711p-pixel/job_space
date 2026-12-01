@@ -24,7 +24,7 @@ export default function EmailVerify({ email, verified }: Props) {
       <div className="bg-success-soft flex items-center gap-3 rounded-2xl p-4">
         <BadgeCheck size={20} className="text-success shrink-0" aria-hidden />
         <p className="text-fg min-w-0 flex-1 text-[15px]">
-          LineupX finds you by <span className="font-semibold break-all">{email}</span>
+          Matched by <span className="font-semibold break-all">{email}</span>
         </p>
         <button
           type="button"
@@ -66,9 +66,9 @@ export default function EmailVerify({ email, verified }: Props) {
 
   return (
     <div className="border-line bg-surface rounded-2xl border p-4">
-      <p className="text-fg text-[16px] font-semibold">Verify the email you use on LineupX</p>
+      <p className="text-fg text-[16px] font-semibold">Verify your PW IOI email</p>
       <p className="text-subtle mt-1 text-[14px] leading-relaxed">
-        LineupX matches you by email. We send a code first, so nobody can change another
+        We match your record by email and send a code first, so nobody can change another
         student&apos;s profile.
       </p>
       {!sentTo ? (
@@ -89,7 +89,7 @@ export default function EmailVerify({ email, verified }: Props) {
             autoComplete="email"
             value={value}
             onChange={(e) => setValue(e.target.value)}
-            placeholder="you@example.com"
+            placeholder="you@domain.com"
             className="ui-input min-w-0 flex-1"
           />
           <button

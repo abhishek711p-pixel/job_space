@@ -48,6 +48,7 @@ describe("safeNextPath", () => {
   it("knows the apply journey and builds sign in links", () => {
     expect(isApplyPath("/jobs/abc/apply")).toBe(true);
     expect(isApplyPath("/jobs/abc")).toBe(false);
+    expect(signInHref("/")).toBe("/signin");
     expect(signInHref("/passport")).toBe("/signin?next=%2Fpassport");
   });
 });

@@ -1,4 +1,12 @@
-import { LEVEL_INFO, type LevelValue } from "@/lib/constants";
+import { type LevelValue } from "@/lib/constants";
+import { DEFAULT_CMS_CONFIG } from "@/lib/cms/defaults";
+import {
+  findLevelConfig,
+  isCentreOnlyLevel,
+  roundModesForCmsLevel,
+  sortedLevels,
+} from "@/lib/cms/helpers";
+import type { CmsLevelConfig, CmsRulesConfig } from "@/lib/cms/types";
 
 export type RoundModeValue = "ONLINE" | "CENTRE";
 
@@ -6,40 +14,83 @@ export const ROUND_FORMAT: Record<
   RoundModeValue,
   { questions: number; minutes: number; areas: number; maxLevel: LevelValue; title: string }
 > = {
-  ONLINE: { questions: 20, minutes: 60, areas: 4, maxLevel: 2, title: "Online from home" },
-  CENTRE: { questions: 28, minutes: 90, areas: 4, maxLevel: 3, title: "At a PW centre" },
+  ONLINE: {
+    questions: DEFAULT_CMS_CONFIG.rules.onlineRound.questions,
+    minutes: DEFAULT_CMS_CONFIG.rules.onlineRound.minutes,
+    areas: DEFAULT_CMS_CONFIG.rules.areaLabels.length,
+    maxLevel:
+      DEFAULT_CMS_CONFIG.levels.filter((l) => l.online).reduce((m, l) => Math.max(m, l.level), 1) ||
+      2,
+    title: DEFAULT_CMS_CONFIG.rules.onlineRound.title,
+  },
+  CENTRE: {
+    questions: DEFAULT_CMS_CONFIG.rules.centreRound.questions,
+    minutes: DEFAULT_CMS_CONFIG.rules.centreRound.minutes,
+    areas: DEFAULT_CMS_CONFIG.rules.areaLabels.length,
+    maxLevel: DEFAULT_CMS_CONFIG.levels[DEFAULT_CMS_CONFIG.levels.length - 1]?.level ?? 3,
+    title: DEFAULT_CMS_CONFIG.rules.centreRound.title,
+  },
 };
 
-export const AREA_LABELS = ["Aptitude", "Role skills", "Problem solving", "Communication"] as const;
+export function roundFormatFor(
+  rules: CmsRulesConfig = DEFAULT_CMS_CONFIG.rules,
+  levels: readonly CmsLevelConfig[] = DEFAULT_CMS_CONFIG.levels,
+): typeof ROUND_FORMAT {
+  const sorted = sortedLevels(levels);
+  const maxOnline = sorted.filter((l) => l.online).reduce((m, l) => Math.max(m, l.level), 1) || 1;
+  const maxAll = sorted[sorted.length - 1]?.level ?? 3;
+  return {
+    ONLINE: {
+      questions: rules.onlineRound.questions,
+      minutes: rules.onlineRound.minutes,
+      areas: rules.areaLabels.length,
+      maxLevel: maxOnline,
+      title: rules.onlineRound.title,
+    },
+    CENTRE: {
+      questions: rules.centreRound.questions,
+      minutes: rules.centreRound.minutes,
+      areas: rules.areaLabels.length,
+      maxLevel: maxAll,
+      title: rules.centreRound.title,
+    },
+  };
+}
 
-export const REATTEMPT_DAYS = 14;
-export const PASSPORT_VALID_MONTHS = 3;
-export const APPLICATIONS_PER_PASSPORT = 3;
+export const AREA_LABELS = DEFAULT_CMS_CONFIG.rules.areaLabels;
 
-const BOOKING_DAYS = 7;
-const BOOKING_LEAD_MINUTES = 120;
-export const LINK_OPENS_EARLY_MINUTES = 10;
+export const REATTEMPT_DAYS = DEFAULT_CMS_CONFIG.rules.reattemptDays;
+export const PASSPORT_VALID_MONTHS = DEFAULT_CMS_CONFIG.rules.passportValidMonths;
+export const APPLICATIONS_PER_PASSPORT = DEFAULT_CMS_CONFIG.rules.applicationsPerPassport;
 
-const SLOT_TIMES: Record<RoundModeValue, string[]> = {
-  ONLINE: ["10:00", "12:00", "15:00", "17:00", "19:00"],
-  CENTRE: ["10:00", "14:00"],
-};
-
-const SEATS_PER_SLOT: Record<RoundModeValue, number> = { ONLINE: 150, CENTRE: 30 };
+const BOOKING_DAYS = DEFAULT_CMS_CONFIG.rules.bookingWindowDays;
+const BOOKING_LEAD_MINUTES = DEFAULT_CMS_CONFIG.rules.bookingLeadMinutes;
+export const LINK_OPENS_EARLY_MINUTES = DEFAULT_CMS_CONFIG.rules.linkOpensEarlyMinutes;
 
 /** The level a round awards: its own level when the score reaches the pass mark, else none. */
-export function levelForAttempt(score: number, target: LevelValue): LevelValue | null {
-  return score >= LEVEL_INFO[target].minScore ? target : null;
+export function levelForAttempt(
+  score: number,
+  target: LevelValue,
+  levels: readonly CmsLevelConfig[] = DEFAULT_CMS_CONFIG.levels,
+): LevelValue | null {
+  return score >= findLevelConfig(levels, target).minScore ? target : null;
 }
 
-/** Level 3 rounds run only at a PW centre. */
-export function modesForLevel(level: LevelValue): RoundModeValue[] {
-  return level === 3 ? ["CENTRE"] : ["ONLINE", "CENTRE"];
+/** Levels configured with online = false run only at a PW centre. */
+export function modesForLevel(
+  level: LevelValue,
+  levels: readonly CmsLevelConfig[] = DEFAULT_CMS_CONFIG.levels,
+): RoundModeValue[] {
+  return isCentreOnlyLevel(level, levels) ? ["CENTRE"] : roundModesForCmsLevel(level, levels);
 }
 
-export function toLevel(value: unknown): LevelValue | null {
+export function toLevel(
+  value: unknown,
+  levels: readonly CmsLevelConfig[] = DEFAULT_CMS_CONFIG.levels,
+): LevelValue | null {
   const n = Number(value);
-  return n === 1 || n === 2 || n === 3 ? n : null;
+  if (!Number.isInteger(n)) return null;
+  return levels.some((l) => l.level === n) ? n : null;
 }
 
 export function overallScore(areas: number[]): number {
@@ -76,8 +127,8 @@ export function istInstant(dayKey: string, time: string): Date {
 }
 
 /**
- * Today and the next 7 days. Today's times still need the booking lead time, so the
- * picker and the server agree: a time the picker shows is a time the server accepts.
+ * Today and the next bookingWindowDays days. Today's times still need the booking lead
+ * time, so the picker and the server agree cleanly.
  */
 export function bookableDays(now: Date, count = BOOKING_DAYS): string[] {
   const today = istDayKey(now);
@@ -102,14 +153,17 @@ export function slotsForDay(
   dayKey: string,
   now: Date,
   taken: Record<string, number> = {},
+  rules: CmsRulesConfig = DEFAULT_CMS_CONFIG.rules,
 ): Slot[] {
   const closedDay = mode === "CENTRE" && isSunday(dayKey);
-  return SLOT_TIMES[mode].map((time) => {
+  const cfg = mode === "ONLINE" ? rules.onlineRound : rules.centreRound;
+  const leadMin = rules.bookingLeadMinutes ?? BOOKING_LEAD_MINUTES;
+  return cfg.slots.map((time) => {
     const at = istInstant(dayKey, time);
     let reason: Slot["reason"] = "";
     if (closedDay) reason = "closed";
-    else if (at.getTime() - now.getTime() < BOOKING_LEAD_MINUTES * 60_000) reason = "soon";
-    else if ((taken[at.toISOString()] ?? 0) >= SEATS_PER_SLOT[mode]) reason = "full";
+    else if (at.getTime() - now.getTime() < leadMin * 60_000) reason = "soon";
+    else if ((taken[at.toISOString()] ?? 0) >= cfg.seatsPerSlot) reason = "full";
     return { time, at, open: reason === "", reason };
   });
 }
@@ -119,10 +173,11 @@ export function isBookableSlot(
   at: Date,
   now: Date,
   seatsTaken: number,
+  rules: CmsRulesConfig = DEFAULT_CMS_CONFIG.rules,
 ): boolean {
   const day = istDayKey(at);
-  if (!bookableDays(now).includes(day)) return false;
-  const slot = slotsForDay(mode, day, now, { [at.toISOString()]: seatsTaken }).find(
+  if (!bookableDays(now, rules.bookingWindowDays).includes(day)) return false;
+  const slot = slotsForDay(mode, day, now, { [at.toISOString()]: seatsTaken }, rules).find(
     (s) => s.at.getTime() === at.getTime(),
   );
   return Boolean(slot?.open);
@@ -145,17 +200,26 @@ export function isQuickSlot(at: Date, now: Date, minutes: number): boolean {
   );
 }
 
-export function roundWindow(slotAt: Date, durationMin: number) {
+export function roundWindow(
+  slotAt: Date,
+  durationMin: number,
+  earlyMinutes = LINK_OPENS_EARLY_MINUTES,
+) {
   return {
-    opensAt: new Date(slotAt.getTime() - LINK_OPENS_EARLY_MINUTES * 60_000),
+    opensAt: new Date(slotAt.getTime() - earlyMinutes * 60_000),
     endsAt: new Date(slotAt.getTime() + durationMin * 60_000),
   };
 }
 
 type RoundPhase = "upcoming" | "open" | "ended";
 
-export function roundPhase(slotAt: Date, durationMin: number, now: Date): RoundPhase {
-  const { opensAt, endsAt } = roundWindow(slotAt, durationMin);
+export function roundPhase(
+  slotAt: Date,
+  durationMin: number,
+  now: Date,
+  earlyMinutes = LINK_OPENS_EARLY_MINUTES,
+): RoundPhase {
+  const { opensAt, endsAt } = roundWindow(slotAt, durationMin, earlyMinutes);
   if (now < opensAt) return "upcoming";
   if (now <= endsAt) return "open";
   return "ended";

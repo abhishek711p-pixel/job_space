@@ -1,43 +1,43 @@
 {
- "name": "Sneha Iyer",
- "email": "sneha.iyer.design@gmail.com",
- "phone": "9900122334",
- "city": "Bengaluru",
- "linkedin": true,
- "github": false,
- "portfolio": true,
- "skills": [
-  "Figma",
-  "Adobe XD",
-  "Photoshop",
-  "Illustrator",
-  "User research",
-  "Wireframing",
-  "Prototyping"
- ],
- "experiences": [
-  {
-   "title": "Product Designer",
-   "company": "Practo",
-   "start": "2022",
-   "end": "",
-   "current": true
-  },
-  {
-   "title": "UI Designer",
-   "company": "Byju's",
-   "start": "2020",
-   "end": "2021",
-   "current": false
-  }
- ],
- "education": [
-  {
-   "degree": "Bachelor of Design",
-   "institution": "National Institute of Design",
-   "endYear": 2020,
-   "grade": ""
-  }
- ],
- "yearOnly": true
+  "name": "Sneha Iyer",
+  "email": "sneha.iyer.design@gmail.com",
+  "phone": "9900122334",
+  "city": "Bengaluru",
+  "linkedin": true,
+  "github": false,
+  "portfolio": true,
+  "skills": [
+    "Figma",
+    "Adobe XD",
+    "Photoshop",
+    "Illustrator",
+    "User research",
+    "Wireframing",
+    "Prototyping"
+  ],
+  "experiences": [
+    {
+      "title": "Product Designer",
+      "company": "Practo",
+      "start": "2022",
+      "end": "",
+      "current": true
+    },
+    {
+      "title": "UI Designer",
+      "company": "Byju's",
+      "start": "2020",
+      "end": "2021",
+      "current": false
+    }
+  ],
+  "education": [
+    {
+      "degree": "Bachelor of Design",
+      "institution": "National Institute of Design",
+      "endYear": 2020,
+      "grade": ""
+    }
+  ],
+  "yearOnly": true
 }

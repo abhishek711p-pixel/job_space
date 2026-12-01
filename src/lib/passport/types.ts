@@ -1,4 +1,5 @@
 import type { LevelValue } from "@/lib/constants";
+import type { CmsLevelConfig } from "@/lib/cms/types";
 
 export type PassportView = {
   hunterId: string;
@@ -22,6 +23,28 @@ export const PASS_MARKS = [
   { at: 40, label: "40", levels: "L1 · L2" },
   { at: 61, label: "60+", levels: "L3" },
 ] as const;
+
+export type ScoreTrackMark = { at: number; label: string; levels: string };
+
+/** Build grouped score track tick marks dynamically from CMS levels. */
+export function passMarksFromLevels(levels: readonly CmsLevelConfig[]): ScoreTrackMark[] {
+  const byScore = new Map<number, CmsLevelConfig[]>();
+  for (const l of [...levels].sort((a, b) => a.level - b.level)) {
+    const group = byScore.get(l.minScore) ?? [];
+    group.push(l);
+    byScore.set(l.minScore, group);
+  }
+  return [...byScore.entries()]
+    .sort(([a], [b]) => a - b)
+    .map(([score, group]) => {
+      const hasMoreThan = group.some((g) => g.passMarkMode === "more_than" && score > 1);
+      return {
+        at: score,
+        label: hasMoreThan ? `${score - 1}+` : `${score}`,
+        levels: group.map((g) => `L${g.level}`).join(" · "),
+      };
+    });
+}
 
 /** Skills shown on the card face. The rest open in a popup. */
 export const CARD_SKILLS = 4;

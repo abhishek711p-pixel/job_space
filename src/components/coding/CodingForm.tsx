@@ -32,7 +32,7 @@ export default function CodingForm({ initial, live }: Props) {
         return;
       }
       setErrors({});
-      setMessage(live ? "Saved. Sending to LineupX…" : "Saved.");
+      setMessage(live ? "Saved. Syncing your profiles…" : "Saved.");
       router.refresh();
     });
   }
@@ -82,10 +82,10 @@ export default function CodingForm({ initial, live }: Props) {
         disabled={pending}
         className="bg-accent shadow-accent w-full rounded-2xl py-3.5 text-[16px] font-semibold text-white transition hover:brightness-95 disabled:opacity-60"
       >
-        {pending ? "Saving…" : live ? "Save and send to LineupX" : "Save"}
+        {pending ? "Saving…" : "Save"}
       </button>
       <p className="text-subtle text-[13px] leading-relaxed">
-        Leave a box empty to remove that link. Profiles must be public for LineupX to read them.
+        Leave a box empty to remove that link. Profiles must be public for us to read them.
       </p>
     </form>
   );

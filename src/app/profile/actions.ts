@@ -1,15 +1,24 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth/session";
 import { hitRateLimit, LIMITS, retryText } from "@/lib/rate-limit";
 import { extractResumeText } from "@/lib/resume/extract";
 import { checkResumeFile, cleanFileName, RESUME_MIME } from "@/lib/resume/file";
-import { isReadableText } from "@/lib/resume/parse";
-import { setCurrentResume } from "@/lib/services/resume";
+import { isReadableText, parseResume } from "@/lib/resume/parse";
+import { applyParsedResume } from "@/lib/services/profile";
 import { MAX_PHOTO_BYTES, removePhoto, savePhoto, sniffPhoto } from "@/lib/services/photo";
+import type { ProfileDraft } from "@/lib/validators/profile";
 
-type ReplaceResumeResult = { ok: true; name: string } | { ok: false; error: string };
+type ReplaceResumeResult =
+  | {
+      ok: true;
+      name: string;
+      draft: ProfileDraft;
+      found: { experience: number; education: number; skills: number };
+    }
+  | { ok: false; error: string };
 
 export async function replaceResumeAction(formData: FormData): Promise<ReplaceResumeResult> {
   const user = await getSessionUser();
@@ -33,7 +42,8 @@ export async function replaceResumeAction(formData: FormData): Promise<ReplaceRe
   if (!extracted.ok && extracted.reason === "busy") {
     return { ok: false, error: "Lots of people are uploading right now. Try again in a minute." };
   }
-  if (!isReadableText(extracted.ok ? extracted.text : "")) {
+  const text = extracted.ok ? extracted.text : "";
+  if (!isReadableText(text)) {
     return {
       ok: false,
       error:
@@ -44,8 +54,29 @@ export async function replaceResumeAction(formData: FormData): Promise<ReplaceRe
   }
 
   const name = cleanFileName(file.name, check.kind);
-  await setCurrentResume(user.id, { bytes, mime: RESUME_MIME[check.kind], name });
-  return { ok: true, name };
+  const parsed = parseResume(text);
+  const draft = await applyParsedResume(
+    user,
+    parsed,
+    { bytes, mime: RESUME_MIME[check.kind], name },
+    "RESUME",
+    { replaceAll: true },
+  );
+
+  revalidatePath("/for-you");
+  revalidatePath("/jobs");
+  revalidatePath("/profile/career");
+
+  return {
+    ok: true,
+    name,
+    draft,
+    found: {
+      experience: parsed.experiences.length,
+      education: parsed.education.length,
+      skills: parsed.skills.length,
+    },
+  };
 }
 
 export async function setWhatsappAction(on: boolean): Promise<{ ok: boolean }> {

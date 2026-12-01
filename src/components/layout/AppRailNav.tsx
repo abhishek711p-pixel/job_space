@@ -11,7 +11,7 @@ type Item = { key: RailSection; href: string; label: string; icon: LucideIcon };
 
 const MAIN: Item[] = [
   { key: "overview", href: "/profile", label: "Overview", icon: Home },
-  { key: "for-you", href: "/for-you", label: "Jobs for you", icon: BriefcaseBusiness },
+  { key: "for-you", href: "/for-you", label: "Jobs", icon: BriefcaseBusiness },
   { key: "applications", href: "/applications", label: "Applications", icon: Inbox },
   { key: "saved", href: "/saved", label: "Saved", icon: Bookmark },
   { key: "qualification", href: "/qualification", label: "Qualification", icon: CalendarDays },

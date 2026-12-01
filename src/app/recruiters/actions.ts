@@ -3,7 +3,8 @@
 import { prismaRead as prisma } from "@/lib/db";
 import { clientIp } from "@/lib/client-ip";
 import { hitRateLimit, LIMITS, retryText } from "@/lib/rate-limit";
-import { SAMPLE_PASSPORT } from "@/lib/passport/sample";
+import { buildSamplePassport } from "@/lib/passport/sample";
+import { getPublishedCmsConfig } from "@/lib/services/cms";
 
 export type VerifyResult =
   | {
@@ -39,17 +40,18 @@ export async function verifyHunterIdAction(raw: string): Promise<VerifyResult> {
     return { ok: false, message: "Hunter IDs look like HNT-FE-26-1048." };
   }
 
-  if (id === SAMPLE_PASSPORT.hunterId) {
-    const s = SAMPLE_PASSPORT;
+  const cms = await getPublishedCmsConfig();
+  const sample = buildSamplePassport(cms.rules);
+  if (id === sample.hunterId) {
     return {
       ok: true,
       sample: true,
-      hunterId: s.hunterId,
-      name: s.name,
-      track: s.track,
-      level: s.level,
-      score: s.score,
-      validTo: s.validTo,
+      hunterId: sample.hunterId,
+      name: sample.name,
+      track: sample.track,
+      level: sample.level,
+      score: sample.score,
+      validTo: sample.validTo,
       valid: true,
     };
   }

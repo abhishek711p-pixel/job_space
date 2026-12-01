@@ -1,12 +1,15 @@
 import BrandLogo from "@/components/layout/BrandLogo";
-import { LEVEL_INFO } from "@/lib/constants";
+import { DEFAULT_CMS_CONFIG } from "@/lib/cms/defaults";
+import { findLevelConfig } from "@/lib/cms/helpers";
+import type { CmsLevelConfig } from "@/lib/cms/types";
 import {
   CARD_AREAS,
   CARD_SKILLS,
   initials,
-  PASS_MARKS,
+  passMarksFromLevels,
   samplePattern,
   type PassportView,
+  type ScoreTrackMark,
 } from "@/lib/passport/types";
 
 function PatternCode({ seed, label }: { seed: string; label: string }) {
@@ -69,27 +72,34 @@ function LevelRing({ level, score }: { level: number | string; score: number }) 
   );
 }
 
-/**
- * Score track with the pass marks: below 40 does not qualify, 40 to 60 is
- * Level 1 and Level 2, above 60 is Level 3.
- */
-function ScoreTrack({ score, marker = true }: { score: number; marker?: boolean }) {
-  const [low, high] = PASS_MARKS;
+function ScoreTrack({
+  score,
+  marks,
+  marker = true,
+}: {
+  score: number;
+  marks: ScoreTrackMark[];
+  marker?: boolean;
+}) {
+  const first = marks[0]?.at ?? 40;
+  const last = marks[marks.length - 1]?.at ?? first;
   const clamp = Math.min(100, Math.max(0, score));
   return (
     <div className="mt-3">
       <div className="relative h-2 rounded-full bg-white/12">
         <span
           className="absolute inset-y-0 rounded-l-full bg-white/10"
-          style={{ left: 0, width: `${low.at}%` }}
+          style={{ left: 0, width: `${first}%` }}
         />
-        <span
-          className="bg-accent/50 absolute inset-y-0"
-          style={{ left: `${low.at}%`, width: `${high.at - low.at}%` }}
-        />
+        {last > first && (
+          <span
+            className="bg-accent/50 absolute inset-y-0"
+            style={{ left: `${first}%`, width: `${last - first}%` }}
+          />
+        )}
         <span
           className="bg-accent absolute inset-y-0 rounded-r-full"
-          style={{ left: `${high.at}%`, width: `${100 - high.at}%` }}
+          style={{ left: `${last}%`, width: `${Math.max(0, 100 - last)}%` }}
         />
         {marker && (
           <span
@@ -100,12 +110,16 @@ function ScoreTrack({ score, marker = true }: { score: number; marker?: boolean 
         )}
       </div>
       <div className="relative mt-2 h-4 text-[11px] font-semibold text-white/55" aria-hidden>
-        {/* The two marks sit close together, so the first label ends at its mark
-            and the second starts at its mark; they never overlap on a phone. */}
-        {PASS_MARKS.map((mark, i) => (
+        {marks.map((mark, i) => (
           <span
-            key={mark.at}
-            className={`absolute whitespace-nowrap ${i === 0 ? "-translate-x-full pr-1.5" : "pl-1.5"}`}
+            key={`${mark.at}-${mark.levels}`}
+            className={`absolute whitespace-nowrap ${
+              i === 0
+                ? "-translate-x-full pr-1.5"
+                : i === marks.length - 1
+                  ? "pl-1.5"
+                  : "-translate-x-1/2"
+            }`}
             style={{ left: `${mark.at}%` }}
           >
             {mark.label} <span className="text-white/35">{mark.levels}</span>
@@ -169,6 +183,7 @@ type Props = {
   passport: PassportView;
   sample?: boolean;
   notIssued?: boolean;
+  levels?: readonly CmsLevelConfig[];
   /** Makes the "+N" skills chip a button, for the popup with every skill. */
   onMoreSkills?: () => void;
   /** Makes "+N more areas" a button, for the popup with every area score. */
@@ -180,10 +195,13 @@ export default function PassportCard({
   passport,
   sample = false,
   notIssued = false,
+  levels,
   onMoreSkills,
   onMoreAreas,
 }: Props) {
-  const info = LEVEL_INFO[passport.level];
+  const activeLevels = levels && levels.length > 0 ? levels : DEFAULT_CMS_CONFIG.levels;
+  const info = findLevelConfig(activeLevels, passport.level);
+  const marks = passMarksFromLevels(activeLevels);
   const shown = passport.skills.slice(0, CARD_SKILLS);
   const areas = passport.areas.slice(0, CARD_AREAS);
   const moreAreas = passport.areas.length - areas.length;
@@ -257,13 +275,13 @@ export default function PassportCard({
             </span>
             {notIssued ? (
               <span className="text-[13px] font-semibold text-white/80">
-                {PASS_MARKS[0].at}% to qualify
+                {marks[0]?.at ?? 40}% to qualify
               </span>
             ) : (
               <span className="font-ocr text-[20px] font-bold text-white">{passport.score}%</span>
             )}
           </div>
-          <ScoreTrack score={passport.score} marker={!notIssued} />
+          <ScoreTrack score={passport.score} marks={marks} marker={!notIssued} />
         </div>
       </div>
 
@@ -348,7 +366,7 @@ export default function PassportCard({
             <span>
               {passport.applicationsLeft} of {passport.applicationsTotal} applications left
             </span>
-            <span>Valid to {passport.validTo}</span>
+            <span>{sample ? `Valid for ${passport.validTo}` : `Valid to ${passport.validTo}`}</span>
           </>
         )}
       </footer>

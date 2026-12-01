@@ -1,51 +1,51 @@
 {
- "name": "Mohammed Faizan",
- "email": "faizan.sales@yahoo.com",
- "phone": "9123456789",
- "city": "Hyderabad",
- "linkedin": false,
- "github": false,
- "portfolio": false,
- "skills": [
-  "Sales",
-  "Negotiation",
-  "Lead generation",
-  "CRM",
-  "Tally",
-  "MS Office",
-  "Telugu",
-  "Hindi",
-  "English"
- ],
- "experiences": [
-  {
-   "title": "Sales Executive",
-   "company": "Hindustan Unilever",
-   "start": "2022-02",
-   "end": "",
-   "current": true
-  },
-  {
-   "title": "Sales Trainee",
-   "company": "ITC Limited",
-   "start": "2020-07",
-   "end": "2022-01",
-   "current": false
-  }
- ],
- "education": [
-  {
-   "degree": "MBA (Marketing)",
-   "institution": "Osmania University",
-   "endYear": 2020,
-   "grade": "7.1 CGPA"
-  },
-  {
-   "degree": "B.Com",
-   "institution": "St. Mary's College",
-   "endYear": 2018,
-   "grade": "68%"
-  }
- ],
- "yearOnly": false
+  "name": "Mohammed Faizan",
+  "email": "faizan.sales@yahoo.com",
+  "phone": "9123456789",
+  "city": "Hyderabad",
+  "linkedin": false,
+  "github": false,
+  "portfolio": false,
+  "skills": [
+    "Sales",
+    "Negotiation",
+    "Lead generation",
+    "CRM",
+    "Tally",
+    "MS Office",
+    "Telugu",
+    "Hindi",
+    "English"
+  ],
+  "experiences": [
+    {
+      "title": "Sales Executive",
+      "company": "Hindustan Unilever",
+      "start": "2022-02",
+      "end": "",
+      "current": true
+    },
+    {
+      "title": "Sales Trainee",
+      "company": "ITC Limited",
+      "start": "2020-07",
+      "end": "2022-01",
+      "current": false
+    }
+  ],
+  "education": [
+    {
+      "degree": "MBA (Marketing)",
+      "institution": "Osmania University",
+      "endYear": 2020,
+      "grade": "7.1 CGPA"
+    },
+    {
+      "degree": "B.Com",
+      "institution": "St. Mary's College",
+      "endYear": 2018,
+      "grade": "68%"
+    }
+  ],
+  "yearOnly": false
 }

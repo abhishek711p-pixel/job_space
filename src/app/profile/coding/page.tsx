@@ -12,7 +12,7 @@ import { CODING_SITES, CODING_SITE_LABELS, profileUrl, type CodingSite } from "@
 import type { StoredCodingResult } from "@/lib/lineupx/outcome";
 
 export const metadata: Metadata = {
-  title: "Coding Portfolio | Job Space",
+  title: "Coding Arena & Rankings | Job Space",
   robots: { index: false },
 };
 
@@ -21,15 +21,15 @@ function problem(result: StoredCodingResult | null, email: string | null): strin
   switch (result.status) {
     case "not_found":
       return result.message.includes("another institute")
-        ? "LineupX keeps your coding profiles under another institute. Open Coding Profiles on LineupX and save your links there once; after that they can be updated from here."
-        : `LineupX has no PW IOI student with ${email ?? "this email"}. Verify the email you use on LineupX, or ask PW IOI to add you.`;
+        ? "Your coding profiles are linked under another institute. Save your links in your PW IOI coding profile once; after that they can be updated from here."
+        : `No PW IOI student record was found for ${email ?? "this email"}. Verify the email registered with PW IOI, or ask PW IOI to add you.`;
     case "ambiguous":
-      return "LineupX has more than one student with this email. PW IOI has to sort it out with LineupX.";
+      return "More than one student record uses this email. Ask PW IOI support to resolve the duplicate.";
     case "invalid":
-      return "LineupX couldn't use some links. Fix the ones marked below and save again.";
+      return "Some links couldn't be verified. Fix the ones marked below and save again.";
     case "email_unverified":
     case "no_email":
-      return "Verify your email above, then your links go to LineupX.";
+      return "Verify your email above so we can score your coding links.";
     default:
       return null;
   }
@@ -60,26 +60,30 @@ async function Coding() {
         className="text-subtle hover:text-fg mt-4 inline-flex items-center gap-1.5 text-[15px] font-medium"
       >
         <ArrowLeft size={16} aria-hidden />
-        Me
+        Back
       </Link>
-      <h1 className="text-fg mt-3 text-[28px] font-bold tracking-tight">Coding Portfolio</h1>
+      <h1 className="text-fg mt-3 text-[28px] font-bold tracking-tight">
+        Coding Arena &amp; Rankings
+      </h1>
       <p className="text-subtle mt-1 text-[15px] leading-relaxed">
-        Add your LeetCode, Codeforces, CodeChef, HackerRank and HackerEarth profiles. LineupX reads
-        them and scores your work, and PW IOI sees it on the Coding Ranking.
+        Add your LeetCode, Codeforces, CodeChef, HackerRank and HackerEarth profiles. We read them
+        and score your work, and PW IOI sees it on the Coding Ranking.
       </p>
 
-      <div className="mt-6">
-        <EmailVerify email={account?.email ?? null} verified={verified} />
-      </div>
+      {!verified && (
+        <div className="mt-6">
+          <EmailVerify email={account?.email ?? null} verified={verified} />
+        </div>
+      )}
 
       {(state.score !== null || state.queued || issue) && (
         <section
-          aria-label="LineupX status"
+          aria-label="Coding sync status"
           className="border-line bg-surface mt-4 rounded-2xl border p-4"
         >
           {state.score !== null && (
             <div className="flex items-baseline justify-between gap-3">
-              <p className="text-subtle text-[14px]">LineupX coding score</p>
+              <p className="text-subtle text-[14px]">Coding score</p>
               <p className="text-fg text-[26px] font-bold">{state.score.toLocaleString("en-IN")}</p>
             </div>
           )}
@@ -87,8 +91,8 @@ async function Coding() {
             <p className="text-subtle mt-2 flex items-center gap-2 text-[14px] first:mt-0">
               <Clock size={15} aria-hidden />
               {on
-                ? "Sending to LineupX. Reading five sites can take up to a minute."
-                : "Saved. It goes to LineupX once the integration is switched on."}
+                ? "Syncing your profiles. Reading five sites can take up to a minute."
+                : "Saved. Scoring will run once profile sync is enabled."}
             </p>
           )}
           {issue && (

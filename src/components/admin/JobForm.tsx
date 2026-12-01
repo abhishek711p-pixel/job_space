@@ -5,12 +5,17 @@ import { useActionState, useCallback, useEffect, useRef, useState } from "react"
 import LogoField from "@/components/admin/LogoField";
 import CentrePicker from "@/components/admin/CentrePicker";
 import SkillsTagInput from "@/components/admin/SkillsTagInput";
+import JdUploadArea from "@/components/admin/JdUploadArea";
+import type { ParsedJdFields } from "@/lib/admin/jd-parser";
 import type { Centre } from "@/lib/qualify/centres";
 import type { JobFormState } from "@/app/admin/actions";
 import { formDataToValues } from "@/lib/admin/job-form";
 import Select from "@/components/ui/Select";
 import { JOB_TYPE_LABELS, JOB_TYPES, WORK_MODE_LABELS, WORK_MODES } from "@/lib/constants";
 import { jobLevel } from "@/lib/jobs/level";
+import { DEFAULT_CMS_CONFIG } from "@/lib/cms/defaults";
+import { findLevelConfig, levelLimitsSummary } from "@/lib/cms/helpers";
+import type { CmsLevelConfig } from "@/lib/cms/types";
 
 const PAY_INPUTS = [
   "type",
@@ -30,16 +35,19 @@ function num(v: string, scale = 1): number | null {
   return v.trim() === "" || !Number.isFinite(n) ? null : Math.round(n * scale);
 }
 
-function levelOf(p: PayInputs) {
-  return jobLevel({
-    type: p.type,
-    salaryMin: num(p.salaryMinLpa, 100_000),
-    salaryMax: num(p.salaryMaxLpa, 100_000),
-    stipendMin: num(p.stipendMin),
-    stipendMax: num(p.stipendMax),
-    ppoCtcMin: num(p.ppoCtcMinLpa, 100_000),
-    ppoCtcMax: num(p.ppoCtcMaxLpa, 100_000),
-  });
+function levelOf(p: PayInputs, levels: readonly CmsLevelConfig[]) {
+  return jobLevel(
+    {
+      type: p.type,
+      salaryMin: num(p.salaryMinLpa, 100_000),
+      salaryMax: num(p.salaryMaxLpa, 100_000),
+      stipendMin: num(p.stipendMin),
+      stipendMax: num(p.stipendMax),
+      ppoCtcMin: num(p.ppoCtcMinLpa, 100_000),
+      ppoCtcMax: num(p.ppoCtcMaxLpa, 100_000),
+    },
+    levels,
+  );
 }
 
 function payFromValues(values: Record<string, string>): PayInputs {
@@ -87,6 +95,7 @@ type Props = {
   categories: { slug: string; name: string }[];
   centres: Centre[];
   initialValues: Record<string, string>;
+  levels?: readonly CmsLevelConfig[];
 };
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -147,6 +156,7 @@ export default function JobForm({
   categories,
   centres,
   initialValues,
+  levels = DEFAULT_CMS_CONFIG.levels,
 }: Props) {
   const draftKey = mode === "create" ? "jobform:new" : `jobform:${jobId ?? "edit"}`;
   const formRef = useRef<HTMLFormElement>(null);
@@ -157,7 +167,7 @@ export default function JobForm({
   const [draftRestored, setDraftRestored] = useState(false);
   const [formVersion, setFormVersion] = useState(0);
   const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved">("idle");
-  const [submitIntent, setSubmitIntent] = useState<"save" | "archive">("save");
+  const [submitIntent, setSubmitIntent] = useState<"save" | "draft" | "archive">("save");
 
   const clearPendingSave = useCallback(() => {
     if (saveTimerRef.current) {
@@ -197,6 +207,9 @@ export default function JobForm({
     {},
   );
 
+  // Declared before the draft effect below, which restores pay from the draft.
+  const [pay, setPay] = useState<PayInputs>(() => payFromValues(initialValues));
+
   // Local-only draft stored in browser localStorage (never saved to the DB).
   useEffect(() => {
     const restored = readDraft(draftKey);
@@ -235,13 +248,12 @@ export default function JobForm({
   const a11y = (name: string, errorId = `${name}-error`) =>
     error(name) ? { "aria-invalid": true, "aria-describedby": errorId } : {};
 
-  const [pay, setPay] = useState<PayInputs>(() => payFromValues(initialValues));
   const [payKey, setPayKey] = useState(state.submittedAt);
   if (payKey !== state.submittedAt) {
     setPayKey(state.submittedAt);
     setPay(payFromValues(state.values ?? initialValues));
   }
-  const level = levelOf(pay);
+  const level = levelOf(pay, levels);
   const internship = pay.type === "INTERNSHIP";
 
   const industryError = error("industry") ?? error("categorySlug");
@@ -264,6 +276,32 @@ export default function JobForm({
     setPay(payFromValues(initialValues));
     setFormVersion((v) => v + 1);
   }
+
+  const handleApplyJdFields = useCallback(
+    (parsed: { text: string; fields: ParsedJdFields; extractedCount: number }) => {
+      const current = formRef.current
+        ? formDataToValues(new FormData(formRef.current))
+        : activeValues;
+
+      const updated: Record<string, string> = {
+        ...current,
+        description: parsed.text,
+      };
+
+      for (const [k, v] of Object.entries(parsed.fields)) {
+        if (v != null && v !== "") {
+          updated[k] = String(v);
+        }
+      }
+
+      const updatedPay = payFromValues(updated);
+      setPay(updatedPay);
+      setDraftValues(updated);
+      writeDraft(draftKey, updated);
+      setFormVersion((v) => v + 1);
+    },
+    [activeValues, draftKey],
+  );
 
   return (
     <form
@@ -339,14 +377,13 @@ export default function JobForm({
           />
         </Field>
         <Field label="Job Description (JD)" name="description" error={error("description")} wide>
-          <textarea
-            id="description"
-            name="description"
-            rows={10}
+          <JdUploadArea
             defaultValue={value("description")}
-            className="ui-input min-h-[220px]"
-            placeholder="Responsibilities, requirements, benefits"
-            {...a11y("description")}
+            categories={categories}
+            error={error("description")}
+            a11yProps={a11y("description")}
+            onApplyFields={handleApplyJdFields}
+            onChangeText={scheduleSave}
           />
         </Field>
       </Section>
@@ -560,7 +597,7 @@ export default function JobForm({
 
       <Section title="Qualification round centres">
         <div className="min-w-0 sm:col-span-2">
-          <LevelBox level={level} />
+          <LevelBox level={level} levels={levels} />
         </div>
         <div className="min-w-0 sm:col-span-2">
           <CentrePicker
@@ -623,24 +660,6 @@ export default function JobForm({
             {...a11y("joiningTimeline")}
           />
         </Field>
-        <Field
-          label="Office days per week"
-          name="officeDaysPerWeek"
-          hint="Hybrid roles only."
-          error={error("officeDaysPerWeek")}
-        >
-          <input
-            id="officeDaysPerWeek"
-            name="officeDaysPerWeek"
-            type="number"
-            min="1"
-            max="7"
-            defaultValue={value("officeDaysPerWeek")}
-            className="ui-input"
-            placeholder="3"
-            {...a11y("officeDaysPerWeek")}
-          />
-        </Field>
       </Section>
 
       <Section title="What the job involves">
@@ -695,23 +714,6 @@ export default function JobForm({
             {...a11y("goodToHaves")}
           />
         </Field>
-        <Field
-          label="Tools you'll use"
-          name="tools"
-          hint="One per line."
-          error={error("tools")}
-          wide
-        >
-          <textarea
-            id="tools"
-            name="tools"
-            rows={3}
-            defaultValue={value("tools")}
-            className="ui-input"
-            placeholder="VS Code"
-            {...a11y("tools")}
-          />
-        </Field>
         <Field label="Qualification year" name="education" error={error("education")} wide>
           <input
             id="education"
@@ -727,12 +729,12 @@ export default function JobForm({
 
       <Section title="Pay">
         <div className="min-w-0 sm:col-span-2">
-          <LevelBox level={level} />
+          <LevelBox level={level} levels={levels} />
         </div>
         <Field
           label="Package"
           name="packageText"
-          hint="Optional display text, for example: 6 LPA or 4–7 LPA"
+          hint="Optional display text, e.g. 6 LPA or 4–7 LPA"
           error={error("packageText")}
           wide
         >
@@ -962,7 +964,7 @@ export default function JobForm({
             rows={4}
             defaultValue={value("hiringProcess")}
             className="ui-input"
-            placeholder="Qualification round on LineupX"
+            placeholder="Qualification round"
             {...a11y("hiringProcess")}
           />
         </Field>
@@ -1062,13 +1064,25 @@ export default function JobForm({
           <button
             type="submit"
             name="intent"
-            value="archive"
+            value="draft"
             disabled={pending}
-            onClick={() => setSubmitIntent("archive")}
-            className="border-line bg-canvas text-fg hover:bg-line/40 rounded-xl border px-4 py-2.5 text-[15px] font-semibold transition-colors disabled:opacity-60"
+            onClick={() => setSubmitIntent("draft")}
+            className="border-line bg-surface text-fg hover:bg-canvas rounded-xl border px-4 py-2.5 text-[15px] font-semibold transition-colors disabled:opacity-60"
           >
-            {pending && submitIntent === "archive" ? "Archiving…" : "Archive"}
+            {pending && submitIntent === "draft" ? "Saving draft…" : "Save as draft"}
           </button>
+          {mode === "edit" && (
+            <button
+              type="submit"
+              name="intent"
+              value="archive"
+              disabled={pending}
+              onClick={() => setSubmitIntent("archive")}
+              className="border-line bg-canvas text-subtle hover:text-danger hover:border-danger/30 rounded-xl border px-4 py-2.5 text-[15px] font-medium transition-colors disabled:opacity-60"
+            >
+              {pending && submitIntent === "archive" ? "Archiving…" : "Archive"}
+            </button>
+          )}
           <button
             type="submit"
             name="intent"
@@ -1091,7 +1105,14 @@ export default function JobForm({
   );
 }
 
-function LevelBox({ level }: { level: ReturnType<typeof levelOf> }) {
+function LevelBox({
+  level,
+  levels,
+}: {
+  level: ReturnType<typeof levelOf>;
+  levels: readonly CmsLevelConfig[];
+}) {
+  const levelDef = findLevelConfig(levels, level.level);
   return (
     <div className="border-line bg-canvas flex items-start gap-3 rounded-xl border px-4 py-3">
       <span
@@ -1101,13 +1122,12 @@ function LevelBox({ level }: { level: ReturnType<typeof levelOf> }) {
         L{level.level}
       </span>
       <p className="text-fg text-sm leading-relaxed" aria-live="polite">
-        <span className="font-semibold">Level {level.level}</span>, set from the pay: {level.reason}
-        .{level.level === 3 && " The round is at a PW centre, so pick at least one centre."}
-        <span className="text-subtle mt-0.5 block text-xs">
-          Full time: up to ₹3.5 LPA is L1, up to ₹6 LPA is L2, above is L3. Internship: up to
-          ₹10,000 a month is L1, up to ₹20,000 is L2, above is L3. With a PPO, the higher level
-          wins.
+        <span className="font-semibold">
+          Level {level.level} ({levelDef.name})
         </span>
+        , set from the pay: {level.reason}.
+        {!levelDef.online && " The round is at a PW centre, so pick at least one centre."}
+        <span className="text-subtle mt-0.5 block text-xs">{levelLimitsSummary(levels)}</span>
       </p>
     </div>
   );

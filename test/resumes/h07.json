@@ -1,41 +1,34 @@
 {
- "name": "Manish Yadav",
- "email": "manish.yadav99@gmail.com",
- "phone": "9988776655",
- "city": "Patna",
- "linkedin": false,
- "github": false,
- "portfolio": false,
- "skills": [
-  "MS Office",
-  "Excel",
-  "Typing 40 WPM",
-  "Communication",
-  "Patience",
-  "Problem solving"
- ],
- "experiences": [
-  {
-   "title": "Customer Support Associate",
-   "company": "Teleperformance",
-   "start": "2023-03",
-   "end": "",
-   "current": true
-  }
- ],
- "education": [
-  {
-   "degree": "B.A.",
-   "institution": "Patna University",
-   "endYear": 2022,
-   "grade": "62%"
-  },
-  {
-   "degree": "12th (BSEB)",
-   "institution": "Patna Collegiate School",
-   "endYear": 2019,
-   "grade": "71%"
-  }
- ],
- "yearOnly": false
+  "name": "Manish Yadav",
+  "email": "manish.yadav99@gmail.com",
+  "phone": "9988776655",
+  "city": "Patna",
+  "linkedin": false,
+  "github": false,
+  "portfolio": false,
+  "skills": ["MS Office", "Excel", "Typing 40 WPM", "Communication", "Patience", "Problem solving"],
+  "experiences": [
+    {
+      "title": "Customer Support Associate",
+      "company": "Teleperformance",
+      "start": "2023-03",
+      "end": "",
+      "current": true
+    }
+  ],
+  "education": [
+    {
+      "degree": "B.A.",
+      "institution": "Patna University",
+      "endYear": 2022,
+      "grade": "62%"
+    },
+    {
+      "degree": "12th (BSEB)",
+      "institution": "Patna Collegiate School",
+      "endYear": 2019,
+      "grade": "71%"
+    }
+  ],
+  "yearOnly": false
 }

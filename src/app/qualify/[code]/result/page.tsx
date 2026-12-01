@@ -16,12 +16,13 @@ import ApplyJobCard from "@/components/apply/ApplyJobCard";
 import ApplySteps from "@/components/apply/ApplySteps";
 import PassportPanel from "@/components/passport/PassportPanel";
 import AreaScores from "@/components/qualify/AreaScores";
-import PrepCourseCard from "@/components/qualify/PrepCourseCard";
 import ResultWatcher from "@/components/qualify/ResultWatcher";
 import { requireUser } from "@/lib/auth/session";
 import { signInHref } from "@/lib/auth/next-path";
-import { LEVEL_INFO, passMarkLabel, type LevelValue } from "@/lib/constants";
-import { SAMPLE_PASSPORT } from "@/lib/passport/sample";
+import { passMarkLabel } from "@/lib/constants";
+import { buildSamplePassport } from "@/lib/passport/sample";
+import { getPublishedCmsConfig } from "@/lib/services/cms";
+import { clampCmsLevel, findLevelConfig } from "@/lib/cms/helpers";
 import { getApplyJob } from "@/lib/services/apply-job";
 import { getApplicationForJob } from "@/lib/services/applications";
 import { getRoundResult } from "@/lib/services/qualify";
@@ -32,7 +33,6 @@ import {
   formatIstDay,
   formatIstTime,
   roundPhase,
-  ROUND_FORMAT,
   toLevel,
 } from "@/lib/qualify/rules";
 
@@ -96,9 +96,9 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
     ),
     new Promise((resolve) => setTimeout(resolve, 6_000)),
   ]);
-  const result = await getRoundResult(user.id, code);
-  const target = toLevel(result?.booking.targetLevel) ?? 1;
-  const PASS_MARK = LEVEL_INFO[target].minScore;
+  const [cms, result] = await Promise.all([getPublishedCmsConfig(), getRoundResult(user.id, code)]);
+  const target = toLevel(result?.booking.targetLevel, cms.levels) ?? 1;
+  const PASS_MARK = findLevelConfig(cms.levels, target).minScore;
   if (!result) notFound();
   const { booking, passport, areas, nextBookableAt } = result;
   const kind = resultKind(booking.status, booking.level);
@@ -109,6 +109,7 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
   const centre = booking.centre;
   const where = centre ? ` at ${centre.name}` : " online";
   const roundDay = formatIstDay(booking.slotAt);
+  const samplePassport = buildSamplePassport(cms.rules);
 
   const header = (
     <>
@@ -120,7 +121,8 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
   );
 
   if (kind === "cleared" && passport) {
-    const level = Math.min(3, Math.max(1, booking.level ?? 1)) as LevelValue;
+    const level = clampCmsLevel(booking.level ?? 1, cms.levels);
+    const levelDef = findLevelConfig(cms.levels, level);
     const applied = job ? await getApplicationForJob(user.id, job.id) : null;
     const next = (
       <>
@@ -156,7 +158,7 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
           You scored <span className="text-fg font-semibold">{booking.scorePercent}%</span> and
           earned{" "}
           <span className="text-fg font-semibold">
-            Level {level} · {LEVEL_INFO[level].name}
+            Level {level} · {levelDef.name}
           </span>
           . Your PW Job Passport is ready, valid till {passport.validTo}, with{" "}
           {passport.applicationsLeft} applications.
@@ -183,7 +185,7 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
             Employers see this when you apply. Hunter ID {passport.hunterId}.
           </p>
           <div className="mx-auto mt-5 max-w-md pb-4">
-            <PassportPanel passport={passport} />
+            <PassportPanel passport={passport} levels={cms.levels} />
           </div>
         </section>
 
@@ -205,7 +207,7 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
         </h1>
         <p className="text-subtle mt-2 text-[16px] leading-relaxed">
           You scored <span className="text-fg font-semibold">{booking.scorePercent ?? 0}%</span> in
-          the round on {roundDay}. A Level {target} round needs {passMarkLabel(target)}.
+          the round on {roundDay}. A Level {target} round needs {passMarkLabel(target, cms.levels)}.
           {weak.length > 0 && (
             <>
               {" "}
@@ -234,7 +236,6 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
             ? `You can book your next round from ${formatIstDate(nextBookableAt)}.`
             : "You can book your next round now."}
         </p>
-        <PrepCourseCard />
 
         <Actions>
           <BookAgain at={nextBookableAt} jobId={job?.id ?? null} />
@@ -297,7 +298,9 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
 
       <div className="border-line bg-surface mt-5 flex items-center justify-between gap-3 rounded-2xl border px-4 py-3.5">
         <span className="min-w-0">
-          <span className="text-subtle block text-sm">{ROUND_FORMAT[booking.mode].title}</span>
+          <span className="text-subtle block text-sm">
+            {booking.mode === "CENTRE" ? cms.rules.centreRound.title : cms.rules.onlineRound.title}
+          </span>
           <span className="text-fg block font-mono text-[16px] font-bold tracking-wider">
             {booking.passCode}
           </span>
@@ -318,7 +321,7 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
           A sample. Yours shows your own level, area scores and skills.
         </p>
         <div className="mx-auto mt-5 max-w-md pb-4">
-          <PassportPanel passport={SAMPLE_PASSPORT} sample />
+          <PassportPanel passport={samplePassport} sample levels={cms.levels} />
         </div>
       </section>
 

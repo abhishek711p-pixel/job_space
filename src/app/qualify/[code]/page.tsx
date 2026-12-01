@@ -9,7 +9,6 @@ import ApplySteps from "@/components/apply/ApplySteps";
 import BookingTicket from "@/components/qualify/BookingTicket";
 import { CancelBookingButton, EmailLinkButton } from "@/components/qualify/TicketActions";
 import MockRoundCard from "@/components/qualify/MockRoundCard";
-import PrepCourseCard from "@/components/qualify/PrepCourseCard";
 import { requireUser } from "@/lib/auth/session";
 import { signInHref } from "@/lib/auth/next-path";
 import { getApplyJob } from "@/lib/services/apply-job";
@@ -17,12 +16,8 @@ import { getBookingByCode } from "@/lib/services/qualify";
 import { lineupxRound } from "@/lib/services/lineupx-rounds";
 import { prisma } from "@/lib/db";
 import EmailVerify from "@/components/coding/EmailVerify";
-import {
-  formatIstDay,
-  formatIstTime,
-  LINK_OPENS_EARLY_MINUTES,
-  roundPhase,
-} from "@/lib/qualify/rules";
+import { formatIstDay, formatIstTime, roundPhase } from "@/lib/qualify/rules";
+import { getPublishedCmsConfig } from "@/lib/services/cms";
 import { env } from "@/lib/env";
 import { emailEnabled } from "@/lib/email";
 
@@ -38,15 +33,19 @@ async function Booked({ params, searchParams }: { params: Params; searchParams: 
   const user = await requireUser(here);
   if (!user.name) redirect(signInHref(here));
 
-  const booking = await getBookingByCode(user.id, code);
+  const [booking, cms] = await Promise.all([
+    getBookingByCode(user.id, code),
+    getPublishedCmsConfig(),
+  ]);
   if (!booking) notFound();
 
   const jobId = typeof rawJob === "string" ? rawJob : booking.jobId;
   const job = jobId ? await getApplyJob(jobId) : null;
   const first = user.name.split(" ")[0];
   const centre = booking.centre;
-  const phase = roundPhase(booking.slotAt, booking.durationMin, new Date());
-  const opensAt = new Date(booking.slotAt.getTime() - LINK_OPENS_EARLY_MINUTES * 60_000);
+  const earlyMin = cms.rules.linkOpensEarlyMinutes;
+  const phase = roundPhase(booking.slotAt, booking.durationMin, new Date(), earlyMin);
+  const opensAt = new Date(booking.slotAt.getTime() - earlyMin * 60_000);
   const onLineupx = booking.status === "BOOKED" && lineupxRound(booking.mode) !== null;
   const account = onLineupx
     ? await prisma.user.findUnique({
@@ -101,11 +100,17 @@ async function Booked({ params, searchParams }: { params: Params; searchParams: 
           ? `We've sent the details to ${user.email}.`
           : "Keep this pass handy on the day."}{" "}
         {booking.mode === "ONLINE"
-          ? `Your test link opens ${LINK_OPENS_EARLY_MINUTES} minutes before the slot.`
+          ? `Your test link opens ${earlyMin} minutes before the slot.`
           : "Show this pass at the centre's front desk."}
       </p>
 
-      <BookingTicket booking={booking} centre={centre} stamp="BOOKED" />
+      <BookingTicket
+        booking={booking}
+        centre={centre}
+        stamp="BOOKED"
+        rules={cms.rules}
+        levels={cms.levels}
+      />
 
       <div className="mt-4 grid grid-cols-2 gap-3">
         <Link
@@ -136,7 +141,7 @@ async function Booked({ params, searchParams }: { params: Params; searchParams: 
             <div className="mt-4">
               <p className="text-fg text-[15px] font-semibold">Verify your email before the day</p>
               <p className="text-subtle mt-1 mb-3 text-[15px] leading-relaxed">
-                LineupX opens your round with the email of your LineupX account in PW IOI.
+                Your round opens using the email registered with your PW IOI account.
               </p>
               <EmailVerify email={account?.email ?? null} verified={false} />
             </div>
@@ -167,15 +172,13 @@ async function Booked({ params, searchParams }: { params: Params; searchParams: 
           Can&apos;t make it, or something looks wrong? Write to us with your booking pass ID.
         </p>
         <a
-          href={`mailto:support@pwskills.com?subject=${encodeURIComponent(`Qualification round ${booking.passCode}`)}`}
+          href={`mailto:${cms.content.footer.supportEmail}?subject=${encodeURIComponent(`Qualification round ${booking.passCode}`)}`}
           className="text-accent mt-2 inline-flex items-center gap-1.5 text-[15px] font-semibold"
         >
           <Mail size={15} aria-hidden />
-          support@pwskills.com
+          {cms.content.footer.supportEmail}
         </a>
       </section>
-
-      <PrepCourseCard />
 
       {phase === "upcoming" && (
         <div className="mt-6 text-center">

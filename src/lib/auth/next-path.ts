@@ -12,5 +12,12 @@ export function isApplyPath(path: string): boolean {
 }
 
 export function signInHref(nextPath: string): string {
+  if (!nextPath || nextPath === "/") return "/signin";
   return `/signin?next=${encodeURIComponent(nextPath)}`;
+}
+
+export function compactNextQuery(nextPath: string, defaultPath: string): string {
+  if (!nextPath || nextPath === defaultPath) return "";
+  const encoded = /[?&#=]/.test(nextPath) ? encodeURIComponent(nextPath) : nextPath;
+  return `?next=${encoded}`;
 }

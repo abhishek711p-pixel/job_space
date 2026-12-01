@@ -1,46 +1,46 @@
 {
- "name": "Vikram Reddy",
- "email": "vikram.reddy@gmail.com",
- "phone": "9988776655",
- "city": "Chennai",
- "linkedin": true,
- "github": true,
- "portfolio": true,
- "skills": [
-  "Java",
-  "Kotlin",
-  "SQL",
-  "Spring Boot",
-  "Android",
-  "Hibernate",
-  "Git",
-  "Jenkins",
-  "Kubernetes",
-  "Kafka"
- ],
- "experiences": [
-  {
-   "title": "Senior Software Engineer",
-   "company": "Freshworks",
-   "start": "2022-09",
-   "end": "",
-   "current": true
-  },
-  {
-   "title": "Software Engineer",
-   "company": "Zoho Corporation",
-   "start": "2019-07",
-   "end": "2022-08",
-   "current": false
-  }
- ],
- "education": [
-  {
-   "degree": "B.E. in Computer Science and Engineering",
-   "institution": "Anna University",
-   "endYear": 2019,
-   "grade": "8.4/10 CGPA"
-  }
- ],
- "yearOnly": false
+  "name": "Vikram Reddy",
+  "email": "vikram.reddy@gmail.com",
+  "phone": "9988776655",
+  "city": "Chennai",
+  "linkedin": true,
+  "github": true,
+  "portfolio": true,
+  "skills": [
+    "Java",
+    "Kotlin",
+    "SQL",
+    "Spring Boot",
+    "Android",
+    "Hibernate",
+    "Git",
+    "Jenkins",
+    "Kubernetes",
+    "Kafka"
+  ],
+  "experiences": [
+    {
+      "title": "Senior Software Engineer",
+      "company": "Freshworks",
+      "start": "2022-09",
+      "end": "",
+      "current": true
+    },
+    {
+      "title": "Software Engineer",
+      "company": "Zoho Corporation",
+      "start": "2019-07",
+      "end": "2022-08",
+      "current": false
+    }
+  ],
+  "education": [
+    {
+      "degree": "B.E. in Computer Science and Engineering",
+      "institution": "Anna University",
+      "endYear": 2019,
+      "grade": "8.4/10 CGPA"
+    }
+  ],
+  "yearOnly": false
 }

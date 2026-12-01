@@ -9,16 +9,18 @@ export function proxy(request: NextRequest) {
       return NextResponse.next();
     }
     const url = request.nextUrl.clone();
+    const target = pathname + search;
     url.pathname = "/admin/login";
-    url.search = `?next=${encodeURIComponent(pathname + search)}`;
+    url.search = target === "/admin" ? "" : `?next=${encodeURIComponent(target)}`;
     return NextResponse.redirect(url);
   }
 
   if (request.cookies.has(SESSION_COOKIE)) return NextResponse.next();
 
   const url = request.nextUrl.clone();
+  const target = pathname + search;
   url.pathname = "/signin";
-  url.search = `?next=${encodeURIComponent(pathname + search)}`;
+  url.search = target === "/" ? "" : `?next=${encodeURIComponent(target)}`;
   return NextResponse.redirect(url);
 }
 

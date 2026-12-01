@@ -23,8 +23,12 @@ const FROM = ["resume", "linkedin", "manual", "edit"] as const;
 async function Profile({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   const { id } = await params;
   const raw = (await searchParams).from;
-  const from = FROM.find((f) => f === raw) ?? "manual";
-  const here = `/jobs/${id}/apply/profile?from=${from}`;
+  if (raw === "edit" || raw === "manual") redirect(`/jobs/${id}/apply/profile`);
+  const rawFrom = FROM.find((f) => f === raw);
+  const here =
+    rawFrom === "resume" || rawFrom === "linkedin"
+      ? `/jobs/${id}/apply/profile?from=${rawFrom}`
+      : `/jobs/${id}/apply/profile`;
   const user = await requireUser(here, { allowUnfinished: true });
   if (!user.name) redirect(signInHref(here));
 
@@ -34,6 +38,7 @@ async function Profile({ params, searchParams }: { params: Params; searchParams:
     getProfileOptions(),
   ]);
   if (!job) notFound();
+  const from = rawFrom ?? (state.completedAt ? "edit" : "manual");
 
   return (
     <>
