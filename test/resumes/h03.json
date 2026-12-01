@@ -1,45 +1,35 @@
 {
- "name": "Aditya Kumar",
- "email": "aditya.kumar@bits-pilani.ac.in",
- "phone": "8800022111",
- "city": "Pilani",
- "linkedin": true,
- "github": true,
- "portfolio": false,
- "skills": [
-  "Python",
-  "C++",
-  "SQL",
-  "PyTorch",
-  "Scikit-learn",
-  "Pandas",
-  "NumPy",
-  "Git",
-  "Docker"
- ],
- "experiences": [
-  {
-   "title": "Machine Learning Intern",
-   "company": "Microsoft Research India",
-   "start": "2024-05",
-   "end": "2024-07",
-   "current": false
-  },
-  {
-   "title": "Data Science Intern",
-   "company": "Flipkart",
-   "start": "2023-06",
-   "end": "2023-08",
-   "current": false
-  }
- ],
- "education": [
-  {
-   "degree": "B.E. Computer Science",
-   "institution": "Birla Institute of Technology and Science, Pilani",
-   "endYear": 2025,
-   "grade": "9.1/10 CGPA"
-  }
- ],
- "yearOnly": false
+  "name": "Aditya Kumar",
+  "email": "aditya.kumar@bits-pilani.ac.in",
+  "phone": "8800022111",
+  "city": "Pilani",
+  "linkedin": true,
+  "github": true,
+  "portfolio": false,
+  "skills": ["Python", "C++", "SQL", "PyTorch", "Scikit-learn", "Pandas", "NumPy", "Git", "Docker"],
+  "experiences": [
+    {
+      "title": "Machine Learning Intern",
+      "company": "Microsoft Research India",
+      "start": "2024-05",
+      "end": "2024-07",
+      "current": false
+    },
+    {
+      "title": "Data Science Intern",
+      "company": "Flipkart",
+      "start": "2023-06",
+      "end": "2023-08",
+      "current": false
+    }
+  ],
+  "education": [
+    {
+      "degree": "B.E. Computer Science",
+      "institution": "Birla Institute of Technology and Science, Pilani",
+      "endYear": 2025,
+      "grade": "9.1/10 CGPA"
+    }
+  ],
+  "yearOnly": false
 }

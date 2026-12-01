@@ -5,6 +5,7 @@ import { Bookmark } from "lucide-react";
 import EmptyState from "@/components/account/EmptyState";
 import JobCard from "@/components/jobs/JobCard";
 import { getSavedJobCardsAction } from "@/app/saved/actions";
+import type { CmsLevelConfig } from "@/lib/cms/types";
 import type { JobCardData } from "@/lib/jobs/card";
 import { removeSaved, useSavedIds } from "@/lib/saved-jobs";
 
@@ -18,7 +19,17 @@ function Skeleton() {
   );
 }
 
-export default function SavedJobsView() {
+export default function SavedJobsView({
+  levels,
+  emptyTitle = "No saved jobs yet",
+  emptyBody = "Tap the bookmark on any job to keep it here.",
+  errorBody = "We couldn't load your saved jobs. Check your connection and try again.",
+}: {
+  levels?: readonly CmsLevelConfig[];
+  emptyTitle?: string;
+  emptyBody?: string;
+  errorBody?: string;
+}) {
   const ids = useSavedIds();
   const [cards, setCards] = useState<Map<string, JobCardData>>(new Map());
   const [closed, setClosed] = useState<string[]>([]);
@@ -59,8 +70,8 @@ export default function SavedJobsView() {
     return (
       <EmptyState
         icon={Bookmark}
-        title="No saved jobs yet"
-        body="Tap the bookmark on any job to keep it here."
+        title={emptyTitle}
+        body={emptyBody}
         action={{ href: "/jobs", label: "Browse jobs" }}
       />
     );
@@ -69,9 +80,7 @@ export default function SavedJobsView() {
   if (error) {
     return (
       <div role="alert" className="border-line bg-surface mt-6 rounded-2xl border p-5">
-        <p className="text-fg text-[15px]">
-          We couldn&apos;t load your saved jobs. Check your connection and try again.
-        </p>
+        <p className="text-fg text-[15px]">{errorBody}</p>
         <button
           type="button"
           onClick={() => {
@@ -102,7 +111,7 @@ export default function SavedJobsView() {
       <ul className="mt-3 space-y-3">
         {visible.map((job) => (
           <li key={job.id}>
-            <JobCard job={job} />
+            <JobCard job={job} levels={levels} />
           </li>
         ))}
       </ul>

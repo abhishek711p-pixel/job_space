@@ -1,8 +1,9 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 import { assertAdmin } from "@/lib/admin/auth";
+import { ADMIN_DASHBOARD_CACHE_TAG } from "@/lib/services/admin-jobs";
 import { setApplicationStatus } from "@/lib/services/applications";
 import { APPLICATION_STATUSES } from "@/lib/applications/status";
 
@@ -32,6 +33,7 @@ export async function setApplicationStatusAction(
 
   const saved = await setApplicationStatus(parsed.data.id, parsed.data.status, parsed.data.note);
   if (!saved) return { message: "That application no longer exists." };
+  updateTag(ADMIN_DASHBOARD_CACHE_TAG);
   revalidatePath("/admin/applications");
   return { ok: true, message: "Saved", savedAt: Date.now() };
 }

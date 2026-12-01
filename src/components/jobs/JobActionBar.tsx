@@ -10,18 +10,27 @@ type Props = {
   title: string;
   applyHref: string;
   inline?: boolean;
+  applyLabel?: string;
+  appliedLabel?: string;
 };
 
-export default function JobActionBar({ jobId, title, applyHref, inline = false }: Props) {
+export default function JobActionBar({
+  jobId,
+  title,
+  applyHref,
+  inline = false,
+  applyLabel = "Apply",
+  appliedLabel = "Applied",
+}: Props) {
   const applied = Boolean(useJobViewer(jobId)?.applied);
   const href = applied ? "/applications" : applyHref;
   const label = applied ? (
     <>
       <Check size={18} aria-hidden />
-      Applied
+      {appliedLabel}
     </>
   ) : (
-    "Apply"
+    applyLabel
   );
   const applyTone = applied
     ? "bg-success-soft text-success gap-1.5"

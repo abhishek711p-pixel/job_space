@@ -12,7 +12,7 @@ import ApplyJobCard from "@/components/apply/ApplyJobCard";
 import { getSessionUser } from "@/lib/auth/session";
 import { getApplyJob } from "@/lib/services/apply-job";
 import { getBookingByCode } from "@/lib/services/qualify";
-import { REATTEMPT_DAYS } from "@/lib/qualify/rules";
+import { getPublishedCmsConfig } from "@/lib/services/cms";
 
 type FlowAsideKind = "profile" | "book" | "booked" | "result";
 
@@ -61,7 +61,8 @@ async function roundCleared({ params }: Source): Promise<boolean> {
 }
 
 export default async function FlowAside({ kind, ...source }: Source & { kind: FlowAsideKind }) {
-  const [jobId, cleared] = await Promise.all([
+  const [cms, jobId, cleared] = await Promise.all([
+    getPublishedCmsConfig(),
     resolveJobId(source),
     kind === "result" ? roundCleared(source) : false,
   ]);
@@ -86,7 +87,7 @@ export default async function FlowAside({ kind, ...source }: Source & { kind: Fl
           </div>
           <p className="border-line bg-canvas text-subtle flex gap-2.5 rounded-xl border p-4 text-[13px] leading-relaxed">
             <Lock size={14} className="text-fg mt-0.5 shrink-0" aria-hidden />
-            Employers see your profile only for jobs you apply to. Your resume is never public.
+            {cms.content.passport.profileAsideLockNote}
           </p>
         </>
       )}
@@ -108,7 +109,8 @@ export default async function FlowAside({ kind, ...source }: Source & { kind: Fl
       {(kind === "book" || (kind === "result" && !cleared)) && (
         <p className="border-line bg-canvas text-subtle flex gap-2.5 rounded-xl border p-4 text-[13px] leading-relaxed">
           <RotateCcw size={14} className="text-fg mt-0.5 shrink-0" aria-hidden />
-          Not cleared? You see where you fell short and can book again after {REATTEMPT_DAYS} days.
+          Not cleared? You see where you fell short and can book again after{" "}
+          {cms.rules.reattemptDays} days.
         </p>
       )}
     </div>

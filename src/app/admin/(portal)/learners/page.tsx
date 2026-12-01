@@ -2,11 +2,16 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "@/components/ui/Link";
 import { connection } from "next/server";
-import { ChevronRight, Search, Users } from "lucide-react";
+import { ChevronRight, Users } from "lucide-react";
 import { requireAdmin } from "@/lib/admin/auth";
 import { formatPhone } from "@/lib/auth/phone";
-import { formatIstDate, formatIstDay, ROUND_FORMAT } from "@/lib/qualify/rules";
+import { formatIstDate, formatIstDay, roundFormatFor } from "@/lib/qualify/rules";
+import { getPublishedCmsConfig } from "@/lib/services/cms";
+import { formatCappedCount } from "@/lib/admin/pagination";
 import { AttemptResult, PassportBadge } from "@/components/admin/LearnerBadges";
+import CursorPagination from "@/components/admin/CursorPagination";
+import DebouncedSearchInput from "@/components/admin/DebouncedSearchInput";
+import { sortedLevels } from "@/lib/cms/helpers";
 import {
   countLearnersForAdmin,
   isLearnerFilter,
@@ -18,24 +23,23 @@ export const metadata: Metadata = { title: "Learners · Admin · Job Space" };
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-const FILTERS: { key: LearnerFilter; label: string }[] = [
-  { key: "all", label: "All" },
-  { key: "level1", label: "Level 1" },
-  { key: "level2", label: "Level 2" },
-  { key: "level3", label: "Level 3" },
-  { key: "none", label: "No passport" },
-  { key: "booked", label: "Round booked" },
-];
-
 function one(value: string | string[] | undefined): string {
   return typeof value === "string" ? value : "";
 }
 
-function hrefWith(p: { filter?: LearnerFilter; q?: string; page?: number }) {
+function hrefWith(p: {
+  filter?: LearnerFilter;
+  q?: string;
+  sort?: "newest" | "name_asc";
+  cursor?: string | null;
+  dir?: "next" | "prev";
+}) {
   const s = new URLSearchParams();
   if (p.filter && p.filter !== "all") s.set("filter", p.filter);
   if (p.q) s.set("q", p.q);
-  if (p.page && p.page > 1) s.set("page", String(p.page));
+  if (p.sort && p.sort !== "newest") s.set("sort", p.sort);
+  if (p.cursor) s.set("cursor", p.cursor);
+  if (p.dir && p.cursor) s.set("dir", p.dir);
   const qs = s.toString();
   return `/admin/learners${qs ? `?${qs}` : ""}`;
 }
@@ -43,10 +47,10 @@ function hrefWith(p: { filter?: LearnerFilter; q?: string; page?: number }) {
 export default function AdminLearnersPage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <>
-      <h1 className="text-fg text-[28px] font-bold tracking-tight">Learners</h1>
+      <h1 className="text-fg text-2xl font-bold tracking-tight md:text-3xl">Users & Learners</h1>
       <p className="text-subtle mt-1 text-[15px]">
-        Everyone who has booked or taken a Qualification round: their passport level, validity,
-        applications and every test.
+        Registered users, Qualification round participants, passport levels, applications, and test
+        results.
       </p>
       <Suspense fallback={<div className="bg-line mt-6 h-96 animate-pulse rounded-2xl" />}>
         <LearnersTable searchParams={searchParams} />
@@ -62,74 +66,104 @@ async function LearnersTable({ searchParams }: { searchParams: SearchParams }) {
   const raw = one(sp.filter);
   const filter: LearnerFilter = isLearnerFilter(raw) ? raw : "all";
   const q = one(sp.q).trim();
-  const requested = Number(one(sp.page)) || 1;
+  const sort = one(sp.sort) === "name_asc" ? "name_asc" : "newest";
+  const cursor = one(sp.cursor) || undefined;
+  const dir = one(sp.dir) === "prev" ? "prev" : "next";
   const now = new Date();
 
-  const [{ rows, total, page, pages }, counts] = await Promise.all([
-    listLearnersForAdmin({ filter, q, page: requested, now }),
+  const [cms, result, counts] = await Promise.all([
+    getPublishedCmsConfig(),
+    listLearnersForAdmin({ filter, q, cursor, dir, sort, now }),
     countLearnersForAdmin(now),
   ]);
+  const formatMap = roundFormatFor(cms.rules, cms.levels);
+  const filters: { key: LearnerFilter; label: string }[] = [
+    { key: "registered", label: "All users" },
+    { key: "all", label: "With rounds" },
+    ...sortedLevels(cms.levels).map((lvl) => ({
+      key: `level${lvl.level}` as LearnerFilter,
+      label: `Level ${lvl.level}`,
+    })),
+    { key: "none", label: "No passport" },
+    { key: "booked", label: "Round booked" },
+  ];
+
+  const summary = formatCappedCount(result.total, result.totalCapped, "learner", "learners");
+  const prevHref = result.prevCursor
+    ? hrefWith({ filter, q, sort, cursor: result.prevCursor, dir: "prev" })
+    : hrefWith({ filter, q, sort });
+  const nextHref = result.nextCursor
+    ? hrefWith({ filter, q, sort, cursor: result.nextCursor, dir: "next" })
+    : hrefWith({ filter, q, sort });
 
   return (
-    <>
-      <form action="/admin/learners" className="mt-6 flex gap-2" role="search">
-        {filter !== "all" && <input type="hidden" name="filter" value={filter} />}
-        <label className="relative min-w-0 flex-1">
-          <span className="sr-only">Search learners</span>
-          <Search
-            size={17}
-            className="text-subtle pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2"
-            aria-hidden
-          />
-          <input
-            name="q"
-            defaultValue={q}
-            placeholder="Name, phone, email or Hunter ID"
-            className="ui-input h-11 pl-10 text-[15px]"
-          />
-        </label>
-        <button
-          type="submit"
-          className="bg-fg text-canvas h-11 shrink-0 rounded-xl px-4 text-[15px] font-semibold"
-        >
-          Search
-        </button>
-      </form>
+    <div className="mt-6 space-y-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <DebouncedSearchInput
+          param="q"
+          initialValue={q}
+          placeholder="Search name, phone, email, or Hunter ID..."
+          label="Search learners"
+          className="w-full max-w-md"
+        />
 
-      <nav aria-label="Filter learners" className="mt-4 flex flex-wrap gap-2">
-        {FILTERS.map((f) => {
+        <div className="flex items-center gap-2 text-sm">
+          <span className="text-subtle text-xs font-medium">Sort:</span>
+          <Link
+            href={hrefWith({ filter, q, sort: "newest" })}
+            className={`rounded-lg px-3 py-1.5 font-medium ${
+              sort === "newest" ? "bg-fg text-canvas" : "border-line text-fg border"
+            }`}
+          >
+            Newest
+          </Link>
+          <Link
+            href={hrefWith({ filter, q, sort: "name_asc" })}
+            className={`rounded-lg px-3 py-1.5 font-medium ${
+              sort === "name_asc" ? "bg-fg text-canvas" : "border-line text-fg border"
+            }`}
+          >
+            Name A-Z
+          </Link>
+        </div>
+      </div>
+
+      <nav aria-label="Filter learners" className="flex flex-wrap gap-2">
+        {filters.map((f) => {
           const on = f.key === filter;
           return (
             <Link
               key={f.key}
-              href={hrefWith({ filter: f.key, q })}
+              href={hrefWith({ filter: f.key, q, sort })}
               aria-current={on ? "page" : undefined}
               className={`rounded-full border px-3.5 py-1.5 text-sm font-medium ${
                 on ? "border-fg bg-fg text-canvas" : "border-line text-fg hover:bg-canvas"
               }`}
             >
               {f.label}
-              <span className="ml-1.5 tabular-nums opacity-70">{counts[f.key]}</span>
+              <span className="ml-1.5 tabular-nums opacity-70">
+                {counts[f.key].toLocaleString("en-IN")}
+              </span>
             </Link>
           );
         })}
       </nav>
 
-      <p className="text-subtle mt-5 text-sm">
-        {total} {total === 1 ? "learner" : "learners"}
+      <p className="text-subtle text-sm">
+        {summary}
         {q ? ` matching "${q}"` : ""}
       </p>
 
-      {rows.length === 0 ? (
-        <div className="border-line bg-surface mt-4 rounded-2xl border p-10 text-center">
+      {result.rows.length === 0 ? (
+        <div className="border-line bg-surface rounded-2xl border p-10 text-center">
           <Users size={24} className="text-subtle mx-auto" aria-hidden />
-          <p className="text-fg mt-3 font-semibold">No learners here yet</p>
+          <p className="text-fg mt-3 font-semibold">No matching users or learners</p>
           <p className="text-subtle mt-1 text-sm">
-            Learners show up the moment they book a Qualification round.
+            Try switching filters or adjusting your search query.
           </p>
         </div>
       ) : (
-        <ul className="border-line bg-surface divide-line mt-4 divide-y rounded-2xl border">
+        <ul className="border-line bg-surface divide-line divide-y rounded-2xl border">
           <li
             aria-hidden
             className="text-subtle hidden grid-cols-[minmax(0,1.4fr)_minmax(0,1.2fr)_110px_minmax(0,1.5fr)_20px] gap-4 px-4 py-2.5 text-xs font-semibold tracking-wide uppercase lg:grid"
@@ -140,7 +174,7 @@ async function LearnersTable({ searchParams }: { searchParams: SearchParams }) {
             <span>Latest test</span>
             <span />
           </li>
-          {rows.map((u) => {
+          {result.rows.map((u) => {
             const passport = u.passports[0] ?? null;
             const valid = passport ? passport.validTo > now : false;
             const last = u.bookings[0] ?? null;
@@ -155,13 +189,17 @@ async function LearnersTable({ searchParams }: { searchParams: SearchParams }) {
                       {u.name ?? "No name"}
                     </p>
                     <p className="text-subtle truncate text-sm">
-                      {formatPhone(u.phone)}
+                      {u.phone ? formatPhone(u.phone) : (u.email ?? "No contact")}
                       {u.city ? ` · ${u.city}` : ""}
                     </p>
                   </div>
 
                   <div className="flex min-w-0 flex-wrap items-center gap-2">
-                    <PassportBadge level={passport?.level ?? null} valid={valid} />
+                    <PassportBadge
+                      level={passport?.level ?? null}
+                      valid={valid}
+                      levels={cms.levels}
+                    />
                     {passport && (
                       <span className="text-subtle truncate text-sm">
                         {passport.hunterId} · {valid ? "to" : "ended"}{" "}
@@ -180,9 +218,9 @@ async function LearnersTable({ searchParams }: { searchParams: SearchParams }) {
                   <div className="flex min-w-0 flex-wrap items-center gap-2 text-sm">
                     {last ? (
                       <>
-                        <AttemptResult attempt={last} />
+                        <AttemptResult attempt={last} levels={cms.levels} />
                         <span className="text-subtle truncate">
-                          Level {last.targetLevel} · {ROUND_FORMAT[last.mode].title}
+                          Level {last.targetLevel} · {formatMap[last.mode].title}
                           {last.scorePercent !== null ? ` · ${last.scorePercent}%` : ""} ·{" "}
                           {formatIstDay(last.slotAt)}
                         </span>
@@ -207,33 +245,13 @@ async function LearnersTable({ searchParams }: { searchParams: SearchParams }) {
         </ul>
       )}
 
-      {pages > 1 && (
-        <nav aria-label="Pages" className="mt-6 flex items-center justify-between gap-3 text-sm">
-          {page > 1 ? (
-            <Link
-              href={hrefWith({ filter, q, page: page - 1 })}
-              className="border-line text-fg hover:bg-canvas rounded-xl border px-4 py-2 font-medium"
-            >
-              Previous
-            </Link>
-          ) : (
-            <span />
-          )}
-          <span className="text-subtle">
-            Page {page} of {pages}
-          </span>
-          {page < pages ? (
-            <Link
-              href={hrefWith({ filter, q, page: page + 1 })}
-              className="border-line text-fg hover:bg-canvas rounded-xl border px-4 py-2 font-medium"
-            >
-              Next
-            </Link>
-          ) : (
-            <span />
-          )}
-        </nav>
-      )}
-    </>
+      <CursorPagination
+        hasPrev={result.hasPrev}
+        hasNext={result.hasNext}
+        prevHref={prevHref}
+        nextHref={nextHref}
+        summary={summary}
+      />
+    </div>
   );
 }

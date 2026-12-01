@@ -3,16 +3,21 @@
 import { useActionState } from "react";
 import { declareResultAction, type ResultFormState } from "@/app/admin/rounds/actions";
 import { AREA_LABELS } from "@/lib/qualify/rules";
-import { passMarkLabel, type LevelValue } from "@/lib/constants";
+import { passMarkPhrase, type LevelValue } from "@/lib/constants";
+import type { CmsLevelConfig } from "@/lib/cms/types";
 
 export default function ResultForm({
   bookingId,
   early,
   target,
+  levels,
+  areaLabels,
 }: {
   bookingId: string;
   early: boolean;
   target: LevelValue;
+  levels?: readonly CmsLevelConfig[];
+  areaLabels?: readonly string[];
 }) {
   const [state, action, pending] = useActionState<ResultFormState, FormData>(
     declareResultAction,
@@ -27,16 +32,17 @@ export default function ResultForm({
     );
   }
 
+  const areas = areaLabels && areaLabels.length > 0 ? areaLabels : AREA_LABELS;
+
   return (
     <form action={action} className="space-y-3">
       <input type="hidden" name="bookingId" value={bookingId} />
       <p className="text-subtle text-sm">
-        Level {target} round. The overall score (average of the four areas) passes with{" "}
-        <span className="text-fg font-semibold">{passMarkLabel(target)}</span>
-        {target === 3 ? "" : " or more"}.
+        Level {target} round. The overall score (average of the {areas.length} areas) passes with{" "}
+        <span className="text-fg font-semibold">{passMarkPhrase(target, levels)}</span>.
       </p>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {AREA_LABELS.map((label, i) => (
+        {areas.map((label, i) => (
           <label key={label} className="block">
             <span className="text-subtle block text-xs font-semibold">{label} %</span>
             <input

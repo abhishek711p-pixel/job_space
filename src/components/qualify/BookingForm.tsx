@@ -20,7 +20,10 @@ import {
 import type { LucideIcon } from "lucide-react";
 import { bookRoundAction } from "@/app/qualify/actions";
 import Dropdown from "@/components/ui/Dropdown";
-import { LEVEL_INFO, LEVELS, passMarkLabel, type LevelValue } from "@/lib/constants";
+import { passMarkPhrase, type LevelValue } from "@/lib/constants";
+import { DEFAULT_CMS_CONFIG } from "@/lib/cms/defaults";
+import { findLevelConfig, sortedLevels } from "@/lib/cms/helpers";
+import type { CmsContentConfig, CmsLevelConfig, CmsRulesConfig } from "@/lib/cms/types";
 import {
   CENTRE_BRAND_LABELS,
   formatKm,
@@ -29,7 +32,7 @@ import {
   type Centre,
   type LatLng,
 } from "@/lib/qualify/centres";
-import { REATTEMPT_DAYS, ROUND_FORMAT, type RoundModeValue } from "@/lib/qualify/rules";
+import { roundFormatFor, type RoundModeValue } from "@/lib/qualify/rules";
 
 export type DayOption = { key: string; weekday: string; day: string; month: string };
 export type SlotOption = { at: string; label: string; open: boolean; reason: string };
@@ -45,6 +48,9 @@ type Props = {
   lastScore: number | null;
   /** The job poster's level. Null when booking without a job: the learner picks. */
   jobLevel: LevelValue | null;
+  levels?: CmsLevelConfig[];
+  rules?: CmsRulesConfig;
+  copy?: CmsContentConfig["passport"];
 };
 
 const BRING = [
@@ -63,14 +69,23 @@ export default function BookingForm({
   hasPassportLevel,
   lastScore,
   jobLevel,
+  levels = DEFAULT_CMS_CONFIG.levels,
+  rules = DEFAULT_CMS_CONFIG.rules,
+  copy = DEFAULT_CMS_CONFIG.content.passport,
 }: Props) {
   const router = useRouter();
+  const orderedLevels = sortedLevels(levels);
+  const maxLevel = orderedLevels[orderedLevels.length - 1]?.level ?? 3;
+  const maxOnlineLevel =
+    orderedLevels.filter((l) => l.online).reduce((m, l) => Math.max(m, l.level), 0) || 0;
+  const formatMap = roundFormatFor(rules, orderedLevels);
   const noCentres = centres.length === 0;
   const held = hasPassportLevel ?? 0;
-  const firstOpen = (Math.min(3, held + 1) || 1) as LevelValue;
+  const firstOpen = (Math.min(maxLevel, held + 1) || 1) as LevelValue;
   const [pickedLevel, setPickedLevel] = useState<LevelValue>(firstOpen);
   const level: LevelValue = jobLevel ?? pickedLevel;
-  const centreOnly = level === 3;
+  const levelInfo = findLevelConfig(orderedLevels, level);
+  const centreOnly = !levelInfo.online;
   const upgrade = held > 0 && level > held;
   const [chosenMode, setMode] = useState<RoundModeValue>(
     centreOnly && !noCentres ? "CENTRE" : "ONLINE",
@@ -155,19 +170,20 @@ export default function BookingForm({
   return (
     <div className="mt-6">
       <h1 className="text-fg text-[28px] leading-tight font-bold tracking-tight">
-        Book your Qualification round
+        {copy.bookingHeading}
       </h1>
       <p className="text-subtle mt-2 text-[16px] leading-relaxed">
         {upgrade
-          ? `One proctored round for Level ${level}. Pass it and your Level ${held} passport moves up to Level ${level}, with a fresh 3 months and 3 new applications from that day.`
-          : `One proctored round for Level ${level}. Pass it and your passport is valid for 3 months, with 3 applications.`}
+          ? `One proctored round for Level ${level}. Pass it and your Level ${held} passport moves up to Level ${level}, with a fresh ${rules.passportValidMonths} months and ${rules.applicationsPerPassport} new applications from that day.`
+          : `One proctored round for Level ${level}. Pass it and your passport is valid for ${rules.passportValidMonths} months, with ${rules.applicationsPerPassport} applications.`}
       </p>
 
       {jobLevel === null ? (
         <>
           <h2 className="text-fg mt-7 text-[19px] font-bold">Which level?</h2>
           <div className="mt-3 grid gap-3 sm:grid-cols-3" role="radiogroup" aria-label="Level">
-            {LEVELS.map((l) => {
+            {orderedLevels.map((lvl) => {
+              const l = lvl.level;
               const covered = l <= held;
               const on = l === level;
               return (
@@ -187,13 +203,12 @@ export default function BookingForm({
                   }`}
                 >
                   <span className="text-fg text-[17px] font-semibold">Level {l}</span>
-                  <span className="text-subtle text-sm">{LEVEL_INFO[l].name}</span>
+                  <span className="text-subtle text-sm">{lvl.name}</span>
                   <span className="text-accent mt-2 text-[14px] font-semibold">
-                    Pass with {passMarkLabel(l)}
-                    {l === 3 ? "" : " or more"}
+                    Pass with {passMarkPhrase(l, orderedLevels)}
                   </span>
                   <span className="text-subtle mt-0.5 text-[13px]">
-                    {covered ? `Your passport covers it` : LEVEL_INFO[l].where}
+                    {covered ? `Your passport covers it` : lvl.where}
                   </span>
                 </button>
               );
@@ -205,8 +220,7 @@ export default function BookingForm({
           <Info size={16} className="text-accent mt-0.5 shrink-0" aria-hidden />
           <span>
             This job needs <span className="font-semibold">Level {level}</span>, set by the company.
-            Pass with {passMarkLabel(level)}
-            {level === 3 ? "" : " or more"}.
+            Pass with {passMarkPhrase(level, orderedLevels)}.
           </span>
         </p>
       )}
@@ -217,7 +231,7 @@ export default function BookingForm({
       {centreOnly && (
         <p className="bg-accent-soft text-fg mt-3 flex items-start gap-2 rounded-xl px-4 py-3 text-sm leading-relaxed">
           <Info size={15} className="text-accent mt-0.5 shrink-0" aria-hidden />
-          Level 3 rounds run only at a PW centre. So this round is at a centre.
+          Level {level} rounds run only at a PW centre. So this round is at a centre.
         </p>
       )}
       <div
@@ -228,18 +242,18 @@ export default function BookingForm({
         {!centreOnly && (
           <ModeCard
             icon={Home}
-            title={ROUND_FORMAT.ONLINE.title}
-            level="Up to Level 2"
-            meta={`${ROUND_FORMAT.ONLINE.questions} questions · ${ROUND_FORMAT.ONLINE.minutes} min · ${ROUND_FORMAT.ONLINE.areas} areas`}
+            title={formatMap.ONLINE.title}
+            level={maxOnlineLevel > 0 ? `Up to Level ${maxOnlineLevel}` : "Online"}
+            meta={`${formatMap.ONLINE.questions} questions · ${formatMap.ONLINE.minutes} min · ${formatMap.ONLINE.areas} areas`}
             selected={mode === "ONLINE"}
             onSelect={() => pickMode("ONLINE")}
           />
         )}
         <ModeCard
           icon={Building2}
-          title={ROUND_FORMAT.CENTRE.title}
-          level="Up to Level 3"
-          meta={`${ROUND_FORMAT.CENTRE.questions} questions · ${ROUND_FORMAT.CENTRE.minutes} min · ${ROUND_FORMAT.CENTRE.areas} areas`}
+          title={formatMap.CENTRE.title}
+          level={`Up to Level ${maxLevel}`}
+          meta={`${formatMap.CENTRE.questions} questions · ${formatMap.CENTRE.minutes} min · ${formatMap.CENTRE.areas} areas`}
           selected={mode === "CENTRE"}
           disabled={noCentres}
           disabledNote="This job's round is online only. No PW centre was picked for it."
@@ -248,7 +262,7 @@ export default function BookingForm({
       </div>
       <p className="text-subtle mt-3 flex items-start gap-2 text-sm leading-relaxed">
         <Info size={15} className="mt-0.5 shrink-0" aria-hidden />
-        Below the pass mark the round doesn&apos;t qualify.
+        {copy.bookingFailureNote}
         {lastScore !== null ? ` Your last score was ${lastScore}%.` : ""}
       </p>
 
@@ -337,7 +351,7 @@ export default function BookingForm({
             <p className="text-fg text-[15px] leading-relaxed">
               <span className="font-semibold">Laptop or desktop only.</span> The round won&apos;t
               open on a phone. You need a webcam and a steady connection for{" "}
-              {ROUND_FORMAT.ONLINE.minutes} minutes.
+              {formatMap.ONLINE.minutes} minutes.
             </p>
           </div>
         ) : (
@@ -429,8 +443,8 @@ export default function BookingForm({
 
       <p className="text-subtle mt-6 flex items-start gap-2 text-sm leading-relaxed">
         <RotateCcw size={15} className="mt-0.5 shrink-0" aria-hidden />
-        Your next round opens {REATTEMPT_DAYS} days after a round. Moving up a level upgrades the
-        same passport in place.
+        Your next round opens {rules.reattemptDays} days after a round. Moving up a level upgrades
+        the same passport in place.
       </p>
 
       {error && (

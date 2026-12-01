@@ -1,10 +1,22 @@
 import "server-only";
 import { Prisma } from "@/generated/prisma/client";
-import { prisma } from "@/lib/db";
+import { prisma, prismaRead } from "@/lib/db";
+import { ADMIN_COUNT_CAP, decodeAdminCursor, encodeAdminCursor } from "@/lib/admin/pagination";
 
 export const LEARNER_PAGE_SIZE = 25;
 
-export const LEARNER_FILTERS = ["all", "level1", "level2", "level3", "none", "booked"] as const;
+export const LEARNER_FILTERS = [
+  "all",
+  "registered",
+  "level1",
+  "level2",
+  "level3",
+  "level4",
+  "level5",
+  "level6",
+  "none",
+  "booked",
+] as const;
 export type LearnerFilter = (typeof LEARNER_FILTERS)[number];
 
 export function isLearnerFilter(value: unknown): value is LearnerFilter {
@@ -16,13 +28,16 @@ const tookPart: Prisma.UserWhereInput = { bookings: { some: { status: { not: "CA
 
 function filterWhere(filter: LearnerFilter, now: Date): Prisma.UserWhereInput {
   const valid = { validTo: { gt: now } };
+  if (filter === "registered") {
+    return {};
+  }
+  if (filter.startsWith("level")) {
+    const level = Number(filter.slice(5));
+    if (Number.isInteger(level) && level >= 1 && level <= 6) {
+      return { passports: { some: { level, ...valid } } };
+    }
+  }
   switch (filter) {
-    case "level1":
-      return { passports: { some: { level: 1, ...valid } } };
-    case "level2":
-      return { passports: { some: { level: 2, ...valid } } };
-    case "level3":
-      return { passports: { some: { level: 3, ...valid } } };
     case "none":
       return { AND: [tookPart, { passports: { none: valid } }] };
     case "booked":
@@ -61,28 +76,77 @@ const passportSummary = {
 export async function listLearnersForAdmin(opts: {
   filter: LearnerFilter;
   q: string;
-  page: number;
+  page?: number;
+  cursor?: string;
+  dir?: "next" | "prev";
+  sort?: "newest" | "name_asc";
   now?: Date;
 }) {
   const now = opts.now ?? new Date();
+  const sort = opts.sort === "name_asc" ? "name_asc" : "newest";
+  const dir: "next" | "prev" = opts.dir === "prev" ? "prev" : "next";
+  const decoded = decodeAdminCursor(opts.cursor);
+
   const where: Prisma.UserWhereInput = {
     AND: [filterWhere(opts.filter, now), searchWhere(opts.q)],
   };
-  const page = Math.max(1, Math.floor(opts.page) || 1);
 
-  const [total, rows] = await Promise.all([
-    prisma.user.count({ where }),
-    prisma.user.findMany({
-      where,
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      skip: (page - 1) * LEARNER_PAGE_SIZE,
-      take: LEARNER_PAGE_SIZE,
+  const orderBy: Prisma.UserOrderByWithRelationInput[] =
+    sort === "name_asc"
+      ? dir === "prev"
+        ? [{ name: "desc" }, { id: "desc" }]
+        : [{ name: "asc" }, { id: "asc" }]
+      : dir === "prev"
+        ? [{ createdAt: "asc" }, { id: "asc" }]
+        : [{ createdAt: "desc" }, { id: "desc" }];
+
+  const cursorWhere: Prisma.UserWhereInput | undefined = decoded
+    ? sort === "name_asc"
+      ? {
+          OR:
+            dir === "prev"
+              ? [
+                  { name: { lt: String(decoded.s) } },
+                  { AND: [{ name: { equals: String(decoded.s) } }, { id: { lt: decoded.id } }] },
+                ]
+              : [
+                  { name: { gt: String(decoded.s) } },
+                  { AND: [{ name: { equals: String(decoded.s) } }, { id: { gt: decoded.id } }] },
+                ],
+        }
+      : (() => {
+          const dt = new Date(String(decoded.s));
+          if (Number.isNaN(dt.getTime())) return undefined;
+          return {
+            OR:
+              dir === "prev"
+                ? [
+                    { createdAt: { gt: dt } },
+                    { AND: [{ createdAt: dt }, { id: { gt: decoded.id } }] },
+                  ]
+                : [
+                    { createdAt: { lt: dt } },
+                    { AND: [{ createdAt: dt }, { id: { lt: decoded.id } }] },
+                  ],
+          };
+        })()
+    : undefined;
+
+  const pageWhere: Prisma.UserWhereInput = cursorWhere ? { AND: [where, cursorWhere] } : where;
+
+  const [countedRows, fetchedRows] = await Promise.all([
+    prismaRead.user.findMany({ where, select: { id: true }, take: ADMIN_COUNT_CAP + 1 }),
+    prismaRead.user.findMany({
+      where: pageWhere,
+      orderBy,
+      take: LEARNER_PAGE_SIZE + 1,
       select: {
         id: true,
         name: true,
         phone: true,
         email: true,
         city: true,
+        createdAt: true,
         passports: {
           orderBy: [{ issuedAt: "desc" }, { id: "desc" }],
           take: 1,
@@ -108,20 +172,35 @@ export async function listLearnersForAdmin(opts: {
     }),
   ]);
 
+  const hasMoreWindow = fetchedRows.length > LEARNER_PAGE_SIZE;
+  const sliced = fetchedRows.slice(0, LEARNER_PAGE_SIZE);
+  const rows = dir === "prev" && decoded ? [...sliced].reverse() : sliced;
+
+  const cursorFor = (u: (typeof rows)[number]) =>
+    sort === "name_asc"
+      ? encodeAdminCursor(u.name ?? "", u.id)
+      : encodeAdminCursor(u.createdAt.toISOString(), u.id);
+
+  const hasPrev = dir === "prev" ? hasMoreWindow : Boolean(decoded);
+  const hasNext = dir === "prev" ? rows.length > 0 : hasMoreWindow;
+
   return {
     rows,
-    total,
-    page,
-    pages: Math.max(1, Math.ceil(total / LEARNER_PAGE_SIZE)),
+    total: Math.min(countedRows.length, ADMIN_COUNT_CAP),
+    totalCapped: countedRows.length > ADMIN_COUNT_CAP,
+    hasPrev,
+    hasNext,
+    prevCursor: hasPrev && rows[0] ? cursorFor(rows[0]) : null,
+    nextCursor: hasNext && rows.length > 0 ? cursorFor(rows[rows.length - 1]!) : null,
   };
 }
 
-/** Counts for the filter chips and the dashboard. One indexed count each. */
+/** Counts for the filter chips and the dashboard. */
 export async function countLearnersForAdmin(
   now = new Date(),
 ): Promise<Record<LearnerFilter, number>> {
   const counts = await Promise.all(
-    LEARNER_FILTERS.map((f) => prisma.user.count({ where: filterWhere(f, now) })),
+    LEARNER_FILTERS.map((f) => prismaRead.user.count({ where: filterWhere(f, now) })),
   );
   return Object.fromEntries(LEARNER_FILTERS.map((f, i) => [f, counts[i] ?? 0])) as Record<
     LearnerFilter,

@@ -13,7 +13,7 @@ export default function SamplePassportPage() {
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto max-w-md px-4 pb-32">
+      <main className="mx-auto w-full max-w-md px-4 pt-2 pb-28 md:px-6 md:pt-8 md:pb-16">
         <SamplePassportView />
       </main>
       <BottomNav />

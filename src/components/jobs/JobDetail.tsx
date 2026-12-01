@@ -19,6 +19,8 @@ import ShareJob from "@/components/jobs/ShareJob";
 import ApplyPath from "@/components/jobs/ApplyPath";
 import CompanyLogo from "@/components/jobs/CompanyLogo";
 import BackButton from "@/components/ui/BackButton";
+import { DEFAULT_CMS_CONFIG } from "@/lib/cms/defaults";
+import type { CmsConfig } from "@/lib/cms/types";
 import { buildJobDetailView, type BenefitIcon } from "@/lib/jobs/detail-view";
 import type { JobDetailData } from "@/lib/services/job-detail";
 import {
@@ -134,10 +136,19 @@ function JobPostingJsonLd({ detail }: { detail: JobDetailData }) {
   );
 }
 
-export default function JobDetail({ detail }: { detail: JobDetailData }) {
+export default function JobDetail({
+  detail,
+  cms = DEFAULT_CMS_CONFIG,
+}: {
+  detail: JobDetailData;
+  cms?: CmsConfig;
+}) {
   const { job, postedDaysAgo, similar } = detail;
-  const view = buildJobDetailView(job, postedDaysAgo);
+  const view = buildJobDetailView(job, postedDaysAgo, cms);
   const applyHref = `/jobs/${job.id}/apply`;
+  const applyLabel = cms.content.jobs.detailApplyCta;
+  const appliedLabel = cms.content.jobs.detailAppliedLabel;
+  const supportEmail = cms.content.footer.supportEmail;
 
   return (
     <>
@@ -183,23 +194,34 @@ export default function JobDetail({ detail }: { detail: JobDetailData }) {
             </div>
           </div>
           <div className="ml-auto hidden shrink-0 lg:block">
-            <JobActionBar jobId={job.id} title={job.title} applyHref={applyHref} inline />
+            <JobActionBar
+              jobId={job.id}
+              title={job.title}
+              applyHref={applyHref}
+              applyLabel={applyLabel}
+              appliedLabel={appliedLabel}
+              inline
+            />
           </div>
         </header>
 
         <dl className="border-line bg-surface divide-line mt-8 grid grid-cols-2 overflow-hidden rounded-2xl border lg:flex lg:divide-x">
-          {view.facts.map((fact, i) => (
-            <div
-              key={fact.label}
-              className={`border-line p-4 lg:min-w-0 lg:flex-1 lg:border-0 lg:p-5 ${i % 2 === 0 ? "border-r" : ""} ${
-                i < view.facts.length - 2 ? "border-b" : ""
-              }`}
-            >
-              <dt className="text-subtle text-sm">{fact.label}</dt>
-              <dd className="text-fg mt-2 text-[17px] font-bold">{fact.value}</dd>
-              {fact.note && <dd className="text-subtle mt-1 text-sm">{fact.note}</dd>}
-            </div>
-          ))}
+          {view.facts.map((fact, i) => {
+            const oddLast = view.facts.length % 2 === 1 && i === view.facts.length - 1;
+            const rowCutoff = view.facts.length - (view.facts.length % 2 === 1 ? 1 : 2);
+            return (
+              <div
+                key={fact.label}
+                className={`border-line p-4 lg:min-w-0 lg:flex-1 lg:border-0 lg:p-5 ${
+                  i % 2 === 0 && !oddLast ? "border-r" : ""
+                } ${i < rowCutoff ? "border-b" : ""} ${oddLast ? "col-span-2 lg:col-span-1" : ""}`}
+              >
+                <dt className="text-subtle text-sm">{fact.label}</dt>
+                <dd className="text-fg mt-2 text-[17px] font-bold">{fact.value}</dd>
+                {fact.note && <dd className="text-subtle mt-1 text-sm">{fact.note}</dd>}
+              </div>
+            );
+          })}
         </dl>
 
         <div className="mt-8 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-10">
@@ -445,7 +467,7 @@ export default function JobDetail({ detail }: { detail: JobDetailData }) {
             <p className="text-subtle mt-8 text-sm leading-relaxed">
               {view.equalOpportunity}{" "}
               <a
-                href={`mailto:support@pwskills.com?subject=${encodeURIComponent(`Report job ${job.id}`)}`}
+                href={`mailto:${supportEmail}?subject=${encodeURIComponent(`Report job ${job.id}`)}`}
                 className="text-fg font-medium underline underline-offset-4"
               >
                 Report this job
@@ -553,7 +575,13 @@ export default function JobDetail({ detail }: { detail: JobDetailData }) {
         )}
       </main>
 
-      <JobActionBar jobId={job.id} title={job.title} applyHref={applyHref} />
+      <JobActionBar
+        jobId={job.id}
+        title={job.title}
+        applyHref={applyHref}
+        applyLabel={applyLabel}
+        appliedLabel={appliedLabel}
+      />
     </>
   );
 }

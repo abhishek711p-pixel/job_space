@@ -12,7 +12,7 @@ type Params = Promise<{ id: string }>;
 
 export default function EditCentrePage({ params }: { params: Params }) {
   return (
-    <>
+    <div className="w-full max-w-5xl">
       <Link
         href="/admin/centres"
         className="text-subtle flex items-center gap-1.5 text-sm font-medium"
@@ -28,7 +28,7 @@ export default function EditCentrePage({ params }: { params: Params }) {
       >
         <EditForm params={params} />
       </Suspense>
-    </>
+    </div>
   );
 }
 

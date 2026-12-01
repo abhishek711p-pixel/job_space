@@ -15,6 +15,7 @@ import { getTestLink, lineupxRound, type TestLinkView } from "@/lib/services/lin
 import { prisma } from "@/lib/db";
 import EmailVerify from "@/components/coding/EmailVerify";
 import { formatIstDay, formatIstTime, roundPhase, roundWindow } from "@/lib/qualify/rules";
+import { getPublishedCmsConfig } from "@/lib/services/cms";
 
 export const metadata: Metadata = {
   title: "Qualification round | Job Space",
@@ -31,7 +32,10 @@ async function Start({ params }: { params: Params }) {
   const user = await requireUser(here);
   if (!user.name) redirect(signInHref(here));
 
-  const booking = await getBookingByCode(user.id, code);
+  const [booking, cms] = await Promise.all([
+    getBookingByCode(user.id, code),
+    getPublishedCmsConfig(),
+  ]);
   if (!booking) notFound();
   if (booking.status === "RESULT_DECLARED" || booking.status === "ABSENT")
     redirect(`/qualify/${booking.passCode}/result`);
@@ -42,9 +46,10 @@ async function Start({ params }: { params: Params }) {
   const ua = (await headers()).get("user-agent") ?? "";
   const link = `${await appOrigin()}${here}`;
   const now = new Date();
-  const phase = roundPhase(booking.slotAt, booking.durationMin, now);
+  const earlyMin = cms.rules.linkOpensEarlyMinutes;
+  const phase = roundPhase(booking.slotAt, booking.durationMin, now, earlyMin);
   if (phase === "ended") redirect(`/qualify/${booking.passCode}/result`);
-  const { opensAt, endsAt } = roundWindow(booking.slotAt, booking.durationMin);
+  const { opensAt, endsAt } = roundWindow(booking.slotAt, booking.durationMin, earlyMin);
   const testLink: TestLinkView | null =
     onLineupx && phase === "open" && !PHONE_UA.test(ua)
       ? await getTestLink(user.id, booking.id, now)
@@ -154,8 +159,8 @@ async function Start({ params }: { params: Params }) {
             </a>
           ) : (
             <p className="bg-canvas text-fg mt-6 rounded-2xl p-4 text-[15px] leading-relaxed">
-              The test link isn&apos;t connected yet. Contact support@pwskills.com with your booking
-              pass and we&apos;ll get you in.
+              The test link isn&apos;t connected yet. Contact {cms.content.footer.supportEmail} with
+              your booking pass and we&apos;ll get you in.
             </p>
           )}
         </>

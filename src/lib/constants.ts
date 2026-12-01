@@ -1,3 +1,7 @@
+import { DEFAULT_CMS_CONFIG } from "@/lib/cms/defaults";
+import { findLevelConfig, passMarkShortText, passMarkText } from "@/lib/cms/helpers";
+import type { CmsLevelConfig } from "@/lib/cms/types";
+
 export const WORK_MODES = ["ON_SITE", "HYBRID", "REMOTE"] as const;
 export const JOB_TYPES = ["FULL_TIME", "PART_TIME", "INTERNSHIP", "CONTRACT"] as const;
 export const EXPERIENCE_BANDS = ["fresher", "0-2", "2-5", "5+"] as const;
@@ -56,24 +60,46 @@ export const JOB_SORT_LABELS: Record<JobSortValue, string> = {
 
 export const MIN_SALARY_LPA = [3, 5, 8, 12, 20] as const;
 
-export type LevelValue = 1 | 2 | 3;
-export const LEVELS: readonly LevelValue[] = [1, 2, 3];
+export type LevelValue = number;
+export const LEVELS: readonly LevelValue[] = DEFAULT_CMS_CONFIG.levels.map((l) => l.level);
+
+export function getLevelInfo(
+  level: number,
+  levels: readonly CmsLevelConfig[] = DEFAULT_CMS_CONFIG.levels,
+): CmsLevelConfig {
+  return findLevelConfig(levels, level);
+}
 
 /**
  * Each round is for one level, set by the job. It passes at the level's pass mark,
- * otherwise it fails. Level 3 needs more than 60%, so 61 on the whole-number score.
+ * otherwise it fails.
  */
-export function passMarkLabel(level: LevelValue): string {
-  return level === 3 ? "more than 60%" : `${LEVEL_INFO[level].minScore}%`;
+export function passMarkLabel(
+  level: LevelValue,
+  levels: readonly CmsLevelConfig[] = DEFAULT_CMS_CONFIG.levels,
+): string {
+  return passMarkText(findLevelConfig(levels, level));
 }
 
-/** Short form for tables and badges: "Pass 40%", or "Pass 61%" for Level 3 (over 60%). */
-export function passMarkShort(level: LevelValue): string {
-  return `Pass ${LEVEL_INFO[level].minScore}%`;
+/** Natural phrase for prose: "40% or more" or "more than 60%". */
+export function passMarkPhrase(
+  level: LevelValue,
+  levels: readonly CmsLevelConfig[] = DEFAULT_CMS_CONFIG.levels,
+): string {
+  const cfg = findLevelConfig(levels, level);
+  return cfg.passMarkMode === "more_than" ? passMarkText(cfg) : `${cfg.minScore}% or more`;
+}
+
+/** Short form for tables and badges: "Pass 40%", or "Pass 61%" for Level 3. */
+export function passMarkShort(
+  level: LevelValue,
+  levels: readonly CmsLevelConfig[] = DEFAULT_CMS_CONFIG.levels,
+): string {
+  return passMarkShortText(findLevelConfig(levels, level));
 }
 
 export const LEVEL_INFO: Record<
-  LevelValue,
+  number,
   {
     minScore: number;
     roundMinutes: number;
@@ -83,36 +109,17 @@ export const LEVEL_INFO: Record<
     pay: string;
     perks: string[];
   }
-> = {
-  1: {
-    minScore: 40,
-    roundMinutes: 60,
-    where: "Online or PW centre",
-    online: true,
-    name: "Entry",
-    pay: "Up to ₹3.5 LPA · stipend up to ₹10k",
-    perks: ["Entry level roles and internships", "Partner company drives at Level 1"],
-  },
-  2: {
-    minScore: 40,
-    roundMinutes: 60,
-    where: "Online or PW centre",
-    online: true,
-    name: "Intermediate",
-    pay: "₹3.5–6 LPA · stipend up to ₹20k",
-    perks: ["Roles up to ₹6 LPA", "Partner company drives at Level 1 and 2"],
-  },
-  3: {
-    minScore: 61,
-    roundMinutes: 90,
-    where: "PW centre only",
-    online: false,
-    name: "Advanced",
-    pay: "Above ₹6 LPA · stipend above ₹20k",
-    perks: [
-      "Every partner company drive",
-      "Premium interview pipelines",
-      "Top-tier roles at any salary",
-    ],
-  },
-};
+> = Object.fromEntries(
+  DEFAULT_CMS_CONFIG.levels.map((l) => [
+    l.level,
+    {
+      minScore: l.minScore,
+      roundMinutes: l.roundMinutes,
+      where: l.where,
+      online: l.online,
+      name: l.name,
+      pay: l.paySummary,
+      perks: l.perks,
+    },
+  ]),
+);

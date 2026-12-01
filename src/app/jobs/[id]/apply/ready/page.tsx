@@ -12,7 +12,8 @@ import { getApplyJob } from "@/lib/services/apply-job";
 import { getProfileState } from "@/lib/services/profile";
 import { getQualifyState } from "@/lib/services/qualify";
 import { noticeLabel, profileStrength, skillFit } from "@/lib/profile/strength";
-import { ROUND_FORMAT } from "@/lib/qualify/rules";
+import { roundFormatFor } from "@/lib/qualify/rules";
+import { getPublishedCmsConfig } from "@/lib/services/cms";
 import { WORK_MODE_LABELS } from "@/lib/constants";
 
 export const metadata: Metadata = { title: "Profile ready | Job Space", robots: { index: false } };
@@ -25,7 +26,8 @@ async function Ready({ params }: { params: Params }) {
   const user = await requireUser(here, { allowUnfinished: true });
   if (!user.name) redirect(signInHref(here));
 
-  const [job, profile, state] = await Promise.all([
+  const [cms, job, profile, state] = await Promise.all([
+    getPublishedCmsConfig(),
     getApplyJob(id),
     getProfileState(user),
     getQualifyState(user.id),
@@ -36,6 +38,16 @@ async function Ready({ params }: { params: Params }) {
   const booking = state.upcoming ?? state.awaitingResult;
   if (booking) redirect(`/qualify/${booking.passCode}?job=${id}`);
   if (state.passport) redirect(`/jobs/${id}/apply`);
+
+  const formatMap = roundFormatFor(cms.rules, cms.levels);
+  const onlineList = cms.levels
+    .filter((l) => l.online)
+    .map((l) => `Level ${l.level}`)
+    .join(", ");
+  const centreList = cms.levels
+    .filter((l) => !l.online)
+    .map((l) => `Level ${l.level}`)
+    .join(", ");
 
   const d = profile.draft;
   const strength = profileStrength(d, profile.hasResume, true);
@@ -136,9 +148,11 @@ async function Ready({ params }: { params: Params }) {
         </p>
         <p className="mt-2 text-[22px] leading-tight font-bold">Take your Qualification round</p>
         <p className="mt-2 text-[15px] leading-relaxed text-white/75">
-          One proctored round at this job&apos;s level. Take it online from home for Level 1 or 2 (
-          {ROUND_FORMAT.ONLINE.minutes} min), or at a PW centre for any level (
-          {ROUND_FORMAT.CENTRE.minutes} min). Level 3 is centre only.
+          One proctored round at this job&apos;s level.{" "}
+          {onlineList
+            ? `Take it online from home for ${onlineList} (${formatMap.ONLINE.minutes} min), or at a PW centre for any level (${formatMap.CENTRE.minutes} min).`
+            : `All levels are taken at a PW centre (${formatMap.CENTRE.minutes} min).`}{" "}
+          {centreList ? `${centreList} is centre only.` : ""}
         </p>
         <Link
           href={`/qualify/book?job=${id}`}

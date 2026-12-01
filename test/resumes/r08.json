@@ -1,45 +1,45 @@
 {
- "name": "Neha Kulkarni",
- "email": "neha.k@protonmail.com",
- "phone": "9004011223",
- "city": "Mumbai",
- "linkedin": true,
- "github": false,
- "portfolio": false,
- "skills": [
-  "SEO",
-  "Google Ads",
-  "Meta Ads",
-  "Google Analytics",
-  "Content writing",
-  "Email marketing",
-  "HubSpot",
-  "Canva",
-  "Excel"
- ],
- "experiences": [
-  {
-   "title": "Digital Marketing Specialist",
-   "company": "Nykaa",
-   "start": "2023-01",
-   "end": "",
-   "current": true
-  },
-  {
-   "title": "Marketing Executive",
-   "company": "Lenskart",
-   "start": "2021-03",
-   "end": "2022-12",
-   "current": false
-  }
- ],
- "education": [
-  {
-   "degree": "BMS",
-   "institution": "Narsee Monjee College of Commerce and Economics",
-   "endYear": 2021,
-   "grade": "8.1 CGPA"
-  }
- ],
- "yearOnly": false
+  "name": "Neha Kulkarni",
+  "email": "neha.k@protonmail.com",
+  "phone": "9004011223",
+  "city": "Mumbai",
+  "linkedin": true,
+  "github": false,
+  "portfolio": false,
+  "skills": [
+    "SEO",
+    "Google Ads",
+    "Meta Ads",
+    "Google Analytics",
+    "Content writing",
+    "Email marketing",
+    "HubSpot",
+    "Canva",
+    "Excel"
+  ],
+  "experiences": [
+    {
+      "title": "Digital Marketing Specialist",
+      "company": "Nykaa",
+      "start": "2023-01",
+      "end": "",
+      "current": true
+    },
+    {
+      "title": "Marketing Executive",
+      "company": "Lenskart",
+      "start": "2021-03",
+      "end": "2022-12",
+      "current": false
+    }
+  ],
+  "education": [
+    {
+      "degree": "BMS",
+      "institution": "Narsee Monjee College of Commerce and Economics",
+      "endYear": 2021,
+      "grade": "8.1 CGPA"
+    }
+  ],
+  "yearOnly": false
 }

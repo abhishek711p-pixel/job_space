@@ -7,17 +7,19 @@ import EmptyState from "@/components/account/EmptyState";
 import PassportPanel from "@/components/passport/PassportPanel";
 import PassportActions from "@/components/passport/PassportActions";
 import { AddSkillRow, LevelsGuide } from "@/components/passport/PassportDetails";
-import { GUEST_PASSPORT_HREF, SAMPLE_PASSPORT } from "@/lib/passport/sample";
+import { buildSamplePassport, GUEST_PASSPORT_HREF } from "@/lib/passport/sample";
 import { getSessionUser } from "@/lib/auth/session";
 import { getQualifyState } from "@/lib/services/qualify";
+import { getPublishedCmsConfig } from "@/lib/services/cms";
+import { formatCmsTemplate, isCentreOnlyLevel, sortedLevels } from "@/lib/cms/helpers";
 import {
   formatIstDate,
   formatIstDay,
   formatIstTime,
-  ROUND_FORMAT,
+  roundFormatFor,
   toLevel,
 } from "@/lib/qualify/rules";
-import { passMarkLabel, type LevelValue } from "@/lib/constants";
+import { passMarkPhrase, type LevelValue } from "@/lib/constants";
 
 export const metadata: Metadata = { title: "Passport | Job Space" };
 
@@ -30,11 +32,17 @@ async function Passport() {
   if (!user) redirect(GUEST_PASSPORT_HREF);
 
   const first = user.name?.split(" ")[0] ?? "";
-  const state = await getQualifyState(user.id);
+  const [cms, state] = await Promise.all([getPublishedCmsConfig(), getQualifyState(user.id)]);
   const { passport } = state;
+  const copy = cms.content.passport;
+  const levels = sortedLevels(cms.levels);
+  const topLevel = levels[levels.length - 1]?.level ?? 3;
+  const formatMap = roundFormatFor(cms.rules, levels);
 
   if (passport) {
     const pendingBooking = state.upcoming ?? state.awaitingResult;
+    const nextLevel = (passport.level + 1) as LevelValue;
+    const nextCentreOnly = isCentreOnlyLevel(nextLevel, levels);
     return (
       <>
         <p className="text-accent mt-5 text-sm font-bold tracking-[0.16em] uppercase">
@@ -47,7 +55,7 @@ async function Passport() {
           Valid to {passport.validTo}. Employers see your level, area scores and skills.
         </p>
         <div className="mt-6">
-          <PassportPanel passport={passport} />
+          <PassportPanel passport={passport} levels={levels} />
         </div>
         <PassportActions name={passport.name} />
 
@@ -58,21 +66,17 @@ async function Passport() {
           See more jobs
           <ArrowRight size={18} aria-hidden />
         </Link>
-        <AddSkillRow href={ADD_SKILL_HREF} />
+        <AddSkillRow href={ADD_SKILL_HREF} label={copy.addSkillRowLabel} />
 
-        {passport.level < 3 && !pendingBooking && (
+        {passport.level < topLevel && !pendingBooking && (
           <section className="border-line bg-surface mt-4 rounded-2xl border p-4">
-            <p className="text-fg text-[16px] font-semibold">
-              Move up to Level {passport.level + 1}
-            </p>
+            <p className="text-fg text-[16px] font-semibold">Move up to Level {nextLevel}</p>
             <p className="text-subtle mt-1 text-[15px] leading-relaxed">
-              Pass a Level {passport.level + 1} round
-              {passport.level + 1 === 3
-                ? ` at a PW centre (${ROUND_FORMAT.CENTRE.minutes} min)`
-                : ""}{" "}
-              with {passMarkLabel((passport.level + 1) as LevelValue)}
-              {passport.level + 1 === 3 ? "" : " or more"}. This passport moves up in place, with a
-              fresh 3 months and 3 new applications from that day.{" "}
+              Pass a Level {nextLevel} round
+              {nextCentreOnly ? ` at a PW centre (${formatMap.CENTRE.minutes} min)` : ""} with{" "}
+              {passMarkPhrase(nextLevel, levels)}. This passport moves up in place, with a fresh{" "}
+              {cms.rules.passportValidMonths} months and {cms.rules.applicationsPerPassport} new
+              applications from that day.{" "}
               {state.nextBookableAt
                 ? `You can book your next round from ${formatIstDate(state.nextBookableAt)}.`
                 : "You can book it now."}
@@ -82,7 +86,7 @@ async function Passport() {
                 href="/qualify/book"
                 className="text-accent mt-2 inline-block text-[15px] font-semibold"
               >
-                Book a Level {passport.level + 1} round
+                Book a Level {nextLevel} round
               </Link>
             )}
           </section>
@@ -100,12 +104,13 @@ async function Passport() {
             <ArrowRight size={16} className="text-subtle" aria-hidden />
           </Link>
         )}
-        <LevelsGuide current={passport.level} />
+        <LevelsGuide current={passport.level} levels={levels} heading={copy.levelsGuideHeading} />
       </>
     );
   }
 
   const heading = <h1 className="text-fg mt-4 text-[32px] font-bold tracking-tight">Passport</h1>;
+  const samplePassport = buildSamplePassport(cms.rules);
 
   if (state.awaitingResult) {
     const b = state.awaitingResult;
@@ -115,13 +120,13 @@ async function Passport() {
         {heading}
         <EmptyState
           icon={Hourglass}
-          title="Your test results are yet to be announced"
-          body={`You took the ${ROUND_FORMAT[b.mode].title.toLowerCase()} round on ${formatIstDay(b.slotAt)}${centre ? ` at ${centre.name}` : ""}. Results usually come in 3 to 5 working days. Your passport appears here the moment they're in.`}
+          title={copy.awaitingResultTitle}
+          body={`You took the ${formatMap[b.mode].title.toLowerCase()} round on ${formatIstDay(b.slotAt)}${centre ? ` at ${centre.name}` : ""}. Results usually come in 3 to 5 working days. Your passport appears here the moment they're in.`}
         >
           <p className="text-subtle mt-4 text-sm">Booking pass {b.passCode}</p>
         </EmptyState>
-        <PassportPreview />
-        <LevelsGuide />
+        <PassportPreview sample={samplePassport} levels={levels} />
+        <LevelsGuide levels={levels} heading={copy.levelsGuideHeading} />
       </>
     );
   }
@@ -133,25 +138,26 @@ async function Passport() {
         {heading}
         <EmptyState
           icon={CalendarCheck}
-          title="Your Qualification round is booked"
-          body={`${formatIstDay(b.slotAt)}, ${formatIstTime(b.slotAt)} IST · ${ROUND_FORMAT[b.mode].title}. Your passport appears here once results are declared.`}
+          title={copy.upcomingBookingTitle}
+          body={`${formatIstDay(b.slotAt)}, ${formatIstTime(b.slotAt)} IST · ${formatMap[b.mode].title}. Your passport appears here once results are declared.`}
           action={{ href: `/qualify/${b.passCode}`, label: "View booking pass" }}
         />
-        <PassportPreview />
-        <LevelsGuide />
+        <PassportPreview sample={samplePassport} levels={levels} />
+        <LevelsGuide levels={levels} heading={copy.levelsGuideHeading} />
       </>
     );
   }
 
   const last = state.lastResult;
   if (last && last.level === null) {
+    const target = toLevel(last.targetLevel, levels) ?? 1;
     return (
       <>
         {heading}
         <EmptyState
           icon={RotateCcw}
           title="Not this time"
-          body={`You scored ${last.scorePercent ?? 0}% on ${formatIstDay(last.slotAt)}. You needed ${passMarkLabel(toLevel(last.targetLevel) ?? 1)} for Level ${toLevel(last.targetLevel) ?? 1}. ${
+          body={`You scored ${last.scorePercent ?? 0}% on ${formatIstDay(last.slotAt)}. You needed ${passMarkPhrase(target, levels)} for Level ${target}. ${
             state.nextBookableAt
               ? `You can reattempt from ${formatIstDate(state.nextBookableAt)}.`
               : "You can book your next round now."
@@ -160,7 +166,7 @@ async function Passport() {
             state.nextBookableAt ? undefined : { href: "/qualify/book", label: "Book a round" }
           }
         />
-        <LevelsGuide />
+        <LevelsGuide levels={levels} heading={copy.levelsGuideHeading} />
       </>
     );
   }
@@ -174,15 +180,11 @@ async function Passport() {
       </p>
       <EmptyState
         icon={BadgeCheck}
-        title={
-          state.nextBookableAt
-            ? "You missed your last round"
-            : "Take your first Qualification round"
-        }
+        title={state.nextBookableAt ? "You missed your last round" : copy.unissuedEmptyTitle}
         body={
           state.nextBookableAt
             ? `You can book a new round from ${formatIstDate(state.nextBookableAt)}.`
-            : "One proctored round, online or at a PW centre. Clear it and your passport appears here with your level, scores and skills. It stays valid for 3 months."
+            : formatCmsTemplate(copy.unissuedEmptyBody, cms)
         }
       >
         {!state.nextBookableAt && (
@@ -190,7 +192,7 @@ async function Passport() {
             href="/qualify/book"
             className="bg-fg text-canvas mt-5 block rounded-xl py-3 text-[15px] font-semibold"
           >
-            Book your round
+            {copy.unissuedCtaLabel}
           </Link>
         )}
         <Link
@@ -200,12 +202,18 @@ async function Passport() {
           See what a passport looks like
         </Link>
       </EmptyState>
-      <LevelsGuide />
+      <LevelsGuide levels={levels} heading={copy.levelsGuideHeading} />
     </>
   );
 }
 
-function PassportPreview() {
+function PassportPreview({
+  sample,
+  levels,
+}: {
+  sample: ReturnType<typeof buildSamplePassport>;
+  levels: ReturnType<typeof sortedLevels>;
+}) {
   return (
     <section className="mt-8" aria-labelledby="preview-heading">
       <h2 id="preview-heading" className="text-fg text-[18px] font-bold">
@@ -213,7 +221,7 @@ function PassportPreview() {
       </h2>
       <p className="text-subtle mt-1 text-[15px]">A sample. Yours shows your own scores.</p>
       <div className="mt-5 pb-3">
-        <PassportPanel passport={SAMPLE_PASSPORT} sample />
+        <PassportPanel passport={sample} sample levels={levels} />
       </div>
     </section>
   );

@@ -45,8 +45,10 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 export default function FilterSidebar({
   categories,
+  salarySteps = MIN_SALARY_LPA,
 }: {
   categories: { slug: string; name: string }[];
+  salarySteps?: readonly number[];
 }) {
   const { filters, navigate } = useJobsNav();
   const toggle = (key: ListFilterKey, value: string) =>
@@ -113,7 +115,7 @@ export default function FilterSidebar({
           >
             Any
           </button>
-          {MIN_SALARY_LPA.map((lpa) => {
+          {salarySteps.map((lpa) => {
             const value = String(lpa * 100_000);
             return (
               <button

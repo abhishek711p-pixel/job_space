@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { ImagePlus, Trash2 } from "lucide-react";
+import { Building2, ImagePlus, Trash2 } from "lucide-react";
 import { LOGO_ACCEPT, LOGO_MAX_BYTES } from "@/lib/admin/logo";
 
 type Props = {
@@ -64,10 +64,15 @@ export default function LogoField({ currentUrl, companyName, color, error }: Pro
           {shown ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={shown} alt="Logo preview" className="h-full w-full object-contain p-1.5" />
-          ) : (
+          ) : companyName?.trim() ? (
             <span aria-hidden className="text-2xl font-semibold text-white">
-              {(companyName || "?").charAt(0)}
+              {companyName.trim().charAt(0).toUpperCase()}
             </span>
+          ) : (
+            <div className="flex flex-col items-center justify-center gap-0.5 text-white/80">
+              <Building2 size={22} aria-hidden />
+              <span className="text-[10px] font-semibold tracking-wider uppercase">Logo</span>
+            </div>
           )}
         </span>
 

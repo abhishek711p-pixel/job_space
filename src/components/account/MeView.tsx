@@ -9,9 +9,9 @@ import {
   Building2,
   ChevronRight,
   Code2,
-  FileText,
+  LifeBuoy,
   Lock,
-  MessageCircle,
+  Scale,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { signOutAction } from "@/app/signin/actions";
@@ -86,9 +86,9 @@ export default function MeView({ name, photoUrl, profileComplete }: Props) {
       <ul className={`${card} ${divider}`}>
         <LinkRow href="/#how" icon={BookOpen} label="How it works" />
         <LinkRow href="/recruiters" icon={Building2} label="For recruiters" />
-        <LinkRow href="mailto:support@pwskills.com" icon={MessageCircle} label="Help and support" />
+        <LinkRow href="mailto:support@pwskills.com" icon={LifeBuoy} label="Help and support" />
         <LinkRow href="/privacy" icon={Lock} label="Privacy Policy" />
-        <LinkRow href="/terms" icon={FileText} label="Terms of Service" />
+        <LinkRow href="/terms" icon={Scale} label="Terms of Service" />
       </ul>
 
       <form action={signOutAction} onSubmit={clearSaved} className="mt-8">

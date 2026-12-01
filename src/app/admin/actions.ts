@@ -12,13 +12,31 @@ import {
 } from "@/lib/services/jobs";
 import { checkLogo } from "@/lib/admin/logo";
 import { checkCategoryName } from "@/lib/admin/category";
-import { ensureCategory } from "@/lib/services/admin-jobs";
+import {
+  ADMIN_DASHBOARD_CACHE_TAG,
+  deleteJobAdmin,
+  ensureCategory,
+} from "@/lib/services/admin-jobs";
+import { CATEGORIES_CACHE_TAG } from "@/lib/services/admin-categories";
 import { createJobSchema, updateJobSchema } from "@/lib/validators/job";
 import { formDataToJobInput, formDataToValues } from "@/lib/admin/job-form";
 import { assertAdmin } from "@/lib/admin/auth";
+import { getPublishedCmsConfig } from "@/lib/services/cms";
+import { jobLevel } from "@/lib/jobs/level";
 
-const CENTRES_REQUIRED =
-  "This job is Level 3 because of its pay, and Level 3 rounds happen only at a PW centre. Pick at least one centre.";
+async function centreRequiredMessage(formData: FormData): Promise<string> {
+  const cms = await getPublishedCmsConfig();
+  const lvl = jobLevel(
+    {
+      type: String(formData.get("type") ?? "FULL_TIME"),
+      salaryMax: Number(formData.get("salaryMax") ?? 0) || null,
+      stipendMax: Number(formData.get("stipendMax") ?? 0) || null,
+      ppoCtcMax: Number(formData.get("ppoCtcMax") ?? 0) || null,
+    },
+    cms.levels,
+  ).level;
+  return `This job is Level ${lvl} because of its pay, and rounds for this level happen only at a PW centre. Pick at least one centre.`;
+}
 
 export type JobFormState = {
   message?: string;
@@ -76,7 +94,10 @@ function resolveIndustry(
 
 function refreshCaches() {
   updateTag(JOBS_CACHE_TAG);
+  updateTag(CATEGORIES_CACHE_TAG);
+  updateTag(ADMIN_DASHBOARD_CACHE_TAG);
   revalidatePath("/admin", "layout");
+  revalidatePath("/", "layout");
 }
 
 export async function createJobAction(
@@ -89,11 +110,19 @@ export async function createJobAction(
   if (!industry.ok) {
     return failed(formData, "Fix the highlighted fields.", { industry: [industry.error] });
   }
-  const archive = formData.get("intent") === "archive";
+  const intent = formData.get("intent");
+  const isDraft = intent === "draft";
+  const isArchive = intent === "archive";
+  const status: "DRAFT" | "CLOSED" | "PUBLISHED" = isDraft
+    ? "DRAFT"
+    : isArchive
+      ? "CLOSED"
+      : "PUBLISHED";
+
   const parsed = createJobSchema.safeParse({
     ...formDataToJobInput(formData),
     audience: "PUBLIC",
-    status: archive ? "CLOSED" : "PUBLISHED",
+    status,
   });
   if (!parsed.success) {
     return failed(
@@ -115,7 +144,7 @@ export async function createJobAction(
       ...parsed.data,
       categorySlug,
       audience: "PUBLIC",
-      status: archive ? "CLOSED" : "PUBLISHED",
+      status,
     });
     await applyLogo(job.company.id, logo);
   } catch (err) {
@@ -125,13 +154,21 @@ export async function createJobAction(
       });
     }
     if (err instanceof Error && err.message === "CENTRES_REQUIRED") {
-      return failed(formData, "Fix the highlighted fields.", { centreIds: [CENTRES_REQUIRED] });
+      return failed(formData, "Fix the highlighted fields.", {
+        centreIds: [await centreRequiredMessage(formData)],
+      });
     }
     throw err;
   }
 
   refreshCaches();
-  redirect(archive ? "/admin/jobs?saved=updated" : "/admin/jobs?saved=created");
+  redirect(
+    isDraft
+      ? "/admin/jobs?status=DRAFT&saved=draft"
+      : isArchive
+        ? "/admin/jobs?saved=updated"
+        : "/admin/jobs?saved=created",
+  );
 }
 
 export async function updateJobAction(
@@ -145,12 +182,20 @@ export async function updateJobAction(
   if (!industry.ok) {
     return failed(formData, "Fix the highlighted fields.", { industry: [industry.error] });
   }
-  const archive = formData.get("intent") === "archive";
+  const intent = formData.get("intent");
+  const isDraft = intent === "draft";
+  const isArchive = intent === "archive";
+  const statusUpdate: "DRAFT" | "CLOSED" | undefined = isDraft
+    ? "DRAFT"
+    : isArchive
+      ? "CLOSED"
+      : undefined;
+
   const input = formDataToJobInput(formData);
   const parsed = updateJobSchema.safeParse({
     ...input,
     audience: "PUBLIC",
-    ...(archive ? { status: "CLOSED" as const } : {}),
+    ...(statusUpdate ? { status: statusUpdate } : {}),
   });
   if (!parsed.success) {
     return failed(
@@ -173,7 +218,7 @@ export async function updateJobAction(
       ...parsed.data,
       categorySlug,
       audience: "PUBLIC",
-      ...(archive ? { status: "CLOSED" as const } : {}),
+      ...(statusUpdate ? { status: statusUpdate } : {}),
     });
   } catch (err) {
     if (err instanceof Error && err.message === "CATEGORY_NOT_FOUND") {
@@ -182,7 +227,9 @@ export async function updateJobAction(
       });
     }
     if (err instanceof Error && err.message === "CENTRES_REQUIRED") {
-      return failed(formData, "Fix the highlighted fields.", { centreIds: [CENTRES_REQUIRED] });
+      return failed(formData, "Fix the highlighted fields.", {
+        centreIds: [await centreRequiredMessage(formData)],
+      });
     }
     throw err;
   }
@@ -190,7 +237,7 @@ export async function updateJobAction(
   await applyLogo(job.company.id, logo);
 
   refreshCaches();
-  redirect("/admin/jobs?saved=updated");
+  redirect(isDraft ? "/admin/jobs?status=DRAFT&saved=draft" : "/admin/jobs?saved=updated");
 }
 
 const statusArgs = z.object({
@@ -204,4 +251,74 @@ export async function setJobStatusAction(id: string, status: string): Promise<vo
   const args = statusArgs.parse({ id, status });
   await updateJob(args.id, { status: args.status });
   refreshCaches();
+}
+
+export async function deleteJobAction(id: string): Promise<{ ok: boolean; message: string }> {
+  await assertAdmin();
+  if (!id || typeof id !== "string") {
+    return { ok: false, message: "Invalid job ID." };
+  }
+  const res = await deleteJobAdmin(id);
+  if (!res.ok) return res;
+  refreshCaches();
+  return res;
+}
+
+export type ParseJdResult =
+  | {
+      ok: true;
+      text: string;
+      fields: import("@/lib/admin/jd-parser").ParsedJdFields;
+      extractedCount: number;
+      fileName?: string;
+    }
+  | { ok: false; error: string };
+
+export async function parseJdAction(formData: FormData): Promise<ParseJdResult> {
+  await assertAdmin();
+
+  const file = formData.get("file");
+  const directText = formData.get("text");
+  const rawCategories = formData.get("categories");
+
+  let categories: { slug: string; name: string }[] = [];
+  if (typeof rawCategories === "string") {
+    try {
+      categories = JSON.parse(rawCategories);
+    } catch {
+      // ignore
+    }
+  }
+
+  let text = typeof directText === "string" ? directText.trim() : "";
+  let uploadedName: string | undefined;
+
+  if (file instanceof File && file.size > 0) {
+    uploadedName = file.name;
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const { extractJdFileText } = await import("@/lib/admin/jd-file-extract");
+    const extractRes = await extractJdFileText(bytes, file.name);
+    if (!extractRes.ok) {
+      return { ok: false, error: extractRes.error };
+    }
+    text = extractRes.text;
+  }
+
+  if (!text) {
+    return {
+      ok: false,
+      error: "Please enter or paste job description text, or upload a PDF/DOCX file.",
+    };
+  }
+
+  const { parseJobDescription } = await import("@/lib/admin/jd-parser");
+  const { fields, extractedCount } = parseJobDescription(text, categories);
+
+  return {
+    ok: true,
+    text,
+    fields,
+    extractedCount,
+    fileName: uploadedName,
+  };
 }

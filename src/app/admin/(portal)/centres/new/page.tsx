@@ -5,7 +5,7 @@ import { saveCentreAction } from "@/app/admin/centres/actions";
 
 export default function NewCentrePage() {
   return (
-    <>
+    <div className="w-full max-w-5xl">
       <Link
         href="/admin/centres"
         className="text-subtle flex items-center gap-1.5 text-sm font-medium"
@@ -22,6 +22,6 @@ export default function NewCentrePage() {
         initial={{}}
         submitLabel="Add centre"
       />
-    </>
+    </div>
   );
 }

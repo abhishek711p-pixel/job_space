@@ -13,8 +13,9 @@ import {
   APPLICATION_STATUS_LABELS,
   isApplicationStatus,
 } from "@/lib/applications/status";
-import { formatIstDate, formatIstDay, formatIstTime, ROUND_FORMAT } from "@/lib/qualify/rules";
+import { formatIstDate, formatIstDay, formatIstTime, roundFormatFor } from "@/lib/qualify/rules";
 import { recentBookingsForAdmin } from "@/lib/services/qualify";
+import { getPublishedCmsConfig } from "@/lib/services/cms";
 
 export const metadata: Metadata = { title: "Applications · Admin · Job Space" };
 
@@ -36,7 +37,7 @@ function hrefWith(params: { job?: string; status?: string; page?: number }) {
 export default function AdminApplicationsPage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <>
-      <h1 className="text-fg text-[28px] font-bold tracking-tight">Applications</h1>
+      <h1 className="text-fg text-2xl font-bold tracking-tight md:text-3xl">Applications</h1>
       <p className="text-subtle mt-1 text-[15px]">
         Every application sent with a passport. Set the status; the candidate sees it in Applied.
       </p>
@@ -56,11 +57,13 @@ async function ApplicationsTable({ searchParams }: { searchParams: SearchParams 
   const status = isApplicationStatus(rawStatus) ? rawStatus : undefined;
   const page = Math.max(1, Number(one(sp.page)) || 1);
 
-  const [{ rows, total, pages, page: current }, jobs, booked] = await Promise.all([
+  const [cms, { rows, total, pages, page: current }, jobs, booked] = await Promise.all([
+    getPublishedCmsConfig(),
     listApplicationsForAdmin({ jobId, status, page }),
     jobsWithApplications(),
     recentBookingsForAdmin(5, { jobId, forJobsOnly: true }),
   ]);
+  const formatMap = roundFormatFor(cms.rules, cms.levels);
   const jobName = jobs.find((j) => j.id === jobId);
 
   return (
@@ -140,7 +143,7 @@ async function ApplicationsTable({ searchParams }: { searchParams: SearchParams 
                   <p className="text-subtle truncate text-sm">
                     {b.job ? `${b.job.title} at ${b.job.company.name} · ` : ""}
                     {formatIstDay(b.slotAt)}, {formatIstTime(b.slotAt)} ·{" "}
-                    {b.centre ? b.centre.name : ROUND_FORMAT[b.mode].title}
+                    {b.centre ? b.centre.name : formatMap[b.mode].title}
                   </p>
                 </div>
                 <span className="bg-canvas text-fg rounded-lg px-2.5 py-1 font-mono text-sm font-semibold">

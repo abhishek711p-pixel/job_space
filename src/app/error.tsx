@@ -27,7 +27,7 @@ export default function ErrorPage({
           </Link>
         </div>
       </header>
-      <main className="mx-auto max-w-md px-4 pt-6 pb-32 md:pt-16">
+      <main className="mx-auto max-w-md px-4 pt-6 pb-28 md:px-6 md:pt-16 md:pb-16">
         <SectionError what="this page" reset={reset} showHome />
       </main>
       <BottomNav />

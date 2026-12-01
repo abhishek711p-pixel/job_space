@@ -10,7 +10,9 @@ import ApplySteps from "@/components/apply/ApplySteps";
 import PassportPanel from "@/components/passport/PassportPanel";
 import { requireUser } from "@/lib/auth/session";
 import { signInHref } from "@/lib/auth/next-path";
-import { passMarkLabel } from "@/lib/constants";
+import { passMarkPhrase } from "@/lib/constants";
+import { findLevelConfig } from "@/lib/cms/helpers";
+import { getPublishedCmsConfig } from "@/lib/services/cms";
 import { getApplyJob } from "@/lib/services/apply-job";
 import { applyProfileStatus } from "@/lib/services/profile";
 import { getQualifyState } from "@/lib/services/qualify";
@@ -32,7 +34,8 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
   const user = await requireUser(here, { allowUnfinished: true });
   if (!user.name) redirect(signInHref(here));
 
-  const [job, { done: profileDone, ready: readyToApply }, state, applied] = await Promise.all([
+  const [cms, job, { done: profileDone, ready: readyToApply }, state, applied] = await Promise.all([
+    getPublishedCmsConfig(),
     getApplyJob(id),
     applyProfileStatus(user.id),
     getQualifyState(user.id),
@@ -93,10 +96,12 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
     );
   }
 
-  const fit = jobEligibility(job.level, passport.level);
+  const fit = jobEligibility(job.level, passport.level, cms.levels);
 
   if (!fit.eligible) {
     const pending = state.upcoming ?? state.awaitingResult;
+    const needInfo = findLevelConfig(cms.levels, fit.need);
+    const months = cms.rules.passportValidMonths;
     return (
       <>
         <div className="pt-4">
@@ -111,9 +116,10 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
         </h1>
         <p className="text-subtle mt-2 text-[16px] leading-relaxed">
           Your passport is Level {fit.have} ({passport.score}%). {job.companyName} takes Level{" "}
-          {fit.need} and above. A Level {fit.need} round passes with {passMarkLabel(fit.need)}
-          {fit.need === 3 ? " in a PW centre round" : " or more"}. Passing upgrades your passport in
-          place, with a fresh 3 months.
+          {fit.need} and above. A Level {fit.need} round passes with{" "}
+          {passMarkPhrase(fit.need, cms.levels)}
+          {needInfo.online ? "" : " in a PW centre round"}. Passing upgrades your passport in place,
+          with a fresh {months} {months === 1 ? "month" : "months"}.
         </p>
 
         {pending ? (

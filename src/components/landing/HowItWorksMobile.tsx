@@ -1,21 +1,19 @@
 import Link from "@/components/ui/Link";
 import { BadgeCheck, ClipboardCheck, Search } from "lucide-react";
 import ScrollToHash from "@/components/ui/ScrollToHash";
+import { DEFAULT_CMS_CONFIG } from "@/lib/cms/defaults";
+import type { CmsContentConfig } from "@/lib/cms/types";
 
-const steps = [
-  { icon: Search, title: "Find a job", text: "Salary and the round shown upfront" },
-  {
-    icon: ClipboardCheck,
-    title: "Take the Qualification round",
-    text: "Pass at the level the job needs",
-  },
-  { icon: BadgeCheck, title: "Apply with your PW Job Passport", text: "See each result here" },
-];
+const STEP_ICONS = [Search, ClipboardCheck, BadgeCheck] as const;
 
 // "How it works" links point at /#how; on phones this is the section that shows.
 const HASHES = ["how-it-works", "how"];
 
-export default function HowItWorksMobile() {
+export default function HowItWorksMobile({
+  copy = DEFAULT_CMS_CONFIG.content.hero,
+}: {
+  copy?: CmsContentConfig["hero"];
+}) {
   return (
     <section
       id="how-it-works"
@@ -24,28 +22,31 @@ export default function HowItWorksMobile() {
     >
       <ScrollToHash id="how-it-works" hashes={HASHES} />
       <h2 id="how-heading" className="text-fg text-[22px] font-bold tracking-tight">
-        How Job Space works
+        {copy.howMobileHeading}
       </h2>
 
       <ol className="divide-line border-line bg-surface mt-4 divide-y rounded-2xl border px-4">
-        {steps.map(({ icon: Icon, title, text }) => (
-          <li key={title} className="flex items-center gap-4 py-4">
-            <span className="bg-accent-soft text-accent grid h-12 w-12 shrink-0 place-items-center rounded-xl">
-              <Icon size={20} aria-hidden />
-            </span>
-            <div>
-              <p className="text-fg text-[17px] font-semibold">{title}</p>
-              <p className="text-subtle mt-0.5 text-[15px]">{text}</p>
-            </div>
-          </li>
-        ))}
+        {copy.howMobileSteps.map(({ title, text }, i) => {
+          const Icon = STEP_ICONS[i] ?? BadgeCheck;
+          return (
+            <li key={title} className="flex items-center gap-4 py-4">
+              <span className="bg-accent-soft text-accent grid h-12 w-12 shrink-0 place-items-center rounded-xl">
+                <Icon size={20} aria-hidden />
+              </span>
+              <div>
+                <p className="text-fg text-[17px] font-semibold">{title}</p>
+                <p className="text-subtle mt-0.5 text-[15px]">{text}</p>
+              </div>
+            </li>
+          );
+        })}
       </ol>
 
       <Link
         href="/passport/sample"
         className="border-line bg-surface text-fg active:bg-canvas mt-3 block rounded-2xl border py-3.5 text-center text-[16px] font-semibold transition-colors"
       >
-        See what a passport looks like
+        {copy.howMobileCta}
       </Link>
     </section>
   );

@@ -16,6 +16,8 @@ import {
   type JobListPagination,
 } from "@/lib/jobs/list-params";
 import { MAX_PAGE } from "@/lib/pagination";
+import { DEFAULT_CMS_CONFIG } from "@/lib/cms/defaults";
+import type { CmsContentConfig, CmsLevelConfig } from "@/lib/cms/types";
 
 type ListResult = { data: JobCardData[]; pagination: JobListPagination };
 
@@ -42,9 +44,21 @@ function remember(key: string, snap: Snapshot) {
   if (snapshots.size > MAX_SNAPSHOTS) snapshots.delete(snapshots.keys().next().value as string);
 }
 
-type Props = { initial: ListResult; queryKey: string };
+type Props = {
+  initial: ListResult;
+  queryKey: string;
+  levels?: readonly CmsLevelConfig[];
+  jobsCopy?: CmsContentConfig["jobs"];
+  heroCopy?: CmsContentConfig["hero"];
+};
 
-export default function JobsList({ initial, queryKey }: Props) {
+export default function JobsList({
+  initial,
+  queryKey,
+  levels,
+  jobsCopy = DEFAULT_CMS_CONFIG.content.jobs,
+  heroCopy = DEFAULT_CMS_CONFIG.content.hero,
+}: Props) {
   const { filters, navigate, isPending } = useJobsNav();
 
   const [state, setState] = useState<Omit<Snapshot, "scrollY">>(() => {
@@ -142,12 +156,10 @@ export default function JobsList({ initial, queryKey }: Props) {
           <SearchX size={22} aria-hidden />
         </span>
         <p className="text-fg mt-3 text-[17px] font-semibold">
-          {filtered ? "No jobs found" : "No jobs yet"}
+          {filtered ? jobsCopy.jobsEmptyFilteredTitle : heroCopy.freshEmptyTitle}
         </p>
         <p className="text-subtle mt-1 text-[15px] leading-relaxed">
-          {filtered
-            ? "Try changing your search or filters."
-            : "Verified companies are adding jobs. Get your PW Job Passport now and apply the day they open."}
+          {filtered ? jobsCopy.jobsEmptyFilteredBody : heroCopy.freshEmptyBody}
         </p>
         {filtered ? (
           <Link
@@ -155,14 +167,14 @@ export default function JobsList({ initial, queryKey }: Props) {
             replace
             className="bg-fg text-canvas mt-4 block rounded-xl py-3 text-[15px] font-semibold"
           >
-            Clear all filters
+            {jobsCopy.jobsEmptyFilteredCta}
           </Link>
         ) : (
           <Link
             href="/qualify/book"
             className="bg-fg text-canvas mt-4 block rounded-xl py-3 text-[15px] font-semibold"
           >
-            Get your PW Job Passport
+            {heroCopy.freshEmptyCta}
           </Link>
         )}
       </div>
@@ -204,7 +216,7 @@ export default function JobsList({ initial, queryKey }: Props) {
       >
         {state.items.map((job) => (
           <li key={job.id}>
-            <JobCard job={job} />
+            <JobCard job={job} levels={levels} />
           </li>
         ))}
       </ul>

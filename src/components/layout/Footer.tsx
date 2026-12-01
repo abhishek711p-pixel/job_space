@@ -1,32 +1,35 @@
 import Link from "@/components/ui/Link";
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import BrandLogo from "@/components/layout/BrandLogo";
+import { CMS_CACHE_TAG, getPublishedCmsConfig } from "@/lib/services/cms";
 
-const columns = [
-  {
-    title: "Candidates",
-    links: [
-      { label: "Browse jobs", href: "/jobs" },
-      { label: "PW Job Passport", href: "/passport" },
-      { label: "How it works", href: "/#how" },
-      { label: "My space", href: "/profile" },
-    ],
-  },
-  {
-    title: "Documentation",
-    links: [
-      { label: "Terms of Service", href: "/terms" },
-      { label: "Privacy Policy", href: "/privacy" },
-    ],
-  },
-  {
-    title: "Company",
-    links: [
-      { label: "pwskills.com", href: "https://pwskills.com" },
-      { label: "support@pwskills.com", href: "mailto:support@pwskills.com" },
-    ],
-  },
-];
+function buildColumns(supportEmail: string) {
+  return [
+    {
+      title: "Candidates",
+      links: [
+        { label: "Browse jobs", href: "/jobs" },
+        { label: "PW Job Passport", href: "/passport" },
+        { label: "How it works", href: "/#how" },
+        { label: "My space", href: "/profile" },
+      ],
+    },
+    {
+      title: "Documentation",
+      links: [
+        { label: "Terms of Service", href: "/terms" },
+        { label: "Privacy Policy", href: "/privacy" },
+      ],
+    },
+    {
+      title: "Company",
+      links: [
+        { label: "pwskills.com", href: "https://pwskills.com" },
+        { label: supportEmail, href: `mailto:${supportEmail}` },
+      ],
+    },
+  ];
+}
 
 type FooterProps = {
   reserveBottomBar?: boolean;
@@ -34,7 +37,11 @@ type FooterProps = {
 
 export default async function Footer({ reserveBottomBar = false }: FooterProps) {
   "use cache";
+  cacheTag(CMS_CACHE_TAG);
   cacheLife("days");
+  const cms = await getPublishedCmsConfig();
+  const f = cms.content.footer;
+  const columns = buildColumns(f.supportEmail);
   const year = new Date().getFullYear();
 
   return (
@@ -45,11 +52,11 @@ export default async function Footer({ reserveBottomBar = false }: FooterProps) 
         <div className="flex flex-col gap-1.5 md:flex-row md:items-center md:justify-between md:gap-6">
           <div className="flex items-center gap-2">
             <BrandLogo size={28} className="text-ink-fg" />
-            <span className="text-[15px] font-semibold">Job Space</span>
+            <span className="text-[15px] font-semibold">{f.brandName}</span>
           </div>
           <p className="text-[14px] leading-snug md:text-[15px]">
-            Search freely. <strong className="font-bold">Prove it once.</strong> Get hired on
-            evidence.
+            {f.taglinePrefix} <strong className="font-bold">{f.taglineStrong}</strong>{" "}
+            {f.taglineSuffix}
           </p>
         </div>
 
@@ -84,8 +91,10 @@ export default async function Footer({ reserveBottomBar = false }: FooterProps) 
         </div>
 
         <div className="border-ink-fg/15 text-ink-fg/60 mt-3.5 flex flex-col gap-0.5 border-t py-2.5 text-[12px] md:mt-4 md:flex-row md:justify-between">
-          <p>© {year} PW Skills</p>
-          <p>Proctored qualification rounds</p>
+          <p>
+            © {year} {f.copyrightOwner}
+          </p>
+          <p>{f.rightNote}</p>
         </div>
       </div>
     </footer>

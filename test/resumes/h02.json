@@ -1,48 +1,41 @@
 {
- "name": "Simran Kaur",
- "email": "simran.kaur.hr@gmail.com",
- "phone": "7009876543",
- "city": "Chandigarh",
- "linkedin": true,
- "github": false,
- "portfolio": false,
- "skills": [
-  "Recruitment",
-  "Onboarding",
-  "Payroll",
-  "HRMS",
-  "MS Excel",
-  "Employee engagement"
- ],
- "experiences": [
-  {
-   "title": "HR Executive",
-   "company": "Quark Software Pvt Ltd",
-   "start": "2021-10",
-   "end": "",
-   "current": true
-  },
-  {
-   "title": "HR Intern",
-   "company": "Infosys",
-   "start": "2021-01",
-   "end": "2021-06",
-   "current": false
-  }
- ],
- "education": [
-  {
-   "degree": "MBA in Human Resources",
-   "institution": "Panjab University",
-   "endYear": 2021,
-   "grade": "72%"
-  },
-  {
-   "degree": "BBA",
-   "institution": "Government College for Girls",
-   "endYear": 2019,
-   "grade": "70%"
-  }
- ],
- "yearOnly": false
+  "name": "Simran Kaur",
+  "email": "simran.kaur.hr@gmail.com",
+  "phone": "7009876543",
+  "city": "Chandigarh",
+  "linkedin": true,
+  "github": false,
+  "portfolio": false,
+  "skills": ["Recruitment", "Onboarding", "Payroll", "HRMS", "MS Excel", "Employee engagement"],
+  "experiences": [
+    {
+      "title": "HR Executive",
+      "company": "Quark Software Pvt Ltd",
+      "start": "2021-10",
+      "end": "",
+      "current": true
+    },
+    {
+      "title": "HR Intern",
+      "company": "Infosys",
+      "start": "2021-01",
+      "end": "2021-06",
+      "current": false
+    }
+  ],
+  "education": [
+    {
+      "degree": "MBA in Human Resources",
+      "institution": "Panjab University",
+      "endYear": 2021,
+      "grade": "72%"
+    },
+    {
+      "degree": "BBA",
+      "institution": "Government College for Girls",
+      "endYear": 2019,
+      "grade": "70%"
+    }
+  ],
+  "yearOnly": false
 }

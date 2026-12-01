@@ -5,43 +5,29 @@ import Link from "@/components/ui/Link";
 import { BadgeCheck, CircleAlert } from "lucide-react";
 import PassportPanel from "@/components/passport/PassportPanel";
 import SectionTitle from "./SectionTitle";
-import { SAMPLE_PASSPORT } from "@/lib/passport/sample";
-import { APPLICATIONS_PER_PASSPORT, PASSPORT_VALID_MONTHS } from "@/lib/qualify/rules";
+import { buildSamplePassport } from "@/lib/passport/sample";
 import { verifyHunterIdAction, type VerifyResult } from "@/app/recruiters/actions";
 import type { PassportView } from "@/lib/passport/types";
 import ScrollToHash, { scrollToSection } from "@/components/ui/ScrollToHash";
+import { DEFAULT_CMS_CONFIG } from "@/lib/cms/defaults";
+import { formatCmsTemplate } from "@/lib/cms/helpers";
+import type { CmsConfig } from "@/lib/cms/types";
 
-const BLANK: PassportView = {
-  ...SAMPLE_PASSPORT,
-  level: 1,
-  score: 0,
-  applicationsLeft: APPLICATIONS_PER_PASSPORT,
-  applicationsTotal: APPLICATIONS_PER_PASSPORT,
-  validTo: `${PASSPORT_VALID_MONTHS} months`,
-  verified: false,
-};
+function makeBlank(cms: CmsConfig): PassportView {
+  const sample = buildSamplePassport(cms.rules);
+  return {
+    ...sample,
+    level: 1,
+    score: 0,
+    applicationsLeft: cms.rules.applicationsPerPassport,
+    applicationsTotal: cms.rules.applicationsPerPassport,
+    validTo: `${cms.rules.passportValidMonths} months`,
+    verified: false,
+  };
+}
 
-const EARNS = [
-  {
-    title: "HUNTER ID",
-    text: "Read in four short parts: programme, track, year, number. Recruiters shortlist by it.",
-  },
-  {
-    title: "Level and scores",
-    text: "Your level and a score for each area, from one proctored round.",
-  },
-  {
-    title: "Verified skills",
-    text: "The skills you proved in the round, on the front where recruiters see them first.",
-  },
-  {
-    title: "Verify by Hunter ID",
-    text: "Anyone can check a passport is real with its Hunter ID. Try it below.",
-  },
-];
-
-function VerifyBox() {
-  const [id, setId] = useState(SAMPLE_PASSPORT.hunterId);
+function VerifyBox({ defaultHunterId }: { defaultHunterId: string }) {
+  const [id, setId] = useState(defaultHunterId);
   const [result, setResult] = useState<VerifyResult | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -125,7 +111,9 @@ function VerifyBox() {
   );
 }
 
-export default function PassportShowcase() {
+export default function PassportShowcase({ cms = DEFAULT_CMS_CONFIG }: { cms?: CmsConfig }) {
+  const blank = makeBlank(cms);
+  const copy = cms.content.recruiters;
   return (
     <section
       id="passport"
@@ -135,18 +123,22 @@ export default function PassportShowcase() {
       <ScrollToHash id="passport" />
       <div className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-10 px-4 md:grid-cols-2 md:px-6">
         <div className="mx-auto w-full max-w-[420px] text-[var(--fg)]">
-          <PassportPanel passport={BLANK} sample notIssued />
+          <PassportPanel passport={blank} sample notIssued levels={cms.levels} />
         </div>
 
         <div>
-          <SectionTitle id="earn-heading" title="What you earn." rest="The PW Job Passport." dark />
+          <SectionTitle
+            id="earn-heading"
+            title={copy.passportTitle}
+            rest={copy.passportRest}
+            dark
+          />
           <p className="text-ink-fg/75 mt-3 text-[16px] leading-relaxed">
-            One verified ID with your scores. Your level, from 1 to 3, shows employers exactly which
-            roles you&apos;re ready for.
+            {formatCmsTemplate(copy.passportSubtitle, cms)}
           </p>
 
           <ol className="mt-6 space-y-5">
-            {EARNS.map((item, i) => (
+            {copy.passportEarns.map((item, i) => (
               <li key={item.title} className="flex gap-4">
                 <span className="text-accent grid h-8 w-8 shrink-0 place-items-center rounded-full border border-white/20 text-[14px] font-bold">
                   {i + 1}
@@ -154,14 +146,14 @@ export default function PassportShowcase() {
                 <span>
                   <span className="text-ink-fg block text-[16px] font-semibold">{item.title}</span>
                   <span className="text-ink-fg/70 mt-0.5 block text-[15px] leading-relaxed">
-                    {item.text}
+                    {formatCmsTemplate(item.text, cms)}
                   </span>
                 </span>
               </li>
             ))}
           </ol>
 
-          <VerifyBox />
+          <VerifyBox defaultHunterId={blank.hunterId} />
 
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <Link

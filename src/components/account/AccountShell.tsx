@@ -24,8 +24,8 @@ export default function AccountShell({
     <>
       <SiteHeader />
       <main
-        className={`mx-auto w-full px-4 pb-32 lg:px-8 lg:pt-12 lg:pb-20 lg:[&>h1]:mt-0 lg:[&>h1]:text-[44px] lg:[&>h1]:leading-tight ${
-          narrow ? "max-w-md lg:max-w-2xl" : "max-w-2xl lg:max-w-5xl"
+        className={`mx-auto w-full px-4 pt-2 pb-28 md:px-6 md:pt-8 md:pb-16 lg:px-8 lg:pt-10 lg:pb-20 lg:[&>h1]:text-[44px] lg:[&>h1]:leading-tight md:[&>h1:first-child]:mt-0 lg:[&>h1:first-child]:mt-0 ${
+          narrow ? "max-w-md md:max-w-xl lg:max-w-2xl" : "max-w-2xl md:max-w-3xl lg:max-w-5xl"
         }`}
       >
         <Suspense fallback={<AccountSkeleton />}>

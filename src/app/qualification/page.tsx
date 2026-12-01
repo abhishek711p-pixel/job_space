@@ -109,9 +109,7 @@ async function Qualification() {
 
   return (
     <>
-      <h1 className="text-fg mt-6 text-[32px] font-bold tracking-tight lg:mt-0 lg:text-[44px]">
-        Qualification
-      </h1>
+      <h1 className="text-fg mt-4 text-[28px] font-bold tracking-tight">Qualification</h1>
 
       {rows.length === 0 ? (
         <div className="border-line bg-surface mt-6 rounded-2xl border p-8 text-center">
@@ -132,19 +130,24 @@ async function Qualification() {
           {rows.map((row) => {
             const Icon = row.icon;
             return (
-              <li key={row.key} className="flex items-center gap-4 px-4 py-4 md:px-6">
-                <span
-                  className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg ${TONE[row.tone]}`}
-                >
-                  <Icon size={18} aria-hidden />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="text-fg text-[16px] font-semibold md:text-[17px]">{row.title}</p>
-                  <p className="text-subtle text-[14px] md:text-[15px]">{row.detail}</p>
+              <li
+                key={row.key}
+                className="flex flex-col items-start gap-3 px-4 py-4 sm:flex-row sm:items-center sm:gap-4 md:px-6"
+              >
+                <div className="flex w-full min-w-0 flex-1 items-center gap-3.5 sm:gap-4">
+                  <span
+                    className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg ${TONE[row.tone]}`}
+                  >
+                    <Icon size={18} aria-hidden />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-fg text-[16px] font-semibold md:text-[17px]">{row.title}</p>
+                    <p className="text-subtle text-[14px] md:text-[15px]">{row.detail}</p>
+                  </div>
                 </div>
                 <Link
                   href={row.action.href}
-                  className="border-line bg-surface text-fg hover:bg-canvas shrink-0 rounded-xl border px-4 py-2 text-center text-[15px] font-semibold transition-colors md:w-48"
+                  className="border-line bg-surface text-fg hover:bg-canvas w-full shrink-0 rounded-xl border px-4 py-2 text-center text-[15px] font-semibold transition-colors sm:w-auto md:w-44"
                 >
                   {row.action.label}
                 </Link>

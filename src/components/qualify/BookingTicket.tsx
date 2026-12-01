@@ -1,18 +1,23 @@
 import { Building2, Clock3, Home, MapPin } from "lucide-react";
 import type { Centre } from "@/lib/qualify/centres";
 import type { Booking } from "@/lib/services/qualify";
-import { formatIstDay, formatIstTime, ROUND_FORMAT } from "@/lib/qualify/rules";
+import type { CmsLevelConfig, CmsRulesConfig } from "@/lib/cms/types";
+import { formatIstDay, formatIstTime, roundFormatFor } from "@/lib/qualify/rules";
 
 export default function BookingTicket({
   booking,
   centre,
   stamp,
+  rules,
+  levels,
 }: {
   booking: Booking;
   centre: Centre | null;
   stamp: "BOOKED" | "TAKEN";
+  rules?: CmsRulesConfig;
+  levels?: readonly CmsLevelConfig[];
 }) {
-  const format = ROUND_FORMAT[booking.mode];
+  const format = roundFormatFor(rules, levels)[booking.mode];
   const Icon = booking.mode === "CENTRE" ? Building2 : Home;
   return (
     <section

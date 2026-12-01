@@ -1,77 +1,70 @@
 import { Suspense } from "react";
 import Link from "@/components/ui/Link";
 import PassportPanel from "@/components/passport/PassportPanel";
-import PassportActions from "@/components/passport/PassportActions";
 import { AddSkillRow, LevelsGuide, PassportFacts } from "@/components/passport/PassportDetails";
-import { SAMPLE_PASSPORT } from "@/lib/passport/sample";
+import { buildSamplePassport } from "@/lib/passport/sample";
 import { signInHref } from "@/lib/auth/next-path";
-import { getSessionUser } from "@/lib/auth/session";
 import { jobsCoveredByLevel } from "@/lib/services/passport-coverage";
+import { getPublishedCmsConfig } from "@/lib/services/cms";
 
-async function SignedInShare() {
-  const user = await getSessionUser();
-  if (!user) return null;
-  return <PassportActions name={SAMPLE_PASSPORT.name} sample />;
-}
-
-async function CoverageFacts() {
-  const passport = SAMPLE_PASSPORT;
-  const { covered, total } = await jobsCoveredByLevel(passport.level);
+async function CoverageFacts({
+  hunterId,
+  level,
+  score,
+}: {
+  hunterId: string;
+  level: number;
+  score: number;
+}) {
+  const { covered, total } = await jobsCoveredByLevel(level);
   return (
     <PassportFacts
       rows={[
-        { label: "Hunter ID", value: passport.hunterId },
-        { label: "Level", value: `Level ${passport.level} · ${passport.score}%` },
+        { label: "Hunter ID", value: hunterId },
+        { label: "Level", value: `Level ${level} · ${score}%` },
         { label: "Jobs it covers", value: `${covered} of ${total}` },
       ]}
     />
   );
 }
 
-export default function SamplePassportView() {
-  const passport = SAMPLE_PASSPORT;
+export default async function SamplePassportView() {
+  const cms = await getPublishedCmsConfig();
+  const passport = buildSamplePassport(cms.rules);
+  const copy = cms.content.passport;
   const getYours = signInHref("/passport");
 
   return (
     <>
       <div className="mt-4 flex items-center gap-3">
-        <h1 className="text-fg text-[32px] font-bold tracking-tight">Passport</h1>
+        <h1 className="text-fg text-[32px] font-bold tracking-tight">{copy.sampleHeading}</h1>
         <span className="bg-accent-soft text-accent rounded-full px-3 py-1 text-[13px] font-semibold">
-          Sample
+          {copy.sampleBadge}
         </span>
       </div>
-      <p className="text-subtle mt-1 text-[15px] leading-relaxed">
-        This is what you get after one Qualification round. Employers see your level, scores and
-        skills, not just a resume.
-      </p>
+      <p className="text-subtle mt-1 text-[15px] leading-relaxed">{copy.sampleSubtitle}</p>
 
       <div className="mt-6">
-        <PassportPanel passport={passport} sample />
+        <PassportPanel passport={passport} sample levels={cms.levels} />
       </div>
 
-      <Suspense fallback={null}>
-        <SignedInShare />
-      </Suspense>
-      <LevelsGuide current={passport.level} />
-      <AddSkillRow href={getYours} />
+      <LevelsGuide current={passport.level} levels={cms.levels} heading={copy.levelsGuideHeading} />
+      <AddSkillRow href={getYours} label={copy.addSkillRowLabel} />
 
       <Suspense
         fallback={<div className="border-line bg-surface mt-4 h-[180px] rounded-2xl border" />}
       >
-        <CoverageFacts />
+        <CoverageFacts hunterId={passport.hunterId} level={passport.level} score={passport.score} />
       </Suspense>
 
       <section className="bg-ink mt-8 rounded-2xl p-5 text-white">
-        <p className="text-[19px] font-bold">Get your own passport</p>
-        <p className="mt-1 text-[15px] leading-relaxed text-white/75">
-          Sign in and pass one proctored round, online or at a PW centre, at the level your job
-          needs.
-        </p>
+        <p className="text-[19px] font-bold">{copy.sampleCtaTitle}</p>
+        <p className="mt-1 text-[15px] leading-relaxed text-white/75">{copy.sampleCtaBody}</p>
         <Link
           href={getYours}
           className="bg-accent mt-4 block rounded-xl py-3.5 text-center text-[16px] font-semibold text-white"
         >
-          Sign in to get yours
+          {copy.sampleCtaButton}
         </Link>
       </section>
     </>

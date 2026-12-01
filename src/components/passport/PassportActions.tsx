@@ -3,14 +3,14 @@
 import { useState } from "react";
 import { Check, Share } from "lucide-react";
 
-type Props = { name: string; sample?: boolean };
+type Props = { name: string };
 
-export default function PassportActions({ name, sample = false }: Props) {
+export default function PassportActions({ name }: Props) {
   const [copied, setCopied] = useState(false);
 
   async function share() {
     const url = window.location.href.split("#")[0];
-    const text = sample ? "See what a PW Job Passport looks like" : `${name}'s PW Job Passport`;
+    const text = `${name}'s PW Job Passport`;
     if (typeof navigator.share === "function") {
       try {
         await navigator.share({ title: "PW Job Passport", text, url });

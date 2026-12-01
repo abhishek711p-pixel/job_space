@@ -1,10 +1,12 @@
 import {
-  LEVEL_INFO,
   type JobTypeValue,
   type LevelValue,
   type WorkModeValue,
-  passMarkLabel,
+  passMarkPhrase,
 } from "@/lib/constants";
+import { DEFAULT_CMS_CONFIG } from "@/lib/cms/defaults";
+import { clampCmsLevel, findLevelConfig } from "@/lib/cms/helpers";
+import type { CmsConfig, CmsLevelConfig } from "@/lib/cms/types";
 import {
   experienceLabel,
   formatLpa,
@@ -95,13 +97,18 @@ export function parseBenefits(value: unknown): { title: string; detail?: string 
   });
 }
 
-function levelOf(level: number): LevelValue {
-  return level === 2 || level === 3 ? level : 1;
+function levelOf(level: number, levels: readonly CmsLevelConfig[]): LevelValue {
+  return clampCmsLevel(level || 1, levels);
 }
 
-export function buildJobDetailView(job: JobDetailSource, postedDaysAgo: number) {
-  const level = levelOf(job.level);
-  const levelInfo = LEVEL_INFO[level];
+export function buildJobDetailView(
+  job: JobDetailSource,
+  postedDaysAgo: number,
+  cms: Pick<CmsConfig, "levels" | "rules"> = DEFAULT_CMS_CONFIG,
+) {
+  const levels = cms.levels.length > 0 ? cms.levels : DEFAULT_CMS_CONFIG.levels;
+  const level = levelOf(job.level, levels);
+  const levelInfo = findLevelConfig(levels, level);
   const isInternship = job.type === "INTERNSHIP";
   const isRemote = job.workMode === "REMOTE";
 
@@ -201,10 +208,13 @@ export function buildJobDetailView(job: JobDetailSource, postedDaysAgo: number) 
           ? `${levelInfo.roundMinutes} min · online, from home`
           : `${levelInfo.roundMinutes} min · at a PW centre`,
       },
-      { title: "Apply with your passport", detail: "Uses 1 of your 3 applications" },
+      {
+        title: "Apply with your passport",
+        detail: `Uses 1 of your ${cms.rules.applicationsPerPassport} applications`,
+      },
       { title: "Applied", detail: `${company.name} decides. You see the result here` },
     ],
-    pathNote: `This job is Level ${level}. Its round passes with ${passMarkLabel(level)}${level === 3 ? " at a PW centre" : " or more"}. Every passport gives you 3 applications for 3 months, and moving up a level upgrades the same passport. You can retake after 14 days.`,
+    pathNote: `This job is Level ${level}. Its round passes with ${passMarkPhrase(level, levels)}${levelInfo.online ? "" : " at a PW centre"}. Every passport gives you ${cms.rules.applicationsPerPassport} applications for ${cms.rules.passportValidMonths} months, and moving up a level upgrades the same passport. You can retake after ${cms.rules.reattemptDays} days.`,
     postedBy: {
       name: job.postedByName ?? "Hiring team",
       role: job.postedByRole ?? `Recruiter · ${company.name}`,

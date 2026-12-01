@@ -1,9 +1,7 @@
-import {
-  LEVEL_INFO,
-  type JobTypeValue,
-  type LevelValue,
-  type WorkModeValue,
-} from "@/lib/constants";
+import { type JobTypeValue, type LevelValue, type WorkModeValue } from "@/lib/constants";
+import { DEFAULT_CMS_CONFIG } from "@/lib/cms/defaults";
+import { clampCmsLevel, findLevelConfig } from "@/lib/cms/helpers";
+import type { CmsLevelConfig } from "@/lib/cms/types";
 import {
   experienceLabel,
   formatLpa,
@@ -130,15 +128,23 @@ function signalOf(job: JobCardData): CardSignal | null {
   return null;
 }
 
-function levelOf(level: number): LevelValue {
-  return Math.min(3, Math.max(1, Math.round(level || 1))) as LevelValue;
+function levelOf(
+  level: number,
+  levels: readonly CmsLevelConfig[] = DEFAULT_CMS_CONFIG.levels,
+): LevelValue {
+  return clampCmsLevel(level || 1, levels);
 }
 
 export function buildJobCardView(
   job: JobCardData,
-  { showFullTime = true }: { showFullTime?: boolean } = {},
+  {
+    showFullTime = true,
+    levels,
+  }: { showFullTime?: boolean; levels?: readonly CmsLevelConfig[] } = {},
 ): JobCardView {
-  const level = levelOf(job.level);
+  const activeLevels = levels && levels.length > 0 ? levels : DEFAULT_CMS_CONFIG.levels;
+  const level = levelOf(job.level, activeLevels);
+  const levelInfo = findLevelConfig(activeLevels, level);
   const place =
     job.workMode === "REMOTE" ? "Remote" : `${job.city} · ${workModeLabel(job.workMode)}`;
   const meta = [place, experienceLabel(job.fresher, job.expMin, job.expMax)];
@@ -154,9 +160,7 @@ export function buildJobCardView(
         ? `${job.applicants.toLocaleString("en-IN")} applied`
         : "Be the first to apply",
     levelLabel: `Level ${level} job`,
-    qualifyLabel: LEVEL_INFO[level].online
-      ? "Qualify online or at a PW centre"
-      : "Qualify at a PW centre",
+    qualifyLabel: levelInfo.online ? "Qualify online or at a PW centre" : "Qualify at a PW centre",
     postedLabel: postedLabel(job.postedDaysAgo),
   };
 }

@@ -1,45 +1,32 @@
 import Link from "@/components/ui/Link";
 import FaqList from "@/components/recruiters/FaqList";
 import PassportSectionLink from "@/components/recruiters/PassportSectionLink";
-import {
-  ArrowRight,
-  BadgeCheck,
-  Bookmark,
-  Check,
-  Inbox,
-  RotateCcw,
-  Search,
-  ShieldCheck,
-} from "lucide-react";
+import { BadgeCheck, Bookmark, Check, Inbox, RotateCcw, Search, ShieldCheck } from "lucide-react";
 import SectionTitle from "./SectionTitle";
+import PassportPromoPill from "@/components/landing/PassportPromoPill";
 import SearchBar from "@/components/landing/SearchBar";
 import CompanyLogo from "@/components/jobs/CompanyLogo";
 import { buildJobCardView, type JobCardData } from "@/lib/jobs/card";
-import { LEVEL_INFO, passMarkLabel, passMarkShort } from "@/lib/constants";
-import {
-  APPLICATIONS_PER_PASSPORT,
-  PASSPORT_VALID_MONTHS,
-  REATTEMPT_DAYS,
-} from "@/lib/qualify/rules";
+import { passMarkLabel, passMarkShort } from "@/lib/constants";
+import { DEFAULT_CMS_CONFIG } from "@/lib/cms/defaults";
+import { formatCmsTemplate, sortedLevels } from "@/lib/cms/helpers";
+import type { CmsConfig, CmsContentConfig, CmsLevelConfig } from "@/lib/cms/types";
 
-const MONTHS = `${PASSPORT_VALID_MONTHS} months`;
-
-export function RecruiterHero({ totalJobs, cities }: { totalJobs: number; cities: string[] }) {
+export function RecruiterHero({
+  totalJobs,
+  cities,
+  copy = DEFAULT_CMS_CONFIG.content.hero,
+}: {
+  totalJobs: number;
+  cities: string[];
+  copy?: CmsContentConfig["hero"];
+}) {
   return (
     <section className="mx-auto max-w-6xl px-4 pt-4 pb-6 md:px-6 md:pt-14">
-      <Link
-        href="/passport"
-        className="border-line bg-surface text-fg hover:bg-canvas inline-flex max-w-full items-center gap-2 rounded-full border py-1 pr-1 pl-3.5 text-[14px] font-medium shadow-sm transition-colors"
-      >
-        <span className="truncate">New: add skills to your PW Job Passport</span>
-        <span className="bg-canvas grid h-6 w-6 shrink-0 place-items-center rounded-full">
-          <ArrowRight size={13} aria-hidden />
-        </span>
-      </Link>
+      <PassportPromoPill compact visible={copy.promoPillVisible} text={copy.promoPillText} />
 
       <h1 className="text-fg mt-5 max-w-4xl text-[34px] leading-[1.08] font-bold tracking-[-0.035em] md:text-6xl">
-        Jobs that hire on proof.{" "}
-        <span className="text-muted">Qualify once, then skip the screening call.</span>
+        {copy.headlinePrimary} <span className="text-muted">{copy.headlineSecondary}</span>
       </h1>
 
       <div className="mt-6 md:mt-10 md:max-w-4xl">
@@ -55,11 +42,19 @@ const PREVIEW_NAV = [
   { href: "/applications", label: "Applications", icon: Inbox },
 ];
 
-export function JobsPreview({ jobs, total }: { jobs: JobCardData[]; total: number }) {
+export function JobsPreview({
+  jobs,
+  total,
+  levels,
+}: {
+  jobs: JobCardData[];
+  total: number;
+  levels?: readonly CmsLevelConfig[];
+}) {
   const first = jobs[0];
   if (!first) return null;
   const fadeLast = jobs.length > 3;
-  const firstView = buildJobCardView(first);
+  const firstView = buildJobCardView(first, { showFullTime: false, levels });
   const firstPay = firstView.pay
     ? `${firstView.pay.primary}${firstView.pay.unit ?? ""}`
     : firstView.noPayLabel;
@@ -114,7 +109,7 @@ export function JobsPreview({ jobs, total }: { jobs: JobCardData[]; total: numbe
           </div>
           <ul className="divide-line divide-y">
             {jobs.map((job, i) => {
-              const view = buildJobCardView(job, { showFullTime: false });
+              const view = buildJobCardView(job, { showFullTime: false, levels });
               const pay = view.pay ? `${view.pay.primary}${view.pay.unit ?? ""}` : "Not disclosed";
               return (
                 <li
@@ -183,80 +178,58 @@ export function JobsPreview({ jobs, total }: { jobs: JobCardData[]; total: numbe
   );
 }
 
-const VALUE_PROPS = [
-  {
-    icon: Search,
-    title: "Search without an account",
-    text: "Browse, filter and read every job. Sign in only when you apply.",
-  },
-  {
-    icon: BadgeCheck,
-    title: "Qualify once, apply with proof",
-    text: "One Qualification round earns a PW Job Passport employers trust.",
-  },
-  {
-    icon: RotateCcw,
-    title: "A clear way back",
-    text: `Not cleared? See exactly where, and reattempt free after ${REATTEMPT_DAYS} days.`,
-  },
-];
+const VALUE_ICONS = [Search, BadgeCheck, RotateCcw] as const;
 
-export function ValueProps() {
+export function ValueProps({ cms = DEFAULT_CMS_CONFIG }: { cms?: CmsConfig }) {
   return (
     <ul className="divide-line border-line mt-10 grid grid-cols-1 gap-6 md:mt-8 md:grid-cols-3 md:gap-0 md:divide-x md:border-y [&>*]:min-w-0">
-      {VALUE_PROPS.map(({ icon: Icon, title, text }) => (
-        <li key={title} className="flex gap-4 md:p-6">
-          <span className="bg-accent-soft text-accent grid h-11 w-11 shrink-0 place-items-center rounded-xl md:h-10 md:w-10">
-            <Icon size={20} aria-hidden />
-          </span>
-          <span>
-            <span className="text-fg block text-[17px] font-semibold md:text-[15px]">{title}</span>
-            <span className="text-subtle mt-1 block text-[15px] leading-relaxed md:text-[14px]">
-              {text}
+      {cms.content.recruiters.valueProps.map(({ title, text }, i) => {
+        const Icon = VALUE_ICONS[i] ?? BadgeCheck;
+        return (
+          <li key={title} className="flex gap-4 md:p-6">
+            <span className="bg-accent-soft text-accent grid h-11 w-11 shrink-0 place-items-center rounded-xl md:h-10 md:w-10">
+              <Icon size={20} aria-hidden />
             </span>
-          </span>
-        </li>
-      ))}
+            <span>
+              <span className="text-fg block text-[17px] font-semibold md:text-[15px]">
+                {title}
+              </span>
+              <span className="text-subtle mt-1 block text-[15px] leading-relaxed md:text-[14px]">
+                {formatCmsTemplate(text, cms)}
+              </span>
+            </span>
+          </li>
+        );
+      })}
     </ul>
   );
 }
 
-const apps = APPLICATIONS_PER_PASSPORT;
+export function LevelsTable({ cms = DEFAULT_CMS_CONFIG }: { cms?: CmsConfig }) {
+  const levels = sortedLevels(cms.levels);
+  const copy = cms.content.recruiters;
+  const apps = String(cms.rules.applicationsPerPassport);
+  const rows: { label: string; values: string[] }[] = [
+    { label: "Roles", values: levels.map((l) => l.rolesSummary) },
+    { label: "Pay", values: levels.map((l) => l.salaryLabel) },
+    { label: "Internship stipend", values: levels.map((l) => l.stipendLabel) },
+    { label: "Partner drives", values: levels.map((l) => l.drivesLabel) },
+    { label: "Where you qualify", values: levels.map((l) => l.where) },
+    { label: "Applica\u00ADtions", values: levels.map(() => apps) },
+  ];
+  const passSummary = levels
+    .map(
+      (l) =>
+        `${passMarkLabel(l.level, levels)}${l.online ? "" : " at a PW centre"} for Level ${l.level}`,
+    )
+    .join(", ");
 
-const LEVEL_ROWS: { label: string; values: [string, string, string] }[] = [
-  {
-    label: "Roles",
-    values: ["Entry roles and internships", "Roles up to ₹6 LPA", "Every role, any salary"],
-  },
-  { label: "Pay", values: ["Up to ₹3.5 LPA", "₹3.5–6 LPA", "Above ₹6 LPA"] },
-  {
-    label: "Internship stipend",
-    values: ["Up to ₹10k a month", "₹10k–20k a month", "Above ₹20k a month"],
-  },
-  { label: "Partner drives", values: ["Level 1 drives", "Level 1 and 2 drives", "Every drive"] },
-  {
-    label: "Where you qualify",
-    values: [LEVEL_INFO[1].where, LEVEL_INFO[2].where, LEVEL_INFO[3].where],
-  },
-  {
-    label: "Applica\u00ADtions",
-    values: [`${apps}`, `${apps}`, `${apps}`],
-  },
-];
-
-export function LevelsTable() {
-  const levels = [1, 2, 3] as const;
   return (
     <section aria-labelledby="levels-heading" className="mt-16">
-      <SectionTitle
-        id="levels-heading"
-        title="Three levels."
-        rest="Your score decides what you can apply to."
-      />
+      <SectionTitle id="levels-heading" title={copy.levelsTitle} rest={copy.levelsRest} />
       <p className="text-subtle mt-3 text-[16px] leading-relaxed">
-        The job sets the level. A round passes with {passMarkLabel(1)} for Level 1,{" "}
-        {passMarkLabel(2)} for Level 2 and {passMarkLabel(3)} at a PW centre for Level 3. Every
-        passport lasts {MONTHS}.
+        The job sets the level. A round passes with {passSummary}. Every passport lasts{" "}
+        {cms.rules.passportValidMonths} months.
       </p>
 
       <div className="border-line bg-surface mt-6 rounded-2xl border">
@@ -264,38 +237,41 @@ export function LevelsTable() {
           <caption className="sr-only">What each level lets you apply to</caption>
           <colgroup>
             <col className="w-[22%] md:w-[25%]" />
-            <col />
-            <col />
-            <col />
+            {levels.map((l) => (
+              <col key={l.level} />
+            ))}
           </colgroup>
           <thead>
             <tr className="border-line border-b">
               <td />
-              {levels.map((l) => (
-                <th
-                  key={l}
-                  scope="col"
-                  className={`px-1.5 py-3 align-top md:px-4 ${l === 3 ? "bg-accent-soft rounded-tr-2xl" : ""}`}
-                >
-                  <span className="text-fg block text-[14px] font-bold md:text-[16px]">
-                    Level {l}
-                  </span>
-                  <span className="text-subtle block text-[12px] font-semibold md:text-[14px]">
-                    {LEVEL_INFO[l].name}
-                  </span>
-                  <span
-                    className={`text-accent mt-2 inline-flex rounded-full px-2 py-0.5 text-[12px] font-semibold whitespace-nowrap md:text-[13px] ${
-                      l === 3 ? "bg-surface" : "bg-accent-soft"
-                    }`}
+              {levels.map((l, idx) => {
+                const topTier = idx === levels.length - 1;
+                return (
+                  <th
+                    key={l.level}
+                    scope="col"
+                    className={`px-1.5 py-3 align-top md:px-4 ${topTier ? "bg-accent-soft rounded-tr-2xl" : ""}`}
                   >
-                    {passMarkShort(l)}
-                  </span>
-                </th>
-              ))}
+                    <span className="text-fg block text-[14px] font-bold md:text-[16px]">
+                      Level {l.level}
+                    </span>
+                    <span className="text-subtle block text-[12px] font-semibold md:text-[14px]">
+                      {l.name}
+                    </span>
+                    <span
+                      className={`text-accent mt-2 inline-flex rounded-full px-2 py-0.5 text-[12px] font-semibold whitespace-nowrap md:text-[13px] ${
+                        topTier ? "bg-surface" : "bg-accent-soft"
+                      }`}
+                    >
+                      {passMarkShort(l.level, levels)}
+                    </span>
+                  </th>
+                );
+              })}
             </tr>
           </thead>
           <tbody className="divide-line divide-y">
-            {LEVEL_ROWS.map((row, r) => (
+            {rows.map((row, r) => (
               <tr key={row.label}>
                 <th
                   scope="row"
@@ -303,16 +279,19 @@ export function LevelsTable() {
                 >
                   {row.label}
                 </th>
-                {row.values.map((v, i) => (
-                  <td
-                    key={i}
-                    className={`text-fg px-1.5 py-3 align-top text-[13px] leading-snug md:px-4 md:text-[15px] ${
-                      i === 2 ? "bg-accent-soft font-semibold" : ""
-                    } ${i === 2 && r === LEVEL_ROWS.length - 1 ? "rounded-br-2xl" : ""}`}
-                  >
-                    {v}
-                  </td>
-                ))}
+                {row.values.map((v, i) => {
+                  const topTier = i === levels.length - 1;
+                  return (
+                    <td
+                      key={i}
+                      className={`text-fg px-1.5 py-3 align-top text-[13px] leading-snug md:px-4 md:text-[15px] ${
+                        topTier ? "bg-accent-soft font-semibold" : ""
+                      } ${topTier && r === rows.length - 1 ? "rounded-br-2xl" : ""}`}
+                    >
+                      {v}
+                    </td>
+                  );
+                })}
               </tr>
             ))}
           </tbody>
@@ -322,22 +301,77 @@ export function LevelsTable() {
   );
 }
 
-const HIRING_POINTS = [
-  {
-    title: "Pre-filtered by compensation level",
-    detail: `Pay sets Level 1, 2, or 3 automatically. Only candidates who cleared ${passMarkLabel(1)} (L1/L2) or ${passMarkLabel(3)} at a PW centre (L3) can apply.`,
-  },
-  {
-    title: "Four core + role-specific scores",
-    detail:
-      "Compare Aptitude, Role skills, Problem solving, and Communication alongside custom checks added for your role.",
-  },
-  {
-    title: "Frozen resume and passport snapshot",
-    detail:
-      "Each application locks the candidate's Hunter ID, level, score, and resume file at submission so records never drift.",
-  },
-] as const;
+export function HiringCard({ cms = DEFAULT_CMS_CONFIG }: { cms?: CmsConfig }) {
+  const copy = cms.content.recruiters;
+  const levels = sortedLevels(cms.levels);
+  const onlineLevels = levels.filter((l) => l.online);
+  const centreLevels = levels.filter((l) => !l.online);
+  const onlineSummary =
+    onlineLevels.length > 0
+      ? [
+          `Level ${onlineLevels.map((l) => l.level).join(" & ")}`,
+          `${onlineLevels[0]!.minScore}%+ pass · Online`,
+        ]
+      : ["Online rounds", "Available on request"];
+  const centreSummary =
+    centreLevels.length > 0
+      ? [
+          `Level ${centreLevels.map((l) => l.level).join(" & ")}`,
+          `${passMarkLabel(centreLevels[0]!.level, levels)} · PW centre`,
+        ]
+      : [
+          `Top Level ${levels[levels.length - 1]?.level ?? 3}`,
+          `${passMarkLabel(levels[levels.length - 1]?.level ?? 3, levels)} pass`,
+        ];
+
+  return (
+    <section
+      id="recruiters"
+      aria-labelledby="hiring-heading"
+      className="bg-ink text-ink-fg mt-16 scroll-mt-24 rounded-3xl p-5 md:p-10 lg:grid lg:grid-cols-[1.05fr_1.15fr] lg:items-center lg:gap-10"
+    >
+      <div>
+        <SectionTitle id="hiring-heading" title={copy.hiringTitle} rest={copy.hiringRest} dark />
+        <p className="text-ink-fg/80 mt-3 text-[16px] leading-relaxed">
+          {formatCmsTemplate(copy.hiringBody, cms)}
+        </p>
+
+        <ul className="mt-6 space-y-4">
+          {copy.hiringPoints.map((item) => (
+            <li key={item.title} className="flex gap-3">
+              <span className="bg-accent/20 text-accent mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full">
+                <Check size={14} aria-hidden />
+              </span>
+              <div>
+                <p className="text-ink-fg text-[15px] font-semibold">{item.title}</p>
+                <p className="text-ink-fg/70 mt-0.5 text-[14px] leading-relaxed">
+                  {formatCmsTemplate(item.detail, cms)}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
+
+        <dl className="mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+          {[onlineSummary, centreSummary, ["Verification", "Check any Hunter ID"]].map(
+            ([label, val]) => (
+              <div
+                key={label}
+                className="rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5"
+              >
+                <dt className="text-ink-fg/55 text-[11px] font-semibold tracking-[0.08em] uppercase">
+                  {label}
+                </dt>
+                <dd className="text-ink-fg mt-0.5 text-[14px] font-semibold">{val}</dd>
+              </div>
+            ),
+          )}
+        </dl>
+      </div>
+      <HiringMockPanel cms={cms} />
+    </section>
+  );
+}
 
 const SAMPLE_SHORTLIST = [
   {
@@ -382,163 +416,102 @@ const BUNDLE_ITEMS = [
   "Stage tracking",
 ] as const;
 
-export function HiringCard() {
+function HiringMockPanel({ cms }: { cms: CmsConfig }) {
+  const l2 = sortedLevels(cms.levels)[1] ?? cms.levels[0]!;
   return (
-    <section
-      id="recruiters"
-      aria-labelledby="hiring-heading"
-      className="bg-ink text-ink-fg mt-16 scroll-mt-24 rounded-3xl p-5 md:p-10 lg:grid lg:grid-cols-[1.05fr_1.15fr] lg:items-center lg:gap-10"
-    >
-      <div>
-        <SectionTitle id="hiring-heading" title="Hiring?" rest="Start with proof." dark />
-        <p className="text-ink-fg/80 mt-3 text-[16px] leading-relaxed">
-          Every candidate arrives with a verified PW Job Passport, proctored scores against your
-          role&apos;s pass mark, and a locked resume snapshot, so your team can move straight to
-          technical interviews.
-        </p>
+    <div className="mt-8 w-full lg:mt-0">
+      <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4 md:p-5">
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-ink-fg/55 text-[12px] font-semibold tracking-[0.12em] uppercase">
+            Employer shortlist view
+          </p>
+        </div>
 
-        <ul className="mt-6 space-y-4">
-          {HIRING_POINTS.map((item) => (
-            <li key={item.title} className="flex gap-3">
-              <span className="bg-accent/20 text-accent mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full">
-                <Check size={14} aria-hidden />
-              </span>
-              <div>
-                <p className="text-ink-fg text-[15px] font-semibold">{item.title}</p>
-                <p className="text-ink-fg/70 mt-0.5 text-[14px] leading-relaxed">{item.detail}</p>
+        <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2 border-b border-white/10 pb-3">
+          <div>
+            <p className="text-ink-fg text-[16px] font-bold">
+              Frontend Engineer · Level {l2.level}
+            </p>
+            <p className="text-ink-fg/65 text-[13px]">
+              Pass mark {passMarkLabel(l2.level, cms.levels)} · {l2.salaryLabel}
+            </p>
+          </div>
+          <span className="text-ink-fg/70 text-[12px] font-medium">3 verified applicants</span>
+        </div>
+
+        <ul className="mt-3 divide-y divide-white/10">
+          {SAMPLE_SHORTLIST.map((c) => (
+            <li key={c.hunterId} className="py-3 first:pt-1 last:pb-1">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/10 text-[13px] font-bold text-white">
+                    {c.initials}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-ink-fg truncate text-[15px] font-semibold">{c.name}</p>
+                    <p className="text-ink-fg/60 truncate font-mono text-[12px]">
+                      {c.hunterId} · Level {c.level} · {c.score}%
+                    </p>
+                  </div>
+                </div>
+                <span
+                  className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${c.tone}`}
+                >
+                  {c.stage}
+                </span>
+              </div>
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 pl-12 text-[12px]">
+                <span className="text-ink-fg/70">{c.highlights}</span>
+                <span className="text-success font-semibold">{c.skills}</span>
               </div>
             </li>
           ))}
         </ul>
 
-        <dl className="mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-          {[
-            ["Level 1 & 2", `${LEVEL_INFO[1].minScore}%+ pass · Online`],
-            ["Level 3", `Over 60% · PW centre`],
-            ["Verification", "Check any Hunter ID"],
-          ].map(([label, val]) => (
+        <div className="mt-3.5 grid grid-cols-2 gap-2 border-t border-white/10 pt-3.5 text-[12px] text-white/80">
+          {BUNDLE_ITEMS.map((item) => (
             <div
-              key={label}
-              className="rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5"
+              key={item}
+              className="flex items-center gap-1.5 rounded-lg bg-white/[0.04] px-2.5 py-1.5"
             >
-              <dt className="text-ink-fg/55 text-[11px] font-semibold tracking-[0.08em] uppercase">
-                {label}
-              </dt>
-              <dd className="text-ink-fg mt-0.5 text-[14px] font-semibold">{val}</dd>
+              <Check size={13} className="text-success shrink-0" aria-hidden />
+              <span className="truncate">{item}</span>
             </div>
           ))}
-        </dl>
-      </div>
-
-      <div className="mt-8 w-full lg:mt-0">
-        <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4 md:p-5">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-ink-fg/55 text-[12px] font-semibold tracking-[0.12em] uppercase">
-              Employer shortlist view
-            </p>
-          </div>
-
-          <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2 border-b border-white/10 pb-3">
-            <div>
-              <p className="text-ink-fg text-[16px] font-bold">Frontend Engineer · Level 2</p>
-              <p className="text-ink-fg/65 text-[13px]">
-                Pass mark {passMarkLabel(2)} · ₹3.5 to 6 LPA
-              </p>
-            </div>
-            <span className="text-ink-fg/70 text-[12px] font-medium">3 verified applicants</span>
-          </div>
-
-          <ul className="mt-3 divide-y divide-white/10">
-            {SAMPLE_SHORTLIST.map((c) => (
-              <li key={c.hunterId} className="py-3 first:pt-1 last:pb-1">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex min-w-0 items-center gap-3">
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/10 text-[13px] font-bold text-white">
-                      {c.initials}
-                    </span>
-                    <div className="min-w-0">
-                      <p className="text-ink-fg truncate text-[15px] font-semibold">{c.name}</p>
-                      <p className="text-ink-fg/60 truncate font-mono text-[12px]">
-                        {c.hunterId} · Level {c.level} · {c.score}%
-                      </p>
-                    </div>
-                  </div>
-                  <span
-                    className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${c.tone}`}
-                  >
-                    {c.stage}
-                  </span>
-                </div>
-                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 pl-12 text-[12px]">
-                  <span className="text-ink-fg/70">{c.highlights}</span>
-                  <span className="text-success font-semibold">{c.skills}</span>
-                </div>
-              </li>
-            ))}
-          </ul>
-
-          <div className="mt-3.5 grid grid-cols-2 gap-2 border-t border-white/10 pt-3.5 text-[12px] text-white/80">
-            {BUNDLE_ITEMS.map((item) => (
-              <div
-                key={item}
-                className="flex items-center gap-1.5 rounded-lg bg-white/[0.04] px-2.5 py-1.5"
-              >
-                <Check size={13} className="text-success shrink-0" aria-hidden />
-                <span className="truncate">{item}</span>
-              </div>
-            ))}
-          </div>
         </div>
       </div>
-    </section>
+    </div>
   );
 }
 
-const FAQ = [
-  {
-    q: "Do I need an account to search?",
-    a: "No. Search, filter and read every job freely. You sign in only when you apply.",
-  },
-  {
-    q: "What is the PW Job Passport?",
-    a: `One verified ID with your Qualification round scores, level and skills. Employers check it instead of a screening call. It lasts ${MONTHS}.`,
-  },
-  {
-    q: "How do the levels work?",
-    a: `Each job sets its level. The round passes with ${passMarkLabel(1)} for Level 1, ${passMarkLabel(2)} for Level 2 and ${passMarkLabel(3)} for Level 3. Online rounds go up to Level 2. Level 3 needs a round at a PW centre. Moving up a level upgrades the same passport, with a fresh 3 months. You can apply to jobs at your level or below.`,
-  },
-  {
-    q: "Can I add skills later?",
-    a: "Yes. Update the skills on your career profile any time. Your next round adds the ones you prove to your passport.",
-  },
-  {
-    q: "What if I don't clear the round?",
-    a: `You see your score in each area, so you know what to work on. Book again after ${REATTEMPT_DAYS} days.`,
-  },
-];
-
-export function Faq() {
+export function Faq({ cms = DEFAULT_CMS_CONFIG }: { cms?: CmsConfig }) {
+  const copy = cms.content.recruiters;
+  const items = copy.faqs.map((item) => ({
+    q: formatCmsTemplate(item.q, cms),
+    a: formatCmsTemplate(item.a, cms),
+  }));
   return (
     <section
       aria-labelledby="faq-heading"
       className="mt-16 lg:grid lg:grid-cols-[1fr_1.2fr] lg:gap-10"
     >
       <div>
-        <SectionTitle id="faq-heading" title="Questions," rest="answered." />
+        <SectionTitle id="faq-heading" title={copy.faqTitle} rest={copy.faqRest} />
         <p className="text-subtle mt-3 hidden text-[15px] lg:block">
-          Everything about the PW Job Passport, levels and scoring.
+          {formatCmsTemplate(copy.faqSubtitle, cms)}
         </p>
       </div>
-      <FaqList items={FAQ} />
+      <FaqList items={items} />
     </section>
   );
 }
 
-export function FinalCta({ total }: { total: number }) {
+export function FinalCta({ total, cms = DEFAULT_CMS_CONFIG }: { total: number; cms?: CmsConfig }) {
+  const copy = cms.content.recruiters;
   return (
     <section className="bg-ink text-ink-fg mt-16 rounded-3xl p-6 md:p-10">
       <p className="text-[28px] leading-[1.12] font-bold tracking-[-0.03em] md:text-[40px]">
-        Your next job is one search away. <span className="text-ink-fg/55">Prove it once.</span>
+        {copy.finalCtaHeadline} <span className="text-ink-fg/55">{copy.finalCtaMuted}</span>
       </p>
       <div className="mt-6 flex flex-col gap-3 sm:flex-row">
         <Link
@@ -548,7 +521,7 @@ export function FinalCta({ total }: { total: number }) {
           {total > 0 ? `Browse ${total.toLocaleString("en-IN")} jobs` : "Browse jobs"}
         </Link>
         <PassportSectionLink className="border-ink-fg/25 hover:bg-ink-fg/10 rounded-xl border px-5 py-3.5 text-center text-[16px] font-semibold transition-colors">
-          About the passport
+          {copy.finalCtaSecondaryButton}
         </PassportSectionLink>
       </div>
     </section>

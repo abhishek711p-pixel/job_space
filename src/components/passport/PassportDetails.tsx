@@ -1,37 +1,46 @@
 import Link from "@/components/ui/Link";
 import { ChevronRight, Plus } from "lucide-react";
-import { LEVEL_INFO, passMarkShort, type LevelValue } from "@/lib/constants";
+import { passMarkShort, type LevelValue } from "@/lib/constants";
+import { DEFAULT_CMS_CONFIG } from "@/lib/cms/defaults";
+import { sortedLevels } from "@/lib/cms/helpers";
+import type { CmsLevelConfig } from "@/lib/cms/types";
 
-const LEVELS: LevelValue[] = [1, 2, 3];
-
-export function LevelsGuide({ current }: { current?: LevelValue }) {
+export function LevelsGuide({
+  current,
+  levels = DEFAULT_CMS_CONFIG.levels,
+  heading = "How levels work",
+}: {
+  current?: LevelValue;
+  levels?: readonly CmsLevelConfig[];
+  heading?: string;
+}) {
+  const list = sortedLevels(levels);
   return (
     <section className="mt-8" aria-labelledby="levels-heading">
       <h2 id="levels-heading" className="text-fg text-[18px] font-bold">
-        How levels work
+        {heading}
       </h2>
       <ul className="mt-3 space-y-2">
-        {LEVELS.map((level) => {
-          const info = LEVEL_INFO[level];
-          const on = level === current;
+        {list.map((lvl) => {
+          const on = lvl.level === current;
           return (
             <li
-              key={level}
+              key={lvl.level}
               aria-current={on ? "true" : undefined}
               className={`rounded-2xl px-4 py-3.5 ${on ? "border-accent bg-surface border-2" : "border-2 border-transparent"}`}
             >
               <div className="flex items-baseline justify-between gap-3">
                 <p className="text-fg text-[16px]">
-                  <span className="font-bold">Level {level}</span>
-                  <span className="ml-2 font-semibold">{info.name}</span>
+                  <span className="font-bold">Level {lvl.level}</span>
+                  <span className="ml-2 font-semibold">{lvl.name}</span>
                 </p>
                 <span className="bg-accent-soft text-accent shrink-0 rounded-full px-2.5 py-0.5 text-[13px] font-semibold">
-                  {passMarkShort(level)}
+                  {passMarkShort(lvl.level, list)}
                 </span>
               </div>
-              <p className="text-subtle mt-1 text-[15px]">{info.pay}</p>
-              {!info.online && (
-                <p className="text-accent mt-1.5 text-sm font-semibold">PW centre round only</p>
+              <p className="text-subtle mt-1 text-[15px]">{lvl.paySummary}</p>
+              {!lvl.online && (
+                <p className="text-accent mt-1.5 text-sm font-semibold">{lvl.where} only</p>
               )}
             </li>
           );
@@ -41,14 +50,20 @@ export function LevelsGuide({ current }: { current?: LevelValue }) {
   );
 }
 
-export function AddSkillRow({ href }: { href: string }) {
+export function AddSkillRow({
+  href,
+  label = "Add a skill to your passport",
+}: {
+  href: string;
+  label?: string;
+}) {
   return (
     <Link
       href={href}
       className="bg-surface hover:bg-canvas mt-4 flex items-center gap-4 rounded-2xl px-4 py-4 transition-colors"
     >
       <Plus size={22} className="text-fg" aria-hidden />
-      <span className="text-fg flex-1 text-[17px]">Add a skill to your passport</span>
+      <span className="text-fg flex-1 text-[17px]">{label}</span>
       <ChevronRight size={18} className="text-subtle" aria-hidden />
     </Link>
   );

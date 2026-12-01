@@ -4,7 +4,8 @@ import { env } from "@/lib/env";
 import { hitRateLimit, LIMITS } from "@/lib/rate-limit";
 import { lineupxConfig } from "@/lib/services/coding";
 import { declareResult } from "@/lib/services/qualify";
-import { AREA_LABELS, ROUND_FORMAT, roundWindow, type RoundModeValue } from "@/lib/qualify/rules";
+import { getPublishedCmsConfig } from "@/lib/services/cms";
+import { roundFormatFor, roundWindow, type RoundModeValue } from "@/lib/qualify/rules";
 import {
   areaScoresFrom,
   attemptInWindow,
@@ -172,7 +173,8 @@ async function checkBookingResult(bookingId: string, now = new Date()): Promise<
       );
       return "waiting";
     }
-    const areas = areaScoresFrom(attempt, AREA_LABELS);
+    const cms = await getPublishedCmsConfig();
+    const areas = areaScoresFrom(attempt, cms.rules.areaLabels);
     if (!areas) {
       await note("No percentage returned. Declare by hand.");
       return "left_for_admin";
@@ -238,6 +240,8 @@ export async function runResultChecks({ maxMs = 240_000 } = {}): Promise<ResultR
   const started = Date.now();
   const seen = new Set<string>();
   try {
+    const cms = await getPublishedCmsConfig();
+    const format = roundFormatFor(cms.rules, cms.levels);
     while (Date.now() - started < maxMs) {
       const now = new Date();
       const recent = minutesAgo(now, 6 * 60);
@@ -248,7 +252,7 @@ export async function runResultChecks({ maxMs = 240_000 } = {}): Promise<ResultR
           OR: modes.map((mode) => ({
             mode,
             slotAt: {
-              lte: minutesAgo(now, ROUND_FORMAT[mode].minutes),
+              lte: minutesAgo(now, format[mode].minutes),
               gte: minutesAgo(now, CHECK_FOR_DAYS * 24 * 60),
             },
           })),
