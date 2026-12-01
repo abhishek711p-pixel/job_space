@@ -13,7 +13,6 @@ const items = [
 ];
 
 const ALSO_ACTIVE: Record<string, string[]> = {
-  "/profile": ["/recruiters"],
   "/applications": ["/for-you", "/saved"],
 };
 

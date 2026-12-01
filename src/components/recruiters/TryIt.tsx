@@ -15,7 +15,7 @@ function levelForSalary(lpa: number, cms: CmsConfig): LevelValue {
   );
 }
 
-const CARD = "rounded-2xl border border-white/10 bg-white/[0.04] p-5";
+const CARD = "rounded-2xl bg-white/[0.05] p-6";
 
 function SalaryCheck({ cms }: { cms: CmsConfig }) {
   const [lpa, setLpa] = useState(4);

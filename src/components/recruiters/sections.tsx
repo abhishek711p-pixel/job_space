@@ -159,7 +159,7 @@ export function JobsPreview({
             <span className="text-subtle text-[13px]">Salary</span>
             <span className="text-fg text-[17px] font-bold">{firstPay}</span>
           </div>
-          <p className="border-line bg-canvas text-subtle flex gap-2 rounded-xl border p-3 text-[13px] leading-snug">
+          <p className="bg-canvas text-subtle flex gap-2 rounded-xl p-3 text-[13px] leading-snug">
             <ShieldCheck size={16} className="text-accent mt-0.5 shrink-0" aria-hidden />
             <span>
               <span className="text-fg font-semibold">{firstView.levelLabel}.</span>{" "}
@@ -182,7 +182,7 @@ const VALUE_ICONS = [Search, BadgeCheck, RotateCcw] as const;
 
 export function ValueProps({ cms = DEFAULT_CMS_CONFIG }: { cms?: CmsConfig }) {
   return (
-    <ul className="divide-line border-line mt-10 grid grid-cols-1 gap-6 md:mt-8 md:grid-cols-3 md:gap-0 md:divide-x md:border-y [&>*]:min-w-0">
+    <ul className="divide-line mt-12 grid grid-cols-1 gap-6 md:mt-10 md:grid-cols-3 md:gap-0 md:divide-x [&>*]:min-w-0">
       {cms.content.recruiters.valueProps.map(({ title, text }, i) => {
         const Icon = VALUE_ICONS[i] ?? BadgeCheck;
         return (
