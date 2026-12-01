@@ -119,7 +119,7 @@ async function Book({ searchParams }: { searchParams: SearchParams }) {
             No round needed. Apply with your passport now.
           </p>
           <Link
-            href={`/jobs/${job.id}/apply`}
+            href={`/jobs/${job.id}/apply?step=apply`}
             className="bg-fg text-canvas mt-5 block rounded-xl py-3 text-[15px] font-semibold"
           >
             Apply now

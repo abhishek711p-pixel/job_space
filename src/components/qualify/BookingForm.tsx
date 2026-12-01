@@ -378,7 +378,7 @@ export default function BookingForm({
                 role="tab"
                 aria-selected={on}
                 onClick={() => setDay(d.key)}
-                className={`flex w-16 shrink-0 flex-col items-center rounded-2xl border py-2.5 transition-colors ${
+                className={`flex min-w-[4.5rem] shrink-0 flex-col items-center rounded-2xl border px-3 py-3.5 transition-colors md:w-16 md:min-w-0 md:px-0 md:py-2.5 ${
                   on
                     ? "border-fg bg-fg text-canvas"
                     : "border-line bg-surface text-fg hover:bg-canvas"

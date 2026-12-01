@@ -321,30 +321,30 @@ export default function PassportCard({
         </div>
       )}
 
-      <div className="border-line mt-5 flex items-center justify-between gap-3 border-t px-5 py-3.5">
-        <span className={LABEL}>Skills</span>
-        <ul className="flex flex-wrap justify-end gap-1.5">
+      <div className="border-line mt-5 flex items-center justify-between gap-2 border-t px-4 py-3.5 sm:gap-3 sm:px-5">
+        <span className={`${LABEL} shrink-0`}>Skills</span>
+        <ul className="flex min-w-0 flex-nowrap items-center justify-end gap-1 overflow-x-auto [scrollbar-width:none] sm:gap-1.5 [&::-webkit-scrollbar]:hidden">
           {shown.map((skill) => (
             <li
               key={skill}
-              className="bg-ink font-ocr rounded-lg px-2.5 py-1.5 text-[13px] font-bold text-white"
+              className="bg-ink font-ocr shrink-0 rounded-lg px-2 py-1 text-[12px] font-bold whitespace-nowrap text-white sm:px-2.5 sm:py-1.5 sm:text-[13px]"
             >
               {skill}
             </li>
           ))}
           {more > 0 && (
-            <li>
+            <li className="shrink-0">
               {onMoreSkills ? (
                 <button
                   type="button"
                   onClick={onMoreSkills}
                   aria-label={`See all ${passport.skills.length} skills`}
-                  className="border-line text-fg font-ocr hover:bg-canvas hover:border-fg/40 rounded-lg border px-2.5 py-1.5 text-[13px] font-bold transition-colors"
+                  className="border-line text-fg font-ocr hover:bg-canvas hover:border-fg/40 rounded-lg border px-2 py-1 text-[12px] font-bold whitespace-nowrap transition-colors sm:px-2.5 sm:py-1.5 sm:text-[13px]"
                 >
                   +{more}
                 </button>
               ) : (
-                <span className="border-line text-fg font-ocr block rounded-lg border px-2.5 py-1.5 text-[13px] font-bold">
+                <span className="border-line text-fg font-ocr block rounded-lg border px-2 py-1 text-[12px] font-bold whitespace-nowrap sm:px-2.5 sm:py-1.5 sm:text-[13px]">
                   +{more}
                 </span>
               )}

@@ -37,7 +37,6 @@ async function Ready({ params }: { params: Params }) {
 
   const booking = state.upcoming ?? state.awaitingResult;
   if (booking) redirect(`/qualify/${booking.passCode}?job=${id}`);
-  if (state.passport) redirect(`/jobs/${id}/apply`);
 
   const formatMap = roundFormatFor(cms.rules, cms.levels);
   const onlineList = cms.levels
@@ -71,10 +70,10 @@ async function Ready({ params }: { params: Params }) {
       </div>
       <ApplyJobCard job={job} />
 
-      <span className="bg-success-soft text-success mt-7 grid h-12 w-12 place-items-center rounded-2xl">
+      <span className="bg-success-soft text-success mt-7 hidden h-12 w-12 place-items-center rounded-2xl md:grid">
         <Check size={24} strokeWidth={2.5} aria-hidden />
       </span>
-      <h1 className="text-fg mt-4 text-[28px] leading-tight font-bold tracking-tight">
+      <h1 className="text-fg mt-6 text-[28px] leading-tight font-bold tracking-tight md:mt-4">
         Your profile is ready, {first}
       </h1>
       <p className="text-subtle mt-2 text-[16px] leading-relaxed">
@@ -144,23 +143,42 @@ async function Ready({ params }: { params: Params }) {
 
       <section className="bg-ink mt-4 rounded-2xl p-5 text-white">
         <p className="text-sm font-semibold tracking-wide text-white/60 uppercase">
-          Next · step 3 of 5
+          Next · step 3 of 4
         </p>
-        <p className="mt-2 text-[22px] leading-tight font-bold">Take your Qualification round</p>
-        <p className="mt-2 text-[15px] leading-relaxed text-white/75">
-          One proctored round at this job&apos;s level.{" "}
-          {onlineList
-            ? `Take it online from home for ${onlineList} (${formatMap.ONLINE.minutes} min), or at a PW centre for any level (${formatMap.CENTRE.minutes} min).`
-            : `All levels are taken at a PW centre (${formatMap.CENTRE.minutes} min).`}{" "}
-          {centreList ? `${centreList} is centre only.` : ""}
-        </p>
-        <Link
-          href={`/qualify/book?job=${id}`}
-          className="bg-accent mt-5 flex items-center justify-center gap-2 rounded-xl py-3.5 text-[16px] font-semibold text-white"
-        >
-          Book the round
-          <ArrowRight size={18} aria-hidden />
-        </Link>
+        {state.passport ? (
+          <>
+            <p className="mt-2 text-[22px] leading-tight font-bold">Verify your PW Job Passport</p>
+            <p className="mt-2 text-[15px] leading-relaxed text-white/75">
+              You have a Level {state.passport.level} passport ({state.passport.score}%), valid to{" "}
+              {state.passport.validTo}. Continue to apply for {job.title} at {job.companyName}.
+            </p>
+            <Link
+              href={`/jobs/${id}/apply?step=apply`}
+              className="bg-accent mt-5 flex items-center justify-center gap-2 rounded-xl py-3.5 text-[16px] font-semibold text-white"
+            >
+              Continue to apply
+              <ArrowRight size={18} aria-hidden />
+            </Link>
+          </>
+        ) : (
+          <>
+            <p className="mt-2 text-[22px] leading-tight font-bold">Take your Qualification round</p>
+            <p className="mt-2 text-[15px] leading-relaxed text-white/75">
+              One proctored round at this job&apos;s level.{" "}
+              {onlineList
+                ? `Take it online from home for ${onlineList} (${formatMap.ONLINE.minutes} min), or at a PW centre for any level (${formatMap.CENTRE.minutes} min).`
+                : `All levels are taken at a PW centre (${formatMap.CENTRE.minutes} min).`}{" "}
+              {centreList ? `${centreList} is centre only.` : ""}
+            </p>
+            <Link
+              href={`/qualify/book?job=${id}`}
+              className="bg-accent mt-5 flex items-center justify-center gap-2 rounded-xl py-3.5 text-[16px] font-semibold text-white"
+            >
+              Book the round
+              <ArrowRight size={18} aria-hidden />
+            </Link>
+          </>
+        )}
       </section>
     </>
   );

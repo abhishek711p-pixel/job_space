@@ -6,7 +6,6 @@ import {
   BookOpen,
   Bookmark,
   Briefcase,
-  Building2,
   ChevronRight,
   Code2,
   LifeBuoy,
@@ -85,7 +84,6 @@ export default function MeView({ name, photoUrl, profileComplete }: Props) {
       <SectionLabel>Job Space</SectionLabel>
       <ul className={`${card} ${divider}`}>
         <LinkRow href="/#how" icon={BookOpen} label="How it works" />
-        <LinkRow href="/recruiters" icon={Building2} label="For recruiters" />
         <LinkRow href="mailto:support@pwskills.com" icon={LifeBuoy} label="Help and support" />
         <LinkRow href="/privacy" icon={Lock} label="Privacy Policy" />
         <LinkRow href="/terms" icon={Scale} label="Terms of Service" />

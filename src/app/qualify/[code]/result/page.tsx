@@ -131,7 +131,7 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
             View application
           </Link>
         ) : job ? (
-          <Link href={`/jobs/${job.id}/apply`} className={primary}>
+          <Link href={`/jobs/${job.id}/apply?step=apply`} className={primary}>
             Continue to apply
             <ArrowRight size={18} aria-hidden />
           </Link>

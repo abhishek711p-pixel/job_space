@@ -43,10 +43,8 @@ async function ViewerNavLinks() {
 
 export default function DesktopNav() {
   return (
-    <>
-      <div aria-hidden className="hidden h-16 md:block" />
-      <header className="border-line bg-canvas/90 fixed inset-x-0 top-0 z-40 hidden border-b backdrop-blur md:block">
-        <div className="with-rail:pl-4 flex h-16 items-center justify-between gap-6 px-6">
+    <header className="border-line bg-canvas relative z-40 hidden border-b md:block">
+      <div className="with-rail:pl-4 flex h-16 items-center justify-between gap-6 px-6">
           <div className="flex min-w-0 items-center gap-8">
             <div className="flex shrink-0 items-center gap-3">
               <RailToggle />
@@ -68,8 +66,7 @@ export default function DesktopNav() {
               <NavAccount />
             </Suspense>
           </div>
-        </div>
-      </header>
-    </>
+      </div>
+    </header>
   );
 }

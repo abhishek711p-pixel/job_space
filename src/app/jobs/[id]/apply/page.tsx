@@ -29,7 +29,7 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 async function Apply({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   const { id } = await params;
-  const { start } = await searchParams;
+  const { start, step } = await searchParams;
   const here = `/jobs/${id}/apply`;
   const user = await requireUser(here, { allowUnfinished: true });
   if (!user.name) redirect(signInHref(here));
@@ -86,7 +86,7 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
     );
   }
 
-  if (!readyToApply) redirect(`${here}/profile`);
+  if (!readyToApply || step !== "apply") redirect(`${here}/profile`);
 
   const { passport } = state;
   if (!passport) {
@@ -219,10 +219,10 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
       </div>
       {sendStep}
       <Link
-        href={`${here}/profile`}
+        href="/jobs"
         className="border-line text-fg hover:bg-canvas mt-3 block rounded-2xl border py-3.5 text-center text-[16px] font-semibold"
       >
-        Edit profile
+        Apply to more jobs
       </Link>
     </>
   );

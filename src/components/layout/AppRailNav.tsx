@@ -70,7 +70,7 @@ export default function AppRailNav({
     <aside
       id="app-rail"
       data-app-rail
-      className="border-line bg-canvas rail-open:px-4 fixed top-16 bottom-0 left-0 z-30 hidden w-[var(--rail)] flex-col overflow-y-auto border-r px-3 py-6 lg:flex"
+      className="border-line bg-canvas rail-open:px-4 fixed top-0 bottom-0 left-0 z-30 hidden w-[var(--rail)] flex-col overflow-y-auto border-r px-3 pt-20 pb-6 lg:flex"
     >
       <p className="text-muted rail-open:block mb-2 hidden px-4 text-[12px] font-semibold tracking-wider uppercase">
         My space

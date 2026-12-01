@@ -27,7 +27,7 @@ export default function PassportSectionLink({
         // Already on a page that shows the section at this size: just scroll.
         const pathname = window.location.pathname;
         if ((pathname === "/" || !wide) && scrollToSection("passport")) return;
-        router.push(wide ? "/#passport" : "/recruiters#passport");
+        router.push(wide ? "/#passport" : "/passport/sample");
       }}
     >
       {children}

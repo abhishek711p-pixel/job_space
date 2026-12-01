@@ -193,7 +193,7 @@ function buildSteps(cms: CmsConfig): Step[] {
 
           <dl className="divide-y divide-white/10 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 text-[13px]">
             {[
-              ["Name", "Aarav Shah"],
+              ["Name", "XXXX XXXX"],
               ["Experience", "2 yrs · Frontend Engineer"],
               ["Education", "B.Tech, 2024"],
               ["Preferences", "Hybrid / Remote · Immediate"],
@@ -341,7 +341,7 @@ function buildSteps(cms: CmsConfig): Step[] {
         `${cms.rules.areaLabels.length} core areas are scored plus any job-specific areas.`,
         "Missed attempts still show full area-wise scores.",
       ],
-      action: { href: "/recruiters#passport", label: "Check passport levels" },
+      action: { href: "/#passport", label: "Check passport levels" },
       preview: (
         <div className="space-y-3">
           <div className="flex items-center justify-between gap-2">
@@ -613,33 +613,28 @@ export default function StepThrough({ cms = DEFAULT_CMS_CONFIG }: { cms?: CmsCon
         aria-labelledby={`step-tab-${index}`}
         className="mt-4 grid gap-4 md:grid-cols-2"
       >
-        <div className="border-line bg-surface flex flex-col rounded-2xl border p-5">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="text-subtle text-[14px] font-medium">
-                Step {index + 1} of {total} · {step.time}
-              </p>
-              <h3 className="text-fg mt-1 text-[24px] font-bold tracking-tight">{step.title}</h3>
-            </div>
+        <div className="border-line bg-surface flex flex-col rounded-2xl border p-6">
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-fg text-[16px] font-semibold">How this step works</p>
             <span className="bg-accent-soft text-accent grid h-9 w-9 shrink-0 place-items-center rounded-xl">
               <StepIcon size={18} aria-hidden />
             </span>
           </div>
 
-          <dl className="border-line divide-line mt-3.5 divide-y rounded-xl border">
-            <div className="grid grid-cols-[84px_1fr] gap-3 p-3">
+          <dl className="bg-canvas divide-line mt-4 divide-y rounded-xl">
+            <div className="grid grid-cols-[84px_1fr] gap-3 p-3.5">
               <dt className="text-subtle text-[13px] font-semibold">You</dt>
               <dd className="text-fg text-[14px] leading-snug">{step.you}</dd>
             </div>
-            <div className="grid grid-cols-[84px_1fr] gap-3 p-3">
+            <div className="grid grid-cols-[84px_1fr] gap-3 p-3.5">
               <dt className="text-subtle text-[13px] font-semibold">Job Space</dt>
               <dd className="text-fg text-[14px] leading-snug">{step.us}</dd>
             </div>
           </dl>
 
-          <dl className="mt-3.5 grid grid-cols-1 gap-2 sm:grid-cols-3">
+          <dl className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
             {step.facts.map((fact) => (
-              <div key={fact.label} className="border-line bg-canvas rounded-xl border px-3 py-2">
+              <div key={fact.label} className="bg-canvas rounded-xl px-3.5 py-2.5">
                 <dt className="text-subtle text-[11px] font-semibold tracking-[0.06em] uppercase">
                   {fact.label}
                 </dt>
@@ -648,7 +643,7 @@ export default function StepThrough({ cms = DEFAULT_CMS_CONFIG }: { cms?: CmsCon
             ))}
           </dl>
 
-          <ul className="mt-3.5 space-y-1.5">
+          <ul className="mt-4 space-y-2">
             {step.points.map((point) => (
               <li
                 key={point}
@@ -693,18 +688,16 @@ export default function StepThrough({ cms = DEFAULT_CMS_CONFIG }: { cms?: CmsCon
           </div>
         </div>
 
-        <div className="bg-ink flex flex-col rounded-2xl p-5" aria-label="Preview">
+        <div className="bg-ink flex flex-col rounded-2xl p-6" aria-label="Preview">
           <div className="mb-3.5 flex items-center justify-between gap-2">
-            <span className="text-[12px] font-semibold tracking-[0.12em] text-white/55 uppercase">
-              Preview · Step {index + 1}
+            <span className="text-[12px] font-semibold tracking-[0.12em] text-white/65 uppercase">
+              Preview
             </span>
           </div>
           <div className="flex-1">{step.preview}</div>
           <div className="mt-5">
-            <div className="flex items-center justify-between gap-2 text-[13px] font-medium text-white/60">
-              <span>
-                Step {index + 1} of {total} · {step.title}
-              </span>
+            <div className="flex items-center justify-between gap-2 text-[13px] font-medium text-white/70">
+              <span>Progress</span>
               <span className="tabular-nums">{Math.round(((index + 1) / total) * 100)}%</span>
             </div>
             <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10" aria-hidden>

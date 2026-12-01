@@ -16,7 +16,6 @@ const LINKS: NavLink[] = [
     match: ["/passport", "/qualify", "/qualification"],
   },
   { label: "How it works", href: "/#how", match: [] },
-  { label: "For recruiters", href: "/recruiters", match: ["/recruiters"] },
 ];
 
 export default function NavLinks({ signedIn = false }: { signedIn?: boolean }) {
