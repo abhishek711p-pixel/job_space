@@ -11,7 +11,7 @@ import OtpInput from "@/components/auth/OtpInput";
 import { sendCodeAction, verifyCodeAction } from "@/app/signin/actions";
 import { compactNextQuery } from "@/lib/auth/next-path";
 import { formatPhone, formatTypedMobile } from "@/lib/auth/phone";
-import { OTP_LENGTH } from "@/lib/auth/token";
+import { OTP_LENGTH } from "@/lib/constants";
 
 type Step = "phone" | "code" | "details";
 

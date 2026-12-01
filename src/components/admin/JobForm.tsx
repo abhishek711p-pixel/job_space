@@ -952,23 +952,6 @@ export default function JobForm({
 
       <Section title="Hiring">
         <Field
-          label="Hiring process"
-          name="hiringProcess"
-          hint="One step per line, in order."
-          error={error("hiringProcess")}
-          wide
-        >
-          <textarea
-            id="hiringProcess"
-            name="hiringProcess"
-            rows={4}
-            defaultValue={value("hiringProcess")}
-            className="ui-input"
-            placeholder="Qualification round"
-            {...a11y("hiringProcess")}
-          />
-        </Field>
-        <Field
           label="What the Qualification round checks"
           name="qualificationChecks"
           hint="One per line."

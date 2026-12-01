@@ -79,7 +79,9 @@ export async function getPublishedCmsConfig(): Promise<CmsConfig> {
   try {
     const candidate = prismaRead as unknown as {
       cmsConfigState?: {
-        findUnique: (args: unknown) => Promise<{ publishedRevision?: { data: unknown } | null } | null>;
+        findUnique: (
+          args: unknown,
+        ) => Promise<{ publishedRevision?: { data: unknown } | null } | null>;
       };
     };
 

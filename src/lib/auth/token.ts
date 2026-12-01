@@ -1,4 +1,5 @@
 import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
+import { OTP_LENGTH } from "@/lib/constants";
 
 type SessionPayload = { sub: string; v: number; iat: number; exp: number };
 
@@ -51,7 +52,7 @@ export function readSessionToken(
   }
 }
 
-export const OTP_LENGTH = 6;
+export { OTP_LENGTH };
 export const OTP_TTL_SECONDS = 10 * 60;
 export const OTP_RESEND_SECONDS = 30;
 export const OTP_MAX_ATTEMPTS = 5;

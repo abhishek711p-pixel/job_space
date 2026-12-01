@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { BadgeCheck } from "lucide-react";
 import OtpInput from "@/components/auth/OtpInput";
 import { sendEmailCodeAction, verifyEmailCodeAction } from "@/app/profile/coding/actions";
-import { OTP_LENGTH } from "@/lib/auth/token";
+import { OTP_LENGTH } from "@/lib/constants";
 
 type Props = { email: string | null; verified: boolean };
 
