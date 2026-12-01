@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_CMS_CONFIG } from "@/lib/cms/defaults";
+import { CMS_CATEGORIES, DEFAULT_CMS_SECTION, resolveCmsSection } from "@/lib/cms/registry";
 import {
   formatCmsTemplate,
   levelLimitsSummary,
@@ -163,5 +164,18 @@ describe("CMS dynamic content, templates, and resilience", () => {
     expect(merged.rules.reattemptDays).toBe(DEFAULT_CMS_CONFIG.rules.reattemptDays);
 
     expect(mergeWithDefaultCms("invalid-payload")).toEqual(DEFAULT_CMS_CONFIG);
+  });
+
+  it("exposes shared CMS sections with icons and resolves unknown sections to the first", () => {
+    expect(CMS_CATEGORIES.length).toBe(8);
+    expect(DEFAULT_CMS_SECTION).toBe("levels");
+    for (const cat of CMS_CATEGORIES) {
+      expect(cat.label.length).toBeGreaterThan(0);
+      expect(cat.icon).toBeDefined();
+      expect(resolveCmsSection(cat.id)).toBe(cat.id);
+    }
+    expect(resolveCmsSection(undefined)).toBe(DEFAULT_CMS_SECTION);
+    expect(resolveCmsSection(null)).toBe(DEFAULT_CMS_SECTION);
+    expect(resolveCmsSection("unknown-section")).toBe(DEFAULT_CMS_SECTION);
   });
 });

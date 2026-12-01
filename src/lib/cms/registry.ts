@@ -1,9 +1,22 @@
+import {
+  BriefcaseBusiness,
+  Building2,
+  History,
+  Home,
+  IdCard,
+  Layers,
+  Scale,
+  Settings,
+  type LucideIcon,
+} from "lucide-react";
+
 export type CmsCategoryId =
   "levels" | "rules" | "hero" | "jobs" | "passport" | "recruiters" | "footer" | "history";
 
 export type CmsSectionMeta = {
   id: CmsCategoryId;
   label: string;
+  icon: LucideIcon;
   description: string;
   whereUsed: string[];
   keywords: string[];
@@ -13,6 +26,7 @@ export const CMS_CATEGORIES: CmsSectionMeta[] = [
   {
     id: "levels",
     label: "Levels & Thresholds",
+    icon: Layers,
     description:
       "Add, edit, or remove qualification levels, pass-mark percentages, salary/stipend pay cutoffs, round duration, mode (Online vs PW centre), and tier perks.",
     whereUsed: [
@@ -39,6 +53,7 @@ export const CMS_CATEGORIES: CmsSectionMeta[] = [
   {
     id: "rules",
     label: "Rules & Round Limits",
+    icon: Settings,
     description:
       "Control reattempt cooldown days, passport validity months, applications per passport, core assessment area names, round timings, slot capacities, and list limits.",
     whereUsed: [
@@ -65,6 +80,7 @@ export const CMS_CATEGORIES: CmsSectionMeta[] = [
   {
     id: "hero",
     label: "Home & Banners",
+    icon: Home,
     description:
       "Manage the optional site announcement banner, top promo pill, hero headlines, trust points, Fresh for you section, mobile walkthrough steps, and verified employer card.",
     whereUsed: ["/ (Home page)", "/recruiters (Hero banner)", "Empty job state"],
@@ -84,6 +100,7 @@ export const CMS_CATEGORIES: CmsSectionMeta[] = [
   {
     id: "jobs",
     label: "Jobs & Applications",
+    icon: BriefcaseBusiness,
     description:
       "Edit headings, empty states, Apply/Applied CTA text, and candidate-facing explanations for every application status stage.",
     whereUsed: ["/jobs", "/jobs/[id]", "/saved", "/applications", "Admin applications status help"],
@@ -102,6 +119,7 @@ export const CMS_CATEGORIES: CmsSectionMeta[] = [
   {
     id: "passport",
     label: "Passport & Booking",
+    icon: IdCard,
     description:
       "Edit Sample Passport copy, unissued passport empty state, booking page headings, level guide title, and profile privacy notice.",
     whereUsed: ["/passport", "/passport/sample", "/qualify/book", "Apply flow sidebar"],
@@ -110,6 +128,7 @@ export const CMS_CATEGORIES: CmsSectionMeta[] = [
   {
     id: "recruiters",
     label: "Showcase, Recruiters & FAQ",
+    icon: Building2,
     description:
       "Edit Value Props, Passport Showcase steps, Hiring section highlights, Recruiter cards, Final CTA banner, and add/edit/remove FAQs.",
     whereUsed: ["/ (Desktop landing sections)", "/recruiters", "/#how", "/#passport"],
@@ -127,6 +146,7 @@ export const CMS_CATEGORIES: CmsSectionMeta[] = [
   {
     id: "footer",
     label: "Footer & Legal",
+    icon: Scale,
     description:
       "Edit footer brand tagline, support email, copyright notice, and the full Privacy Policy and Terms of Service sections.",
     whereUsed: ["Footer (all public pages)", "/privacy", "/terms"],
@@ -135,9 +155,18 @@ export const CMS_CATEGORIES: CmsSectionMeta[] = [
   {
     id: "history",
     label: "Version History",
+    icon: History,
     description:
       "Review all published CMS revisions, inspect who published each change and when, load a revision into Draft, or restore any prior version live.",
     whereUsed: ["Audit log & rollback across entire website"],
     keywords: ["version", "history", "restore", "rollback", "audit", "draft", "publish"],
   },
 ];
+
+export const DEFAULT_CMS_SECTION: CmsCategoryId = CMS_CATEGORIES[0]!.id;
+
+export function resolveCmsSection(value: string | null | undefined): CmsCategoryId {
+  if (!value) return DEFAULT_CMS_SECTION;
+  const match = CMS_CATEGORIES.find((cat) => cat.id === value);
+  return match ? match.id : DEFAULT_CMS_SECTION;
+}

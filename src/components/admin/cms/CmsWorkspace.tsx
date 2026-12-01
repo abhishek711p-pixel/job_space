@@ -1,21 +1,14 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   AlertCircle,
-  BriefcaseBusiness,
-  Building2,
   CheckCircle2,
   Eye,
-  History,
-  Home,
-  IdCard,
-  Layers,
   RotateCcw,
   Save,
-  Scale,
   Search,
-  Settings,
   UploadCloud,
   X,
 } from "lucide-react";
@@ -31,20 +24,14 @@ import CmsPreviewModal from "@/components/admin/cms/CmsPreviewModal";
 import LevelsEditor from "@/components/admin/cms/LevelsEditor";
 import RulesEditor from "@/components/admin/cms/RulesEditor";
 import VersionHistoryPanel from "@/components/admin/cms/VersionHistoryPanel";
-import { CMS_CATEGORIES, type CmsCategoryId } from "@/lib/cms/registry";
+import {
+  CMS_CATEGORIES,
+  DEFAULT_CMS_SECTION,
+  resolveCmsSection,
+  type CmsCategoryId,
+} from "@/lib/cms/registry";
 import { validateCmsConfig } from "@/lib/cms/schema";
 import type { CmsConfig, CmsWorkspaceView } from "@/lib/cms/types";
-
-const CATEGORY_ICONS: Record<CmsCategoryId, typeof Layers> = {
-  levels: Layers,
-  rules: Settings,
-  hero: Home,
-  jobs: BriefcaseBusiness,
-  passport: IdCard,
-  recruiters: Building2,
-  footer: Scale,
-  history: History,
-};
 
 function categoryHasDraftChanges(
   id: CmsCategoryId,
@@ -76,10 +63,17 @@ function categoryHasDraftChanges(
   }
 }
 
-export default function CmsWorkspace({ initial }: { initial: CmsWorkspaceView }) {
+export default function CmsWorkspace({
+  initial,
+  initialSection = DEFAULT_CMS_SECTION,
+}: {
+  initial: CmsWorkspaceView;
+  initialSection?: CmsCategoryId;
+}) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [workspace, setWorkspace] = useState<CmsWorkspaceView>(initial);
   const [draft, setDraft] = useState<CmsConfig>(initial.draft);
-  const [activeCategory, setActiveCategory] = useState<CmsCategoryId>("levels");
   const [searchQuery, setSearchQuery] = useState("");
   const [previewOpen, setPreviewOpen] = useState(false);
   const [publishOpen, setPublishOpen] = useState(false);
@@ -104,21 +98,9 @@ export default function CmsWorkspace({ initial }: { initial: CmsWorkspaceView })
     [draft, workspace.published],
   );
 
-  const visibleCategories = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return CMS_CATEGORIES;
-    return CMS_CATEGORIES.filter(
-      (cat) =>
-        cat.label.toLowerCase().includes(q) ||
-        cat.description.toLowerCase().includes(q) ||
-        cat.whereUsed.some((w) => w.toLowerCase().includes(q)) ||
-        cat.keywords.some((k) => k.toLowerCase().includes(q)),
-    );
-  }, [searchQuery]);
-
-  const effectiveCategory: CmsCategoryId = visibleCategories.some((c) => c.id === activeCategory)
-    ? activeCategory
-    : (visibleCategories[0]?.id ?? "levels");
+  const effectiveCategory: CmsCategoryId = resolveCmsSection(
+    searchParams.get("section") ?? initialSection,
+  );
 
   const activeMeta = CMS_CATEGORIES.find((c) => c.id === effectiveCategory) ?? CMS_CATEGORIES[0]!;
 
@@ -169,7 +151,7 @@ export default function CmsWorkspace({ initial }: { initial: CmsWorkspaceView })
     startTransition(async () => {
       const res = await restoreCmsRevisionAction(revisionId, mode);
       if (res.ok && mode === "draft") {
-        setActiveCategory("levels");
+        router.push(`/admin/cms?section=${DEFAULT_CMS_SECTION}`);
       }
       applyResult(res);
     });
@@ -428,97 +410,56 @@ export default function CmsWorkspace({ initial }: { initial: CmsWorkspaceView })
         </div>
       )}
 
-      <div className="grid gap-5 xl:grid-cols-[236px_minmax(0,1fr)] xl:items-start">
-        <nav
-          aria-label="Content Management sections"
-          className="border-line bg-surface flex gap-1.5 overflow-x-auto rounded-2xl border p-2 xl:sticky xl:top-20 xl:flex-col"
-        >
-          {visibleCategories.length === 0 ? (
-            <p className="text-subtle px-3 py-2 text-xs">No matching categories.</p>
-          ) : (
-            visibleCategories.map((cat) => {
-              const Icon = CATEGORY_ICONS[cat.id];
-              const active = cat.id === effectiveCategory;
-              const modified = categoryHasDraftChanges(cat.id, draft, workspace.published);
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => setActiveCategory(cat.id)}
-                  aria-current={active ? "page" : undefined}
-                  className={`flex shrink-0 items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-colors xl:w-full ${
-                    active ? "bg-fg text-canvas" : "text-fg hover:bg-canvas"
-                  }`}
-                >
-                  <span className="flex items-center gap-2">
-                    <Icon size={16} aria-hidden className="shrink-0" />
-                    <span className="whitespace-nowrap">{cat.label}</span>
-                  </span>
-                  {modified && (
-                    <span
-                      title="Has unpublished changes"
-                      className={`h-2 w-2 shrink-0 rounded-full ${
-                        active ? "bg-accent" : "bg-accent"
-                      }`}
-                    />
-                  )}
-                </button>
-              );
-            })
-          )}
-        </nav>
-
-        <div className="min-w-0 space-y-5">
-          <div className="border-line bg-surface rounded-2xl border px-4 py-3.5 md:px-6">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-fg text-sm font-bold">{activeMeta.label}</p>
-              <p className="text-subtle text-xs">Where used: {activeMeta.whereUsed.join(" · ")}</p>
-            </div>
-            <p className="text-subtle mt-1 text-xs leading-relaxed">{activeMeta.description}</p>
+      <div className="min-w-0 space-y-5">
+        <div className="border-line bg-surface rounded-2xl border px-4 py-3.5 md:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-fg text-sm font-bold">{activeMeta.label}</p>
+            <p className="text-subtle text-xs">Where used: {activeMeta.whereUsed.join(" · ")}</p>
           </div>
-
-          {effectiveCategory === "levels" && (
-            <LevelsEditor
-              levels={draft.levels}
-              publishedLevels={workspace.published.levels}
-              issues={clientIssues}
-              onChange={(levels) => setDraft({ ...draft, levels })}
-            />
-          )}
-
-          {effectiveCategory === "rules" && (
-            <RulesEditor
-              rules={draft.rules}
-              publishedRules={workspace.published.rules}
-              issues={clientIssues}
-              onChange={(rules) => setDraft({ ...draft, rules })}
-            />
-          )}
-
-          {(effectiveCategory === "hero" ||
-            effectiveCategory === "jobs" ||
-            effectiveCategory === "passport" ||
-            effectiveCategory === "recruiters" ||
-            effectiveCategory === "footer") && (
-            <ContentSectionsEditor
-              category={effectiveCategory}
-              draft={draft}
-              published={workspace.published}
-              searchQuery={searchQuery}
-              issues={clientIssues}
-              onChange={setDraft}
-            />
-          )}
-
-          {effectiveCategory === "history" && (
-            <VersionHistoryPanel
-              revisions={workspace.revisions}
-              publishedVersion={workspace.publishedVersion}
-              busy={pending}
-              onRestore={handleRestoreRevision}
-            />
-          )}
+          <p className="text-subtle mt-1 text-xs leading-relaxed">{activeMeta.description}</p>
         </div>
+
+        {effectiveCategory === "levels" && (
+          <LevelsEditor
+            levels={draft.levels}
+            publishedLevels={workspace.published.levels}
+            issues={clientIssues}
+            onChange={(levels) => setDraft({ ...draft, levels })}
+          />
+        )}
+
+        {effectiveCategory === "rules" && (
+          <RulesEditor
+            rules={draft.rules}
+            publishedRules={workspace.published.rules}
+            issues={clientIssues}
+            onChange={(rules) => setDraft({ ...draft, rules })}
+          />
+        )}
+
+        {(effectiveCategory === "hero" ||
+          effectiveCategory === "jobs" ||
+          effectiveCategory === "passport" ||
+          effectiveCategory === "recruiters" ||
+          effectiveCategory === "footer") && (
+          <ContentSectionsEditor
+            category={effectiveCategory}
+            draft={draft}
+            published={workspace.published}
+            searchQuery={searchQuery}
+            issues={clientIssues}
+            onChange={setDraft}
+          />
+        )}
+
+        {effectiveCategory === "history" && (
+          <VersionHistoryPanel
+            revisions={workspace.revisions}
+            publishedVersion={workspace.publishedVersion}
+            busy={pending}
+            onRestore={handleRestoreRevision}
+          />
+        )}
       </div>
 
       <CmsPreviewModal
