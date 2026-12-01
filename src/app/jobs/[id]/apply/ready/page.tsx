@@ -33,7 +33,13 @@ async function Ready({ params }: { params: Params }) {
     getQualifyState(user.id),
   ]);
   if (!job) notFound();
-  if (!profile.completedAt) redirect(`/jobs/${id}/apply`);
+  if (
+    !profile.completedAt ||
+    profile.draft.expectedCtcLpa == null ||
+    !profile.draft.noticePeriod
+  ) {
+    redirect(`/jobs/${id}/apply/profile`);
+  }
 
   const booking = state.upcoming ?? state.awaitingResult;
   if (booking) redirect(`/qualify/${booking.passCode}?job=${id}`);
@@ -66,7 +72,7 @@ async function Ready({ params }: { params: Params }) {
   return (
     <>
       <div className="pt-4">
-        <ApplySteps current={3} />
+        <ApplySteps current={3} jobId={job.id} />
       </div>
       <ApplyJobCard job={job} />
 
@@ -152,13 +158,13 @@ async function Ready({ params }: { params: Params }) {
               You have a Level {state.passport.level} passport ({state.passport.score}%), valid to{" "}
               {state.passport.validTo}. Continue to apply for {job.title} at {job.companyName}.
             </p>
-            <Link
+            <a
               href={`/jobs/${id}/apply?step=apply`}
               className="bg-accent mt-5 flex items-center justify-center gap-2 rounded-xl py-3.5 text-[16px] font-semibold text-white"
             >
               Continue to apply
               <ArrowRight size={18} aria-hidden />
-            </Link>
+            </a>
           </>
         ) : (
           <>
