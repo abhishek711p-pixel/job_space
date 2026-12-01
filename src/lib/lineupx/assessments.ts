@@ -193,7 +193,7 @@ export async function requestTestLink(
   const data = json && isObj(json.data) ? json.data : {};
   const url = str(data.test_url);
   if (!url.startsWith("https://")) {
-    return { kind: "bad", code: "NO_TEST_URL", message: "LineupX sent no test link" };
+    return { kind: "bad", code: "NO_TEST_URL", message: "No test link returned" };
   }
   return {
     kind: "ok",

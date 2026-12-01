@@ -74,6 +74,7 @@ export const getSessionUser = cache(async function getSessionUser(): Promise<Ses
 });
 
 export function finishSignUpHref(nextPath: string): string {
+  if (!nextPath || nextPath === "/" || nextPath === "/profile") return "/profile/career";
   return `/profile/career?next=${encodeURIComponent(nextPath)}`;
 }
 

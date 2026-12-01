@@ -17,7 +17,7 @@ async function Edit() {
         className="text-subtle hover:text-fg mt-4 inline-flex items-center gap-1.5 text-[15px] font-medium"
       >
         <ArrowLeft size={16} aria-hidden />
-        Me
+        Back
       </Link>
       <h1 className="text-fg mt-4 text-[28px] font-bold tracking-tight">Your details</h1>
 

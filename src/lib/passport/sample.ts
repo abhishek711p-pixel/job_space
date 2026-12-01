@@ -1,4 +1,5 @@
 import type { PassportView } from "@/lib/passport/types";
+import { APPLICATIONS_PER_PASSPORT, PASSPORT_VALID_MONTHS } from "@/lib/qualify/rules";
 
 /**
  * The four areas every example shows, in the same order everywhere: the sample
@@ -44,9 +45,9 @@ export const SAMPLE_PASSPORT: PassportView = {
     "Git",
     "Figma",
   ],
-  applicationsLeft: 3,
-  applicationsTotal: 3,
-  validTo: "15 Nov 2026",
+  applicationsLeft: APPLICATIONS_PER_PASSPORT,
+  applicationsTotal: APPLICATIONS_PER_PASSPORT,
+  validTo: `${PASSPORT_VALID_MONTHS} months`,
   verified: true,
 };
 

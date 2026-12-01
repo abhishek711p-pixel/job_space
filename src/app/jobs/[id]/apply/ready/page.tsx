@@ -82,7 +82,7 @@ async function Ready({ params }: { params: Params }) {
             )}
           </div>
           <Link
-            href={`/jobs/${id}/apply/profile?from=edit`}
+            href={`/jobs/${id}/apply/profile`}
             className="border-line text-fg hover:bg-canvas flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-semibold"
           >
             <Pencil size={14} aria-hidden />

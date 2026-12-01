@@ -188,9 +188,7 @@ async function ApplicationsTable({ searchParams }: { searchParams: SearchParams 
                           ? `${profile.totalExpYears} yrs experience`
                           : null,
                         profile.skills.slice(0, 8).join(", "),
-                        profile.codingScore != null
-                          ? `LineupX coding score ${profile.codingScore}`
-                          : null,
+                        profile.codingScore != null ? `Coding score ${profile.codingScore}` : null,
                       ]
                         .filter(Boolean)
                         .join(" · ")}

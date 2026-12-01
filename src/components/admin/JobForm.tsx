@@ -197,6 +197,9 @@ export default function JobForm({
     {},
   );
 
+  // Declared before the draft effect below, which restores pay from the draft.
+  const [pay, setPay] = useState<PayInputs>(() => payFromValues(initialValues));
+
   // Local-only draft stored in browser localStorage (never saved to the DB).
   useEffect(() => {
     const restored = readDraft(draftKey);
@@ -235,7 +238,6 @@ export default function JobForm({
   const a11y = (name: string, errorId = `${name}-error`) =>
     error(name) ? { "aria-invalid": true, "aria-describedby": errorId } : {};
 
-  const [pay, setPay] = useState<PayInputs>(() => payFromValues(initialValues));
   const [payKey, setPayKey] = useState(state.submittedAt);
   if (payKey !== state.submittedAt) {
     setPayKey(state.submittedAt);
@@ -732,7 +734,7 @@ export default function JobForm({
         <Field
           label="Package"
           name="packageText"
-          hint="Optional display text, for example: 6 LPA or 4–7 LPA"
+          hint="Optional display text, e.g. 6 LPA or 4–7 LPA"
           error={error("packageText")}
           wide
         >
@@ -962,7 +964,7 @@ export default function JobForm({
             rows={4}
             defaultValue={value("hiringProcess")}
             className="ui-input"
-            placeholder="Qualification round on LineupX"
+            placeholder="Qualification round"
             {...a11y("hiringProcess")}
           />
         </Field>

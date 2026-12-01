@@ -6,8 +6,6 @@ import { Plus } from "lucide-react";
 import StatusBadge from "@/components/admin/StatusBadge";
 import { getAdminStats } from "@/lib/services/admin-jobs";
 import CompanyLogo from "@/components/jobs/CompanyLogo";
-import CodingSyncCard from "@/components/admin/CodingSyncCard";
-import { codingQueueSize, lineupxConfig } from "@/lib/services/coding";
 import { countBookingsForAdmin, recentBookingsForAdmin } from "@/lib/services/qualify";
 import { countLearnersForAdmin } from "@/lib/services/admin-learners";
 import { LEVEL_INFO, LEVELS } from "@/lib/constants";
@@ -41,9 +39,8 @@ export default function AdminDashboardPage() {
 async function DashboardContent() {
   await connection();
   await requireAdmin("/admin");
-  const [stats, codingQueued, rounds, latest, learners] = await Promise.all([
+  const [stats, rounds, latest, learners] = await Promise.all([
     getAdminStats(),
-    codingQueueSize(),
     countBookingsForAdmin(),
     recentBookingsForAdmin(5),
     countLearnersForAdmin(),
@@ -61,7 +58,6 @@ async function DashboardContent() {
 
   return (
     <div className="mt-6 space-y-6">
-      <CodingSyncCard queued={codingQueued} on={lineupxConfig() !== null} />
       <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         {cards.map((c) => (
           <li key={c.label}>

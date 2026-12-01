@@ -9,6 +9,7 @@ import DetailsForm from "@/components/auth/DetailsForm";
 import { SYNC_FLAG } from "@/lib/saved-jobs";
 import OtpInput from "@/components/auth/OtpInput";
 import { sendCodeAction, verifyCodeAction } from "@/app/signin/actions";
+import { compactNextQuery } from "@/lib/auth/next-path";
 import { formatPhone, formatTypedMobile } from "@/lib/auth/phone";
 import { OTP_LENGTH } from "@/lib/auth/token";
 
@@ -51,7 +52,7 @@ function OtherOptions({
           providers[id] ? (
             <a
               key={id}
-              href={`/api/auth/${id}/start?next=${encodeURIComponent(nextPath)}`}
+              href={`/api/auth/${id}/start${compactNextQuery(nextPath, "/")}`}
               className={button}
             >
               <Icon size={20} />
@@ -128,7 +129,7 @@ export default function SignInFlow({
     try {
       sessionStorage.removeItem(SYNC_FLAG);
     } catch {}
-    router.replace(`/welcome?next=${encodeURIComponent(nextPath)}`);
+    router.replace(`/welcome${compactNextQuery(nextPath, "/")}`);
     router.refresh();
   }
 

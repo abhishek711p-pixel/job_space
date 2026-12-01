@@ -348,7 +348,7 @@ export default function PassportCard({
             <span>
               {passport.applicationsLeft} of {passport.applicationsTotal} applications left
             </span>
-            <span>Valid to {passport.validTo}</span>
+            <span>{sample ? `Valid for ${passport.validTo}` : `Valid to ${passport.validTo}`}</span>
           </>
         )}
       </footer>

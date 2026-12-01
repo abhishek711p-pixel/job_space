@@ -5,6 +5,7 @@ import Link from "@/components/ui/Link";
 import { useRouter } from "next/navigation";
 import { Eye, FileText, RefreshCw } from "lucide-react";
 import { replaceResumeAction } from "@/app/profile/actions";
+import type { ProfileDraft } from "@/lib/validators/profile";
 
 const ACCEPT =
   ".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
@@ -14,11 +15,13 @@ export default function ResumeCard({
   name,
   uploaded,
   uploadHref,
+  onReplaced,
 }: {
   hasResume: boolean;
   name: string | null;
   uploaded: string | null;
   uploadHref: string;
+  onReplaced?: (draft: ProfileDraft) => void;
 }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
@@ -30,17 +33,25 @@ export default function ResumeCard({
     const form = new FormData();
     form.set("file", file);
     startTransition(async () => {
-      const result = await replaceResumeAction(form);
-      if (input.current) input.current.value = "";
-      if (!result.ok) {
-        setMessage({ ok: false, text: result.error });
-        return;
+      try {
+        const result = await replaceResumeAction(form);
+        if (input.current) input.current.value = "";
+        if (!result.ok) {
+          setMessage({ ok: false, text: result.error });
+          return;
+        }
+        onReplaced?.(result.draft);
+        setMessage({
+          ok: true,
+          text: `Resume replaced and profile updated (${result.found.experience} roles, ${result.found.education} education, ${result.found.skills} skills).`,
+        });
+        router.refresh();
+      } catch {
+        setMessage({
+          ok: false,
+          text: "The upload didn't go through. Check your connection and try again.",
+        });
       }
-      setMessage({
-        ok: true,
-        text: "Resume replaced. Jobs you already applied to keep the resume you sent them.",
-      });
-      router.refresh();
     });
   }
 
@@ -113,7 +124,7 @@ export default function ResumeCard({
       )}
       {hasResume && !message && (
         <p className="text-subtle mt-2 pl-[52px] text-[13px]">
-          PDF or Word, up to 2 MB. Your profile details stay as they are.
+          PDF or Word, up to 2 MB. Replacing re-reads your details and updates job picks.
         </p>
       )}
     </section>

@@ -50,8 +50,15 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ prov
 
   // Signed in with Google or LinkedIn: no mobile number step. A new account goes
   // through /welcome to adding the resume, the same as after a phone sign-in.
-  const user =
-    (await findOAuthUser(provider, profile)) ?? (await createOAuthUser(provider, profile));
+  let user;
+  try {
+    user = (await findOAuthUser(provider, profile)) ?? (await createOAuthUser(provider, profile));
+  } catch (err) {
+    // A database problem (for example a migration not yet applied) must not end
+    // on a blank error page: say so in the log and send them back to sign in.
+    console.error(`[oauth] ${provider} account lookup failed:`, err);
+    return fail("oauth_failed");
+  }
   const res = go(
     user.hasName
       ? `/welcome?next=${encodeURIComponent(next)}`

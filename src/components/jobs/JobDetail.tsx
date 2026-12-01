@@ -40,8 +40,6 @@ const BENEFIT_ICONS: Record<BenefitIcon, LucideIcon> = {
   gift: Gift,
 };
 
-const HIGHLIGHT_ICONS = { star: Star, briefcase: Briefcase, rupee: IndianRupee, clock: Clock };
-
 const EMPLOYMENT_TYPE = {
   FULL_TIME: "FULL_TIME",
   PART_TIME: "PART_TIME",
@@ -172,27 +170,20 @@ export default function JobDetail({ detail }: { detail: JobDetailData }) {
                 </span>
               )}
             </p>
-            <p className="text-subtle mt-2 text-[15px]">{view.place}</p>
-            <ul className="mt-3 flex flex-wrap gap-2">
+            <div className="mt-3 flex flex-wrap items-center gap-2.5">
               {view.chips.map((chip) => (
-                <li
+                <span
                   key={chip}
                   className="bg-line/60 text-fg rounded-lg px-3 py-1 text-sm font-medium"
                 >
                   {chip}
-                </li>
+                </span>
               ))}
-            </ul>
-            <p className="text-subtle mt-3 text-sm">{view.headerMeta.join(" · ")}</p>
+              <p className="text-subtle text-sm">{view.headerMeta.join(" · ")}</p>
+            </div>
           </div>
           <div className="ml-auto hidden shrink-0 lg:block">
-            <JobActionBar
-              jobId={job.id}
-              title={job.title}
-              companyName={job.company.name}
-              applyHref={applyHref}
-              inline
-            />
+            <JobActionBar jobId={job.id} title={job.title} applyHref={applyHref} inline />
           </div>
         </header>
 
@@ -211,21 +202,9 @@ export default function JobDetail({ detail }: { detail: JobDetailData }) {
           ))}
         </dl>
 
-        <div className="lg:mt-8 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-10">
+        <div className="mt-8 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-10">
           <div className="min-w-0">
-            <ul className="bg-accent-soft mt-6 space-y-3 rounded-2xl p-5 lg:mt-0 lg:grid lg:grid-cols-2 lg:space-y-0 lg:gap-x-6 lg:gap-y-3">
-              {view.highlights.map(({ icon, text }) => {
-                const Icon = HIGHLIGHT_ICONS[icon];
-                return (
-                  <li key={text} className="text-fg flex items-center gap-3 text-[16px]">
-                    <Icon size={18} aria-hidden className="text-accent shrink-0" />
-                    {text}
-                  </li>
-                );
-              })}
-            </ul>
-
-            <section aria-labelledby="about-role" className="mt-10">
+            <section aria-labelledby="about-role">
               <SectionTitle id="about-role">About the role</SectionTitle>
               <p className="text-fg/80 mt-3 text-[16px] leading-relaxed whitespace-pre-line">
                 {view.about}
@@ -314,7 +293,11 @@ export default function JobDetail({ detail }: { detail: JobDetailData }) {
               </div>
             )}
 
-            {(view.packageText || view.pay.total || view.benefits.length > 0) && (
+            {(view.pay.totalNote ||
+              view.pay.fixed ||
+              view.pay.variable ||
+              (view.pay.total && view.packageText) ||
+              view.benefits.length > 0) && (
               <section aria-labelledby="pay" className="mt-10">
                 <SectionTitle id="pay">Pay and benefits</SectionTitle>
                 {(view.pay.total || view.packageText) && (
@@ -570,12 +553,7 @@ export default function JobDetail({ detail }: { detail: JobDetailData }) {
         )}
       </main>
 
-      <JobActionBar
-        jobId={job.id}
-        title={job.title}
-        companyName={job.company.name}
-        applyHref={applyHref}
-      />
+      <JobActionBar jobId={job.id} title={job.title} applyHref={applyHref} />
     </>
   );
 }

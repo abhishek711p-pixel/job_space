@@ -43,6 +43,9 @@ const ROLE_GROUPS: readonly string[][] = [
   ["sales", "business development", "bde", "bda", "inside sales", "crm"],
   ["operations", "ops", "operations analyst", "store operations", "supply chain"],
   ["customer success", "customer support", "support executive", "zendesk"],
+  ["product manager", "associate product manager", "apm", "product analyst", "product owner"],
+  ["seo", "digital marketing", "performance marketing", "growth marketing", "content marketing"],
+  ["e-commerce", "ecommerce", "category management", "merchandising"],
   ["intern", "internship", "trainee"],
 ];
 

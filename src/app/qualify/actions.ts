@@ -79,7 +79,15 @@ export async function bookRoundAction(input: {
     jobId: typeof input.jobId === "string" && input.jobId ? input.jobId : null,
     targetLevel: typeof input.targetLevel === "number" ? input.targetLevel : null,
   });
-  if (!result.ok) return { ok: false, error: BOOK_ERRORS[result.error] };
+  if (!result.ok) {
+    return {
+      ok: false,
+      error:
+        result.error === "TOO_SOON" && result.until
+          ? `You can book your next round from ${formatIstDate(result.until)}.`
+          : BOOK_ERRORS[result.error],
+    };
+  }
 
   if (user.email) {
     const link = `${await appOrigin()}/qualify/${result.booking.passCode}/start`;

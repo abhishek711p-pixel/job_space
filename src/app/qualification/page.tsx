@@ -30,7 +30,7 @@ type Row = {
 
 function rowsFor(r: MyRound, now: Date): Row[] {
   const where = r.mode === "ONLINE" ? "Online" : "PW centre";
-  const place = r.mode === "ONLINE" ? "Online on LineupX" : (r.centreName ?? "PW centre");
+  const place = r.mode === "ONLINE" ? "Online (proctored)" : (r.centreName ?? "PW centre");
   const round: Row = {
     key: `${r.passCode}-round`,
     icon: r.status === "CANCELLED" ? CalendarX : CalendarDays,

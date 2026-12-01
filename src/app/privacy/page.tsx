@@ -12,7 +12,7 @@ const sections: LegalSection[] = [
     points: [
       "Account details: name, phone, email.",
       "Profile and resume content you add.",
-      "Round data: answers, scores, and proctoring video and logs from LineupX.",
+      "Round data: answers, scores, and proctoring video and logs.",
       "Usage: searches, saved jobs, applications.",
     ],
   },

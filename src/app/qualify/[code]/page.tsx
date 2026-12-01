@@ -9,7 +9,6 @@ import ApplySteps from "@/components/apply/ApplySteps";
 import BookingTicket from "@/components/qualify/BookingTicket";
 import { CancelBookingButton, EmailLinkButton } from "@/components/qualify/TicketActions";
 import MockRoundCard from "@/components/qualify/MockRoundCard";
-import PrepCourseCard from "@/components/qualify/PrepCourseCard";
 import { requireUser } from "@/lib/auth/session";
 import { signInHref } from "@/lib/auth/next-path";
 import { getApplyJob } from "@/lib/services/apply-job";
@@ -136,7 +135,7 @@ async function Booked({ params, searchParams }: { params: Params; searchParams: 
             <div className="mt-4">
               <p className="text-fg text-[15px] font-semibold">Verify your email before the day</p>
               <p className="text-subtle mt-1 mb-3 text-[15px] leading-relaxed">
-                LineupX opens your round with the email of your LineupX account in PW IOI.
+                Your round opens using the email registered with your PW IOI account.
               </p>
               <EmailVerify email={account?.email ?? null} verified={false} />
             </div>
@@ -174,8 +173,6 @@ async function Booked({ params, searchParams }: { params: Params; searchParams: 
           support@pwskills.com
         </a>
       </section>
-
-      <PrepCourseCard />
 
       {phase === "upcoming" && (
         <div className="mt-6 text-center">

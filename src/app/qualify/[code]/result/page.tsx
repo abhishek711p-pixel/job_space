@@ -16,7 +16,6 @@ import ApplyJobCard from "@/components/apply/ApplyJobCard";
 import ApplySteps from "@/components/apply/ApplySteps";
 import PassportPanel from "@/components/passport/PassportPanel";
 import AreaScores from "@/components/qualify/AreaScores";
-import PrepCourseCard from "@/components/qualify/PrepCourseCard";
 import ResultWatcher from "@/components/qualify/ResultWatcher";
 import { requireUser } from "@/lib/auth/session";
 import { signInHref } from "@/lib/auth/next-path";
@@ -234,7 +233,6 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
             ? `You can book your next round from ${formatIstDate(nextBookableAt)}.`
             : "You can book your next round now."}
         </p>
-        <PrepCourseCard />
 
         <Actions>
           <BookAgain at={nextBookableAt} jobId={job?.id ?? null} />

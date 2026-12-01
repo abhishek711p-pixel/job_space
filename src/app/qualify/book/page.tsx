@@ -118,9 +118,7 @@ async function Book({ searchParams }: { searchParams: SearchParams }) {
       </>
     );
   }
-  // Moving up over a valid passport never waits. Only a retake waits 14 days.
-  const canUpgrade = held > 0 && held < 3 && (jobLevel ?? 3) > held;
-  if (!quickAt && ((jobLevel === null && held === 3) || (state.nextBookableAt && !canUpgrade))) {
+  if (!quickAt && ((jobLevel === null && held === 3) || state.nextBookableAt)) {
     return (
       <>
         {header}
@@ -131,7 +129,7 @@ async function Book({ searchParams }: { searchParams: SearchParams }) {
           <h1 className="text-fg mt-3 text-[22px] font-bold">
             {state.passport?.level === 3
               ? "You're already at Level 3"
-              : "You can reattempt after 14 days"}
+              : "Your next round opens after 14 days"}
           </h1>
           <p className="text-subtle mx-auto mt-2 max-w-sm text-[15px] leading-relaxed">
             {state.passport?.level === 3

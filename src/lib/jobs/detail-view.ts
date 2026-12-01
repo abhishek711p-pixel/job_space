@@ -125,14 +125,16 @@ export function buildJobDetailView(job: JobDetailSource, postedDaysAgo: number) 
     {
       label: "Experience",
       value: experienceLabel(job.fresher, job.expMin, job.expMax),
-      note: job.fresher ? "Freshers welcome" : undefined,
+      note: undefined,
     },
     {
       label: "Location",
       value: place,
-      note: job.officeDaysPerWeek
-        ? `${job.officeDaysPerWeek} ${job.officeDaysPerWeek === 1 ? "day" : "days"} a week`
-        : workModeLabel(job.workMode),
+      note: isRemote
+        ? undefined
+        : job.officeDaysPerWeek
+          ? `${workModeLabel(job.workMode)} · ${job.officeDaysPerWeek} ${job.officeDaysPerWeek === 1 ? "day" : "days"} a week`
+          : workModeLabel(job.workMode),
     },
     {
       label: "Openings",
@@ -146,21 +148,7 @@ export function buildJobDetailView(job: JobDetailSource, postedDaysAgo: number) 
     },
   ];
 
-  const highlights = [
-    {
-      icon: "star" as const,
-      text: isRemote ? "Remote" : `${workModeLabel(job.workMode)} · ${job.city}`,
-    },
-    { icon: "briefcase" as const, text: `${jobTypeLabel(job.type)} role` },
-    ...(benefits[0] ? [{ icon: "rupee" as const, text: benefits[0].title }] : []),
-    { icon: "clock" as const, text: "Apply with your PW Job Passport" },
-  ];
-
-  const headerMeta = [
-    `Posted ${postedLabel(postedDaysAgo).toLowerCase()}`,
-    ...(job.openings ? [`${job.openings} ${job.openings === 1 ? "opening" : "openings"}`] : []),
-    `${job.applicantsCount.toLocaleString("en-IN")} applicants`,
-  ];
+  const headerMeta = [`Posted ${postedLabel(postedDaysAgo).toLowerCase()}`];
 
   const mustHaves =
     job.mustHaves.length > 0
@@ -172,7 +160,6 @@ export function buildJobDetailView(job: JobDetailSource, postedDaysAgo: number) 
     company.foundedYear ? { label: "Founded", value: String(company.foundedYear) } : null,
     company.teamSize ? { label: "Team size", value: company.teamSize } : null,
     company.stage ? { label: "Stage", value: company.stage } : null,
-    company.rating != null ? { label: "Rating", value: `${company.rating.toFixed(1)} ★` } : null,
     company.website
       ? { label: "Website", value: company.website.replace(/^https?:\/\//, "") }
       : null,
@@ -180,11 +167,9 @@ export function buildJobDetailView(job: JobDetailSource, postedDaysAgo: number) 
 
   return {
     level,
-    place,
     headerMeta,
-    chips: [jobTypeLabel(job.type), workModeLabel(job.workMode)],
+    chips: [jobTypeLabel(job.type)],
     facts,
-    highlights,
     about: job.description ?? job.summary,
     team: job.teamDescription ?? `You join the ${job.title} team at ${company.name}.`,
     reportsTo: job.reportsTo ?? "Hiring manager",

@@ -59,12 +59,18 @@ model Company {
 }
 
 model Category {
-  id        String @id @default(cuid())
-  slug      String @unique
+  id        String   @id @default(cuid())
+  slug      String   @unique
   name      String
-  icon      String @default("briefcase")
-  sortOrder Int    @default(0)
+  icon      String   @default("briefcase")
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
   jobs      Job[]
+
+  @@index([sortOrder, id], map: "Category_sortOrder_id_idx")
+  @@index([createdAt(sort: Desc), id(sort: Desc)], map: "Category_createdAt_id_idx")
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "Category_name_trgm_idx")
 }
 
 model Job {
@@ -141,6 +147,12 @@ model Job {
 
   @@index([status, audience, publishedAt(sort: Desc), id(sort: Desc)], map: "Job_public_feed_idx")
   @@index([categoryId, status, publishedAt(sort: Desc)], map: "Job_category_feed_idx")
+  @@index([updatedAt(sort: Desc), id(sort: Desc)], map: "Job_admin_updated_idx")
+  @@index([createdAt(sort: Desc), id(sort: Desc)], map: "Job_admin_created_idx")
+  @@index([status, updatedAt(sort: Desc), id(sort: Desc)], map: "Job_admin_status_updated_idx")
+  @@index([categoryId, updatedAt(sort: Desc), id(sort: Desc)], map: "Job_admin_cat_updated_idx")
+  @@index([applicantsCount(sort: Desc), id(sort: Desc)], map: "Job_admin_applicants_idx")
+  @@index([title(sort: Asc), id(sort: Asc)], map: "Job_admin_title_idx")
   @@index([searchVector], type: Gin, map: "Job_searchVector_idx")
   @@index([title(ops: raw("gin_trgm_ops"))], type: Gin, map: "Job_title_trgm_idx")
   @@index([city(ops: raw("gin_trgm_ops"))], type: Gin, map: "Job_city_trgm_idx")
@@ -197,6 +209,10 @@ model User {
   oauthAccounts     OAuthAccount[]
   applications      Application[]
   resumeFiles       ResumeFile[]
+
+  @@index([createdAt(sort: Desc), id(sort: Desc)], map: "User_admin_created_idx")
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "User_name_trgm_idx")
+  @@index([email(ops: raw("gin_trgm_ops"))], type: Gin, map: "User_email_trgm_idx")
 }
 
 /// One-time sign in codes. Only a hash of the code is stored.
@@ -244,6 +260,8 @@ model LearnerProfile {
   noticePeriod  NoticePeriod?
   workModes     WorkMode[]     @default([])
   portfolioUrl  String?
+  githubUrl     String?
+  linkedinUrl   String?
   /// Replacing the resume points here at a new file; the old one stays while an application uses it.
   resumeFileId  String?        @unique
   resumeFile    ResumeFile?    @relation(fields: [resumeFileId], references: [id], onDelete: SetNull)
@@ -343,6 +361,7 @@ model QualificationBooking {
   @@index([userId, slotAt(sort: Desc)])
   @@index([status, slotAt])
   @@index([centreId, slotAt])
+  @@index([createdAt(sort: Desc), id(sort: Desc)], map: "QualificationBooking_created_idx")
 }
 
 model Passport {
@@ -467,4 +486,29 @@ model ResumeFile {
   applications Application[]
 
   @@index([userId, createdAt(sort: Desc)])
+}
+
+/// Singleton draft/published pointer for the Admin CMS.
+model CmsConfigState {
+  id                  String       @id @default("default")
+  draftData           Json
+  draftUpdatedBy      String?
+  draftUpdatedAt      DateTime     @default(now())
+  publishedRevisionId String?      @unique
+  publishedRevision   CmsRevision? @relation("ActivePublishedRevision", fields: [publishedRevisionId], references: [id], onDelete: SetNull)
+  updatedAt           DateTime     @updatedAt
+}
+
+/// Immutable published CMS revision for audit trail and one-click restore.
+model CmsRevision {
+  id             String          @id @default(cuid())
+  version        Int             @unique
+  summary        String
+  data           Json
+  publishedBy    String
+  restoredFromId String?
+  createdAt      DateTime        @default(now())
+  activeFor      CmsConfigState? @relation("ActivePublishedRevision")
+
+  @@index([version(sort: Desc)])
 }

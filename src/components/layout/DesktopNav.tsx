@@ -15,9 +15,30 @@ async function NavAccount() {
   return <AccountButton name={user.name} photoUrl={user.photoUrl} />;
 }
 
+// "| PW Skills" next to the logo, for signed-out visitors only.
+async function GuestBrandSuffix() {
+  const user = await getSessionUser();
+  if (user) return null;
+  return (
+    <>
+      <span className="text-line hidden lg:inline" aria-hidden>
+        |
+      </span>
+      <span className="text-subtle hidden text-[13px] lg:inline">PW Skills</span>
+    </>
+  );
+}
+
 async function ViewerNavLinks() {
   const user = await getSessionUser();
-  return <NavLinks signedIn={Boolean(user)} />;
+  if (!user) return <NavLinks />;
+  // Signed in: the side rail (shown from lg) is the navigation, so the header
+  // keeps only the logo. Between md and lg there is no rail, so the links stay.
+  return (
+    <div className="lg:hidden">
+      <NavLinks signedIn />
+    </div>
+  );
 }
 
 export default function DesktopNav() {
@@ -32,13 +53,12 @@ export default function DesktopNav() {
               <Link href="/" className="flex shrink-0 items-center gap-2.5">
                 <BrandLogo size={30} />
                 <span className="text-fg text-[16px] font-semibold tracking-tight">Job Space</span>
-                <span className="text-line hidden lg:inline" aria-hidden>
-                  |
-                </span>
-                <span className="text-subtle hidden text-[13px] lg:inline">PW Skills</span>
+                <Suspense fallback={null}>
+                  <GuestBrandSuffix />
+                </Suspense>
               </Link>
             </div>
-            <Suspense fallback={<NavLinks />}>
+            <Suspense fallback={null}>
               <ViewerNavLinks />
             </Suspense>
           </div>

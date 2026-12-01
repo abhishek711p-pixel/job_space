@@ -32,7 +32,7 @@ export default function AdminLearnerPage({ params }: { params: Params }) {
         className="text-subtle hover:text-fg inline-flex items-center gap-1.5 text-sm font-medium"
       >
         <ArrowLeft size={15} aria-hidden />
-        All learners
+        Back
       </Link>
       <Suspense fallback={<div className="bg-line mt-4 h-96 animate-pulse rounded-2xl" />}>
         <Learner params={params} />

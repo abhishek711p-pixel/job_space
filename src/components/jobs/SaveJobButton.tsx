@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { Bookmark } from "lucide-react";
 import { signInHref } from "@/lib/auth/next-path";
 import { setPendingSave, toggleSaved, useIsSaved } from "@/lib/saved-jobs";
@@ -10,14 +10,15 @@ type Props = { jobId: string; title: string; size?: "sm" | "lg" };
 export default function SaveJobButton({ jobId, title, size = "sm" }: Props) {
   const saved = useIsSaved(jobId);
   const router = useRouter();
-  const pathname = usePathname();
 
   async function onClick() {
     const result = await toggleSaved(jobId);
     if (result.needsSignIn) {
       // Saving needs an account: sign in, then the job is saved for them.
       setPendingSave(jobId);
-      router.push(signInHref(pathname || "/jobs"));
+      // Read the path at click time: usePathname during render would make every
+      // page with a job card wait for the request instead of prerendering.
+      router.push(signInHref(window.location.pathname || "/jobs"));
     }
   }
 

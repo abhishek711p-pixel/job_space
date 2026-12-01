@@ -202,14 +202,14 @@ export function SkillsField({
           {skills.map((skill) => (
             <li
               key={skill}
-              className="border-line bg-surface text-fg flex h-9 items-center gap-0.5 rounded-full border pr-1 pl-3.5 text-[15px] font-medium"
+              className="border-line bg-surface text-fg flex h-9 max-w-full min-w-0 items-center gap-0.5 rounded-full border pr-1 pl-3.5 text-[15px] font-medium"
             >
-              {skill}
+              <span className="truncate">{skill}</span>
               <button
                 type="button"
                 onClick={() => onRemove(skill)}
                 aria-label={`Remove ${skill}`}
-                className="text-subtle hover:bg-canvas hover:text-fg grid h-7 w-7 place-items-center rounded-full"
+                className="text-subtle hover:bg-canvas hover:text-fg grid h-7 w-7 shrink-0 place-items-center rounded-full"
               >
                 <X size={14} aria-hidden />
               </button>
@@ -232,7 +232,7 @@ export function SkillsField({
             onSelect={add}
             options={options}
             exclude={skills}
-            placeholder="Search or type a skill, for example SQL"
+            placeholder="Search or type a skill, e.g. SQL"
             maxLength={40}
             invalid={Boolean(error)}
             addLabel={(t) => `Add "${t}"`}

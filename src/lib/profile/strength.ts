@@ -41,8 +41,12 @@ export function profileStrength(draft: ProfileDraft, hasResume: boolean, forAppl
       : []),
     {
       key: "proof",
-      label: "Resume or portfolio",
-      done: hasResume || draft.portfolioUrl.trim() !== "",
+      label: "Resume or links",
+      done:
+        hasResume ||
+        draft.portfolioUrl.trim() !== "" ||
+        draft.githubUrl.trim() !== "" ||
+        draft.linkedinUrl.trim() !== "",
       hint: "Upload a resume or add a link",
     },
   ];

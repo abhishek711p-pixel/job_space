@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { syncSavedJobsAction } from "@/app/saved/actions";
 import {
@@ -16,7 +16,7 @@ import {
  * After sign-in it also saves the job a guest tapped Save on. The sign-in page
  * clears the flag, so the first page after signing in syncs again.
  */
-export default function SavedJobsSync() {
+function Sync() {
   const pathname = usePathname();
   useEffect(() => {
     // Mid sign-in: wait for the page after it, when the session exists.
@@ -40,4 +40,13 @@ export default function SavedJobsSync() {
       });
   }, [pathname]);
   return null;
+}
+
+/** usePathname needs a Suspense boundary so the root layout can still prerender. */
+export default function SavedJobsSync() {
+  return (
+    <Suspense fallback={null}>
+      <Sync />
+    </Suspense>
+  );
 }

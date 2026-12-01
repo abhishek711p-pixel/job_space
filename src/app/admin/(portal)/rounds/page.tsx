@@ -45,7 +45,7 @@ export default function AdminRoundsPage({ searchParams }: { searchParams: Search
         Each round is for one level, set by the job. Level 1 and Level 2 pass at 40%, Level 3 passes
         above 60% and runs only at a PW centre. Below the pass mark the round fails. A pass issues
         the passport, or upgrades the learner&apos;s passport in place, valid for 3 months from that
-        day. Rounds with a LineupX test id get results automatically; enter the rest here.
+        day. Rounds with an automated test id get results automatically; enter the rest here.
       </p>
       <Suspense
         fallback={
@@ -157,7 +157,7 @@ async function Rounds({ searchParams }: { searchParams: SearchParams }) {
                   )}
                   {(b.resultNote || b.violations) && (
                     <p className="text-subtle mt-2 text-sm">
-                      LineupX: {b.resultNote ?? ""}
+                      Sync note: {b.resultNote ?? ""}
                       {b.violations && !b.resultNote?.includes("violations")
                         ? ` · ${b.violations} proctoring violations`
                         : ""}

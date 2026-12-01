@@ -69,8 +69,14 @@ export default function BuildProfile({ profileHref }: Props) {
   const linkedinInput = useRef<HTMLInputElement>(null);
   const [stage, setStage] = useState<Stage>({ kind: "choose" });
   const [showLinkedinHelp, setShowLinkedinHelp] = useState(false);
-  const reviewHref = (source: Source | "manual") =>
-    `${profileHref}${profileHref.includes("?") ? "&" : "?"}from=${source}`;
+  const reviewHref = (source: Source | "manual") => {
+    const sep = profileHref.includes("?") ? "&" : "?";
+    return source === "manual"
+      ? profileHref.startsWith("/profile/career")
+        ? `${profileHref}${sep}edit=1`
+        : profileHref
+      : `${profileHref}${sep}from=${source}`;
+  };
 
   useEffect(() => {
     if (stage.kind !== "reading" || stage.tick >= STEPS.length) return;

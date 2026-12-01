@@ -1,5 +1,5 @@
 export const SKILL_DICTIONARY: readonly (readonly [string, ...string[]])[] = [
-  ["JavaScript", "javascript", "js", "es6"],
+  ["JavaScript", "javascript", "js", "es6", "es6+"],
   ["TypeScript", "typescript", "ts"],
   ["Python", "python"],
   ["Java", "java"],
@@ -41,10 +41,33 @@ export const SKILL_DICTIONARY: readonly (readonly [string, ...string[]])[] = [
   ["Microservices", "microservices"],
   ["MongoDB", "mongodb", "mongo"],
   ["PostgreSQL", "postgresql", "postgres"],
+  ["Neon", "neon"],
   ["MySQL", "mysql"],
   ["Redis", "redis"],
   ["Firebase", "firebase"],
-  ["Prisma", "prisma"],
+  ["Supabase", "supabase"],
+  ["Prisma", "prisma", "prisma orm"],
+  ["Drizzle", "drizzle", "drizzle orm"],
+  ["SQLite", "sqlite"],
+  ["Oracle", "oracle", "oracle sql"],
+  ["Vercel", "vercel"],
+  ["Netlify", "netlify"],
+  ["Cloudflare", "cloudflare"],
+  ["Nginx", "nginx"],
+  ["OAuth", "oauth", "google oauth"],
+  ["JWT", "jwt", "json web token", "json web tokens"],
+  ["NextAuth", "nextauth", "nextauth.js", "auth.js"],
+  ["Stripe", "stripe"],
+  ["Razorpay", "razorpay"],
+  ["Shopify", "shopify"],
+  ["WooCommerce", "woocommerce"],
+  ["WordPress", "wordpress"],
+  ["Zustand", "zustand"],
+  ["Material UI", "material ui", "mui"],
+  ["Shadcn UI", "shadcn", "shadcn ui", "shadcn/ui"],
+  ["Framer Motion", "framer motion"],
+  ["Zod", "zod"],
+  ["Socket.IO", "socket.io", "websockets", "websocket"],
   ["React Native", "react native"],
   ["Flutter", "flutter"],
   ["Android", "android"],
@@ -54,6 +77,9 @@ export const SKILL_DICTIONARY: readonly (readonly [string, ...string[]])[] = [
   ["GCP", "gcp", "google cloud"],
   ["Docker", "docker"],
   ["Kubernetes", "kubernetes", "k8s"],
+  ["Terraform", "terraform"],
+  ["Prometheus", "prometheus"],
+  ["Grafana", "grafana"],
   ["Git", "git"],
   ["GitHub", "github"],
   ["GitLab", "gitlab"],
@@ -62,8 +88,12 @@ export const SKILL_DICTIONARY: readonly (readonly [string, ...string[]])[] = [
   ["GitHub Actions", "github actions"],
   ["Linux", "linux"],
   ["Jest", "jest"],
+  ["Vitest", "vitest"],
+  ["Playwright", "playwright"],
   ["Selenium", "selenium"],
   ["Cypress", "cypress"],
+  ["Pytest", "pytest"],
+  ["JUnit", "junit"],
   ["Manual testing", "manual testing"],
   ["Postman", "postman"],
   ["Webpack", "webpack"],
@@ -71,6 +101,10 @@ export const SKILL_DICTIONARY: readonly (readonly [string, ...string[]])[] = [
   ["Excel", "excel", "ms excel", "microsoft excel", "advanced excel"],
   ["Power BI", "power bi", "powerbi"],
   ["Tableau", "tableau"],
+  ["Snowflake", "snowflake"],
+  ["BigQuery", "bigquery"],
+  ["Airflow", "airflow", "apache airflow"],
+  ["Spark", "apache spark", "pyspark"],
   ["Pandas", "pandas"],
   ["NumPy", "numpy"],
   ["Machine learning", "machine learning", "ml"],
@@ -82,8 +116,18 @@ export const SKILL_DICTIONARY: readonly (readonly [string, ...string[]])[] = [
   ["Statistics", "statistics"],
   ["Data structures", "data structures", "dsa", "data structures and algorithms"],
   ["Algorithms", "algorithms"],
+  ["OOP", "oop", "oops", "object oriented programming", "object-oriented programming"],
+  ["DBMS", "dbms"],
+  ["Operating Systems", "operating systems"],
+  ["Computer Networks", "computer networks"],
+  ["System Design", "system design"],
   ["Generative AI", "generative ai", "genai", "llm", "llms"],
+  ["LangChain", "langchain"],
+  ["RAG", "rag", "retrieval augmented generation"],
+  ["OpenAI API", "openai api", "openai"],
+  ["Prompt Engineering", "prompt engineering"],
   ["Figma", "figma"],
+  ["UI/UX Design", "ui/ux", "ui/ux design", "ui ux", "ui ux design"],
   ["UI design", "ui design", "ui designer"],
   ["UX research", "ux research", "user research"],
   ["Adobe XD", "adobe xd"],
@@ -100,10 +144,23 @@ export const SKILL_DICTIONARY: readonly (readonly [string, ...string[]])[] = [
   ["Negotiation", "negotiation"],
   ["Customer support", "customer support", "customer service"],
   ["Digital marketing", "digital marketing"],
+  ["Performance marketing", "performance marketing"],
+  ["Google Ads", "google ads"],
+  ["Meta Ads", "meta ads", "facebook ads"],
+  ["E-commerce", "e-commerce", "ecommerce"],
+  ["Category management", "category management"],
+  ["Inventory management", "inventory management"],
+  ["Merchandising", "merchandising"],
   ["SEO", "seo"],
   ["Content writing", "content writing", "copywriting"],
   ["Social media", "social media", "social media marketing"],
-  ["Google Analytics", "google analytics"],
+  ["Google Analytics", "google analytics", "google analytics 4"],
+  ["Google Search Console", "google search console"],
+  ["Mixpanel", "mixpanel"],
+  ["Market research", "market research"],
+  ["Product management", "product management"],
+  ["Roadmapping", "roadmapping"],
+  ["A/B testing", "a/b testing"],
   ["Project management", "project management"],
   ["Agile", "agile", "scrum"],
   ["Jira", "jira"],
@@ -141,27 +198,56 @@ const AMBIGUOUS = new Set([
   "algorithms",
   "android",
   "ios",
-  "git",
+  "rag",
+  "oracle",
+  "spark",
 ]);
 
-const MATCHERS = SKILL_DICTIONARY.map(([name, ...aliases]) => {
-  const all = [name.toLowerCase(), ...aliases];
-  const strict = all.filter((a) => !AMBIGUOUS.has(a));
-  const toRegex = (list: string[]) =>
-    list.length === 0
-      ? null
-      : new RegExp(`(?<![\\w+#.])(?:${list.map(escapeRegExp).join("|")})(?![\\w+#])`, "i");
-  return { name, anywhere: toRegex(strict), inList: toRegex(all) };
+type AliasMatcher = {
+  index: number;
+  strict: boolean;
+  aliasLen: number;
+  regex: RegExp;
+};
+
+const ALIAS_MATCHERS: AliasMatcher[] = SKILL_DICTIONARY.flatMap(([name, ...aliases], index) => {
+  const unique = [...new Set([name.toLowerCase(), ...aliases])];
+  return unique.map((alias) => ({
+    index,
+    strict: !AMBIGUOUS.has(alias),
+    aliasLen: alias.length,
+    regex: new RegExp(`(?<![\\w+#.])${escapeRegExp(alias)}(?![\\w+#])`, "gi"),
+  }));
+}).sort((a, b) => {
+  // Match longer multi-word aliases before substrings so "Tailwind CSS" doesn't also trigger "CSS".
+  const lenDiff = b.aliasLen - a.aliasLen;
+  return lenDiff !== 0 ? lenDiff : a.index - b.index;
 });
 
-export function findSkills(fullText: string, listText = ""): string[] {
-  const found: string[] = [];
-  for (const m of MATCHERS) {
-    if ((m.anywhere && m.anywhere.test(fullText)) || (listText && m.inList?.test(listText))) {
-      found.push(m.name);
-    }
+function maskAndCollect(text: string, includeAmbiguous: boolean, found: Set<number>) {
+  let remaining = text;
+  for (const m of ALIAS_MATCHERS) {
+    if (!includeAmbiguous && !m.strict) continue;
+    remaining = remaining.replace(m.regex, (match) => {
+      found.add(m.index);
+      return " ".repeat(match.length);
+    });
   }
-  return found;
+}
+
+export function findSkills(fullText: string, listText = ""): string[] {
+  const found = new Set<number>();
+  if (fullText) maskAndCollect(fullText, false, found);
+  if (listText) maskAndCollect(listText, true, found);
+  return [...found].sort((a, b) => a - b).map((index) => SKILL_DICTIONARY[index]![0]);
+}
+
+const KNOWN_SKILL_SET = new Set(
+  SKILL_DICTIONARY.flatMap(([name, ...aliases]) => [name.toLowerCase(), ...aliases]),
+);
+
+export function isKnownSkill(raw: string): boolean {
+  return KNOWN_SKILL_SET.has(raw.trim().replace(/\s+/g, " ").toLowerCase());
 }
 
 export function canonicalSkill(raw: string): string {

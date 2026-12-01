@@ -1,4 +1,4 @@
-import { canonicalSkill, findSkills } from "@/lib/resume/skills";
+import { canonicalSkill, findSkills, isKnownSkill } from "@/lib/resume/skills";
 
 type ParsedExperience = {
   title: string;
@@ -22,6 +22,7 @@ export type ParsedResume = {
   email: string;
   phone: string;
   city: string;
+  targetRole: string;
   linkedin: string;
   github: string;
   portfolio: string;
@@ -52,15 +53,21 @@ const HEADINGS: Record<SectionKey, string[]> = {
     "workexperience",
     "professionalexperience",
     "relevantexperience",
+    "relevantworkexperience",
     "industryexperience",
     "employment",
     "employmenthistory",
     "workhistory",
     "careerhistory",
+    "careerexperience",
+    "professionalbackground",
+    "rolesresponsibilities",
+    "experiencesummary",
     "internship",
     "internships",
     "internshipexperience",
     "experience and internships",
+    "work and internship experience",
   ],
   education: [
     "education",
@@ -102,15 +109,29 @@ const HEADINGS: Record<SectionKey, string[]> = {
     "technicalproficiency",
     "skills and tools",
     "skills and interests",
+    "technicalstack",
+    "skillscompetencies",
+    "toolsplatforms",
+    "coreskillstools",
+    "softwaretools",
+    "technicalexpertise",
   ],
   projects: [
     "projects",
     "project",
     "academicprojects",
     "personalprojects",
+    "technicalprojects",
+    "selectedprojects",
     "keyprojects",
+    "notableprojects",
+    "liveprojects",
+    "freelanceprojects",
     "projectwork",
+    "projectexperience",
     "majorprojects",
+    "projectscasestudies",
+    "personalacademicprojects",
   ],
   summary: [
     "summary",
@@ -159,11 +180,16 @@ const HEADINGS: Record<SectionKey, string[]> = {
     "personaldetails",
     "personalinformation",
     "strengths",
+    "links",
+    "sociallinks",
+    "profiles",
+    "cocurricular",
   ],
 };
 
 const headingKey = (text: string) =>
   text
+    .replace(/\s*\([^)]*\)\s*$/, "")
     .toLowerCase()
     .replace(/\band\b/g, "")
     .replace(/[^a-z]/g, "");
@@ -175,7 +201,7 @@ const HEADING_OF = new Map(
 );
 
 function headingOf(line: string): SectionKey | null {
-  if (line.length > 45 || /:\s*\S/.test(line)) return null;
+  if (line.length > 50 || /:\s*\S/.test(line)) return null;
   return HEADING_OF.get(headingKey(line)) ?? null;
 }
 
@@ -445,10 +471,10 @@ const MONTHS: Record<string, number> = {
 
 const MONTH_WORD =
   "(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)";
-const POINT = `(?:${MONTH_WORD}\\.?(?:[\\s,'’-]*(?:19|20)\\d{2}|\\s?['’]\\s?\\d{2})|\\d{1,2}[/.-](?:19|20)\\d{2}|(?:19|20)\\d{2})`;
+const POINT = `(?:${MONTH_WORD}\\.?(?:[\\s,'’-]*(?:19|20)\\d{2}|\\s?['’]\\s?\\d{2})|\\d{1,2}[/.-](?:(?:19|20)?\\d{2})|(?:19|20)\\d{2})`;
 const END = `(?:${POINT}|present|current|currently|now|till date|till now|to date|today|ongoing|continuing)`;
 const DATE_RANGE_RE = new RegExp(
-  `(${POINT})\\s*(?:-|–|—|~|to|till|until)\\s*(${END})(?:\\s*\\(\\s*[^)]*\\))?`,
+  `(?:(${POINT})\\s*(?:-|–|—|~|to|till|until)\\s*(${END})|\\b(?:since|from)\\s+(${POINT}))(?:\\s*\\(\\s*[^)]*\\))?`,
   "i",
 );
 
@@ -457,13 +483,18 @@ export function toMonth(raw: string): string {
   const word = value.match(new RegExp(`^(${MONTH_WORD})\\.?[\\s,'’-]*((?:19|20)?\\d{2})$`, "i"));
   if (word?.[1] && word[2]) {
     const month = MONTHS[word[1].startsWith("sept") ? "sept" : word[1].slice(0, 3)] ?? 1;
-    const year = word[2].length === 2 ? `20${word[2]}` : word[2];
+    const year =
+      word[2].length === 2 ? `${Number(word[2]) <= 40 ? "20" : "19"}${word[2]}` : word[2];
     return `${year}-${String(month).padStart(2, "0")}`;
   }
-  const numeric = value.match(/^(\d{1,2})[/.-]((?:19|20)\d{2})$/);
+  const numeric = value.match(/^(\d{1,2})[/.-]((?:19|20)?\d{2})$/);
   if (numeric?.[1] && numeric[2]) {
     const month = Math.min(12, Math.max(1, Number(numeric[1])));
-    return `${numeric[2]}-${String(month).padStart(2, "0")}`;
+    const year =
+      numeric[2].length === 2
+        ? `${Number(numeric[2]) <= 40 ? "20" : "19"}${numeric[2]}`
+        : numeric[2];
+    return `${year}-${String(month).padStart(2, "0")}`;
   }
   const year = value.match(/^((?:19|20)\d{2})$/);
   return year?.[1] ? `${year[1]}-01` : "";
@@ -483,7 +514,7 @@ function monthsBetween(start: string, end: string): number {
 // ---------- Experience ----------
 
 const ROLE_WORDS =
-  "engineer|developer|intern|internship|analyst|manager|designer|executive|associate|lead|consultant|specialist|officer|trainee|scientist|architect|administrator|coordinator|head|director|sde|programmer|tester|representative|agent|assistant|founder|co-founder|freelancer?|teacher|tutor|mentor|supervisor|researcher|fellow|apprentice|accountant|technician|marketer|writer|editor|partner|owner|ambassador|volunteer|strategist|operator|advisor|vp|president|ceo|cto|coo";
+  "engineer|developer|intern|internship|analyst|manager|designer|executive|associate|lead|consultant|specialist|officer|trainee|scientist|architect|administrator|coordinator|head|director|sde|programmer|tester|representative|agent|assistant|founder|co-founder|freelancer?|teacher|tutor|mentor|supervisor|researcher|fellow|apprentice|accountant|technician|marketer|writer|editor|partner|owner|ambassador|volunteer|strategist|operator|advisor|merchandiser|planner|buyer|creator|growth|vp|president|ceo|cto|coo";
 const ROLE_RE = new RegExp(`\\b(${ROLE_WORDS})\\b`, "i");
 // A part ending in a role word is a title ("Senior Software Engineer"); one ending in a
 // company word, or carrying Pvt/Ltd/Inc, is a company ("Zoho Corporation").
@@ -531,7 +562,7 @@ function headerLike(line: string): boolean {
   const words = line
     .split(/\s+/)
     .filter((w) => !SMALL_WORDS.has(w.toLowerCase()) && /[A-Za-z]/.test(w));
-  if (words.length === 0 || words.length > 9) return false;
+  if (words.length === 0 || words.length > 12) return false;
   const capital = words.filter((w) => /^[A-Z0-9(“"']/.test(w)).length;
   return capital / words.length >= 0.6;
 }
@@ -540,6 +571,7 @@ function stripDates(line: string): string {
   return line
     .replace(DATE_RANGE_RE, " ")
     .replace(/\(\s*\d+\s*(years?|yrs?|months?|mos?)[^)]*\)/gi, " ")
+    .replace(/(?:^|[|,•·–—-])\s*\d+\s*(?:years?|yrs?|months?|mos?)\b\s*(?=$|[|,•·–—-])/gi, " ")
     .replace(/^(duration|period)\s*:.*$/i, "")
     .replace(/\(\s*\)/g, " ")
     .replace(/\s{2,}/g, " ")
@@ -582,45 +614,122 @@ function titleAndCompany(lines: string[]): { title: string; company: string } {
   return { title, company };
 }
 
+function collectHeaders(
+  lines: string[],
+  at: number,
+  step: -1 | 1,
+  limit: number,
+  used: Set<number>,
+): number[] {
+  const head: number[] = [];
+  for (let j = at + step; head.length < 3 && j !== limit && j >= 0 && j < lines.length; j += step) {
+    const line = lines[j] ?? "";
+    if (used.has(j) || !headerLike(line)) break;
+    head.push(j);
+    used.add(j);
+  }
+  return head;
+}
+
+function parseUndatedExperience(lines: string[]): ParsedExperience[] {
+  const entries: { head: string[]; body: string[] }[] = [];
+  let inBody = false;
+
+  for (const line of lines) {
+    if (line.startsWith("•")) {
+      const last = entries.at(-1);
+      if (last) last.body.push(line.replace(/^•\s*/, ""));
+      inBody = true;
+      continue;
+    }
+    const isWrappedBody = inBody && (/^[a-z]/.test(line) || /[.!]$/.test(line));
+    const looksLikeHeader =
+      !isWrappedBody &&
+      line.length <= 120 &&
+      !/[.!]$/.test(line) &&
+      (line.includes("|") || /\s+(?:at|@)\s+/i.test(line) || headerLike(line));
+
+    if (looksLikeHeader) {
+      if (!inBody && entries.length > 0 && entries.at(-1)!.head.length < 2) {
+        entries.at(-1)!.head.push(line);
+      } else {
+        entries.push({ head: [line], body: [] });
+      }
+      inBody = false;
+    } else if (inBody && entries.length > 0) {
+      entries.at(-1)!.body.push(line);
+    }
+  }
+
+  return entries.slice(0, 10).flatMap((entry) => {
+    const { title, company } = titleAndCompany(entry.head);
+    if (!title && !company) return [];
+    return [
+      {
+        title: title.slice(0, 80),
+        company: company.slice(0, 80),
+        start: "",
+        end: "",
+        current: false,
+        summary: entry.body.join(" ").slice(0, 400),
+      },
+    ];
+  });
+}
+
 function parseExperience(lines: string[], today = new Date()): ParsedExperience[] {
   const nowMonth = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
   const anchors = lines.flatMap((l, i) => (DATE_RANGE_RE.test(l) ? [i] : []));
-  if (anchors.length === 0) return [];
+  if (anchors.length === 0) return parseUndatedExperience(lines);
 
   // Layouts put the title and company either above the dates or on and below them.
-  // The first entry shows which one this resume uses.
+  // Ignore place-only text on the date line when checking whether the title sits above.
   const first = anchors[0] ?? 0;
-  const above = first > 0 && headerLike(lines[first - 1] ?? "") && !stripDates(lines[first] ?? "");
+  const firstParts = headerParts(lines[first] ?? "");
+  const firstHasHeader = Boolean(
+    firstParts.title || firstParts.company || firstParts.parts.length > 0,
+  );
+  const above = first > 0 && headerLike(lines[first - 1] ?? "") && !firstHasHeader;
 
   const used = new Set(anchors);
   const entries = anchors.map((at, n) => {
-    const head: number[] = [];
-    const step = above ? -1 : 1;
+    const step: -1 | 1 = above ? -1 : 1;
     const limit = above ? (anchors[n - 1] ?? -1) : (anchors[n + 1] ?? lines.length);
-    for (
-      let j = at + step;
-      head.length < 3 && j !== limit && j >= 0 && j < lines.length;
-      j += step
-    ) {
-      const line = lines[j] ?? "";
-      if (used.has(j) || !headerLike(line)) break;
-      head.push(j);
-      used.add(j);
-    }
-    return { at, head };
+    const head = collectHeaders(lines, at, step, limit, used);
+    return {
+      at,
+      head,
+      prevAnchor: anchors[n - 1] ?? -1,
+      nextAnchor: anchors[n + 1] ?? lines.length,
+    };
   });
 
   return entries.slice(0, 10).flatMap((entry, n) => {
     const line = lines[entry.at] ?? "";
     const range = line.match(DATE_RANGE_RE);
-    const start = range?.[1] ? toMonth(range[1]) : "";
-    if (!range?.[2] || !start) return [];
-    const current = isCurrentWord(range[2]);
-    const headLines = [...entry.head].sort((a, b) => a - b).map((j) => lines[j] ?? "");
-    const { title, company } = titleAndCompany([line, ...headLines].filter((l) => l.length <= 120));
+    const startRaw = range?.[1] ?? range?.[3];
+    const start = startRaw ? toMonth(startRaw) : "";
+    if (!start) return [];
+    const endRaw = range?.[3] ? "present" : (range?.[2] ?? "");
+    if (!endRaw) return [];
+    const current = isCurrentWord(endRaw);
+
+    let head = entry.head;
+    let headLines = [...head].sort((a, b) => a - b).map((j) => lines[j] ?? "");
+    let { title, company } = titleAndCompany([line, ...headLines].filter((l) => l.length <= 120));
+    if (!title && !company) {
+      const altStep: -1 | 1 = above ? 1 : -1;
+      const altLimit = above ? entry.nextAnchor : entry.prevAnchor;
+      const altHead = collectHeaders(lines, entry.at, altStep, altLimit, used);
+      if (altHead.length > 0) {
+        head = altHead;
+        headLines = [...head].sort((a, b) => a - b).map((j) => lines[j] ?? "");
+        ({ title, company } = titleAndCompany([line, ...headLines].filter((l) => l.length <= 120)));
+      }
+    }
     if (!title && !company) return [];
 
-    const bodyStart = Math.max(entry.at, ...entry.head) + 1;
+    const bodyStart = Math.max(entry.at, ...head) + 1;
     const next = entries[n + 1];
     const bodyEnd = next ? Math.min(next.at, ...next.head) : lines.length;
     const summary = lines
@@ -634,7 +743,7 @@ function parseExperience(lines: string[], today = new Date()): ParsedExperience[
         title: title.slice(0, 80),
         company: company.slice(0, 80),
         start,
-        end: current ? "" : toMonth(range[2]) || nowMonth,
+        end: current ? "" : toMonth(endRaw) || nowMonth,
         current,
         summary,
       },
@@ -814,49 +923,295 @@ function parseEducation(lines: string[]): ParsedEducation[] {
 
 // ---------- Skills ----------
 
-const SKILL_LABEL =
-  /^(technical|technical skills|soft|soft skills|skills|key skills|core skills|tools|tools & technologies|languages|programming|programming languages|frameworks|frameworks & libraries|libraries|databases|database|platforms|cloud|devops|design|web|mobile|testing|others?|interpersonal|developer tools|technologies|core competencies|areas of expertise)$/i;
+const SKILL_CATEGORY_WORDS = new Set([
+  "technical",
+  "core",
+  "key",
+  "soft",
+  "top",
+  "it",
+  "computer",
+  "web",
+  "mobile",
+  "front",
+  "frontend",
+  "back",
+  "backend",
+  "full",
+  "fullstack",
+  "stack",
+  "skill",
+  "skills",
+  "skillset",
+  "skillsets",
+  "tool",
+  "tools",
+  "technology",
+  "technologies",
+  "tech",
+  "language",
+  "languages",
+  "programming",
+  "coding",
+  "framework",
+  "frameworks",
+  "library",
+  "libraries",
+  "database",
+  "databases",
+  "db",
+  "orm",
+  "orms",
+  "storage",
+  "platform",
+  "platforms",
+  "cloud",
+  "devops",
+  "deployment",
+  "hosting",
+  "infra",
+  "infrastructure",
+  "version",
+  "control",
+  "vcs",
+  "api",
+  "apis",
+  "auth",
+  "authentication",
+  "security",
+  "design",
+  "ui",
+  "ux",
+  "testing",
+  "qa",
+  "automation",
+  "analytics",
+  "data",
+  "ml",
+  "ai",
+  "cs",
+  "fundamental",
+  "fundamentals",
+  "concept",
+  "concepts",
+  "competency",
+  "competencies",
+  "expertise",
+  "proficiency",
+  "proficiencies",
+  "other",
+  "others",
+  "interpersonal",
+  "developer",
+  "software",
+  "system",
+  "systems",
+  "marketing",
+  "ecommerce",
+  "product",
+  "utility",
+  "utilities",
+  "integration",
+  "integrations",
+  "methodology",
+  "methodologies",
+]);
+
+function isSkillCategoryLabel(raw: string): boolean {
+  const words = raw
+    .toLowerCase()
+    .replace(/\be-?commerce\b/g, "ecommerce")
+    .replace(/\bfront-?end\b/g, "frontend")
+    .replace(/\bback-?end\b/g, "backend")
+    .replace(/\bfull-?stack\b/g, "fullstack")
+    .replace(/\band\b/g, " ")
+    .split(/[^a-z]+/)
+    .filter(Boolean);
+  return words.length > 0 && words.every((w) => SKILL_CATEGORY_WORDS.has(w));
+}
+
+const SKILL_PROSE_RE =
+  /\b(?:built|designed|developed|created|implemented|managed|led|worked on|responsible for|handled|optimised|optimized)\b/i;
+
+const EDGE_STOPWORD_RE =
+  /^(?:and|or|for|with|of|in|on|to|by|from|at|as|the|a|an|using|via|into|that|which)\s+|\s+(?:and|or|for|with|of|in|on|to|by|from|at|as|the|a|an|using|via|into|that|which)$/i;
+
+const SKILL_NOISE_WORD_RE =
+  /\b(?:implementation|optimisation|optimization|modelling|modeling|configuration|operations|branches|requests|reviews|ownership|gathering|stories|sprints|pages|dashboards|modules|filters|users|catalogues|listings|components|hooks|queries|endpoints|workflows|deployments|features)\b/i;
 
 // "Proficient in Python, SQL and Tableau, with working knowledge of Power BI."
 const LEAD_IN =
   /^(?:with\s+)?(?:(?:working|basic|good|strong|hands-on)\s+)?(?:knowledge of|proficient in|proficiency in|experience (?:in|with)|experienced in|familiar with|familiarity with|skilled in|expert in|good at)\s+/i;
 
-// Items of a skills list, with category labels ("Languages:") and levels removed.
-function skillItems(lines: string[]): string[] {
-  const items: string[] = [];
+function expandSkillParens(line: string): string {
+  // Category prefixes expand all items ("Backend (PostgreSQL, Supabase)");
+  // skill qualifiers keep only recognized skills inside parens ("Next.js (App Router)" -> "Next.js").
+  return line.replace(
+    /([A-Za-z0-9.+#/-]*(?:\s+[A-Za-z0-9.+#/-]+){0,3})\s*\(([^()]{1,120})\)/g,
+    (_, prefix: string, inner: string) => {
+      const trimmedPrefix = prefix.trim();
+      if (!trimmedPrefix || isSkillCategoryLabel(trimmedPrefix)) {
+        return `, ${inner}, `;
+      }
+      const insideKnown = findSkills(inner, inner);
+      return insideKnown.length > 0
+        ? `${trimmedPrefix}, ${insideKnown.join(", ")}, `
+        : `${trimmedPrefix} `;
+    },
+  );
+}
+
+function splitSkillParts(line: string): string[] {
+  return expandSkillParens(line)
+    .split(/\s*[,;|•·]\s*|\s{2,}|\s+(?:\/|&|and)\s+/i)
+    .flatMap((part) => {
+      const trimmed = part.trim();
+      if (!trimmed || isKnownSkill(trimmed) || !trimmed.includes("/")) return [trimmed];
+      const slashPieces = trimmed
+        .split("/")
+        .map((p) => p.trim())
+        .filter(Boolean);
+      return slashPieces.length > 1 && slashPieces.every((p) => isKnownSkill(p))
+        ? slashPieces
+        : [trimmed];
+    });
+}
+
+function joinWrappedSkillLines(lines: string[]): string[] {
+  const merged: string[] = [];
   for (const raw of lines) {
-    let line = raw.replace(/^•\s*/, "");
-    const labelled = line.match(/^([A-Za-z &/]{2,40}):\s*(.+)$/);
-    if (labelled?.[2]) line = labelled[2];
-    else if (SKILL_LABEL.test(line)) continue;
-    for (const item of line.split(/\s*[,;|•·]\s*|\s{2,}|\s+\/\s+|\s+and\s+/)) {
-      const skill = item
-        .replace(LEAD_IN, "")
-        .replace(/\s*\((?:basic|intermediate|advanced|expert|beginner)\)$/i, "")
-        .replace(/[.:]$/, "")
-        .trim();
-      if (!/[A-Za-z]/.test(skill) || skill.length > 40 || skill.split(" ").length > 4) continue;
-      if (!SKILL_LABEL.test(skill)) items.push(skill);
+    const line = raw.trim();
+    const prev = merged.at(-1);
+    const isNewEntry =
+      raw.startsWith("•") || /^[A-Za-z0-9 &/.-]{2,40}:\s*/.test(line) || isSkillCategoryLabel(line);
+    if (prev && !isNewEntry && (/(?:,|\band|\bor|&|\/)$/i.test(prev) || /^[a-z]/.test(line))) {
+      merged[merged.length - 1] = `${prev} ${line}`;
+    } else {
+      merged.push(line);
     }
   }
-  return items;
+  return merged;
+}
+
+// Items of a skills list, with category labels ("Languages:") and levels removed.
+function skillItems(lines: string[]): { items: string[]; proseLines: string[] } {
+  const items: string[] = [];
+  const proseLines: string[] = [];
+  for (const raw of joinWrappedSkillLines(lines)) {
+    let line = raw.replace(/^•\s*/, "").trim();
+    const labelled = line.match(/^([A-Za-z0-9 &/.-]{2,40}):\s*(.+)$/);
+    if (labelled?.[1] && labelled[2]) {
+      if (!isSkillCategoryLabel(labelled[1].trim())) {
+        // Narrative or project line inside the skills section (e.g. "E-commerce Modules: ...").
+        proseLines.push(line);
+        continue;
+      }
+      line = labelled[2];
+    } else if (isSkillCategoryLabel(line)) {
+      continue;
+    } else if ((raw.startsWith("•") && line.length > 65) || SKILL_PROSE_RE.test(line)) {
+      proseLines.push(line);
+      continue;
+    }
+
+    for (const part of splitSkillParts(line)) {
+      const skill = part
+        .replace(LEAD_IN, "")
+        .replace(/\s*\((?:basic|intermediate|advanced|expert|beginner)\)$/i, "")
+        .replace(/^[()]+|[().:]+$/g, "")
+        .trim();
+      if (!skill || !/[A-Za-z]/.test(skill) || skill.length > 35) continue;
+      if (/[():]/.test(skill) || EDGE_STOPWORD_RE.test(skill)) continue;
+
+      if (isKnownSkill(skill)) {
+        items.push(canonicalSkill(skill));
+        continue;
+      }
+      const matched = findSkills(skill);
+      if (matched.length > 0) {
+        items.push(...matched);
+        continue;
+      }
+      if (isSkillCategoryLabel(skill)) continue;
+
+      const words = skill.split(/\s+/);
+      if (
+        words.length > 3 ||
+        skill === skill.toLowerCase() ||
+        SKILL_NOISE_WORD_RE.test(skill) ||
+        SKILL_PROSE_RE.test(skill)
+      ) {
+        proseLines.push(skill);
+        continue;
+      }
+      items.push(skill);
+    }
+  }
+  return { items, proseLines };
 }
 
 const URL_LINE = /https?:\/\/|www\.|\.(?:com|in|io|app|dev)\b|@/i;
 
 // The skills list first, then well known skills named in role and project descriptions.
 function findAllSkills(all: string, section: string[], workText: string): string[] {
-  const items = skillItems(section.filter((l) => !URL_LINE.test(l)));
-  const itemText = items.join("\n");
-  let skills = [
-    ...items.map(canonicalSkill),
-    ...findSkills(itemText, itemText),
-    ...findSkills(workText),
-  ];
+  const { items, proseLines } = skillItems(section.filter((l) => !URL_LINE.test(l)));
+  const proseText = proseLines.join("\n");
+  let skills = [...items, ...(proseText ? findSkills(proseText) : []), ...findSkills(workText)];
   // With no usable skills list, fall back to skills named anywhere in the resume.
-  if (skills.length < 3) skills = [...skills, ...findSkills(all, itemText)];
+  if (skills.length < 3) skills = [...skills, ...findSkills(all, items.join("\n"))];
   const seen = new Set<string>();
   return skills.filter((s) => !seen.has(s.toLowerCase()) && seen.add(s.toLowerCase())).slice(0, 30);
+}
+
+const PORTFOLIO_LABEL_RE = /^(?:portfolio|website|web|site|blog)\s*:\s*(.+)$/i;
+const PORTFOLIO_URL_RE =
+  /(?<![@\w.])(?:(?:https?:\/\/|www\.)(?!(?:www\.)?(?:[a-z]{2,3}\.)?(?:linkedin|github|leetcode|codeforces|codechef|hackerrank|hackerearth|geeksforgeeks|kaggle|instagram|facebook|twitter|x|youtube)\.(?:com|org)\b)[^\s)|,]+|[a-z0-9-]+\.(?:vercel\.app|netlify\.app|github\.io)(?:\/[^\s)|,]*)?)/i;
+
+function findPortfolio(lines: string[], sections: Sections): string {
+  // Only scan header/contact lines or explicitly labelled Portfolio/Website lines so
+  // live project URLs in Projects or Experience never become the candidate's portfolio.
+  for (const line of lines) {
+    const labelled = line.match(PORTFOLIO_LABEL_RE);
+    if (labelled?.[1]) {
+      const found = findLink(labelled[1], PORTFOLIO_URL_RE);
+      if (found) return found;
+    }
+  }
+  const candidates: string[] = [];
+  for (const line of lines.slice(0, 18)) {
+    const h = headingOf(line);
+    if (h && h !== "other") break;
+    candidates.push(line);
+  }
+  for (const line of sections.other ?? []) {
+    candidates.push(line);
+  }
+  return findLink(candidates.join("\n"), PORTFOLIO_URL_RE);
+}
+
+function findTargetRole(lines: string[], name: string, experiences: ParsedExperience[]): string {
+  for (const raw of lines.slice(0, 8)) {
+    if (headingOf(raw)) break;
+    if (name && raw.toLowerCase() === name.toLowerCase()) continue;
+    if (
+      EMAIL_RE.test(raw) ||
+      PHONE_RE.test(raw) ||
+      /https?:\/\/|linkedin\.com|github\.com/i.test(raw)
+    ) {
+      continue;
+    }
+    for (const part of raw.split(/\s*[|·•]\s*/)) {
+      const cleaned = part
+        .replace(/\s+(?:at|@)\s+.+$/i, "")
+        .replace(/\s*\([^)]*\)\s*$/, "")
+        .trim();
+      if (!cleaned || cleaned.length > 60 || /[.!]/.test(cleaned)) continue;
+      if (ROLE_RE.test(cleaned) && !CITY_RE.test(cleaned)) {
+        return cleaned;
+      }
+    }
+  }
+  return experiences[0]?.title ?? "";
 }
 
 // ---------- Resume ----------
@@ -878,12 +1233,13 @@ export function parseResume(text: string, today = new Date()): ParsedResume {
     email: findEmail(all),
     phone: findPhone(all),
     city: findCity(lines),
-    linkedin: findLink(all, /(?:https?:\/\/)?(?:[a-z]{2,3}\.)?linkedin\.com\/in\/[A-Za-z0-9_-]+/i),
-    github: findLink(all, /(?:https?:\/\/)?github\.com\/[A-Za-z0-9_-]+/i),
-    portfolio: findLink(
+    targetRole: findTargetRole(lines, name, experiences),
+    linkedin: findLink(all, /(?:https?:\/\/)?(?:[a-z]{2,3}\.)?linkedin\.com\/in\/[A-Za-z0-9_.-]+/i),
+    github: findLink(
       all,
-      /(?<![@\w.])(?:(?:https?:\/\/|www\.)(?!(?:www\.)?(?:[a-z]{2,3}\.)?(?:linkedin|github)\.com)[^\s)|,]+|[a-z0-9-]+\.(?:vercel\.app|netlify\.app|github\.io)(?:\/[^\s)|,]*)?)/i,
+      /(?:https?:\/\/)?(?:www\.)?github\.com\/(?!(?:features|topics|trending|explore|orgs|marketplace|settings|about|pricing|enterprise|login|signup)\b)[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}/i,
     ),
+    portfolio: findPortfolio(lines, sections),
     skills: findAllSkills(
       all,
       nameAt >= 0 ? skillLines.slice(0, nameAt) : skillLines,

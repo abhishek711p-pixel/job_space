@@ -1,12 +1,11 @@
 import Link from "@/components/ui/Link";
-import PassportPanel from "@/components/passport/PassportPanel";
 import FaqList from "@/components/recruiters/FaqList";
 import PassportSectionLink from "@/components/recruiters/PassportSectionLink";
-import { SAMPLE_PASSPORT } from "@/lib/passport/sample";
 import {
   ArrowRight,
   BadgeCheck,
   Bookmark,
+  Check,
   Inbox,
   RotateCcw,
   Search,
@@ -323,40 +322,173 @@ export function LevelsTable() {
   );
 }
 
+const HIRING_POINTS = [
+  {
+    title: "Pre-filtered by compensation level",
+    detail: `Pay sets Level 1, 2, or 3 automatically. Only candidates who cleared ${passMarkLabel(1)} (L1/L2) or ${passMarkLabel(3)} at a PW centre (L3) can apply.`,
+  },
+  {
+    title: "Four core + role-specific scores",
+    detail:
+      "Compare Aptitude, Role skills, Problem solving, and Communication alongside custom checks added for your role.",
+  },
+  {
+    title: "Frozen resume and passport snapshot",
+    detail:
+      "Each application locks the candidate's Hunter ID, level, score, and resume file at submission so records never drift.",
+  },
+] as const;
+
+const SAMPLE_SHORTLIST = [
+  {
+    initials: "RM",
+    name: "Riya Menon",
+    hunterId: "HNT-FE-26-2194",
+    level: 3,
+    score: 88,
+    skills: "4 of 4 skills",
+    highlights: "UI engineering 90 · Problem solving 86 · Resume PDF",
+    stage: "Interview",
+    tone: "bg-accent text-white",
+  },
+  {
+    initials: "KN",
+    name: "Kabir Nair",
+    hunterId: "HNT-FE-26-1840",
+    level: 2,
+    score: 76,
+    skills: "3 of 4 skills",
+    highlights: "JS & logic 79 · Role skills 75 · Resume PDF",
+    stage: "Shortlisted",
+    tone: "bg-success/25 text-white",
+  },
+  {
+    initials: "SV",
+    name: "Sneha Verma",
+    hunterId: "HNT-FE-26-3012",
+    level: 2,
+    score: 64,
+    skills: "3 of 4 skills",
+    highlights: "Communication 72 · Aptitude 66 · Resume PDF",
+    stage: "In review",
+    tone: "bg-white/10 text-white/85",
+  },
+] as const;
+
+const BUNDLE_ITEMS = [
+  "Verified Hunter ID",
+  "Area-wise breakdown",
+  "Locked resume PDF",
+  "Stage tracking",
+] as const;
+
 export function HiringCard() {
   return (
     <section
       id="recruiters"
       aria-labelledby="hiring-heading"
-      className="bg-ink text-ink-fg mt-16 scroll-mt-24 rounded-3xl p-5 md:p-10 lg:grid lg:grid-cols-[1fr_1.3fr] lg:items-center lg:gap-10"
+      className="bg-ink text-ink-fg mt-16 scroll-mt-24 rounded-3xl p-5 md:p-10 lg:grid lg:grid-cols-[1.05fr_1.15fr] lg:items-center lg:gap-10"
     >
       <div>
         <SectionTitle id="hiring-heading" title="Hiring?" rest="Start with proof." dark />
-        <p className="text-ink-fg/75 mt-3 text-[16px] leading-relaxed">
-          Every candidate arrives with a PW Job Passport and scores against your pass mark, so you
-          can skip the screening round.
+        <p className="text-ink-fg/80 mt-3 text-[16px] leading-relaxed">
+          Every candidate arrives with a verified PW Job Passport, proctored scores against your
+          role&apos;s pass mark, and a locked resume snapshot, so your team can move straight to
+          technical interviews.
         </p>
-        <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-          <a
-            href="mailto:support@pwskills.com?subject=Post%20a%20job%20on%20Job%20Space"
-            className="bg-accent rounded-xl px-5 py-3.5 text-center text-[16px] font-semibold text-white transition hover:brightness-95"
-          >
-            Post a job
-          </a>
-          <Link
-            href="/passport/sample"
-            className="border-ink-fg/25 hover:bg-ink-fg/10 rounded-xl border px-5 py-3.5 text-center text-[16px] font-semibold transition-colors"
-          >
-            See a sample passport
-          </Link>
-        </div>
+
+        <ul className="mt-6 space-y-4">
+          {HIRING_POINTS.map((item) => (
+            <li key={item.title} className="flex gap-3">
+              <span className="bg-accent/20 text-accent mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full">
+                <Check size={14} aria-hidden />
+              </span>
+              <div>
+                <p className="text-ink-fg text-[15px] font-semibold">{item.title}</p>
+                <p className="text-ink-fg/70 mt-0.5 text-[14px] leading-relaxed">{item.detail}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+
+        <dl className="mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+          {[
+            ["Level 1 & 2", `${LEVEL_INFO[1].minScore}%+ pass · Online`],
+            ["Level 3", `Over 60% · PW centre`],
+            ["Verification", "Check any Hunter ID"],
+          ].map(([label, val]) => (
+            <div
+              key={label}
+              className="rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5"
+            >
+              <dt className="text-ink-fg/55 text-[11px] font-semibold tracking-[0.08em] uppercase">
+                {label}
+              </dt>
+              <dd className="text-ink-fg mt-0.5 text-[14px] font-semibold">{val}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
 
-      <div id="sample-passport" className="mx-auto mt-8 w-full max-w-[420px] lg:mt-0">
-        <p className="text-ink-fg/55 mb-3 text-[12px] font-semibold tracking-[0.12em] uppercase">
-          What you see for every candidate
-        </p>
-        <PassportPanel passport={SAMPLE_PASSPORT} sample />
+      <div className="mt-8 w-full lg:mt-0">
+        <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4 md:p-5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-ink-fg/55 text-[12px] font-semibold tracking-[0.12em] uppercase">
+              Employer shortlist view
+            </p>
+          </div>
+
+          <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2 border-b border-white/10 pb-3">
+            <div>
+              <p className="text-ink-fg text-[16px] font-bold">Frontend Engineer · Level 2</p>
+              <p className="text-ink-fg/65 text-[13px]">
+                Pass mark {passMarkLabel(2)} · ₹3.5 to 6 LPA
+              </p>
+            </div>
+            <span className="text-ink-fg/70 text-[12px] font-medium">3 verified applicants</span>
+          </div>
+
+          <ul className="mt-3 divide-y divide-white/10">
+            {SAMPLE_SHORTLIST.map((c) => (
+              <li key={c.hunterId} className="py-3 first:pt-1 last:pb-1">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/10 text-[13px] font-bold text-white">
+                      {c.initials}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-ink-fg truncate text-[15px] font-semibold">{c.name}</p>
+                      <p className="text-ink-fg/60 truncate font-mono text-[12px]">
+                        {c.hunterId} · Level {c.level} · {c.score}%
+                      </p>
+                    </div>
+                  </div>
+                  <span
+                    className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${c.tone}`}
+                  >
+                    {c.stage}
+                  </span>
+                </div>
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 pl-12 text-[12px]">
+                  <span className="text-ink-fg/70">{c.highlights}</span>
+                  <span className="text-success font-semibold">{c.skills}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-3.5 grid grid-cols-2 gap-2 border-t border-white/10 pt-3.5 text-[12px] text-white/80">
+            {BUNDLE_ITEMS.map((item) => (
+              <div
+                key={item}
+                className="flex items-center gap-1.5 rounded-lg bg-white/[0.04] px-2.5 py-1.5"
+              >
+                <Check size={13} className="text-success shrink-0" aria-hidden />
+                <span className="truncate">{item}</span>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );

@@ -37,7 +37,10 @@ export async function getAdmin(): Promise<{ email: string } | null> {
 
 export async function requireAdmin(nextPath = "/admin"): Promise<{ email: string }> {
   const admin = await getAdmin();
-  if (!admin) redirect(`/admin/login?next=${encodeURIComponent(nextPath)}`);
+  if (!admin)
+    redirect(
+      nextPath === "/admin" ? "/admin/login" : `/admin/login?next=${encodeURIComponent(nextPath)}`,
+    );
   return admin;
 }
 

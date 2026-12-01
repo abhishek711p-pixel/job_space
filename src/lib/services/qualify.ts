@@ -208,9 +208,7 @@ export async function createBooking(input: {
   if (state.upcoming || state.awaitingResult) return { ok: false, error: "ALREADY_BOOKED" };
   if (!modesForLevel(targetLevel).includes(input.mode)) return { ok: false, error: "CENTRE_ONLY" };
   if (!testing && held >= targetLevel) return { ok: false, error: "ALREADY_COVERED" };
-  // An upgrade over a valid passport can be taken any time. A retake waits 14 days.
-  const upgrade = held > 0 && targetLevel > held;
-  if (!testing && !upgrade && state.nextBookableAt) {
+  if (!testing && state.nextBookableAt) {
     return { ok: false, error: "TOO_SOON", until: state.nextBookableAt };
   }
 
@@ -232,6 +230,20 @@ export async function createBooking(input: {
         where: { userId: input.userId, status: "BOOKED" },
       });
       if (active > 0) return { ok: false as const, error: "ALREADY_BOOKED" as const };
+
+      if (!testing) {
+        const lastAttempt = await tx.qualificationBooking.findFirst({
+          where: { userId: input.userId, status: { in: ["RESULT_DECLARED", "ABSENT"] } },
+          orderBy: { slotAt: "desc" },
+          select: { slotAt: true },
+        });
+        if (lastAttempt) {
+          const reopen = addDays(lastAttempt.slotAt, REATTEMPT_DAYS);
+          if (reopen > now) {
+            return { ok: false as const, error: "TOO_SOON" as const, until: reopen };
+          }
+        }
+      }
 
       const taken = await tx.qualificationBooking.count({
         where: {

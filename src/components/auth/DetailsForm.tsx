@@ -98,7 +98,7 @@ export default function DetailsForm({ initial, submitLabel, onSaved, onCancel }:
           className="ui-input mt-2 h-13 text-[16px]"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder="you@example.com"
+          placeholder="you@domain.com"
           autoComplete="email"
           inputMode="email"
           maxLength={120}
@@ -167,7 +167,7 @@ export default function DetailsForm({ initial, submitLabel, onSaved, onCancel }:
               className="ui-input mt-2 h-13 text-[16px]"
               value={college}
               onChange={(e) => setCollege(e.target.value)}
-              placeholder="For example, IIIT Delhi"
+              placeholder="e.g. IIIT Delhi"
               autoComplete="organization"
               maxLength={120}
               aria-invalid={errors.college ? true : undefined}

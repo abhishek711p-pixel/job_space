@@ -5,7 +5,14 @@ import PassportActions from "@/components/passport/PassportActions";
 import { AddSkillRow, LevelsGuide, PassportFacts } from "@/components/passport/PassportDetails";
 import { SAMPLE_PASSPORT } from "@/lib/passport/sample";
 import { signInHref } from "@/lib/auth/next-path";
+import { getSessionUser } from "@/lib/auth/session";
 import { jobsCoveredByLevel } from "@/lib/services/passport-coverage";
+
+async function SignedInShare() {
+  const user = await getSessionUser();
+  if (!user) return null;
+  return <PassportActions name={SAMPLE_PASSPORT.name} sample />;
+}
 
 async function CoverageFacts() {
   const passport = SAMPLE_PASSPORT;
@@ -42,7 +49,9 @@ export default function SamplePassportView() {
         <PassportPanel passport={passport} sample />
       </div>
 
-      <PassportActions name={passport.name} sample />
+      <Suspense fallback={null}>
+        <SignedInShare />
+      </Suspense>
       <LevelsGuide current={passport.level} />
       <AddSkillRow href={getYours} />
 

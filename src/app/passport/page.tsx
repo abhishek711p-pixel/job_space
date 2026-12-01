@@ -21,7 +21,7 @@ import { passMarkLabel, type LevelValue } from "@/lib/constants";
 
 export const metadata: Metadata = { title: "Passport | Job Space" };
 
-const ADD_SKILL_HREF = `/profile/career/edit?from=edit&next=${encodeURIComponent("/passport")}`;
+const ADD_SKILL_HREF = "/profile/career?next=/passport";
 
 async function Passport() {
   const user = await getSessionUser();
@@ -72,14 +72,19 @@ async function Passport() {
                 : ""}{" "}
               with {passMarkLabel((passport.level + 1) as LevelValue)}
               {passport.level + 1 === 3 ? "" : " or more"}. This passport moves up in place, with a
-              fresh 3 months and 3 new applications from that day. You can book it now.
+              fresh 3 months and 3 new applications from that day.{" "}
+              {state.nextBookableAt
+                ? `You can book your next round from ${formatIstDate(state.nextBookableAt)}.`
+                : "You can book it now."}
             </p>
-            <Link
-              href="/qualify/book"
-              className="text-accent mt-2 inline-block text-[15px] font-semibold"
-            >
-              Book a Level {passport.level + 1} round
-            </Link>
+            {!state.nextBookableAt && (
+              <Link
+                href="/qualify/book"
+                className="text-accent mt-2 inline-block text-[15px] font-semibold"
+              >
+                Book a Level {passport.level + 1} round
+              </Link>
+            )}
           </section>
         )}
         {pendingBooking && (

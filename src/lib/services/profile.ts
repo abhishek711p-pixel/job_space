@@ -28,6 +28,7 @@ type ProfileState = {
 
 const profileSelect = {
   source: true,
+  targetRole: true,
   experiences: true,
   education: true,
   skills: true,
@@ -37,6 +38,8 @@ const profileSelect = {
   noticePeriod: true,
   workModes: true,
   portfolioUrl: true,
+  githubUrl: true,
+  linkedinUrl: true,
   resumeFile: { select: { name: true, createdAt: true } },
   completedAt: true,
 } as const;
@@ -52,6 +55,7 @@ export async function getProfileState(user: SessionUser): Promise<ProfileState> 
       name: user.name ?? "",
       email: user.email ?? "",
       city: user.city ?? "",
+      targetRole: profile?.targetRole ?? "",
       experiences: readExperiences(profile?.experiences),
       education: readEducation(profile?.education),
       skills: profile?.skills ?? [],
@@ -61,6 +65,8 @@ export async function getProfileState(user: SessionUser): Promise<ProfileState> 
       noticePeriod: profile?.noticePeriod ?? null,
       workModes: profile?.workModes ?? [],
       portfolioUrl: profile?.portfolioUrl ?? "",
+      githubUrl: profile?.githubUrl ?? "",
+      linkedinUrl: profile?.linkedinUrl ?? "",
     },
     hasResume: Boolean(profile?.resumeFile),
     resumeName: profile?.resumeFile?.name ?? null,
@@ -98,32 +104,67 @@ export async function applyParsedResume(
   parsed: ParsedResume,
   file: { bytes: Uint8Array; mime: string; name: string },
   source: "RESUME" | "LINKEDIN",
-) {
+  options?: { replaceAll?: boolean },
+): Promise<ProfileDraft> {
   const existing = await getProfileState(user);
   const draft = existing.draft;
 
-  let skills = draft.skills;
+  // Replacing a resume or uploading while still uncompleted refreshes every parsed
+  // field from the new file so stale values from an earlier resume never linger.
+  const fullReplace = Boolean(options?.replaceAll) || !existing.completedAt;
+  let skills = fullReplace ? [] : draft.skills;
   for (const skill of parsed.skills) skills = addSkill(skills, skill);
 
-  // A new upload is the user asking to fill from this resume, so what it found replaces
-  // the earlier import. Sections it found nothing for keep what is there.
-  const experiences = parsed.experiences.length > 0 ? parsed.experiences : draft.experiences;
-  const education = parsed.education.length > 0 ? parsed.education : draft.education;
+  const experiences =
+    fullReplace || parsed.experiences.length > 0 ? parsed.experiences : draft.experiences;
+  const education = fullReplace || parsed.education.length > 0 ? parsed.education : draft.education;
+  const totalExpYears =
+    fullReplace || parsed.experiences.length > 0 ? parsed.totalExpYears : draft.totalExpYears;
+  const targetRole = fullReplace
+    ? parsed.targetRole || ""
+    : draft.targetRole || parsed.targetRole || "";
+  const portfolioUrl = fullReplace
+    ? parsed.portfolio || ""
+    : draft.portfolioUrl || parsed.portfolio || "";
+  const githubUrl = fullReplace ? parsed.github || "" : draft.githubUrl || parsed.github || "";
+  const linkedinUrl = fullReplace
+    ? parsed.linkedin || ""
+    : draft.linkedinUrl || parsed.linkedin || "";
 
   const data = {
     source,
     skills: skills.slice(0, 30),
+    targetRole: targetRole || null,
     experiences: experiences as unknown as Prisma.InputJsonValue,
     education: education as unknown as Prisma.InputJsonValue,
-    totalExpYears: parsed.experiences.length > 0 ? parsed.totalExpYears : draft.totalExpYears,
-    portfolioUrl:
-      draft.portfolioUrl || parsed.portfolio || parsed.github || parsed.linkedin || null,
+    totalExpYears,
+    portfolioUrl: portfolioUrl || null,
+    githubUrl: githubUrl || null,
+    linkedinUrl: linkedinUrl || null,
   };
 
   await setCurrentResume(user.id, file, data);
-  if (!user.city && parsed.city) {
-    await prisma.user.update({ where: { id: user.id }, data: { city: parsed.city } });
+
+  const userUpdate: { name?: string; city?: string } = {};
+  if (parsed.name && (fullReplace || !user.name)) userUpdate.name = parsed.name;
+  if (parsed.city && (fullReplace || !user.city)) userUpdate.city = parsed.city;
+  if (Object.keys(userUpdate).length > 0) {
+    await prisma.user.update({ where: { id: user.id }, data: userUpdate });
   }
+
+  return {
+    ...draft,
+    name: userUpdate.name ?? draft.name,
+    city: userUpdate.city ?? draft.city,
+    targetRole,
+    experiences,
+    education,
+    skills: data.skills,
+    totalExpYears,
+    portfolioUrl,
+    githubUrl,
+    linkedinUrl,
+  };
 }
 
 type SaveProfileError = "EMAIL_TAKEN" | "RESUME_REQUIRED" | "EXPERIENCE_REQUIRED";
@@ -140,6 +181,7 @@ export async function saveProfile(
   if (!hasExperienceAnswer(form)) return { ok: false, error: "EXPERIENCE_REQUIRED" };
 
   const profileData = {
+    targetRole: form.targetRole || null,
     experiences: form.experiences as unknown as Prisma.InputJsonValue,
     education: form.education as unknown as Prisma.InputJsonValue,
     skills: form.skills,
@@ -149,6 +191,8 @@ export async function saveProfile(
     noticePeriod: form.noticePeriod,
     workModes: form.workModes,
     portfolioUrl: form.portfolioUrl || null,
+    githubUrl: form.githubUrl || null,
+    linkedinUrl: form.linkedinUrl || null,
     completedAt: new Date(),
   };
 

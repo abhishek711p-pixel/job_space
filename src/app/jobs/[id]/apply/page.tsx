@@ -83,7 +83,7 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
     );
   }
 
-  if (!readyToApply) redirect(`${here}/profile?from=edit`);
+  if (!readyToApply) redirect(`${here}/profile`);
 
   const { passport } = state;
   if (!passport) {
@@ -213,7 +213,7 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
       </div>
       {sendStep}
       <Link
-        href={`${here}/profile?from=edit`}
+        href={`${here}/profile`}
         className="border-line text-fg hover:bg-canvas mt-3 block rounded-2xl border py-3.5 text-center text-[16px] font-semibold"
       >
         Edit profile

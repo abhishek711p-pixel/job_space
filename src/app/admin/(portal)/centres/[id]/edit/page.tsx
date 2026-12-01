@@ -18,7 +18,7 @@ export default function EditCentrePage({ params }: { params: Params }) {
         className="text-subtle flex items-center gap-1.5 text-sm font-medium"
       >
         <ArrowLeft size={16} aria-hidden />
-        Test centres
+        Back
       </Link>
       <h1 className="text-fg mt-3 mb-6 text-2xl font-bold tracking-tight md:text-3xl">
         Edit centre

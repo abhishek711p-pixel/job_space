@@ -336,12 +336,29 @@ export default function ProfileForm({
               className={inputClass}
               value={draft.city}
               onChange={(e) => set("city", e.target.value)}
-              placeholder="For example, Pune"
+              placeholder="e.g. Pune"
               autoComplete="address-level2"
               maxLength={60}
               aria-invalid={errors.city ? true : undefined}
             />
             <FieldError message={errors.city} />
+          </div>
+          <div>
+            <label htmlFor="pf-target-role" className={fieldLabel}>
+              Target role <span className="text-subtle font-normal">(optional)</span>
+            </label>
+            <div className="mt-2">
+              <Combobox
+                id="pf-target-role"
+                value={draft.targetRole}
+                onChange={(v) => set("targetRole", v)}
+                options={roleOptions}
+                placeholder="e.g. Full Stack Web Developer"
+                maxLength={80}
+                invalid={Boolean(errors.targetRole)}
+              />
+            </div>
+            <FieldError message={errors.targetRole} />
           </div>
         </div>
       </Section>
@@ -559,22 +576,58 @@ export default function ProfileForm({
       )}
 
       <Section title="Links">
-        <div>
-          <label htmlFor="pf-link" className={fieldLabel}>
-            Portfolio or GitHub <span className="text-subtle font-normal">(optional)</span>
-          </label>
-          <input
-            id="pf-link"
-            type="url"
-            inputMode="url"
-            className={inputClass}
-            value={draft.portfolioUrl}
-            onChange={(e) => set("portfolioUrl", e.target.value)}
-            placeholder="https://github.com/you"
-            maxLength={200}
-            aria-invalid={errors.portfolioUrl ? true : undefined}
-          />
-          <FieldError message={errors.portfolioUrl} />
+        <div className="space-y-4">
+          <div>
+            <label htmlFor="pf-github" className={fieldLabel}>
+              GitHub <span className="text-subtle font-normal">(optional)</span>
+            </label>
+            <input
+              id="pf-github"
+              type="url"
+              inputMode="url"
+              className={inputClass}
+              value={draft.githubUrl}
+              onChange={(e) => set("githubUrl", e.target.value)}
+              placeholder="https://github.com/username"
+              maxLength={200}
+              aria-invalid={errors.githubUrl ? true : undefined}
+            />
+            <FieldError message={errors.githubUrl} />
+          </div>
+          <div>
+            <label htmlFor="pf-linkedin" className={fieldLabel}>
+              LinkedIn <span className="text-subtle font-normal">(optional)</span>
+            </label>
+            <input
+              id="pf-linkedin"
+              type="url"
+              inputMode="url"
+              className={inputClass}
+              value={draft.linkedinUrl}
+              onChange={(e) => set("linkedinUrl", e.target.value)}
+              placeholder="https://www.linkedin.com/in/username"
+              maxLength={200}
+              aria-invalid={errors.linkedinUrl ? true : undefined}
+            />
+            <FieldError message={errors.linkedinUrl} />
+          </div>
+          <div>
+            <label htmlFor="pf-link" className={fieldLabel}>
+              Portfolio or website <span className="text-subtle font-normal">(optional)</span>
+            </label>
+            <input
+              id="pf-link"
+              type="url"
+              inputMode="url"
+              className={inputClass}
+              value={draft.portfolioUrl}
+              onChange={(e) => set("portfolioUrl", e.target.value)}
+              placeholder="https://yoursite.dev"
+              maxLength={200}
+              aria-invalid={errors.portfolioUrl ? true : undefined}
+            />
+            <FieldError message={errors.portfolioUrl} />
+          </div>
         </div>
       </Section>
 
@@ -583,6 +636,12 @@ export default function ProfileForm({
         name={resumeName}
         uploaded={resumeUploaded}
         uploadHref={uploadHref}
+        onReplaced={(nextDraft) => {
+          setDraft(nextDraft);
+          setEditing(null);
+          setErrors({});
+          setFormError("");
+        }}
       />
 
       {formError && (
@@ -802,7 +861,7 @@ function ExperienceEditor({
             value={entry.title}
             onChange={(v) => set("title", v)}
             options={roleOptions}
-            placeholder="For example, Frontend intern"
+            placeholder="e.g. Frontend intern"
             maxLength={80}
             invalid={Boolean(errors.title)}
             autoFocus
@@ -904,7 +963,7 @@ function EducationEditor({
           className={inputClass}
           value={entry.degree}
           onChange={(e) => set("degree", e.target.value)}
-          placeholder="For example, B.Tech in Computer Science"
+          placeholder="e.g. B.Tech in Computer Science"
           maxLength={120}
           aria-invalid={errors.degree ? true : undefined}
           autoFocus

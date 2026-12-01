@@ -58,15 +58,17 @@ const base: JobDetailSource = {
 describe("buildJobDetailView", () => {
   const view = buildJobDetailView(base, 0);
 
-  it("builds the header line like the design", () => {
-    expect(view.headerMeta).toEqual(["Posted today", "2 openings", "118 applicants"]);
+  it("builds the header line without duplicating facts", () => {
+    expect(view.headerMeta).toEqual(["Posted today"]);
+    expect(view.chips).toEqual(["Internship"]);
   });
 
   it("fills the facts grid", () => {
     const byLabel = Object.fromEntries(view.facts.map((f) => [f.label, f]));
     expect(byLabel.CTC.value).toBe("₹2.4–3 LPA");
     expect(byLabel.CTC.note).toBe("Fixed ₹2.2–2.7 LPA");
-    expect(byLabel.Location.note).toBe("3 days a week");
+    expect(byLabel.Experience.note).toBeUndefined();
+    expect(byLabel.Location.note).toBe("Hybrid · 3 days a week");
     expect(byLabel["Passport level"].note).toBe("Online or PW centre · 60 min");
   });
 
@@ -89,12 +91,7 @@ describe("buildJobDetailView", () => {
   });
 
   it("only lists company facts that exist", () => {
-    expect(view.companyFacts.map((f) => f.label)).toEqual([
-      "Founded",
-      "Team size",
-      "Rating",
-      "Website",
-    ]);
+    expect(view.companyFacts.map((f) => f.label)).toEqual(["Founded", "Team size", "Website"]);
     expect(view.companyFacts.at(-1)?.value).toBe("brightpath.in");
   });
 

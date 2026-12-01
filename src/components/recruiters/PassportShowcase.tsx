@@ -106,7 +106,11 @@ function VerifyBox() {
                 </p>
                 <p className="text-ink-fg/75">
                   Level {result.level} · {result.score}% ·{" "}
-                  {result.valid ? `Valid to ${result.validTo}` : `Expired on ${result.validTo}`}
+                  {result.valid
+                    ? result.sample
+                      ? `Valid for ${result.validTo}`
+                      : `Valid to ${result.validTo}`
+                    : `Expired on ${result.validTo}`}
                 </p>
               </div>
             </div>

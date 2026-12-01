@@ -20,7 +20,6 @@ import {
 import type { LucideIcon } from "lucide-react";
 import { bookRoundAction } from "@/app/qualify/actions";
 import Dropdown from "@/components/ui/Dropdown";
-import PrepCourseCard from "@/components/qualify/PrepCourseCard";
 import { LEVEL_INFO, LEVELS, passMarkLabel, type LevelValue } from "@/lib/constants";
 import {
   CENTRE_BRAND_LABELS,
@@ -429,12 +428,10 @@ export default function BookingForm({
       )}
 
       <p className="text-subtle mt-6 flex items-start gap-2 text-sm leading-relaxed">
-        <RotateCcw size={15} className="mt-0.5 shrink-0" aria-hidden />A retake opens{" "}
-        {REATTEMPT_DAYS} days after a round. Moving up a level can be booked any time, and it
-        upgrades the same passport.
+        <RotateCcw size={15} className="mt-0.5 shrink-0" aria-hidden />
+        Your next round opens {REATTEMPT_DAYS} days after a round. Moving up a level upgrades the
+        same passport in place.
       </p>
-
-      <PrepCourseCard />
 
       {error && (
         <p

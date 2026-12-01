@@ -122,7 +122,7 @@ function DeviceCheck() {
 
   return (
     <div className={CARD}>
-      <p className="text-[17px] font-semibold">Proctored on LineupX</p>
+      <p className="text-[17px] font-semibold">Proctored assessment</p>
       <p className="text-ink-fg/65 mt-1 text-[14px]">
         Checking this device for the round. Nothing is turned on.
       </p>

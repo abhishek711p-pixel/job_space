@@ -9,7 +9,6 @@ import {
   UserRound,
 } from "lucide-react";
 import ApplyJobCard from "@/components/apply/ApplyJobCard";
-import PrepCourseCard from "@/components/qualify/PrepCourseCard";
 import { getSessionUser } from "@/lib/auth/session";
 import { getApplyJob } from "@/lib/services/apply-job";
 import { getBookingByCode } from "@/lib/services/qualify";
@@ -112,8 +111,6 @@ export default async function FlowAside({ kind, ...source }: Source & { kind: Fl
           Not cleared? You see where you fell short and can book again after {REATTEMPT_DAYS} days.
         </p>
       )}
-
-      {(kind === "booked" || kind === "book") && <PrepCourseCard />}
     </div>
   );
 }

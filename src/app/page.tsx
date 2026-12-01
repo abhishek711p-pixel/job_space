@@ -1,4 +1,3 @@
-import Link from "@/components/ui/Link";
 import SiteHeader from "@/components/layout/SiteHeader";
 import BottomNav from "@/components/layout/BottomNav";
 import Hero from "@/components/landing/Hero";
@@ -64,12 +63,6 @@ export default async function HomePage() {
         <HowItWorksMobile />
         <VerifiedCard />
         <BrowseByType items={browseItems} />
-        <p className="text-subtle mt-10 px-4 text-center text-[15px] md:hidden">
-          Hiring?{" "}
-          <Link href="/recruiters" className="text-fg font-medium underline underline-offset-4">
-            {data.total === 0 ? "Post the first job" : "Post a job on Job Space"}
-          </Link>
-        </p>
         <div className="hidden md:block">
           <LandingBody jobs={data.freshJobs.slice(0, 5)} total={data.total} />
         </div>

@@ -68,8 +68,8 @@ async function Start({ params }: { params: Params }) {
           Continue on a laptop
         </h1>
         <p className="text-subtle mt-2 text-[16px] leading-relaxed">
-          The Qualification round runs on LineupX, which needs a laptop or desktop with a webcam.
-          Open this link there, signed in with the same mobile number.
+          The proctored Qualification round needs a laptop or desktop with a webcam. Open this link
+          there, signed in with the same mobile number.
         </p>
         <div className="border-line bg-surface mt-6 rounded-2xl border p-4">
           <p className="text-subtle text-sm font-semibold">Your link</p>
@@ -122,8 +122,8 @@ async function Start({ params }: { params: Params }) {
             <div className="mt-6">
               <p className="text-fg text-[15px] font-semibold">Verify your email first</p>
               <p className="text-subtle mt-1 mb-3 text-[15px] leading-relaxed">
-                LineupX opens your round with the email of your LineupX account in PW IOI. Verify
-                that email now, so your link works on the day.
+                Your round opens using the email registered with your PW IOI account. Verify that
+                email now so your link works on the day.
               </p>
               <EmailVerify email={account?.email ?? null} verified={false} />
             </div>
@@ -149,13 +149,13 @@ async function Start({ params }: { params: Params }) {
               rel="noopener noreferrer"
               className="bg-accent mt-6 flex h-13 items-center justify-center gap-2 rounded-2xl text-[17px] font-semibold text-white"
             >
-              Start on LineupX
+              Start qualification round
               <ArrowUpRight size={18} aria-hidden />
             </a>
           ) : (
             <p className="bg-canvas text-fg mt-6 rounded-2xl p-4 text-[15px] leading-relaxed">
-              The LineupX link isn&apos;t connected yet. Contact support@pwskills.com with your
-              booking pass and we&apos;ll get you in.
+              The test link isn&apos;t connected yet. Contact support@pwskills.com with your booking
+              pass and we&apos;ll get you in.
             </p>
           )}
         </>
@@ -184,12 +184,12 @@ function TestLinkBlock({ link }: { link: TestLinkView }) {
           referrerPolicy="no-referrer"
           className="bg-accent mt-6 flex h-13 items-center justify-center gap-2 rounded-2xl text-[17px] font-semibold text-white"
         >
-          Start on LineupX
+          Start qualification round
           <ArrowUpRight size={18} aria-hidden />
         </a>
         <p className="text-subtle mt-3 text-sm leading-relaxed">
-          This link signs you in to LineupX, so don&apos;t share it. After you submit, LineupX
-          brings you back here for your result.
+          This link signs you in directly, so don&apos;t share it. After you submit, you&apos;ll be
+          brought back here for your result.
         </p>
       </>
     );
@@ -199,7 +199,7 @@ function TestLinkBlock({ link }: { link: TestLinkView }) {
       <div className="mt-6">
         <p className="text-fg text-[15px] font-semibold">Verify your email to start</p>
         <p className="text-subtle mt-1 mb-3 text-[15px] leading-relaxed">
-          LineupX opens your round with the email of your LineupX account in PW IOI.
+          Your round opens using the email registered with your PW IOI account.
         </p>
         <EmailVerify email={link.email} verified={false} />
       </div>
@@ -207,10 +207,10 @@ function TestLinkBlock({ link }: { link: TestLinkView }) {
   }
   const text =
     link.kind === "no_account"
-      ? `LineupX has no PW IOI account with ${link.email}, or its profile isn't complete. Finish your LineupX profile with this email, or write to ${SUPPORT} with your booking pass.`
+      ? `No active PW IOI account was found for ${link.email}, or its profile isn't complete. Complete your profile with this email, or write to ${SUPPORT} with your booking pass.`
       : link.kind === "error"
         ? `${link.message} If it keeps failing, write to ${SUPPORT} with your booking pass.`
-        : `The LineupX link isn't connected yet. Write to ${SUPPORT} with your booking pass.`;
+        : `The test link isn't connected yet. Write to ${SUPPORT} with your booking pass.`;
   return (
     <p role="alert" className="bg-canvas text-fg mt-6 rounded-2xl p-4 text-[15px] leading-relaxed">
       {text}

@@ -3,7 +3,6 @@ import Link from "@/components/ui/Link";
 import { CheckCircle2, FileText, Inbox } from "lucide-react";
 import AccountShell from "@/components/account/AccountShell";
 import EmptyState from "@/components/account/EmptyState";
-import MyJobsTabs from "@/components/account/MyJobsTabs";
 import CompanyLogo from "@/components/jobs/CompanyLogo";
 import StatusPill from "@/components/applications/StatusPill";
 import { requireUser } from "@/lib/auth/session";
@@ -30,7 +29,6 @@ async function Applications({ searchParams }: { searchParams: SearchParams }) {
 
   return (
     <>
-      <MyJobsTabs current="applied" />
       <h1 className="text-fg mt-4 text-[28px] font-bold tracking-tight">Applied</h1>
       <p className="text-subtle mt-1 text-[15px]">
         {slots.length > 0
