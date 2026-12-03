@@ -11,7 +11,7 @@ import { CancelBookingButton, EmailLinkButton } from "@/components/qualify/Ticke
 import MockRoundCard from "@/components/qualify/MockRoundCard";
 import BringWithYou from "@/components/qualify/BringWithYou";
 import { requireUser } from "@/lib/auth/session";
-import { signInHref } from "@/lib/auth/next-path";
+import { jobBackHref, signInHref } from "@/lib/auth/next-path";
 import { getApplyJob } from "@/lib/services/apply-job";
 import { getBookingByCode } from "@/lib/services/qualify";
 import { lineupxRound } from "@/lib/services/lineupx-rounds";
@@ -221,7 +221,10 @@ export default function BookedPage({
   searchParams: SearchParams;
 }) {
   return (
-    <ApplyShell aside={<FlowAside kind="booked" params={params} searchParams={searchParams} />}>
+    <ApplyShell
+      aside={<FlowAside kind="booked" params={params} searchParams={searchParams} />}
+      backTo={searchParams.then(jobBackHref)}
+    >
       <Booked params={params} searchParams={searchParams} />
     </ApplyShell>
   );

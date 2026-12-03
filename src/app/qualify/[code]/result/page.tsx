@@ -18,7 +18,7 @@ import PassportPanel from "@/components/passport/PassportPanel";
 import AreaScores from "@/components/qualify/AreaScores";
 import ResultWatcher from "@/components/qualify/ResultWatcher";
 import { requireUser } from "@/lib/auth/session";
-import { signInHref } from "@/lib/auth/next-path";
+import { jobBackHref, signInHref } from "@/lib/auth/next-path";
 import { passMarkLabel } from "@/lib/constants";
 import { buildSamplePassport } from "@/lib/passport/sample";
 import { getPublishedCmsConfig } from "@/lib/services/cms";
@@ -343,7 +343,10 @@ export default function ResultPage({
   searchParams: SearchParams;
 }) {
   return (
-    <ApplyShell aside={<FlowAside kind="result" params={params} searchParams={searchParams} />}>
+    <ApplyShell
+      aside={<FlowAside kind="result" params={params} searchParams={searchParams} />}
+      backTo={searchParams.then(jobBackHref)}
+    >
       <Result params={params} searchParams={searchParams} />
     </ApplyShell>
   );

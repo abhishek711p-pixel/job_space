@@ -8,7 +8,7 @@ import ApplyJobCard from "@/components/apply/ApplyJobCard";
 import BookingForm, { type DayOption, type SlotOption } from "@/components/qualify/BookingForm";
 import ApplySteps from "@/components/apply/ApplySteps";
 import { requireUser } from "@/lib/auth/session";
-import { signInHref } from "@/lib/auth/next-path";
+import { jobBackHref, signInHref } from "@/lib/auth/next-path";
 import { getApplyJob } from "@/lib/services/apply-job";
 import { isLearnerProfileComplete } from "@/lib/services/profile";
 import { centreSeatsTaken, getQualifyState, seatsTaken } from "@/lib/services/qualify";
@@ -233,7 +233,10 @@ async function Book({ searchParams }: { searchParams: SearchParams }) {
 
 export default function BookPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <ApplyShell aside={<FlowAside kind="book" searchParams={searchParams} />}>
+    <ApplyShell
+      aside={<FlowAside kind="book" searchParams={searchParams} />}
+      backTo={searchParams.then(jobBackHref)}
+    >
       <Book searchParams={searchParams} />
     </ApplyShell>
   );

@@ -156,7 +156,10 @@ async function Ready({ params }: { params: Params }) {
 
 export default function ReadyPage({ params }: { params: Params }) {
   return (
-    <ApplyShell aside={<FlowAside kind="book" params={params} />}>
+    <ApplyShell
+      aside={<FlowAside kind="book" params={params} />}
+      backTo={params.then(({ id }) => `/jobs/${id}`)}
+    >
       <Ready params={params} />
     </ApplyShell>
   );

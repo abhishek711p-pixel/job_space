@@ -76,7 +76,10 @@ export default function ProfilePage({
   searchParams: SearchParams;
 }) {
   return (
-    <ApplyShell aside={<FlowAside kind="profile" params={params} />}>
+    <ApplyShell
+      aside={<FlowAside kind="profile" params={params} />}
+      backTo={params.then(({ id }) => `/jobs/${id}`)}
+    >
       <Profile params={params} searchParams={searchParams} />
     </ApplyShell>
   );
