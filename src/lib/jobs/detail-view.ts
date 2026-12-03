@@ -223,7 +223,7 @@ export function buildJobDetailView(
       },
       { title: "Applied", detail: `${company.name} decides. You see the result here` },
     ],
-    pathNote: `This job is Level ${level}. Its round passes with ${passMarkPhrase(level, levels)}${levelInfo.online ? "" : " at a PW centre"}. Every passport gives you ${cms.rules.applicationsPerPassport} applications for ${cms.rules.passportValidMonths} months, and moving up a level upgrades the same passport. You can retake after ${cms.rules.reattemptDays} days.`,
+    pathNote: `Level ${level} pass mark: ${passMarkPhrase(level, levels)}${levelInfo.online ? "" : " at a PW centre"}. Each passport gives ${cms.rules.applicationsPerPassport} applications over ${cms.rules.passportValidMonths} months. Retake after ${cms.rules.reattemptDays} days.`,
     postedBy: {
       name: job.postedByName ?? "Hiring team",
       role: job.postedByRole ?? `Recruiter · ${company.name}`,

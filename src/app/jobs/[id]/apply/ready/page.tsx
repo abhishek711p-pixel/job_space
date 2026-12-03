@@ -33,11 +33,7 @@ async function Ready({ params }: { params: Params }) {
     getQualifyState(user.id),
   ]);
   if (!job) notFound();
-  if (
-    !profile.completedAt ||
-    profile.draft.expectedCtcLpa == null ||
-    !profile.draft.noticePeriod
-  ) {
+  if (!profile.completedAt || profile.draft.expectedCtcLpa == null || !profile.draft.noticePeriod) {
     redirect(`/jobs/${id}/apply/profile`);
   }
 
@@ -83,8 +79,7 @@ async function Ready({ params }: { params: Params }) {
         Your profile is ready, {first}
       </h1>
       <p className="text-subtle mt-2 text-[16px] leading-relaxed">
-        It&apos;s saved. Every job you apply to from now on uses it, so you won&apos;t fill it in
-        again.
+        Saved. You won&apos;t fill it in again.
       </p>
 
       <section className="border-line bg-surface mt-6 rounded-2xl border p-5">
@@ -168,7 +163,9 @@ async function Ready({ params }: { params: Params }) {
           </>
         ) : (
           <>
-            <p className="mt-2 text-[22px] leading-tight font-bold">Take your Qualification round</p>
+            <p className="mt-2 text-[22px] leading-tight font-bold">
+              Take your Qualification round
+            </p>
             <p className="mt-2 text-[15px] leading-relaxed text-white/75">
               One proctored round at this job&apos;s level.{" "}
               {onlineList

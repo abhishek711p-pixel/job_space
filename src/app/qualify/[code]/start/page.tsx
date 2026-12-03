@@ -73,8 +73,8 @@ async function Start({ params }: { params: Params }) {
           Continue on a laptop
         </h1>
         <p className="text-subtle mt-2 text-[16px] leading-relaxed">
-          The proctored Qualification round needs a laptop or desktop with a webcam. Open this link
-          there, signed in with the same mobile number.
+          Use a laptop or desktop with a webcam. Open this link there, signed in with the same
+          mobile number.
         </p>
         <div className="border-line bg-surface mt-6 rounded-2xl border p-4">
           <p className="text-subtle text-sm font-semibold">Your link</p>
@@ -127,8 +127,7 @@ async function Start({ params }: { params: Params }) {
             <div className="mt-6">
               <p className="text-fg text-[15px] font-semibold">Verify your email first</p>
               <p className="text-subtle mt-1 mb-3 text-[15px] leading-relaxed">
-                Your round opens using the email registered with your PW IOI account. Verify that
-                email now so your link works on the day.
+                Verify your PW IOI email now so your link works on the day.
               </p>
               <EmailVerify email={account?.email ?? null} verified={false} />
             </div>
@@ -193,8 +192,8 @@ function TestLinkBlock({ link }: { link: TestLinkView }) {
           <ArrowUpRight size={18} aria-hidden />
         </a>
         <p className="text-subtle mt-3 text-sm leading-relaxed">
-          This link signs you in directly, so don&apos;t share it. After you submit, you&apos;ll be
-          brought back here for your result.
+          This link signs you in, so don&apos;t share it. You&apos;ll come back here for your
+          result.
         </p>
       </>
     );

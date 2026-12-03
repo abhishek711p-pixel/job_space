@@ -174,8 +174,8 @@ export default function BookingForm({
       </h1>
       <p className="text-subtle mt-2 text-[16px] leading-relaxed">
         {upgrade
-          ? `One proctored round for Level ${level}. Pass it and your Level ${held} passport moves up to Level ${level}, with a fresh ${rules.passportValidMonths} months and ${rules.applicationsPerPassport} new applications from that day.`
-          : `One proctored round for Level ${level}. Pass it and your passport is valid for ${rules.passportValidMonths} months, with ${rules.applicationsPerPassport} applications.`}
+          ? `One proctored round. Pass it to move up to Level ${level}, with a fresh ${rules.passportValidMonths} months and ${rules.applicationsPerPassport} applications.`
+          : `One proctored round. Pass it for a Level ${level} passport: ${rules.applicationsPerPassport} applications over ${rules.passportValidMonths} months.`}
       </p>
 
       {jobLevel === null ? (
@@ -231,7 +231,7 @@ export default function BookingForm({
       {centreOnly && (
         <p className="bg-accent-soft text-fg mt-3 flex items-start gap-2 rounded-xl px-4 py-3 text-sm leading-relaxed">
           <Info size={15} className="text-accent mt-0.5 shrink-0" aria-hidden />
-          Level {level} rounds run only at a PW centre. So this round is at a centre.
+          Level {level} rounds run only at a PW centre.
         </p>
       )}
       <div
@@ -443,8 +443,7 @@ export default function BookingForm({
 
       <p className="text-subtle mt-6 flex items-start gap-2 text-sm leading-relaxed">
         <RotateCcw size={15} className="mt-0.5 shrink-0" aria-hidden />
-        Your next round opens {rules.reattemptDays} days after a round. Moving up a level upgrades
-        the same passport in place.
+        You can book again {rules.reattemptDays} days after a round.
       </p>
 
       {error && (

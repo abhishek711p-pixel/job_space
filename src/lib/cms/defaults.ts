@@ -98,8 +98,7 @@ export const DEFAULT_CMS_CONFIG: CmsConfig = {
       freshHeading: "Fresh for you",
       freshSeeAllLabel: "See all",
       freshEmptyTitle: "New openings land here every week",
-      freshEmptyBody:
-        "Verified companies are adding jobs. Get your PW Job Passport now and apply the day they open.",
+      freshEmptyBody: "Get your PW Job Passport now and apply the day new jobs open.",
       freshEmptyCta: "Get your PW Job Passport",
       browseHeading: "Browse by type",
       howMobileHeading: "How Job Space works",
@@ -110,50 +109,44 @@ export const DEFAULT_CMS_CONFIG: CmsConfig = {
       ],
       howMobileCta: "See what a passport looks like",
       verifiedCardTitle: "Verified employers only",
-      verifiedCardBody:
-        "Every company is checked before it can post. We never ask you to pay to apply or interview.",
+      verifiedCardBody: "Every company is checked by PW. You never pay to apply.",
       verifiedCardReportLabel: "Report a suspicious job",
     },
     jobs: {
       jobsPageTitle: "Find your next job.",
-      jobsPageSubtitle:
-        "Every job is verified by PW. Search freely, apply with your PW Job Passport.",
+      jobsPageSubtitle: "Verified jobs. Apply with your PW Job Passport.",
       jobsEmptyFilteredTitle: "No jobs found",
       jobsEmptyFilteredBody: "Try changing your search or filters.",
       jobsEmptyFilteredCta: "Clear all filters",
       savedTitle: "Saved jobs",
       savedEmptyTitle: "No saved jobs yet",
       savedEmptyBody: "Tap the bookmark on any job to keep it here.",
-      savedErrorBody: "We couldn't load your saved jobs. Check your connection and try again.",
+      savedErrorBody: "Couldn't load your saved jobs. Try again.",
       appliedTitle: "Applied",
       appliedEmptyTitle: "No applications yet",
-      appliedEmptyBody:
-        "Find a job you like and apply. You'll see when it's reviewed, shortlisted or moved to interview.",
-      appliedSentBannerBody:
-        "They see your profile, resume and passport scores. Status updates show up here.",
+      appliedEmptyBody: "Apply to a job to track its status here.",
+      appliedSentBannerBody: "They see your profile, resume and scores. Updates show here.",
       detailApplyCta: "Apply",
       detailAppliedLabel: "Applied",
       statusHelp: {
-        APPLIED: "Sent with your passport. The company hasn't opened it yet.",
-        IN_REVIEW: "The company is looking at your profile and scores.",
-        SHORTLISTED: "You're on the shortlist. Expect a call or email from the company.",
-        INTERVIEW: "The company wants to interview you. Check your email and phone.",
-        SELECTED: "You got the job. The company will share the offer with you.",
-        NOT_SELECTED: "Not this time. Your passport still works for other jobs.",
+        APPLIED: "Sent. Not opened yet.",
+        IN_REVIEW: "The company is reviewing it.",
+        SHORTLISTED: "Shortlisted. Expect a call or email.",
+        INTERVIEW: "Interview next. Check your email and phone.",
+        SELECTED: "You got the job. The offer comes from the company.",
+        NOT_SELECTED: "Not this time. Your passport still works elsewhere.",
       },
     },
     passport: {
       sampleHeading: "Passport",
       sampleBadge: "Sample",
-      sampleSubtitle:
-        "This is what you get after one Qualification round. Employers see your level, scores and skills, not just a resume.",
+      sampleSubtitle: "What employers see after your Qualification round.",
       sampleCtaTitle: "Get your own passport",
-      sampleCtaBody:
-        "Sign in and pass one proctored round, online or at a PW centre, at the level your job needs.",
+      sampleCtaBody: "Pass one proctored round, online or at a PW centre.",
       sampleCtaButton: "Sign in to get yours",
       unissuedEmptyTitle: "Take your first Qualification round",
       unissuedEmptyBody:
-        "One proctored round, online or at a PW centre. Clear it and your passport appears here with your level, scores and skills. It stays valid for {{validMonths}} months.",
+        "One proctored round, online or at a PW centre. Pass it and your passport appears here, valid {{validMonths}} months.",
       unissuedCtaLabel: "Book your round",
       awaitingResultTitle: "Your test results are yet to be announced",
       upcomingBookingTitle: "Your Qualification round is booked",
@@ -168,80 +161,77 @@ export const DEFAULT_CMS_CONFIG: CmsConfig = {
       valueProps: [
         {
           title: "Search without an account",
-          text: "Browse, filter and read every job. Sign in only when you apply.",
+          text: "Sign in only when you apply.",
         },
         {
           title: "Qualify once, apply with proof",
-          text: "One Qualification round earns a PW Job Passport employers trust.",
+          text: "One round earns a passport employers trust.",
         },
         {
           title: "A clear way back",
-          text: "Not cleared? See exactly where, and reattempt free after {{reattemptDays}} days.",
+          text: "See where you fell short. Retry free after {{reattemptDays}} days.",
         },
       ],
       levelsTitle: "Three levels.",
       levelsRest: "Your score decides what you can apply to.",
       passportTitle: "What you earn.",
       passportRest: "The PW Job Passport.",
-      passportSubtitle:
-        "One verified ID with your scores. Your level shows employers exactly which roles you're ready for.",
+      passportSubtitle: "One verified ID with your level and scores.",
       passportEarns: [
         {
           title: "One round per level",
-          text: "The job sets the level. Pass its round, earn that level on your passport.",
+          text: "The job sets the level. Pass its round to earn it.",
         },
         {
           title: "Upgrade in place",
-          text: "Higher roles upgrade the same Job ID with a fresh {{validMonths}} months and {{applicationsPerPassport}} applications.",
+          text: "A higher level renews it: {{validMonths}} months, {{applicationsPerPassport}} applications.",
         },
         {
           title: "Employers check it first",
-          text: "Sent with your resume on every application, so teams skip the first call.",
+          text: "Sent with every application, so teams skip the first call.",
         },
       ],
       hiringTitle: "Hiring?",
       hiringRest: "Start with proof.",
       hiringBody:
-        "Every candidate arrives with a verified PW Job Passport, proctored scores against your role's pass mark, and a locked resume snapshot, so your team can move straight to technical interviews.",
+        "Every candidate brings a verified passport, proctored scores and a locked resume. Go straight to interviews.",
       hiringPoints: [
         {
-          title: "Pre-filtered by compensation level",
-          detail:
-            "Pay sets the job level automatically. Only candidates who cleared the required pass mark can apply.",
+          title: "Filtered by pay level",
+          detail: "Only candidates who cleared your level can apply.",
         },
         {
           title: "Core + role-specific scores",
-          detail: "Compare core assessment areas alongside custom checks added for your role.",
+          detail: "Core areas plus checks for your role.",
         },
         {
           title: "Frozen resume and passport snapshot",
-          detail:
-            "Each application locks the candidate's Job ID, level, score, and resume file at submission so records never drift.",
+          detail: "Level, scores and resume are locked when they apply.",
         },
       ],
       faqTitle: "Questions,",
       faqRest: "answered.",
-      faqSubtitle: "Everything about the PW Job Passport, levels and scoring.",
+      faqSubtitle: "Passport, levels and scoring.",
       faqs: [
         {
           q: "Do I need an account to search?",
-          a: "No. Search, filter and read every job freely. You sign in only when you apply.",
+          a: "No. Sign in only when you apply.",
         },
         {
           q: "What is the PW Job Passport?",
-          a: "One verified ID with your Qualification round scores, level and skills. Employers check it instead of a screening call. It lasts {{validMonths}} months.",
+          a: "A verified ID with your round scores, level and skills. Employers use it instead of a screening call. Valid {{validMonths}} months.",
         },
         {
           q: "How do the levels work?",
-          a: "Each job sets its level based on compensation. Online rounds cover eligible levels, while centre-only tiers run at a PW centre. Moving up a level upgrades the same passport with a fresh {{validMonths}} months. You can apply to jobs at your level or below.",
+          a: "Pay sets each job's level. You can apply at your level or below. A higher level upgrades the same passport.",
         },
         {
           q: "Can I add skills later?",
-          a: "Yes. Update the skills on your career profile any time. Your next round adds the ones you prove to your passport.",
+          a: "Yes, on your career profile. Your next round adds the ones you prove.",
         },
         {
           q: "What if I don't clear the round?",
-          a: "You see your score in each area, so you know what to work on. Book again after {{reattemptDays}} days.",
+          a: "You see each area score. Book again after {{reattemptDays}} days.",
         },
       ],
       finalCtaHeadline: "Your next job is one search away.",

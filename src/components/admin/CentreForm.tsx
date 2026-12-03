@@ -78,8 +78,8 @@ export default function CentreForm({ action, initial, submitLabel }: Props) {
       <fieldset className="border-line rounded-xl border p-4 md:col-span-2">
         <legend className="text-fg px-1 text-sm font-semibold">Exact location</legend>
         <p className="text-subtle text-sm">
-          Open the centre in Google Maps, then copy the link from the address bar (the long one, not
-          a maps.app.goo.gl share link). Or type the latitude and longitude.
+          Paste the full Google Maps link from the address bar (not a maps.app.goo.gl link), or
+          enter latitude and longitude.
         </p>
         <div className="mt-3 grid gap-4 md:grid-cols-[minmax(0,1fr)_140px_140px]">
           {field("mapsLink", "Google Maps link", {

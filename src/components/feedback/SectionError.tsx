@@ -27,7 +27,7 @@ export default function SectionError({
       </span>
       <p className="text-fg mt-3 text-[17px] font-semibold">Couldn&apos;t load {what}</p>
       <p className="text-subtle mx-auto mt-1 max-w-sm text-[15px] leading-relaxed">
-        Something went wrong on our side or with your connection. Try again in a moment.
+        Something went wrong. Try again in a moment.
       </p>
       <div className="mt-5 flex justify-center gap-3">
         <button

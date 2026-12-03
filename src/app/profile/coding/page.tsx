@@ -21,8 +21,8 @@ function problem(result: StoredCodingResult | null, email: string | null): strin
   switch (result.status) {
     case "not_found":
       return result.message.includes("another institute")
-        ? "Your coding profiles are linked under another institute. Save your links in your PW IOI coding profile once; after that they can be updated from here."
-        : `No PW IOI student record was found for ${email ?? "this email"}. Verify the email registered with PW IOI, or ask PW IOI to add you.`;
+        ? "Your profiles are linked to another institute. Save them once in your PW IOI coding profile, then update them here."
+        : `No PW IOI student record for ${email ?? "this email"}. Use your PW IOI email, or ask PW IOI to add you.`;
     case "ambiguous":
       return "More than one student record uses this email. Ask PW IOI support to resolve the duplicate.";
     case "invalid":
@@ -66,8 +66,7 @@ async function Coding() {
         Coding Arena &amp; Rankings
       </h1>
       <p className="text-subtle mt-1 text-[15px] leading-relaxed">
-        Add your LeetCode, Codeforces, CodeChef, HackerRank and HackerEarth profiles. We read them
-        and score your work, and PW IOI sees it on the Coding Ranking.
+        Link your coding profiles. We score them for the PW IOI Coding Ranking.
       </p>
 
       {!verified && (

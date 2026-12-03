@@ -39,7 +39,8 @@ type Step = {
   you: string;
   us: string;
   facts: [Fact, Fact, Fact];
-  points: [string, string];
+  /** One extra line worth knowing at this step. */
+  point: string;
   action?: { href: string; label: string };
   preview: ReactNode;
 };
@@ -80,17 +81,14 @@ function buildSteps(cms: CmsConfig): Step[] {
       title: "Search",
       time: "Any time",
       icon: Search,
-      you: "Filter by role, city, work mode, or pay with no sign-in needed.",
-      us: "Show pay upfront, set the job level, and match your skills.",
+      you: "Filter by role, city, work mode or pay. No sign-in.",
+      us: "Shows pay, the job level and your skill match.",
       facts: [
         { label: "Browse", value: "No sign-in" },
         { label: "Job levels", value: levelSpan },
         { label: "Skill match", value: "Shown per job" },
       ],
-      points: [
-        `Jobs without disclosed pay default to Level ${levels[0]?.level ?? 1}.`,
-        "Pass mark and round mode appear before you apply.",
-      ],
+      point: "Pass mark and round type show before you apply.",
       action: { href: "/jobs", label: "Browse open jobs" },
       preview: (
         <div className="space-y-3.5">
@@ -162,17 +160,14 @@ function buildSteps(cms: CmsConfig): Step[] {
       title: "Add your resume once",
       time: "About 2 min",
       icon: FileText,
-      you: "Upload a PDF, Word (.docx), or LinkedIn PDF resume.",
-      us: "Extract your roles, education, and skills into your profile.",
+      you: "Upload your resume.",
+      us: "Fills in your roles, education and skills.",
       facts: [
         { label: "Formats", value: "PDF or DOCX" },
         { label: "Limit", value: "2 MB · 6 pages" },
         { label: "Privacy", value: "Private file" },
       ],
-      points: [
-        "Edit any parsed field before saving, or fill it manually.",
-        "Replacing a resume never alters past applications.",
-      ],
+      point: "Check and edit everything before it saves.",
       action: { href: "/profile", label: "Build your profile" },
       preview: (
         <div className="space-y-3">
@@ -234,8 +229,8 @@ function buildSteps(cms: CmsConfig): Step[] {
       title: "Book your round",
       time: "About 1 min",
       icon: Ticket,
-      you: "Pick online or a PW centre, then choose an open slot.",
-      us: "Hold your seat, issue a pass code, and email the test link.",
+      you: "Pick online or a PW centre, then a slot.",
+      us: "Holds your seat and emails your test link.",
       facts: [
         {
           label: `Online (L1-L${maxOnline})`,
@@ -250,10 +245,7 @@ function buildSteps(cms: CmsConfig): Step[] {
           value: `${cms.rules.bookingWindowDays} days · ${Math.round(cms.rules.bookingLeadMinutes / 60)}h lead`,
         },
       ],
-      points: [
-        `Centre-only rounds run at PW centres (Mon to Sat).`,
-        `Your test link opens ${earlyMin} min before your slot.`,
-      ],
+      point: `Your test link opens ${earlyMin} min before your slot.`,
       action: { href: "/qualify/book", label: "See round booking" },
       preview: (
         <div className="space-y-3">
@@ -330,17 +322,14 @@ function buildSteps(cms: CmsConfig): Step[] {
       title: "Take the round",
       time: `${format.ONLINE.minutes} to ${format.CENTRE.minutes} min`,
       icon: Laptop,
-      you: "Join on a laptop with camera, mic, and full screen on.",
-      us: "Proctor the round and score each area.",
+      you: "Join on a laptop with camera and mic on.",
+      us: "Proctors the round and scores each area.",
       facts: [
         { label: `Level ${baseOnline.level}`, value: `Pass at ${baseOnline.minScore}%+` },
         { label: `Level ${top.level}`, value: `Pass ${passMarkLabel(top.level, levels)}` },
         { label: "Reattempt", value: `After ${cms.rules.reattemptDays} days` },
       ],
-      points: [
-        `${cms.rules.areaLabels.length} core areas are scored plus any job-specific areas.`,
-        "Missed attempts still show full area-wise scores.",
-      ],
+      point: "Not cleared? You still see every area score.",
       action: { href: "/#passport", label: "Check passport levels" },
       preview: (
         <div className="space-y-3">
@@ -408,17 +397,14 @@ function buildSteps(cms: CmsConfig): Step[] {
       title: "Apply and get your result",
       time: "After your round",
       icon: BadgeCheck,
-      you: "Apply to jobs at your passport level or below.",
-      us: "Attach your passport, scores, skills, and resume snapshot.",
+      you: "Apply to jobs at your level or below.",
+      us: "Sends your passport, scores and resume.",
       facts: [
         { label: "Applications", value: `${cms.rules.applicationsPerPassport} per passport` },
         { label: "Validity", value: `${cms.rules.passportValidMonths} months` },
         { label: "Coverage", value: "Your level & below" },
       ],
-      points: [
-        "Higher levels upgrade your passport and reset validity.",
-        "Track live status from Applied through Selected.",
-      ],
+      point: "Track each application from Applied to Selected.",
       preview: (
         <div className="space-y-3.5">
           <div className="rounded-xl border border-white/15 bg-white/[0.05] p-4">
@@ -557,9 +543,6 @@ export default function StepThrough({ cms = DEFAULT_CMS_CONFIG }: { cms?: CmsCon
         title="How it works."
         rest="Five steps from search to result."
       />
-      <p className="text-subtle mt-3 text-[16px] leading-relaxed">
-        Step through it. Each step shows how long it takes and who does the work.
-      </p>
 
       <div
         ref={tablistRef}
@@ -643,17 +626,10 @@ export default function StepThrough({ cms = DEFAULT_CMS_CONFIG }: { cms?: CmsCon
             ))}
           </dl>
 
-          <ul className="mt-4 space-y-2">
-            {step.points.map((point) => (
-              <li
-                key={point}
-                className="text-subtle flex items-start gap-2 text-[13px] leading-snug"
-              >
-                <Check size={14} className="text-success mt-0.5 shrink-0" aria-hidden />
-                <span>{point}</span>
-              </li>
-            ))}
-          </ul>
+          <p className="text-subtle mt-4 flex items-start gap-2 text-[13px] leading-snug">
+            <Check size={14} className="text-success mt-0.5 shrink-0" aria-hidden />
+            <span>{step.point}</span>
+          </p>
 
           <div className="mt-auto pt-4">
             <div className="border-line flex flex-wrap items-center justify-between gap-2 border-t pt-3.5">

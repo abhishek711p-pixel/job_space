@@ -114,7 +114,7 @@ export default function LogoField({ currentUrl, companyName, color, error }: Pro
         className={`mt-2 text-sm ${message ? "text-danger" : "text-subtle"}`}
       >
         {message ??
-          "Square PNG, JPG or WEBP, up to 512 KB. Shown on job cards and pages instead of the colour tile. Without a logo, the colour and first letter are used."}
+          "Square PNG, JPG or WEBP, up to 512 KB. Without one, the first letter is shown."}
       </p>
     </div>
   );

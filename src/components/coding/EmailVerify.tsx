@@ -68,8 +68,7 @@ export default function EmailVerify({ email, verified }: Props) {
     <div className="border-line bg-surface rounded-2xl border p-4">
       <p className="text-fg text-[16px] font-semibold">Verify your PW IOI email</p>
       <p className="text-subtle mt-1 text-[14px] leading-relaxed">
-        We match your record by email and send a code first, so nobody can change another
-        student&apos;s profile.
+        We send a code to confirm the record is yours.
       </p>
       {!sentTo ? (
         <form

@@ -204,8 +204,7 @@ export default function BuildProfile({ profileHref }: Props) {
         {done ? (
           <>
             <p className="text-subtle mt-4 text-[15px] leading-relaxed">
-              We filled in what we could read. You&apos;ll check every part next, and nothing is
-              shared until you save.
+              Check each part next. Nothing is shared until you save.
             </p>
             <Link
               href={reviewHref(stage.source)}
@@ -270,8 +269,7 @@ export default function BuildProfile({ profileHref }: Props) {
         Build your profile in 2 minutes
       </h1>
       <p className="text-subtle mt-2 text-[16px] leading-relaxed">
-        Companies you apply to see this with your passport. It needs your resume, skills and
-        experience (Fresher is fine). Start from your resume and we&apos;ll fill in what we can.
+        Start from your resume and we&apos;ll fill in the rest. Freshers welcome.
       </p>
 
       {stage.error && (
@@ -347,8 +345,7 @@ export default function BuildProfile({ profileHref }: Props) {
 
       <p className="text-subtle mt-5 flex items-start gap-2.5 text-sm leading-relaxed">
         <Lock size={15} className="mt-0.5 shrink-0" aria-hidden />
-        Only companies you apply to see your profile. Your resume is never shown publicly, and you
-        check everything before it&apos;s saved.
+        Only companies you apply to see your profile. You check everything before it&apos;s saved.
       </p>
     </section>
   );

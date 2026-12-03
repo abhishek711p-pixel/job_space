@@ -21,8 +21,7 @@ export default function MockRoundCard({
         Try a free mock round
       </p>
       <p className="mt-1.5 text-[15px] leading-relaxed text-white/75">
-        Same format and timer as the real round. Nothing is scored or saved, so you can see what to
-        expect.
+        Same format and timer as the real round. Nothing is scored.
       </p>
       {url && hasEmail ? (
         <button

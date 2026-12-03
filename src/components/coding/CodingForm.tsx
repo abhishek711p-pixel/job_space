@@ -85,7 +85,7 @@ export default function CodingForm({ initial, live }: Props) {
         {pending ? "Saving…" : "Save"}
       </button>
       <p className="text-subtle text-[13px] leading-relaxed">
-        Leave a box empty to remove that link. Profiles must be public for us to read them.
+        Profiles must be public. Clear a box to remove a link.
       </p>
     </form>
   );

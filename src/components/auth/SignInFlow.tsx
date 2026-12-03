@@ -85,7 +85,7 @@ function OtherOptions({
         <Link href="/privacy" className="text-fg underline underline-offset-2">
           Privacy Policy
         </Link>
-        . We never post on your behalf.
+        .
       </p>
     </>
   );

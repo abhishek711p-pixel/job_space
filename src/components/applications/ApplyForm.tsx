@@ -83,8 +83,8 @@ export default function ApplyForm({
         {pending ? "Sending…" : `Send to ${companyName}`}
       </button>
       <p className="text-subtle mt-3 text-[13px] leading-relaxed">
-        You can apply to each job once. An application can&apos;t be taken back, and the one it uses
-        isn&apos;t returned.
+        One application per job. It can&apos;t be undone, and the application used isn&apos;t
+        returned.
       </p>
     </section>
   );

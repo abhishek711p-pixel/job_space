@@ -217,19 +217,12 @@ export function LevelsTable({ cms = DEFAULT_CMS_CONFIG }: { cms?: CmsConfig }) {
     { label: "Where you qualify", values: levels.map((l) => l.where) },
     { label: "Applica\u00ADtions", values: levels.map(() => apps) },
   ];
-  const passSummary = levels
-    .map(
-      (l) =>
-        `${passMarkLabel(l.level, levels)}${l.online ? "" : " at a PW centre"} for Level ${l.level}`,
-    )
-    .join(", ");
 
   return (
     <section aria-labelledby="levels-heading" className="mt-16">
       <SectionTitle id="levels-heading" title={copy.levelsTitle} rest={copy.levelsRest} />
       <p className="text-subtle mt-3 text-[16px] leading-relaxed">
-        The job sets the level. A round passes with {passSummary}. Every passport lasts{" "}
-        {cms.rules.passportValidMonths} months.
+        The job&apos;s pay sets its level. A passport lasts {cms.rules.passportValidMonths} months.
       </p>
 
       <div className="border-line bg-surface mt-6 rounded-2xl border">

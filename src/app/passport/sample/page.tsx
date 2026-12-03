@@ -5,8 +5,7 @@ import SamplePassportView from "@/components/passport/SamplePassportView";
 
 export const metadata: Metadata = {
   title: "What a PW Job Passport looks like | Job Space",
-  description:
-    "One proctored Qualification round sets your level. Your passport shows employers your scores and skills.",
+  description: "Your level, scores and skills, verified by one proctored round.",
 };
 
 export default function SamplePassportPage() {

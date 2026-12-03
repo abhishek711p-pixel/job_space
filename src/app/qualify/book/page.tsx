@@ -144,7 +144,7 @@ async function Book({ searchParams }: { searchParams: SearchParams }) {
           <p className="text-subtle mx-auto mt-2 max-w-sm text-[15px] leading-relaxed">
             {state.passport && state.passport.level >= maxLevel
               ? `Your passport is valid to ${state.passport.validTo}. There's no higher level to take.`
-              : `Your next round can be booked from ${formatIstDate(state.nextBookableAt ?? now)}. Use the time to practise the areas that held you back.`}
+              : `You can book again from ${formatIstDate(state.nextBookableAt ?? now)}.`}
           </p>
           <Link
             href="/passport"
@@ -178,8 +178,8 @@ async function Book({ searchParams }: { searchParams: SearchParams }) {
           </span>
           <h1 className="text-fg mt-3 text-[22px] font-bold">No centre is open for this job yet</h1>
           <p className="text-subtle mx-auto mt-2 max-w-sm text-[15px] leading-relaxed">
-            This job needs Level {job.level}, which is given only at a PW centre. The team is adding
-            centres for it. Check back in a few days.
+            Level {job.level} rounds run only at a PW centre, and none is open yet. Check back in a
+            few days.
           </p>
           <Link
             href={`/jobs/${job.id}`}

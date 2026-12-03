@@ -43,10 +43,7 @@ export default function AdminRoundsPage({ searchParams }: { searchParams: Search
         Qualification rounds
       </h1>
       <p className="text-subtle mt-1 text-[15px]">
-        Each round is for one level, set by the job. Level 1 and Level 2 pass at 40%, Level 3 passes
-        above 60% and runs only at a PW centre. Below the pass mark the round fails. A pass issues
-        the passport, or upgrades the learner&apos;s passport in place, valid for 3 months from that
-        day. Rounds with an automated test id get results automatically; enter the rest here.
+        Rounds with a test ID get results automatically. Enter the rest here.
       </p>
       <Suspense
         fallback={
