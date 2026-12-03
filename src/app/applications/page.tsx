@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "@/components/ui/Link";
-import { CheckCircle2, FileText, Inbox } from "lucide-react";
+import { FileText, Inbox } from "lucide-react";
+import Notice from "@/components/ui/Notice";
 import AccountShell from "@/components/account/AccountShell";
 import EmptyState from "@/components/account/EmptyState";
 import CompanyLogo from "@/components/jobs/CompanyLogo";
@@ -39,16 +40,10 @@ async function Applications({ searchParams }: { searchParams: SearchParams }) {
       </p>
 
       {sent && (
-        <p
-          role="status"
-          className="bg-success-soft text-fg mt-5 flex items-start gap-3 rounded-2xl p-4 text-[15px] leading-relaxed"
-        >
-          <CheckCircle2 size={20} className="text-success mt-0.5 shrink-0" aria-hidden />
-          <span>
-            <span className="font-semibold">Sent to {sent.job.companyName}.</span>{" "}
-            {copy.appliedSentBannerBody}
-          </span>
-        </p>
+        <Notice clearParam="applied" className="mt-4">
+          <span className="font-semibold">Applied to {sent.job.companyName}.</span>{" "}
+          {copy.appliedSentBannerBody}
+        </Notice>
       )}
 
       {applications.length === 0 ? (

@@ -125,7 +125,7 @@ export const DEFAULT_CMS_CONFIG: CmsConfig = {
       appliedTitle: "Applied",
       appliedEmptyTitle: "No applications yet",
       appliedEmptyBody: "Apply to a job to track its status here.",
-      appliedSentBannerBody: "They see your profile, resume and scores. Updates show here.",
+      appliedSentBannerBody: "Track its status below.",
       detailApplyCta: "Apply",
       detailAppliedLabel: "Applied",
       statusHelp: {

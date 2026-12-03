@@ -113,6 +113,7 @@ export default function CmsPreviewModal({
             <div className="space-y-6">
               <div className="border-line overflow-hidden rounded-2xl border">
                 <AnnouncementBanner
+                  dismissible={false}
                   enabled={draft.content.hero.announcementEnabled}
                   text={draft.content.hero.announcementText}
                   href={draft.content.hero.announcementHref}

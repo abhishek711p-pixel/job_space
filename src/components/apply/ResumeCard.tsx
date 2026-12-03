@@ -3,7 +3,7 @@
 import { useRef, useState, useTransition } from "react";
 import Link from "@/components/ui/Link";
 import { useRouter } from "next/navigation";
-import { Eye, FileText, RefreshCw } from "lucide-react";
+import { Eye, FileText, RefreshCw, X } from "lucide-react";
 import { replaceResumeAction } from "@/app/profile/actions";
 import type { ProfileDraft } from "@/lib/validators/profile";
 import type { CheckField } from "@/lib/resume/check";
@@ -116,12 +116,22 @@ export default function ResumeCard({
       )}
 
       {message && (
-        <p
-          role={message.ok ? "status" : "alert"}
-          className={`mt-3 pl-[52px] text-sm ${message.ok ? "text-success" : "text-danger"}`}
-        >
-          {message.text}
-        </p>
+        <div className="mt-2 flex items-start gap-1 pl-[52px]">
+          <p
+            role={message.ok ? "status" : "alert"}
+            className={`min-w-0 flex-1 py-1 text-sm ${message.ok ? "text-success" : "text-danger"}`}
+          >
+            {message.text}
+          </p>
+          <button
+            type="button"
+            onClick={() => setMessage(null)}
+            aria-label="Dismiss"
+            className="text-subtle hover:text-fg hover:bg-fg/5 -mr-1.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg transition-colors"
+          >
+            <X size={15} aria-hidden />
+          </button>
+        </div>
       )}
       {hasResume && !message && (
         <p className="text-subtle mt-2 pl-[52px] text-[13px]">
