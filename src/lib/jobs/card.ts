@@ -94,7 +94,7 @@ type JobCardView = {
   signal: CardSignal | null;
   applicantsLabel: string;
   /** Details for the passport (i) explanation on the card. */
-  passportInfo: { level: number; where: string; roundMinutes: number };
+  passportInfo: { level: number; maxLevel: number; where: string; roundMinutes: number };
   levelLabel: string;
   qualifyLabel: string;
   postedLabel: string;
@@ -161,7 +161,12 @@ export function buildJobCardView(
       job.applicants > 0
         ? `${job.applicants.toLocaleString("en-IN")} applied`
         : "Be the first to apply",
-    passportInfo: { level, where: levelInfo.where, roundMinutes: levelInfo.roundMinutes },
+    passportInfo: {
+      level,
+      maxLevel: Math.max(...activeLevels.map((l) => l.level)),
+      where: levelInfo.where,
+      roundMinutes: levelInfo.roundMinutes,
+    },
     levelLabel: `Level ${level} job`,
     qualifyLabel: levelInfo.online ? "Qualify online or at a PW centre" : "Qualify at a PW centre",
     postedLabel: postedLabel(job.postedDaysAgo),

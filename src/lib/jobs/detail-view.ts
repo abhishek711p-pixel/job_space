@@ -154,7 +154,12 @@ export function buildJobDetailView(
       note: `${levelInfo.where} · ${levelInfo.roundMinutes} min`,
       info: {
         field: "passport" as const,
-        context: { level, where: levelInfo.where, roundMinutes: levelInfo.roundMinutes },
+        context: {
+          level,
+          maxLevel: Math.max(...levels.map((l) => l.level)),
+          where: levelInfo.where,
+          roundMinutes: levelInfo.roundMinutes,
+        },
       },
     },
   ];
