@@ -192,7 +192,7 @@ export const DEFAULT_CMS_CONFIG: CmsConfig = {
         },
         {
           title: "Upgrade in place",
-          text: "Higher roles upgrade the same Hunter ID with a fresh {{validMonths}} months and {{applicationsPerPassport}} applications.",
+          text: "Higher roles upgrade the same Job ID with a fresh {{validMonths}} months and {{applicationsPerPassport}} applications.",
         },
         {
           title: "Employers check it first",
@@ -216,7 +216,7 @@ export const DEFAULT_CMS_CONFIG: CmsConfig = {
         {
           title: "Frozen resume and passport snapshot",
           detail:
-            "Each application locks the candidate's Hunter ID, level, score, and resume file at submission so records never drift.",
+            "Each application locks the candidate's Job ID, level, score, and resume file at submission so records never drift.",
         },
       ],
       faqTitle: "Questions,",

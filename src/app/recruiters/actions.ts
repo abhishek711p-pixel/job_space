@@ -37,7 +37,7 @@ export async function verifyHunterIdAction(raw: string): Promise<VerifyResult> {
     .toUpperCase()
     .replace(/\s+/g, "");
   if (!HUNTER_ID.test(id)) {
-    return { ok: false, message: "Hunter IDs look like HNT-FE-26-1048." };
+    return { ok: false, message: "Job IDs look like HNT-FE-26-1048." };
   }
 
   const cms = await getPublishedCmsConfig();
@@ -71,7 +71,7 @@ export async function verifyHunterIdAction(raw: string): Promise<VerifyResult> {
       user: { select: { name: true } },
     },
   });
-  if (!passport) return { ok: false, message: "No passport has this Hunter ID." };
+  if (!passport) return { ok: false, message: "No passport has this Job ID." };
 
   return {
     ok: true,

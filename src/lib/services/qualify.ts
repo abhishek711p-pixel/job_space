@@ -601,7 +601,7 @@ export async function declareResult(
       });
       return "issued" as const;
     }
-    throw new Error("Could not create a unique Hunter ID");
+    throw new Error("Could not create a unique Job ID");
   });
 
   if (!saved) return { ok: false, error: "ALREADY_DECLARED" };
