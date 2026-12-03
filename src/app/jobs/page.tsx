@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import SiteHeader from "@/components/layout/SiteHeader";
+import BackButton from "@/components/ui/BackButton";
 import BottomNav from "@/components/layout/BottomNav";
 import JobsToolbar from "@/components/jobs/list/JobsToolbar";
 import JobsList from "@/components/jobs/list/JobsList";
@@ -127,7 +128,10 @@ export default function JobsPage({ searchParams }: { searchParams: SearchParams 
     <>
       <SiteHeader />
       <main className="mx-auto w-full max-w-2xl px-4 pb-28 md:max-w-3xl md:px-6 md:pb-16 lg:max-w-6xl lg:pb-20">
-        <div className="hidden md:block md:pt-8 md:pb-5">
+        <div className="pt-3 md:pt-6">
+          <BackButton className="h-9" />
+        </div>
+        <div className="hidden md:block md:pt-4 md:pb-5">
           <JobsIntro />
           <nav aria-label="Job lists" className="mt-6 flex gap-2">
             <Link

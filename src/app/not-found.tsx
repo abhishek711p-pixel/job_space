@@ -1,11 +1,13 @@
 import Link from "@/components/ui/Link";
 import SiteHeader from "@/components/layout/SiteHeader";
+import BackButton from "@/components/ui/BackButton";
 
 export default function NotFound() {
   return (
     <>
       <SiteHeader />
       <main className="mx-auto flex min-h-[70vh] max-w-md flex-col items-center justify-center px-4 text-center">
+        <BackButton className="mb-6 h-9" />
         <p className="text-accent text-sm font-semibold">404</p>
         <h1 className="text-fg mt-2 text-2xl font-bold tracking-tight">
           This page isn&apos;t available

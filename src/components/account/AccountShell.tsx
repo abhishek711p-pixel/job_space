@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import SiteHeader from "@/components/layout/SiteHeader";
 import BottomNav from "@/components/layout/BottomNav";
 import SectionBoundary from "@/components/feedback/SectionBoundary";
+import BackButton from "@/components/ui/BackButton";
 
 function AccountSkeleton() {
   return (
@@ -16,9 +17,12 @@ function AccountSkeleton() {
 export default function AccountShell({
   children,
   narrow = false,
+  back = "/",
 }: {
   children: React.ReactNode;
   narrow?: boolean;
+  /** Where Back goes when there is no page to go back to; false for a page with its own. */
+  back?: string | false;
 }) {
   return (
     <>
@@ -28,6 +32,11 @@ export default function AccountShell({
           narrow ? "max-w-md md:max-w-xl lg:max-w-2xl" : "max-w-2xl md:max-w-3xl lg:max-w-5xl"
         }`}
       >
+        {back !== false && (
+          <div className="pt-2 md:pt-0">
+            <BackButton fallbackHref={back} className="h-9" />
+          </div>
+        )}
         <Suspense fallback={<AccountSkeleton />}>
           <SectionBoundary what="this page">{children}</SectionBoundary>
         </Suspense>
