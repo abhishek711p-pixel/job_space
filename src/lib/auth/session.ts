@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { env, sessionSecret } from "@/lib/env";
 import { SESSION_COOKIE } from "@/lib/auth/cookie";
-import { signInHref } from "@/lib/auth/next-path";
+import { finishProfileHref, signInHref } from "@/lib/auth/next-path";
 import { createSessionToken, readSessionToken, SESSION_TTL_SECONDS } from "@/lib/auth/token";
 import { photoUrlFor } from "@/lib/services/photo";
 
@@ -73,18 +73,13 @@ export const getSessionUser = cache(async function getSessionUser(): Promise<Ses
   };
 });
 
-export function finishSignUpHref(nextPath: string): string {
-  if (!nextPath || nextPath === "/" || nextPath === "/profile") return "/profile/career";
-  return `/profile/career?next=${encodeURIComponent(nextPath)}`;
-}
-
 export async function requireUser(
   nextPath: string,
   { allowUnfinished = false }: { allowUnfinished?: boolean } = {},
 ): Promise<SessionUser> {
   const user = await getSessionUser();
   if (!user) redirect(signInHref(nextPath));
-  if (!allowUnfinished && user.name && !user.profileDone) redirect(finishSignUpHref(nextPath));
+  if (!allowUnfinished && user.name && !user.profileDone) redirect(finishProfileHref(nextPath));
   return user;
 }
 

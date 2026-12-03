@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { formatPhone, formatTypedMobile, normalizeIndianMobile } from "@/lib/auth/phone";
-import { isApplyPath, safeNextPath, signInHref } from "@/lib/auth/next-path";
+import {
+  applyJobOf,
+  finishProfileHref,
+  isApplyPath,
+  safeNextPath,
+  signInHref,
+} from "@/lib/auth/next-path";
 import {
   createSessionToken,
   generateOtp,
@@ -88,5 +94,38 @@ describe("one-time codes", () => {
     expect(otpMatches("+919876543210", "123456", hash, SECRET)).toBe(true);
     expect(otpMatches("+919876543210", "123457", hash, SECRET)).toBe(false);
     expect(otpMatches("+919999999999", "123456", hash, SECRET)).toBe(false);
+  });
+});
+
+describe("after sign-in with an unfinished profile", () => {
+  const job = "cmw3kkmpr00018a3jrykk7zfn";
+
+  it("keeps the apply flow for any apply step", () => {
+    expect(finishProfileHref(`/jobs/${job}/apply`)).toBe(`/jobs/${job}/apply`);
+    expect(finishProfileHref(`/jobs/${job}/apply/ready`)).toBe(`/jobs/${job}/apply/ready`);
+    expect(finishProfileHref(`/jobs/${job}/apply?step=apply`)).toBe(
+      `/jobs/${job}/apply?step=apply`,
+    );
+  });
+
+  it("sends a round booked for a job into that job's apply flow", () => {
+    expect(finishProfileHref(`/qualify/book?job=${job}`)).toBe(`/jobs/${job}/apply`);
+    expect(finishProfileHref(`/qualify/QR-AB12-CD34?job=${job}`)).toBe(`/jobs/${job}/apply`);
+  });
+
+  it("uses the career page only when no job is involved", () => {
+    expect(finishProfileHref("/")).toBe("/profile/career");
+    expect(finishProfileHref("/qualify/book")).toBe("/profile/career?next=%2Fqualify%2Fbook");
+    expect(finishProfileHref("/applications")).toBe("/profile/career?next=%2Fapplications");
+    expect(finishProfileHref("/qualify/book?job=../../x")).toBe(
+      "/profile/career?next=%2Fqualify%2Fbook%3Fjob%3D..%2F..%2Fx",
+    );
+  });
+
+  it("reads the job only from real apply or qualify paths", () => {
+    expect(applyJobOf(`/jobs/${job}/apply/profile`)).toBe(job);
+    expect(applyJobOf(`/qualify/book?job=${job}#x`)).toBe(job);
+    expect(applyJobOf(`/jobs/${job}`)).toBeNull();
+    expect(applyJobOf(`/jobs?job=${job}`)).toBeNull();
   });
 });
