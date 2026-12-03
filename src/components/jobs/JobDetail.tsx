@@ -1,4 +1,5 @@
 import Link from "@/components/ui/Link";
+import InfoTip from "@/components/ui/InfoTip";
 import {
   BookOpen,
   Briefcase,
@@ -216,7 +217,10 @@ export default function JobDetail({
                   i % 2 === 0 && !oddLast ? "border-r" : ""
                 } ${i < rowCutoff ? "border-b" : ""} ${oddLast ? "col-span-2 lg:col-span-1" : ""}`}
               >
-                <dt className="text-subtle text-sm">{fact.label}</dt>
+                <dt className="text-subtle flex items-center gap-1 text-sm">
+                  {fact.label}
+                  {fact.info && <InfoTip field={fact.info.field} context={fact.info.context} />}
+                </dt>
                 <dd className="text-fg mt-2 text-[17px] font-bold">{fact.value}</dd>
                 {fact.note && <dd className="text-subtle mt-1 text-sm">{fact.note}</dd>}
               </div>

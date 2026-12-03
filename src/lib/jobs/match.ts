@@ -175,7 +175,12 @@ export type MatchRow = {
 export type MatchStrength = "strong" | "good" | "fair";
 
 /** One line on a match card. "need" lines are steps still to take, not strengths. */
-export type MatchReason = { text: string; need?: boolean };
+export type MatchReason = {
+  text: string;
+  need?: boolean;
+  /** Passport lines get the (i) explanation; the level makes it specific. */
+  passportLevel?: number;
+};
 
 export type JobMatch = {
   strength: MatchStrength;
@@ -218,11 +223,22 @@ export function explainMatch(row: MatchRow, signals: MatchSignals): JobMatch {
   }
   if (row.payOk && signals.expectedCtc) reasons.push({ text: "Pays what you expect" });
   if (row.levelOk === true)
-    reasons.push({ text: `Your Level ${signals.passportLevel} passport covers it` });
+    reasons.push({
+      text: `Your Level ${signals.passportLevel} passport covers it`,
+      passportLevel: row.jobLevel,
+    });
   if (row.levelOk === false)
-    reasons.push({ text: `Needs a Level ${row.jobLevel} passport`, need: true });
+    reasons.push({
+      text: `Needs a Level ${row.jobLevel} passport`,
+      need: true,
+      passportLevel: row.jobLevel,
+    });
   if (row.levelOk === null)
-    reasons.push({ text: `Get a Level ${row.jobLevel} passport to apply`, need: true });
+    reasons.push({
+      text: `Get a Level ${row.jobLevel} passport to apply`,
+      need: true,
+      passportLevel: row.jobLevel,
+    });
 
   const strength = strengthOf(row.score);
   return { strength, label: LABELS[strength], reasons: reasons.slice(0, 4) };

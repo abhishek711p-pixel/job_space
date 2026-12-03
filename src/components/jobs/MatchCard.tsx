@@ -1,4 +1,5 @@
 import Link from "@/components/ui/Link";
+import InfoTip from "@/components/ui/InfoTip";
 import { BadgeCheck, Check, CircleArrowRight } from "lucide-react";
 import CompanyLogo from "@/components/jobs/CompanyLogo";
 import SaveJobButton from "@/components/jobs/SaveJobButton";
@@ -59,7 +60,16 @@ export default function MatchCard({ item }: { item: RecommendedJob }) {
             ) : (
               <Check size={15} className="text-success mt-0.5 shrink-0" aria-hidden />
             )}
-            <span className="min-w-0">{reason.text}</span>
+            <span className="min-w-0">
+              {reason.text}
+              {reason.passportLevel && (
+                <InfoTip
+                  field="passport"
+                  context={{ level: reason.passportLevel }}
+                  className="ml-0.5"
+                />
+              )}
+            </span>
           </li>
         ))}
       </ul>

@@ -1,6 +1,7 @@
 import Link from "@/components/ui/Link";
 import { BadgeCheck, Clock, Star, Users, Zap } from "lucide-react";
 import SaveJobButton from "@/components/jobs/SaveJobButton";
+import InfoTip from "@/components/ui/InfoTip";
 import CompanyLogo from "@/components/jobs/CompanyLogo";
 import JobCardMenu from "@/components/jobs/JobCardMenu";
 import { buildJobCardView, type JobCardData } from "@/lib/jobs/card";
@@ -108,7 +109,10 @@ export default function JobCard({ job, variant = "list", levels }: Props) {
         <span className="flex min-w-0 items-center gap-2.5">
           <BadgeCheck size={18} className="text-accent shrink-0" aria-hidden />
           <span className="min-w-0">
-            <span className="text-fg block text-[15px] font-semibold">{view.levelLabel}</span>
+            <span className="text-fg flex items-center gap-1 text-[15px] font-semibold">
+              {view.levelLabel}
+              <InfoTip field="passport" context={view.passportInfo} />
+            </span>
             {isList && (
               <span className="text-subtle block truncate text-sm">{view.qualifyLabel}</span>
             )}
@@ -124,7 +128,10 @@ export default function JobCard({ job, variant = "list", levels }: Props) {
             <div className="bg-accent-soft mt-4 flex items-start gap-2 rounded-xl p-3">
               <BadgeCheck size={18} className="text-accent mt-0.5 shrink-0" aria-hidden />
               <span className="min-w-0 text-[13px] leading-snug">
-                <span className="text-fg block font-semibold">{view.levelLabel}</span>
+                <span className="text-fg flex items-center gap-1 font-semibold">
+                  {view.levelLabel}
+                  <InfoTip field="passport" context={view.passportInfo} />
+                </span>
                 <span className="text-subtle">{view.qualifyLabel}</span>
               </span>
             </div>

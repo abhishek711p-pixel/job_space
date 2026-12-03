@@ -138,7 +138,7 @@ describe("explainMatch", () => {
     expect(match.label).toBe("Worth a look");
     expect(match.reasons).toEqual([
       { text: "Your skills: SQL" },
-      { text: "Needs a Level 3 passport", need: true },
+      { text: "Needs a Level 3 passport", need: true, passportLevel: 3 },
     ]);
   });
 });

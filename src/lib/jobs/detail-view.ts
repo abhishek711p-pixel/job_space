@@ -152,6 +152,10 @@ export function buildJobDetailView(
       label: "Passport level",
       value: `Level ${level}`,
       note: `${levelInfo.where} · ${levelInfo.roundMinutes} min`,
+      info: {
+        field: "passport" as const,
+        context: { level, where: levelInfo.where, roundMinutes: levelInfo.roundMinutes },
+      },
     },
   ];
 
