@@ -1,5 +1,6 @@
 import Link from "@/components/ui/Link";
-import { BadgeCheck, Clock, Star, Users, Zap } from "lucide-react";
+import { BadgeCheck, Clock, Star, Zap } from "lucide-react";
+import AppliedSignal from "@/components/jobs/AppliedSignal";
 import SaveJobButton from "@/components/jobs/SaveJobButton";
 import InfoTip from "@/components/ui/InfoTip";
 import CompanyLogo from "@/components/jobs/CompanyLogo";
@@ -94,10 +95,7 @@ export default function JobCard({ job, variant = "list", levels }: Props) {
               {view.signal.label}
             </span>
           )}
-          <span className="text-subtle flex items-center gap-1.5">
-            <Users size={15} aria-hidden />
-            {view.applicantsLabel}
-          </span>
+          <AppliedSignal jobId={job.id} applicantsLabel={view.applicantsLabel} />
         </div>
       </div>
 

@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { submitApplicationAction } from "@/app/jobs/[id]/apply/actions";
+import { markApplied } from "@/lib/jobs/applied-jobs";
 
 type Props = {
   jobId: string;
@@ -28,6 +29,7 @@ export default function ApplyForm({ jobId, companyName, eligibility, application
           if (result.refresh) router.refresh();
           return;
         }
+        markApplied(jobId);
         router.push(`/applications?applied=${encodeURIComponent(jobId)}`);
       } catch {
         setError("Couldn't apply. Check your connection and try again.");
