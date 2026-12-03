@@ -237,7 +237,7 @@ export default function ProfileForm({
         >
           <div className="flex items-baseline justify-between">
             <h2 id="strength" className="text-fg text-[16px] font-semibold">
-              Profile strength
+              Profile completion
             </h2>
             <span className="text-fg text-[20px] font-bold">{strength.percent}%</span>
           </div>
@@ -686,7 +686,7 @@ export default function ProfileForm({
             {missing.length > 0 ? (
               missingSentence(missing)
             ) : (
-              <span className="text-fg font-medium">Profile strength {strength.percent}%</span>
+              <span className="text-fg font-medium">Profile {strength.percent}% complete</span>
             )}
           </p>
           <button
