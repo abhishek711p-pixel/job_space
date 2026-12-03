@@ -45,27 +45,28 @@ export default function DesktopNav() {
   return (
     <header className="border-line bg-canvas relative z-40 hidden border-b md:block">
       <div className="with-rail:pl-4 flex h-16 items-center justify-between gap-6 px-6">
-          <div className="flex min-w-0 items-center gap-8">
-            <div className="flex shrink-0 items-center gap-3">
-              <RailToggle />
-              <Link href="/" className="flex shrink-0 items-center gap-2.5">
-                <BrandLogo size={30} />
-                <span className="text-fg text-[16px] font-semibold tracking-tight">Job Space</span>
-                <Suspense fallback={null}>
-                  <GuestBrandSuffix />
-                </Suspense>
-              </Link>
-            </div>
-            <Suspense fallback={null}>
-              <ViewerNavLinks />
-            </Suspense>
+        <div className="flex min-w-0 items-center gap-8">
+          <div className="flex shrink-0 items-center gap-3">
+            <RailToggle />
+            {/* With the rail, the PW mark above is the rail toggle instead. */}
+            <Link href="/" className="with-rail:hidden flex shrink-0 items-center gap-2.5">
+              <BrandLogo size={30} />
+              <span className="text-fg text-[16px] font-semibold tracking-tight">Job Space</span>
+              <Suspense fallback={null}>
+                <GuestBrandSuffix />
+              </Suspense>
+            </Link>
           </div>
-          <div className="flex shrink-0 items-center gap-2">
-            <ThemeToggle />
-            <Suspense fallback={null}>
-              <NavAccount />
-            </Suspense>
-          </div>
+          <Suspense fallback={null}>
+            <ViewerNavLinks />
+          </Suspense>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          <ThemeToggle />
+          <Suspense fallback={null}>
+            <NavAccount />
+          </Suspense>
+        </div>
       </div>
     </header>
   );

@@ -18,13 +18,28 @@ const MAIN: Item[] = [
   { key: "passport", href: "/passport", label: "Passport", icon: BadgeCheck },
 ];
 
+// Same padding open or closed, so each icon stays put while the rail widens.
 const row =
-  "relative flex h-11 w-full items-center justify-center gap-3 rounded-xl border text-[15px] transition-colors rail-open:justify-start rail-open:px-4";
+  "relative flex h-11 w-full items-center gap-3 overflow-hidden rounded-xl border px-4 text-[15px] transition-colors";
 const on = "border-line bg-surface text-fg font-medium shadow-[0_1px_2px_rgb(0_0_0/0.05)]";
 const off = "border-transparent text-subtle hover:bg-surface hover:text-fg";
-const label = "sr-only rail-open:not-sr-only rail-open:flex-1 rail-open:text-left";
+// Labels fade in one after another as the rail opens (--d is each row's delay) and
+// fade out quickly when it closes, before the rail narrows past them.
+const fade =
+  "whitespace-nowrap opacity-0 -translate-x-1.5 transition-[opacity,translate] duration-150 rail-open:opacity-100 rail-open:translate-x-0 rail-open:duration-300 rail-open:delay-(--d) motion-reduce:transition-none";
+const label = `flex min-w-0 flex-1 items-center gap-3 ${fade}`;
 
-function RailLink({ item, active, count }: { item: Item; active: boolean; count?: number }) {
+function RailLink({
+  item,
+  active,
+  count,
+  index,
+}: {
+  item: Item;
+  active: boolean;
+  count?: number;
+  index: number;
+}) {
   const Icon = item.icon;
   return (
     <Link
@@ -34,19 +49,17 @@ function RailLink({ item, active, count }: { item: Item; active: boolean; count?
       className={`${row} ${active ? on : off}`}
     >
       <Icon size={18} className="shrink-0" aria-hidden />
-      <span className={label}>{item.label}</span>
+      <span className={label} style={{ "--d": `${120 + index * 35}ms` } as React.CSSProperties}>
+        <span className="flex-1 text-left">{item.label}</span>
+        {count ? <span className="text-subtle text-[14px] tabular-nums">{count}</span> : null}
+      </span>
       {count ? (
-        <>
-          <span className="text-subtle rail-open:inline hidden text-[14px] tabular-nums">
-            {count}
-          </span>
-          <span
-            aria-hidden
-            className="bg-accent rail-open:hidden absolute top-1 right-1 grid h-4 min-w-4 place-items-center rounded-full px-1 text-[10px] leading-none font-semibold text-white"
-          >
-            {count > 99 ? "99+" : count}
-          </span>
-        </>
+        <span
+          aria-hidden
+          className="bg-accent rail-open:opacity-0 absolute top-1 left-[30px] grid h-4 min-w-4 place-items-center rounded-full px-1 text-[10px] leading-none font-semibold text-white transition-opacity duration-150"
+        >
+          {count > 99 ? "99+" : count}
+        </span>
       ) : null}
     </Link>
   );
@@ -70,16 +83,20 @@ export default function AppRailNav({
     <aside
       id="app-rail"
       data-app-rail
-      className="border-line bg-canvas rail-open:px-4 fixed top-0 bottom-0 left-0 z-30 hidden w-[var(--rail)] flex-col overflow-y-auto border-r px-3 pt-20 pb-6 lg:flex"
+      className="border-line bg-canvas fixed top-0 bottom-0 left-0 z-30 hidden w-[var(--rail)] flex-col overflow-x-hidden overflow-y-auto border-r px-3 pt-20 pb-6 lg:flex"
     >
-      <p className="text-muted rail-open:block mb-2 hidden px-4 text-[12px] font-semibold tracking-wider uppercase">
+      <p
+        className={`${fade} text-muted mb-2 px-4 text-[12px] font-semibold tracking-wider uppercase`}
+        style={{ "--d": "90ms" } as React.CSSProperties}
+      >
         My space
       </p>
       <nav aria-label="My space" className="space-y-0.5">
-        {MAIN.map((item) => (
+        {MAIN.map((item, index) => (
           <RailLink
             key={item.key}
             item={item}
+            index={index}
             active={current === item.key}
             count={counts[item.key]}
           />
