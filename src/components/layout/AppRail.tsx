@@ -9,7 +9,11 @@ export default async function AppRail() {
   return (
     <>
       {user && <ThemeSync saved={user.theme} />}
-      <AppRailNav signedIn={user !== null} applications={applications} />
+      <AppRailNav
+        signedIn={user !== null}
+        applications={applications}
+        account={user ? { name: user.name, photoUrl: user.photoUrl } : null}
+      />
     </>
   );
 }

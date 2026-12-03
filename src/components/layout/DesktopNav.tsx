@@ -3,7 +3,6 @@ import Link from "@/components/ui/Link";
 import BrandLogo from "./BrandLogo";
 import ThemeToggle from "./ThemeToggle";
 import NavLinks from "./NavLinks";
-import RailToggle from "./RailToggle";
 import AccountButton from "./AccountButton";
 import SignInButton from "./SignInButton";
 import { getSessionUser } from "@/lib/auth/session";
@@ -43,13 +42,13 @@ async function ViewerNavLinks() {
 
 export default function DesktopNav() {
   return (
-    <header className="border-line bg-canvas relative z-40 hidden border-b md:block">
-      <div className="with-rail:pl-4 flex h-16 items-center justify-between gap-6 px-6">
+    // Pages with the My space rail have no top bar: the rail holds the PW mark, the
+    // theme and the account menu.
+    <header className="border-line bg-canvas with-rail:hidden relative z-40 hidden border-b md:block">
+      <div className="flex h-16 items-center justify-between gap-6 px-6">
         <div className="flex min-w-0 items-center gap-8">
           <div className="flex shrink-0 items-center gap-3">
-            <RailToggle />
-            {/* With the rail, the PW mark above is the rail toggle instead. */}
-            <Link href="/" className="with-rail:hidden flex shrink-0 items-center gap-2.5">
+            <Link href="/" className="flex shrink-0 items-center gap-2.5">
               <BrandLogo size={30} />
               <span className="text-fg text-[16px] font-semibold tracking-tight">Job Space</span>
               <Suspense fallback={null}>

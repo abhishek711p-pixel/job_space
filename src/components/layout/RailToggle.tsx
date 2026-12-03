@@ -48,6 +48,7 @@ export default function RailToggle() {
     } catch {}
   }
 
+  // 12px in from the rail's padding puts the mark on the rail's icon column.
   return (
     <button
       type="button"
@@ -56,7 +57,7 @@ export default function RailToggle() {
       aria-expanded={open}
       aria-label={open ? "Collapse sidebar" : "Expand sidebar"}
       title={open ? "Collapse sidebar" : "Expand sidebar"}
-      className="hover:bg-surface with-rail:flex hidden h-11 shrink-0 items-center rounded-xl pr-2 pl-[7px] transition-colors"
+      className="hover:bg-surface flex h-11 shrink-0 items-center rounded-xl pr-3 pl-3 transition-colors"
     >
       <span className="rail-open:rotate-[360deg] ease-rail grid place-items-center transition-transform duration-[600ms] motion-reduce:transition-none">
         <BrandLogo size={30} />
