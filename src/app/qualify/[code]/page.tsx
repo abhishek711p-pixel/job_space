@@ -9,6 +9,7 @@ import ApplySteps from "@/components/apply/ApplySteps";
 import BookingTicket from "@/components/qualify/BookingTicket";
 import { CancelBookingButton, EmailLinkButton } from "@/components/qualify/TicketActions";
 import MockRoundCard from "@/components/qualify/MockRoundCard";
+import BringWithYou from "@/components/qualify/BringWithYou";
 import { requireUser } from "@/lib/auth/session";
 import { signInHref } from "@/lib/auth/next-path";
 import { getApplyJob } from "@/lib/services/apply-job";
@@ -127,6 +128,8 @@ async function Booked({ params, searchParams }: { params: Params; searchParams: 
           Add to calendar
         </a>
       </div>
+
+      {booking.mode === "CENTRE" && <BringWithYou className="mt-6" />}
 
       {showLink && (
         <section className="border-line bg-surface mt-6 rounded-2xl border p-4">

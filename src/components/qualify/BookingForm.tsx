@@ -6,7 +6,6 @@ import {
   Building2,
   Check,
   Home,
-  IdCard,
   Info,
   Laptop,
   LocateFixed,
@@ -14,12 +13,11 @@ import {
   Navigation,
   RotateCcw,
   Smartphone,
-  Ticket,
-  Timer,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { bookRoundAction } from "@/app/qualify/actions";
 import Dropdown from "@/components/ui/Dropdown";
+import BringWithYou from "@/components/qualify/BringWithYou";
 import { passMarkPhrase, type LevelValue } from "@/lib/constants";
 import { DEFAULT_CMS_CONFIG } from "@/lib/cms/defaults";
 import { findLevelConfig, sortedLevels } from "@/lib/cms/helpers";
@@ -52,12 +50,6 @@ type Props = {
   rules?: CmsRulesConfig;
   copy?: CmsContentConfig["passport"];
 };
-
-const BRING = [
-  { icon: IdCard, text: "A government photo ID: Aadhaar, PAN, passport or driving licence" },
-  { icon: Ticket, text: "Your booking pass, on your phone or printed" },
-  { icon: Timer, text: "Arrive 20 minutes early. Late entry isn't allowed." },
-];
 
 export default function BookingForm({
   jobId,
@@ -425,21 +417,7 @@ export default function BookingForm({
         )}
       </section>
 
-      {mode === "CENTRE" && (
-        <section className="mt-8" aria-labelledby="bring-heading">
-          <h2 id="bring-heading" className="text-fg text-[19px] font-bold">
-            Bring with you
-          </h2>
-          <ul className="border-line bg-surface mt-3 divide-y rounded-2xl border">
-            {BRING.map(({ icon: Icon, text }) => (
-              <li key={text} className="border-line flex items-start gap-3 px-4 py-3.5">
-                <Icon size={18} className="text-fg mt-0.5 shrink-0" aria-hidden />
-                <span className="text-fg text-[15px] leading-relaxed">{text}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      {mode === "CENTRE" && <BringWithYou />}
 
       <p className="text-subtle mt-6 flex items-start gap-2 text-sm leading-relaxed">
         <RotateCcw size={15} className="mt-0.5 shrink-0" aria-hidden />
