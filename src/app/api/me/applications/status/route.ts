@@ -9,7 +9,8 @@ const PRIVATE = { "Cache-Control": "private, no-store" } as const;
  * GET /api/me/applications/status?jobIds=a,b,c
  * Whether the signed-in learner applied to each job: { applied: { [jobId]: status } }.
  * Jobs they haven't applied to are absent. One job works the same way (?jobIds=a).
- * The user comes from the session cookie only; 401 without one.
+ * The user comes from the session cookie only. Signed out, nothing is applied, so
+ * the answer is an empty map (no error in a visitor's console on every job list).
  */
 export async function GET(req: NextRequest) {
   const raw = req.nextUrl.searchParams.get("jobIds") ?? "";
@@ -26,7 +27,7 @@ export async function GET(req: NextRequest) {
 
   const user = await getSessionUser();
   if (!user) {
-    return NextResponse.json({ error: "Not signed in." }, { status: 401, headers: PRIVATE });
+    return NextResponse.json({ applied: {} }, { headers: PRIVATE });
   }
   try {
     const applied = await applicationStatusFor(user.id, jobIds);

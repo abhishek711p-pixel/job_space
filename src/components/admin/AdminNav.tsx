@@ -294,7 +294,7 @@ export default function AdminShell({
   return (
     <div className="bg-canvas min-h-dvh">
       <header className="border-line bg-surface relative z-40 h-16 border-b">
-        <div className="flex h-full w-full items-center gap-3 px-4 sm:px-5">
+        <div className="flex h-full w-full items-center gap-2 px-3 sm:gap-3 sm:px-5">
           <button
             type="button"
             onClick={handleHamburgerClick}
@@ -311,7 +311,8 @@ export default function AdminShell({
           <Link href="/admin" className="flex shrink-0 items-center gap-2.5">
             <BrandLogo size={30} />
             <span className="text-fg text-[16px] font-semibold whitespace-nowrap">
-              Job Space <span className="text-subtle font-normal">Admin</span>
+              Job Space{" "}
+              <span className="text-subtle hidden font-normal min-[400px]:inline">Admin</span>
             </span>
           </Link>
 

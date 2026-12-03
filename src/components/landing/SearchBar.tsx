@@ -213,7 +213,7 @@ export default function SearchBar({ initialCount, cities, variant = "compact" }:
               placeholder="Role, skill or company"
               enterKeyHint="search"
               autoComplete="off"
-              className="text-fg placeholder:text-muted min-w-0 flex-1 bg-transparent py-2 text-[16px] focus:outline-none"
+              className="text-fg placeholder:text-muted min-w-0 flex-1 bg-transparent py-2 text-[16px] text-ellipsis focus:outline-none"
             />
             <div className="shrink-0">
               <Dropdown
@@ -226,7 +226,7 @@ export default function SearchBar({ initialCount, cities, variant = "compact" }:
                 iconClassName="text-fg"
                 chevron="none"
                 align="right"
-                triggerClassName="bg-canvas text-fg max-w-[10rem] rounded-xl px-3.5 py-2.5 text-[15px] font-semibold"
+                triggerClassName="bg-canvas text-fg max-w-[8rem] rounded-xl px-2.5 py-2.5 text-[15px] font-semibold min-[360px]:max-w-[10rem] min-[360px]:px-3.5"
               />
             </div>
             <button type="submit" className="sr-only">

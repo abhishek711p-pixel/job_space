@@ -24,7 +24,7 @@ export default function BottomNav() {
       aria-label="Main"
       className="border-line bg-surface/95 fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
     >
-      <ul className="mx-auto flex max-w-md items-center justify-around px-2 pt-2 pb-1.5">
+      <ul className="mx-auto flex max-w-md items-center px-1 pt-2 pb-1.5">
         {items.map(({ href, label, icon: Icon }) => {
           const active =
             href === "/"
@@ -32,14 +32,14 @@ export default function BottomNav() {
               : pathname.startsWith(href) ||
                 (ALSO_ACTIVE[href] ?? []).some((p) => pathname.startsWith(p));
           return (
-            <li key={href}>
+            <li key={href} className="min-w-0 flex-1">
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className="group flex w-16 flex-col items-center gap-1"
+                className="group flex w-full flex-col items-center gap-1"
               >
                 <span
-                  className={`grid h-8 w-14 place-items-center rounded-full transition-colors ${
+                  className={`grid h-8 w-14 max-w-full place-items-center rounded-full transition-colors ${
                     active ? "bg-accent-soft text-accent" : "text-subtle group-hover:text-fg"
                   }`}
                 >

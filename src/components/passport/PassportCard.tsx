@@ -262,10 +262,10 @@ export default function PassportCard({
         />
         <div className="min-w-0 flex-1">
           <p className={LABEL}>Hunter</p>
-          <p className="text-fg font-ocr mt-0.5 truncate text-[20px] font-bold tracking-[0.01em]">
+          <p className="text-fg font-ocr mt-0.5 line-clamp-2 text-[17px] leading-tight font-bold tracking-[0.01em] break-words sm:text-[20px]">
             {passport.name}
           </p>
-          <p className="text-subtle font-ocr truncate text-[14px] tracking-[0.01em]">
+          <p className="text-subtle font-ocr mt-1 line-clamp-2 text-[13px] leading-snug tracking-[0.01em] break-words sm:text-[14px]">
             {passport.track}
           </p>
           <p className={`${LABEL} mt-4`}>Job ID</p>

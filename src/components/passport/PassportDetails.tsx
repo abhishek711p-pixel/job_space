@@ -31,7 +31,7 @@ export function LevelsGuide({
             >
               <div className="flex items-baseline justify-between gap-3">
                 <p className="text-fg text-[16px]">
-                  <span className="font-bold">Level {lvl.level}</span>
+                  <span className="font-bold whitespace-nowrap">Level {lvl.level}</span>
                   <span className="ml-2 font-semibold">{lvl.name}</span>
                 </p>
                 <span className="bg-accent-soft text-accent shrink-0 rounded-full px-2.5 py-0.5 text-[13px] font-semibold">

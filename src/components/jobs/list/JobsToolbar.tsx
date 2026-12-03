@@ -116,7 +116,7 @@ export default function JobsToolbar({ cities, categories, salarySteps }: Props) 
             enterKeyHint="search"
             autoComplete="off"
             maxLength={100}
-            className="text-fg placeholder:text-muted min-w-0 flex-1 bg-transparent py-2 text-[16px] focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+            className="text-fg placeholder:text-muted min-w-0 flex-1 bg-transparent py-2 text-[16px] text-ellipsis focus:outline-none [&::-webkit-search-cancel-button]:hidden"
           />
           {search && (
             <button
@@ -140,7 +140,7 @@ export default function JobsToolbar({ cities, categories, salarySteps }: Props) 
               options={locationMenu(cities, location)}
               chevron="none"
               align="right"
-              triggerClassName="bg-canvas text-fg max-w-[9.5rem] rounded-xl px-3.5 py-2.5 text-[15px] font-semibold"
+              triggerClassName="bg-canvas text-fg max-w-[7.5rem] rounded-xl px-2.5 py-2.5 text-[15px] font-semibold min-[360px]:max-w-[9.5rem] min-[360px]:px-3.5"
             />
           </div>
         </form>
@@ -149,7 +149,7 @@ export default function JobsToolbar({ cities, categories, salarySteps }: Props) 
           type="button"
           onClick={() => setSheetOpen(true)}
           aria-label={badge ? `Filters, ${badge} applied` : "Filters"}
-          className={`bg-surface text-fg hover:bg-canvas focus-visible:ring-accent-soft relative grid w-[3.75rem] shrink-0 place-items-center rounded-2xl border transition-colors focus:outline-none focus-visible:ring-[3px] lg:hidden ${
+          className={`bg-surface text-fg hover:bg-canvas focus-visible:ring-accent-soft relative grid w-12 shrink-0 place-items-center rounded-2xl border transition-colors focus:outline-none focus-visible:ring-[3px] min-[360px]:w-[3.75rem] lg:hidden ${
             badge > 0 ? "border-fg" : "border-line"
           }`}
         >

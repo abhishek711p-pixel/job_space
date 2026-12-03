@@ -42,14 +42,14 @@ type Params = Promise<{ code: string }>;
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 const primary =
-  "bg-fg text-canvas flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl text-[16px] font-semibold";
+  "bg-fg text-canvas flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl px-4 text-[16px] font-semibold whitespace-nowrap";
 const secondary =
-  "border-line bg-surface text-fg flex h-12 flex-1 items-center justify-center rounded-2xl border text-[16px] font-semibold";
+  "border-line bg-surface text-fg flex h-12 flex-1 items-center justify-center rounded-2xl border px-4 text-[16px] font-semibold whitespace-nowrap min-[400px]:flex-none";
 
 function Actions({ children }: { children: React.ReactNode }) {
   return (
     <div className="border-line bg-surface/95 fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur lg:static lg:mt-8 lg:rounded-2xl lg:border lg:pb-0">
-      <div className="mx-auto flex max-w-2xl gap-3 px-4 py-3 lg:max-w-none lg:px-5 lg:py-4">
+      <div className="mx-auto grid max-w-2xl gap-2 px-4 py-3 min-[400px]:flex min-[400px]:gap-3 lg:max-w-none lg:px-5 lg:py-4">
         {children}
       </div>
     </div>
@@ -140,7 +140,7 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
             Find jobs for your level
           </Link>
         )}
-        <Link href="/passport" className={`${secondary} max-w-[40%]`}>
+        <Link href="/passport" className={secondary}>
           View passport
         </Link>
       </>
@@ -239,7 +239,7 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
 
         <Actions>
           <BookAgain at={nextBookableAt} jobId={job?.id ?? null} />
-          <Link href="/jobs" className={`${secondary} max-w-[40%]`}>
+          <Link href="/jobs" className={secondary}>
             Browse jobs
           </Link>
         </Actions>
@@ -269,7 +269,7 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
         </p>
         <Actions>
           <BookAgain at={nextBookableAt} jobId={job?.id ?? null} />
-          <Link href="/jobs" className={`${secondary} max-w-[40%]`}>
+          <Link href="/jobs" className={secondary}>
             Browse jobs
           </Link>
         </Actions>

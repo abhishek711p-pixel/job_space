@@ -64,7 +64,7 @@ export default function MeView({ name, photoUrl, profileComplete }: Props) {
           className="hover:bg-canvas -my-2 -mr-2 flex min-w-0 flex-1 items-center gap-3 rounded-xl py-2 pr-2 pl-1 transition-colors"
         >
           <span className="min-w-0 flex-1">
-            <span className="text-fg block truncate text-[21px] font-bold tracking-tight">
+            <span className="text-fg line-clamp-2 block text-[19px] leading-tight font-bold tracking-tight break-words sm:text-[21px]">
               {name}
             </span>
             <span className="text-subtle block text-[16px]">
