@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "@/components/ui/Link";
 import { notFound, redirect } from "next/navigation";
-import { ArrowRight, Check, MapPin, Pencil } from "lucide-react";
+import { ArrowRight, Check, MapPin, Minus, Pencil } from "lucide-react";
 import ApplyShell from "@/components/apply/ApplyShell";
 import FlowAside from "@/components/apply/FlowAside";
 import ApplyJobCard from "@/components/apply/ApplyJobCard";
@@ -110,8 +110,9 @@ async function Ready({ params }: { params: Params }) {
           ))}
         </ul>
 
+        {d.skills.length > 0 && <p className="text-subtle mt-4 text-sm font-medium">Your skills</p>}
         {d.skills.length > 0 && (
-          <ul className="mt-4 flex flex-wrap gap-2" aria-label="Skills">
+          <ul className="mt-2 flex flex-wrap gap-2" aria-label="Your skills">
             {d.skills.slice(0, 8).map((skill) => (
               <li
                 key={skill}
@@ -140,6 +141,38 @@ async function Ready({ params }: { params: Params }) {
             </div>
           )}
         </dl>
+
+        {fit.total > 0 && (
+          <div className="mt-4">
+            <p className="text-subtle text-sm font-medium">{job.companyName} asks for</p>
+            {/* Green only for a skill the profile really has; grey for one it lacks. */}
+            <ul
+              className="mt-2 flex flex-wrap gap-2"
+              aria-label={`Skills ${job.companyName} asks for`}
+            >
+              {fit.matched.map((skill) => (
+                <li
+                  key={skill}
+                  className="bg-success-soft text-success inline-flex max-w-full items-center gap-1.5 rounded-full py-1 pr-3 pl-2.5 text-sm font-semibold"
+                >
+                  <Check size={14} strokeWidth={2.5} className="shrink-0" aria-hidden />
+                  <span className="truncate">{skill}</span>
+                  <span className="sr-only">, matched</span>
+                </li>
+              ))}
+              {fit.missing.map((skill) => (
+                <li
+                  key={skill}
+                  className="bg-canvas text-subtle inline-flex max-w-full items-center gap-1.5 rounded-full py-1 pr-3 pl-2.5 text-sm font-medium"
+                >
+                  <Minus size={14} className="shrink-0" aria-hidden />
+                  <span className="truncate">{skill}</span>
+                  <span className="sr-only">, not matched</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </section>
 
       <section className="bg-ink mt-4 rounded-2xl p-5 text-white">

@@ -2,7 +2,6 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Send } from "lucide-react";
 import { submitApplicationAction } from "@/app/jobs/[id]/apply/actions";
 import { NOTE_MAX } from "@/lib/applications/status";
 
@@ -24,7 +23,7 @@ export default function ApplyForm({
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
 
-  function send() {
+  function apply() {
     setError("");
     startTransition(async () => {
       try {
@@ -36,17 +35,17 @@ export default function ApplyForm({
         }
         router.push(`/applications?applied=${encodeURIComponent(jobId)}`);
       } catch {
-        setError("Couldn't send it. Check your connection and try again.");
+        setError("Couldn't apply. Check your connection and try again.");
       }
     });
   }
   return (
     <section
-      aria-labelledby="send-heading"
+      aria-labelledby="apply-heading"
       className="border-line bg-surface mt-6 rounded-2xl border p-5"
     >
-      <h2 id="send-heading" className="text-fg text-[18px] font-semibold">
-        Send your application
+      <h2 id="apply-heading" className="text-fg text-[18px] font-semibold">
+        Apply to {companyName}
       </h2>
       <p className="text-subtle mt-1 text-[15px] leading-relaxed">
         {companyName} gets your profile, resume and passport scores. This uses 1 of your{" "}
@@ -60,7 +59,7 @@ export default function ApplyForm({
         id="apply-note"
         value={note}
         onChange={(e) => setNote(e.target.value.slice(0, NOTE_MAX))}
-        rows={4}
+        rows={3}
         maxLength={NOTE_MAX}
         placeholder="Why this role, or anything the passport doesn't show."
         className="ui-input mt-2 w-full resize-y"
@@ -75,12 +74,11 @@ export default function ApplyForm({
 
       <button
         type="button"
-        onClick={send}
+        onClick={apply}
         disabled={pending}
-        className="bg-accent shadow-accent mt-4 flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-[16px] font-semibold text-white transition hover:brightness-95 disabled:opacity-60"
+        className="bg-accent mt-4 flex w-full items-center justify-center rounded-2xl py-3.5 text-[16px] font-semibold text-white transition hover:brightness-95 active:brightness-90 disabled:opacity-60"
       >
-        <Send size={18} aria-hidden />
-        {pending ? "Sending…" : `Send to ${companyName}`}
+        {pending ? "Applying…" : "Apply"}
       </button>
       <p className="text-subtle mt-3 text-[13px] leading-relaxed">
         One application per job. It can&apos;t be undone, and the application used isn&apos;t

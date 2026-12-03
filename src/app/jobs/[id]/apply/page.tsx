@@ -86,7 +86,10 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
     );
   }
 
-  if (!readyToApply || step !== "apply") redirect(`${here}/profile`);
+  // A finished profile goes to the Qualify step, where it can still be edited. Only a
+  // profile missing what applying needs (expected CTC, notice period) opens the form.
+  if (!readyToApply) redirect(`${here}/profile`);
+  if (step !== "apply") redirect(`${here}/ready`);
 
   const { passport } = state;
   if (!passport) {
@@ -204,26 +207,20 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
         <ApplySteps current={4} jobId={job.id} />
       </div>
       <ApplyJobCard job={job} />
-      <span className="bg-success-soft text-success mt-7 grid h-12 w-12 place-items-center rounded-2xl">
+      <span className="bg-success-soft text-success mt-7 hidden h-12 w-12 place-items-center rounded-2xl md:grid">
         <BadgeCheck size={24} aria-hidden />
       </span>
-      <h1 className="text-fg mt-4 text-[28px] leading-tight font-bold tracking-tight">
+      <h1 className="text-fg mt-6 text-[28px] leading-tight font-bold tracking-tight md:mt-4">
         You can apply to this job
       </h1>
       <p className="text-subtle mt-2 text-[16px] leading-relaxed">
         {job.companyName} takes Level {fit.need} and above. Your passport is Level {fit.have} (
         {passport.score}%), valid to {passport.validTo}.
       </p>
+      {sendStep}
       <div className="mx-auto mt-6 max-w-md pb-3">
         <PassportPanel passport={passport} />
       </div>
-      {sendStep}
-      <Link
-        href="/jobs"
-        className="border-line text-fg hover:bg-canvas mt-3 block rounded-2xl border py-3.5 text-center text-[16px] font-semibold"
-      >
-        Apply to more jobs
-      </Link>
     </>
   );
 }
