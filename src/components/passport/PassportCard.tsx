@@ -33,15 +33,15 @@ function PatternCode({ seed, label }: { seed: string; label: string }) {
 }
 
 function LevelRing({ level, score }: { level: number | string; score: number }) {
-  const r = 34;
+  const r = 35;
   const circumference = 2 * Math.PI * r;
   const filled = (Math.min(100, Math.max(0, score)) / 100) * circumference;
   return (
-    <div className="relative h-[84px] w-[84px] shrink-0">
-      <svg viewBox="0 0 84 84" className="h-full w-full -rotate-90" aria-hidden>
+    <div className="relative h-20 w-20 shrink-0">
+      <svg viewBox="0 0 80 80" className="h-full w-full -rotate-90" aria-hidden>
         <circle
-          cx="42"
-          cy="42"
+          cx="40"
+          cy="40"
           r={r}
           fill="none"
           stroke="rgb(255 255 255 / 0.12)"
@@ -49,8 +49,8 @@ function LevelRing({ level, score }: { level: number | string; score: number }) 
         />
         {filled > 0 && (
           <circle
-            cx="42"
-            cy="42"
+            cx="40"
+            cy="40"
             r={r}
             fill="none"
             stroke="var(--accent)"
@@ -60,12 +60,10 @@ function LevelRing({ level, score }: { level: number | string; score: number }) 
           />
         )}
       </svg>
-      <div className="absolute inset-0 grid place-items-center text-center">
-        <span>
-          <span className="block text-[30px] leading-none font-bold text-white">{level}</span>
-          <span className="mt-1 block text-[10px] font-semibold tracking-[0.12em] text-white/70">
-            LEVEL
-          </span>
+      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+        <span className="block text-[28px] leading-none font-bold text-white">{level}</span>
+        <span className="mt-1.5 block pl-[0.16em] text-[9px] leading-none font-semibold tracking-[0.16em] text-white/65">
+          LEVEL
         </span>
       </div>
     </div>
@@ -85,7 +83,8 @@ function ScoreTrack({
   const last = marks[marks.length - 1]?.at ?? first;
   const clamp = Math.min(100, Math.max(0, score));
   return (
-    <div className="mt-3">
+    // Inset by the thumb's radius so a 0% or 100% thumb stays inside the panel.
+    <div className="mt-4 px-2.5">
       <div className="relative h-2 rounded-full bg-white/12">
         <span
           className="absolute inset-y-0 rounded-l-full bg-white/10"
@@ -109,22 +108,49 @@ function ScoreTrack({
           />
         )}
       </div>
-      <div className="relative mt-2 h-4 text-[11px] font-semibold text-white/55" aria-hidden>
-        {marks.map((mark, i) => (
-          <span
-            key={`${mark.at}-${mark.levels}`}
-            className={`absolute whitespace-nowrap ${
-              i === 0
-                ? "-translate-x-full pr-1.5"
-                : i === marks.length - 1
-                  ? "pl-1.5"
-                  : "-translate-x-1/2"
-            }`}
-            style={{ left: `${mark.at}%` }}
-          >
-            {mark.label} <span className="text-white/35">{mark.levels}</span>
-          </span>
-        ))}
+      <div
+        className="relative mt-2.5 h-4 text-[11px] leading-4 font-semibold text-white/55"
+        aria-hidden
+      >
+        {marks.map((mark, i) => {
+          const text = (
+            <>
+              {mark.label} <span className="text-white/35">{mark.levels}</span>
+            </>
+          );
+          // The first label ends at its mark and the last starts at it, so neighbours
+          // never collide. min-width: max-content pins a label that would spill past
+          // either end of the bar to that end instead.
+          if (i === 0 && marks.length > 1)
+            return (
+              <span
+                key={`${mark.at}-${mark.levels}`}
+                className="absolute left-0 min-w-max pr-1.5 text-right whitespace-nowrap"
+                style={{ width: `${mark.at}%` }}
+              >
+                {text}
+              </span>
+            );
+          if (i === marks.length - 1)
+            return (
+              <span
+                key={`${mark.at}-${mark.levels}`}
+                className="absolute right-0 min-w-max pl-1.5 text-left whitespace-nowrap"
+                style={{ width: `${100 - mark.at}%` }}
+              >
+                {text}
+              </span>
+            );
+          return (
+            <span
+              key={`${mark.at}-${mark.levels}`}
+              className="absolute -translate-x-1/2 whitespace-nowrap"
+              style={{ left: `${mark.at}%` }}
+            >
+              {text}
+            </span>
+          );
+        })}
       </div>
     </div>
   );
@@ -263,13 +289,13 @@ export default function PassportCard({
         </div>
       </div>
 
-      <div className="bg-ink mx-3 mt-5 flex items-center gap-4 rounded-2xl px-4 py-4">
+      <div className="bg-ink mx-3 mt-5 flex items-center gap-4 rounded-2xl py-5 pr-3 pl-5">
         <LevelRing
           level={notIssued ? "–" : passport.level}
           score={notIssued ? 0 : passport.score}
         />
         <div className="min-w-0 flex-1">
-          <div className="flex items-baseline justify-between">
+          <div className="flex items-center justify-between gap-3 pr-2.5">
             <span className="text-accent font-ocr text-[13px] font-bold tracking-[0.08em] uppercase">
               {notIssued ? "Earn your level" : info.name}
             </span>
@@ -323,7 +349,7 @@ export default function PassportCard({
 
       <div className="border-line mt-5 flex items-center justify-between gap-2 border-t px-4 py-3.5 sm:gap-3 sm:px-5">
         <span className={`${LABEL} shrink-0`}>Skills</span>
-        <ul className="flex min-w-0 flex-nowrap items-center justify-end gap-1 overflow-x-auto [scrollbar-width:none] sm:gap-1.5 [&::-webkit-scrollbar]:hidden">
+        <ul className="flex min-w-0 [scrollbar-width:none] flex-nowrap items-center justify-end gap-1 overflow-x-auto sm:gap-1.5 [&::-webkit-scrollbar]:hidden">
           {shown.map((skill) => (
             <li
               key={skill}
