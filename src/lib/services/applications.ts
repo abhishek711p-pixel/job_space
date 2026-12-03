@@ -301,3 +301,41 @@ export async function setApplicationStatus(
   });
   return result.count === 1;
 }
+
+/** Job ids look like cuids. Anything else is ignored before it reaches the database. */
+const JOB_ID = /^[a-z0-9]{20,32}$/;
+export const STATUS_LOOKUP_MAX = 100;
+
+/**
+ * The signed-in learner's application status for the given jobs. Only jobs they applied
+ * to appear in the result. One indexed lookup on (userId, jobId).
+ */
+export async function applicationStatusFor(
+  userId: string,
+  jobIds: string[],
+): Promise<Record<string, ApplicationStatusValue>> {
+  const ids = [...new Set(jobIds.filter((id) => JOB_ID.test(id)))].slice(0, STATUS_LOOKUP_MAX);
+  if (ids.length === 0) return {};
+  const rows = await prisma.application.findMany({
+    where: { userId, jobId: { in: ids } },
+    select: { jobId: true, status: true },
+  });
+  return Object.fromEntries(rows.map((r) => [r.jobId, r.status]));
+}
+
+/** Every application of the signed-in learner, newest first, as plain records. */
+export async function applicationRecordsFor(
+  userId: string,
+): Promise<{ jobId: string; status: ApplicationStatusValue; appliedAt: string }[]> {
+  const rows = await prisma.application.findMany({
+    where: { userId },
+    orderBy: { createdAt: "desc" },
+    take: 500,
+    select: { jobId: true, status: true, createdAt: true },
+  });
+  return rows.map((r) => ({
+    jobId: r.jobId,
+    status: r.status,
+    appliedAt: r.createdAt.toISOString(),
+  }));
+}

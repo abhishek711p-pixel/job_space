@@ -19,6 +19,11 @@ function load(jobId: string): Promise<JobViewer | null> {
   return p;
 }
 
+/** On sign-out, so a job page opened next can't reuse the last account's answer. */
+export function clearJobViewers(): void {
+  inflight.clear();
+}
+
 /** null until loaded, or when the request failed: callers keep the guest view. */
 export function useJobViewer(jobId: string): JobViewer | null {
   const [viewer, setViewer] = useState<JobViewer | null>(null);

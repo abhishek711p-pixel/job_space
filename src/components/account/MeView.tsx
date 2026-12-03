@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { signOutAction } from "@/app/signin/actions";
-import { clearSaved } from "@/lib/saved-jobs";
+import { clearAccountState } from "@/lib/account/sign-out";
 
 type Props = {
   name: string;
@@ -89,7 +89,7 @@ export default function MeView({ name, photoUrl, profileComplete }: Props) {
         <LinkRow href="/terms" icon={Scale} label="Terms of Service" />
       </ul>
 
-      <form action={signOutAction} onSubmit={clearSaved} className="mt-8">
+      <form action={signOutAction} onSubmit={clearAccountState} className="mt-8">
         <button
           type="submit"
           className={`${card} text-danger hover:bg-danger-soft w-full py-4 text-[17px] font-semibold transition-colors`}

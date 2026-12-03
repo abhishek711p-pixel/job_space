@@ -1,7 +1,7 @@
 "use client";
 
 import { signOutAction } from "@/app/signin/actions";
-import { clearSaved } from "@/lib/saved-jobs";
+import { clearAccountState } from "@/lib/account/sign-out";
 
 export default function SignOutButton({
   className,
@@ -11,7 +11,7 @@ export default function SignOutButton({
   children: React.ReactNode;
 }) {
   return (
-    <form action={signOutAction} onSubmit={clearSaved}>
+    <form action={signOutAction} onSubmit={clearAccountState}>
       <button type="submit" className={className}>
         {children}
       </button>
