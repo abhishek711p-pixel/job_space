@@ -1,13 +1,16 @@
 "use client";
 
 import Form from "next/form";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import type { FormEvent, KeyboardEvent as ReactKeyboardEvent } from "react";
 import { Briefcase, Clock, MapPin, Search } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { EXPERIENCE_BANDS, EXPERIENCE_LABELS, JOB_TYPES, JOB_TYPE_LABELS } from "@/lib/constants";
 import { locationMenu } from "@/lib/jobs/locations";
 import Dropdown from "@/components/ui/Dropdown";
 import CityInput from "@/components/ui/CityInput";
+import { TopJobResults, useTopJobSearch } from "@/components/landing/TopJobResults";
 
 type Option = { value: string; label: string };
 
@@ -64,6 +67,14 @@ export default function SearchBar({ initialCount, cities, variant = "compact" }:
   const [type, setType] = useState("");
   const [liveCount, setLiveCount] = useState<{ total: number; capped: boolean } | null>(null);
   const desktopInput = useRef<HTMLInputElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+  const panelId = `top-jobs-${useId().replace(/:/g, "")}`;
+  const [panelOpen, setPanelOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const params = { q: search, location, experience, type };
+  const { state: topState, runNow } = useTopJobSearch(params, panelOpen);
+  const topJobs = topState.status === "done" ? topState.result.data : [];
   const cityOptions = useMemo(
     () =>
       locationMenu(cities)
@@ -82,6 +93,74 @@ export default function SearchBar({ initialCount, cities, variant = "compact" }:
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
+
+  useEffect(() => {
+    if (!panelOpen) return;
+    const onPointer = (e: PointerEvent) => {
+      if (!rootRef.current?.contains(e.target as Node)) setPanelOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointer);
+    return () => document.removeEventListener("pointerdown", onPointer);
+  }, [panelOpen]);
+
+  const onSearchChange = (value: string) => {
+    setSearch(value);
+    setActiveIndex(-1);
+    setPanelOpen(value.trim().length > 0);
+  };
+
+  // Enter or the Search button shows the top 5 here. With nothing typed it
+  // keeps the old behaviour and opens the full /jobs list.
+  const onSubmit = (e: FormEvent<HTMLFormElement>) => {
+    if (!search.trim()) return;
+    e.preventDefault();
+    setPanelOpen(true);
+    runNow();
+  };
+
+  const onSearchKeyDown = (e: ReactKeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Escape") {
+      setPanelOpen(false);
+      setActiveIndex(-1);
+      return;
+    }
+    if (!panelOpen || topJobs.length === 0) return;
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setActiveIndex((i) => (i + 1) % topJobs.length);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActiveIndex((i) => (i <= 0 ? topJobs.length - 1 : i - 1));
+    } else if (e.key === "Enter" && activeIndex >= 0 && topJobs[activeIndex]) {
+      e.preventDefault();
+      router.push(`/jobs/${topJobs[activeIndex].id}`);
+    }
+  };
+
+  // Each form (phone and desktop) has its own panel, so ids stay unique on the page.
+  const comboboxProps = (form: "m" | "d") => ({
+    role: "combobox" as const,
+    "aria-expanded": panelOpen && topState.status !== "idle",
+    "aria-controls": `${panelId}-${form}`,
+    "aria-autocomplete": "list" as const,
+    "aria-activedescendant": activeIndex >= 0 ? `${panelId}-${form}-${activeIndex}` : undefined,
+    onFocus: () => {
+      if (search.trim()) setPanelOpen(true);
+    },
+    onKeyDown: onSearchKeyDown,
+  });
+
+  const panel = (form: "m" | "d") =>
+    panelOpen ? (
+      <TopJobResults
+        id={`${panelId}-${form}`}
+        state={topState}
+        params={params}
+        activeIndex={activeIndex}
+        onRetry={runNow}
+        onHover={setActiveIndex}
+      />
+    ) : null;
 
   const hasFilters = Boolean(search.trim() || location.trim() || experience || type);
 
@@ -116,10 +195,10 @@ export default function SearchBar({ initialCount, cities, variant = "compact" }:
       : initialCount.toLocaleString("en-IN");
 
   return (
-    <>
+    <div ref={rootRef}>
       {variant === "compact" ? (
-        <Form action="/jobs" role="search" className="md:hidden">
-          <div className="border-line bg-surface shadow-search-sm flex items-center gap-2 rounded-2xl border p-2 pl-4">
+        <Form action="/jobs" role="search" className="md:hidden" onSubmit={onSubmit}>
+          <div className="border-line bg-surface shadow-search-sm relative flex items-center gap-2 rounded-2xl border p-2 pl-4">
             <Search size={20} className="text-subtle shrink-0" aria-hidden />
             <label htmlFor="search-mobile" className="sr-only">
               Role, skill or company
@@ -129,7 +208,8 @@ export default function SearchBar({ initialCount, cities, variant = "compact" }:
               name="search"
               type="search"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => onSearchChange(e.target.value)}
+              {...comboboxProps("m")}
               placeholder="Role, skill or company"
               enterKeyHint="search"
               autoComplete="off"
@@ -152,12 +232,13 @@ export default function SearchBar({ initialCount, cities, variant = "compact" }:
             <button type="submit" className="sr-only">
               Search jobs
             </button>
+            {panel("m")}
           </div>
         </Form>
       ) : (
-        <Form action="/jobs" role="search" className="md:hidden">
+        <Form action="/jobs" role="search" className="md:hidden" onSubmit={onSubmit}>
           <div className="border-line bg-surface shadow-search-sm rounded-3xl border p-2">
-            <div className="flex items-center gap-3 px-3 py-2">
+            <div className="relative flex items-center gap-3 px-3 py-2">
               <Search size={20} className="text-subtle shrink-0" aria-hidden />
               <div className="min-w-0 flex-1">
                 <label htmlFor="search-card" className="text-subtle block text-[13px] font-medium">
@@ -168,13 +249,15 @@ export default function SearchBar({ initialCount, cities, variant = "compact" }:
                   name="search"
                   type="search"
                   value={search}
-                  onChange={(e) => setSearch(e.target.value)}
+                  onChange={(e) => onSearchChange(e.target.value)}
+                  {...comboboxProps("m")}
                   placeholder="Role, skill or company"
                   enterKeyHint="search"
                   autoComplete="off"
                   className="text-fg placeholder:text-muted w-full bg-transparent text-[16px] focus:outline-none"
                 />
               </div>
+              {panel("m")}
             </div>
             <div className="bg-line mx-3 h-px" aria-hidden />
             <div className="flex items-center gap-3 px-3 py-2">
@@ -232,9 +315,9 @@ export default function SearchBar({ initialCount, cities, variant = "compact" }:
         </Form>
       )}
 
-      <Form action="/jobs" role="search" className="hidden md:block">
+      <Form action="/jobs" role="search" className="hidden md:block" onSubmit={onSubmit}>
         <div className="border-line bg-surface shadow-search rounded-3xl border p-3">
-          <div className="flex items-center gap-2">
+          <div className="relative flex items-center gap-2">
             <div className="flex flex-1 items-center gap-4 px-4 py-2">
               <Search size={22} className="text-subtle shrink-0" aria-hidden />
               <div className="min-w-0 flex-1">
@@ -247,7 +330,8 @@ export default function SearchBar({ initialCount, cities, variant = "compact" }:
                   name="search"
                   type="search"
                   value={search}
-                  onChange={(e) => setSearch(e.target.value)}
+                  onChange={(e) => onSearchChange(e.target.value)}
+                  {...comboboxProps("d")}
                   placeholder="Role, skill or company"
                   autoComplete="off"
                   className="text-fg placeholder:text-muted w-full bg-transparent text-lg focus:outline-none"
@@ -281,6 +365,7 @@ export default function SearchBar({ initialCount, cities, variant = "compact" }:
             >
               Search jobs
             </button>
+            {panel("d")}
           </div>
 
           <div className="border-line mt-2 flex items-center gap-3 border-t px-2 pt-3">
@@ -310,6 +395,6 @@ export default function SearchBar({ initialCount, cities, variant = "compact" }:
           </div>
         </div>
       </Form>
-    </>
+    </div>
   );
 }
