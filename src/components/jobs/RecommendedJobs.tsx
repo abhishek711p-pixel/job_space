@@ -3,6 +3,7 @@ import { ArrowRight, FileText } from "lucide-react";
 import JobCard from "@/components/jobs/JobCard";
 import MatchCard from "@/components/jobs/MatchCard";
 import type { SessionUser } from "@/lib/auth/session";
+import { matchedOnText } from "@/lib/jobs/match";
 import { getRecommendations, listOtherJobs } from "@/lib/services/recommendations";
 
 const PROFILE_HREF = "/profile/career";
@@ -81,7 +82,7 @@ export async function RecommendedList({ user }: { user: SessionUser }) {
     return (
       <>
         <p className="border-line bg-surface text-subtle mt-6 rounded-2xl border p-4 text-[15px]">
-          No close matches for your resume right now. Add more skills to{" "}
+          No close matches right now. Add more skills or target roles to{" "}
           <Link href={PROFILE_HREF} className="text-fg font-medium underline underline-offset-4">
             your profile
           </Link>{" "}
@@ -96,11 +97,10 @@ export async function RecommendedList({ user }: { user: SessionUser }) {
     <>
       <section aria-labelledby="matches-title" className="mt-6">
         <h2 id="matches-title" className="text-fg text-[20px] font-bold tracking-tight">
-          Best matches for your resume
+          Best matches for you
         </h2>
         <p className="text-subtle mt-1 text-[15px]">
-          Matched on {recs.skills.slice(0, 4).join(", ")}
-          {recs.skills.length > 4 ? ` and ${recs.skills.length - 4} more skills` : ""}.{" "}
+          {matchedOnText(recs.roles, recs.skills)}{" "}
           <Link href={PROFILE_HREF} className="text-fg font-medium underline underline-offset-4">
             Update your profile
           </Link>
@@ -134,8 +134,7 @@ export async function RecommendedStrip({ user }: { user: SessionUser }) {
             Picked for you
           </h2>
           <p className="text-subtle mt-0.5 truncate text-[14px]">
-            From your resume: {recs.skills.slice(0, 4).join(", ")}
-            {recs.skills.length > 4 ? ` +${recs.skills.length - 4} more` : ""}
+            {matchedOnText(recs.roles, recs.skills)}
           </p>
         </div>
         <Link

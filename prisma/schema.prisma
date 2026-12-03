@@ -251,7 +251,10 @@ model LearnerProfile {
   /// Array of { degree, institution, startYear, endYear, grade }.
   education     Json           @default("[]")
   skills        String[]       @default([])
+  /// First of targetRoles, kept for older readers.
   targetRole    String?
+  /// Roles the learner wants, in their order. Up to 5. Recommendations rank on these.
+  targetRoles   String[]       @default([])
   totalExpYears Int?
   /// Annual CTC in INR.
   expectedCtc   Int?

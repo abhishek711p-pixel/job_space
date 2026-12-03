@@ -1,5 +1,5 @@
 import { canonicalSkill } from "@/lib/resume/skills";
-import { NOTICE_LABELS, type ProfileDraft } from "@/lib/validators/profile";
+import { MAX_TARGET_ROLES, NOTICE_LABELS, type ProfileDraft } from "@/lib/validators/profile";
 
 type StrengthItem = { key: string; label: string; done: boolean; hint: string };
 
@@ -93,6 +93,14 @@ export function addSkill(skills: string[], raw: string): string[] {
   if (!name) return skills;
   if (skills.some((s) => key(s) === key(name))) return skills;
   return [...skills, name];
+}
+
+/** Adds a target role unless it is already there (any case) or the list is full. */
+export function addRole(roles: string[], raw: string): string[] {
+  const role = raw.replace(/\s+/g, " ").trim().slice(0, 80);
+  if (!role || roles.length >= MAX_TARGET_ROLES) return roles;
+  if (roles.some((r) => r.toLowerCase() === role.toLowerCase())) return roles;
+  return [...roles, role];
 }
 
 export function noticeLabel(value: ProfileDraft["noticePeriod"]): string {

@@ -225,6 +225,7 @@ export async function getLearnerForAdmin(userId: string) {
         select: {
           skills: true,
           targetRole: true,
+          targetRoles: true,
           totalExpYears: true,
           expectedCtc: true,
           noticePeriod: true,

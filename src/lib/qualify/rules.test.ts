@@ -129,7 +129,7 @@ const empty: ProfileDraft = {
   name: "",
   email: "",
   city: "",
-  targetRole: "",
+  targetRoles: [],
   experiences: [],
   education: [],
   skills: [],

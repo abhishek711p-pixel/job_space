@@ -126,7 +126,14 @@ async function Learner({ params }: { params: Params }) {
           <dl className="mt-4 grid grid-cols-2 gap-4">
             <Fact label="Tests taken" value={taken} />
             <Fact label="Passed" value={passed} />
-            <Fact label="Target role" value={profile?.targetRole ?? "Not set"} />
+            <Fact
+              label="Target roles"
+              value={
+                profile?.targetRoles.length
+                  ? profile.targetRoles.join(", ")
+                  : (profile?.targetRole ?? "Not set")
+              }
+            />
             <Fact
               label="Experience"
               value={

@@ -30,6 +30,7 @@ type ProfileState = {
 const profileSelect = {
   source: true,
   targetRole: true,
+  targetRoles: true,
   experiences: true,
   education: true,
   skills: true,
@@ -56,7 +57,12 @@ export async function getProfileState(user: SessionUser): Promise<ProfileState> 
       name: user.name ?? "",
       email: user.email ?? "",
       city: user.city ?? "",
-      targetRole: profile?.targetRole ?? "",
+      // Profiles saved before roles became a list only have the single field.
+      targetRoles: profile?.targetRoles.length
+        ? profile.targetRoles
+        : profile?.targetRole
+          ? [profile.targetRole]
+          : [],
       experiences: readExperiences(profile?.experiences),
       education: readEducation(profile?.education),
       skills: profile?.skills ?? [],
@@ -121,9 +127,12 @@ export async function applyParsedResume(
   const education = fullReplace || parsed.education.length > 0 ? parsed.education : draft.education;
   const totalExpYears =
     fullReplace || parsed.experiences.length > 0 ? parsed.totalExpYears : draft.totalExpYears;
-  const targetRole = fullReplace
-    ? parsed.targetRole || ""
-    : draft.targetRole || parsed.targetRole || "";
+  const parsedRoles = parsed.targetRole ? [parsed.targetRole] : [];
+  const targetRoles = fullReplace
+    ? parsedRoles
+    : draft.targetRoles.length > 0
+      ? draft.targetRoles
+      : parsedRoles;
   const portfolioUrl = fullReplace
     ? parsed.portfolio || ""
     : draft.portfolioUrl || parsed.portfolio || "";
@@ -135,7 +144,8 @@ export async function applyParsedResume(
   const data = {
     source,
     skills: skills.slice(0, 30),
-    targetRole: targetRole || null,
+    targetRole: targetRoles[0] ?? null,
+    targetRoles,
     experiences: experiences as unknown as Prisma.InputJsonValue,
     education: education as unknown as Prisma.InputJsonValue,
     totalExpYears,
@@ -160,7 +170,7 @@ export async function applyParsedResume(
     ...draft,
     name: userUpdate.name ?? draft.name,
     city: userUpdate.city ?? draft.city,
-    targetRole,
+    targetRoles,
     experiences,
     education,
     skills: data.skills,
@@ -186,7 +196,8 @@ export async function saveProfile(
   if (!hasExperienceAnswer(form)) return { ok: false, error: "EXPERIENCE_REQUIRED" };
 
   const profileData = {
-    targetRole: form.targetRole || null,
+    targetRole: form.targetRoles[0] ?? null,
+    targetRoles: form.targetRoles,
     experiences: form.experiences as unknown as Prisma.InputJsonValue,
     education: form.education as unknown as Prisma.InputJsonValue,
     skills: form.skills,

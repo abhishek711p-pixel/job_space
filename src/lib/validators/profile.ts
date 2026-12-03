@@ -47,11 +47,16 @@ export type EducationEntry = z.infer<typeof educationSchema>;
 const lpa = (message: string) =>
   z.number({ error: message }).min(0.5, "Enter at least 0.5 LPA").max(200, "Enter 200 LPA or less");
 
+/** How many target roles a learner can pick. */
+export const MAX_TARGET_ROLES = 5;
+
 export const profileFormSchema = z.object({
   name: z.string().trim().min(2, "Enter your full name").max(80),
   email: z.string().trim().toLowerCase().pipe(z.email("Enter a valid email address")),
   city: z.string().trim().min(2, "Add your current city").max(60),
-  targetRole: z.string().trim().max(80),
+  targetRoles: z
+    .array(z.string().trim().min(1).max(80))
+    .max(MAX_TARGET_ROLES, `Up to ${MAX_TARGET_ROLES} roles`),
   experiences: z.array(experienceSchema).max(10, "Up to 10 roles"),
   education: z.array(educationSchema).max(6, "Up to 6 entries"),
   skills: z

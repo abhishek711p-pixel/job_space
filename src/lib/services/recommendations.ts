@@ -25,7 +25,8 @@ const MAX_LIMIT = 50;
 export type RecommendedJob = { job: JobCardData; match: JobMatch };
 
 export type Recommendations =
-  { state: "needs-profile" } | { state: "ready"; items: RecommendedJob[]; skills: string[] };
+  | { state: "needs-profile" }
+  | { state: "ready"; items: RecommendedJob[]; skills: string[]; roles: string[] };
 
 /** Reads everything the recommender needs about one learner. Four indexed lookups. */
 async function loadSignals(user: SessionUser): Promise<MatchSignals> {
@@ -36,6 +37,7 @@ async function loadSignals(user: SessionUser): Promise<MatchSignals> {
       select: {
         skills: true,
         targetRole: true,
+        targetRoles: true,
         experiences: true,
         totalExpYears: true,
         expectedCtc: true,
@@ -63,7 +65,11 @@ async function loadSignals(user: SessionUser): Promise<MatchSignals> {
   return buildSignals({
     profileSkills: profile?.skills ?? [],
     passportSkills: passport?.skills ?? [],
-    targetRole: profile?.targetRole ?? null,
+    targetRoles: profile?.targetRoles.length
+      ? profile.targetRoles
+      : profile?.targetRole
+        ? [profile.targetRole]
+        : [],
     experienceTitles: titles,
     totalExpYears: profile?.totalExpYears ?? null,
     careerStage: user.careerStage,
@@ -97,11 +103,26 @@ function experienceSql(s: MatchSignals): { score: Prisma.Sql; fit: Prisma.Sql } 
 
 function rankSql(s: MatchSignals, limit: number): Prisma.Sql {
   const anyTerm = tsQuerySql({ query: "", phrases: s.phrases, tokens: [] });
-  const roleQueries = s.roles.flatMap((r) => {
-    const expanded = roleTerms(r);
-    return expanded ? [tsQuerySql(expanded)] : [];
+  const title = Prisma.sql`to_tsvector('english', c."title")`;
+  const queryOf = (role: string) => {
+    const expanded = roleTerms(role);
+    return expanded ? tsQuerySql(expanded) : null;
+  };
+  // The first target role, in the learner's order, that the title matches.
+  const targetCases = s.targetRoles.flatMap((role, i) => {
+    const q = queryOf(role);
+    return q ? [Prisma.sql`WHEN ${title} @@ ${q} THEN ${i}::int`] : [];
   });
-  const roleQuery = roleQueries.length ? Prisma.sql`(${Prisma.join(roleQueries, " || ")})` : null;
+  const targetIndex = targetCases.length
+    ? Prisma.sql`(CASE ${Prisma.join(targetCases, " ")} ELSE NULL END)::int`
+    : Prisma.sql`NULL::int`;
+  const pastQueries = s.pastRoles.flatMap((role) => {
+    const q = queryOf(role);
+    return q ? [q] : [];
+  });
+  const pastMatch = pastQueries.length
+    ? Prisma.sql`${title} @@ (${Prisma.join(pastQueries, " || ")})`
+    : Prisma.sql`false`;
   const exp = experienceSql(s);
   const level = s.passportLevel;
   const levelOk = level == null ? Prisma.sql`NULL::boolean` : Prisma.sql`(${level} >= c."level")`;
@@ -138,17 +159,22 @@ function rankSql(s: MatchSignals, limit: number): Prisma.Sql {
     facts AS MATERIALIZED (
       SELECT c.*,
         ARRAY(SELECT sk FROM unnest(c."skills") sk WHERE lower(sk) = ANY(${s.skillKeys}::text[])) AS "matchedSkills",
-        ${roleQuery ? Prisma.sql`to_tsvector('english', c."title") @@ ${roleQuery}` : Prisma.sql`false`} AS "roleMatch",
+        ${targetIndex} AS "targetRoleIndex",
+        ${pastMatch} AS "pastRoleMatch",
         ${exp.fit} AS "expFit",
         ${levelOk} AS "levelOk",
         ${payOk} AS "payOk"
       FROM candidates c
     )
-    SELECT c."id", c."matchedSkills", c."roleMatch", c."expFit", c."levelOk", c."payOk",
+    SELECT c."id", c."matchedSkills", c."targetRoleIndex",
+      (c."targetRoleIndex" IS NULL AND c."pastRoleMatch") AS "pastRoleMatch",
+      c."expFit", c."levelOk", c."payOk",
       c."level" AS "jobLevel",
       (
         LEAST(cardinality(c."matchedSkills"), 5) * 3
-        + CASE WHEN c."roleMatch" THEN 6 ELSE 0 END
+        -- A role the learner asked for counts more than a job title they once had.
+        + CASE WHEN c."targetRoleIndex" IS NOT NULL THEN 8
+               WHEN c."pastRoleMatch" THEN 4 ELSE 0 END
         + ${exp.score}
         + ${levelScore}
         + ${payScore}
@@ -157,7 +183,7 @@ function rankSql(s: MatchSignals, limit: number): Prisma.Sql {
         + CASE WHEN c."publishedAt" > now() - interval '7 days' THEN 1 ELSE 0 END
       )::int AS "score"
     FROM facts c
-    WHERE cardinality(c."matchedSkills") > 0 OR c."roleMatch"
+    WHERE cardinality(c."matchedSkills") > 0 OR c."targetRoleIndex" IS NOT NULL OR c."pastRoleMatch"
     ORDER BY "score" DESC, c."publishedAt" DESC, c."id" DESC
     LIMIT ${limit}`;
 }
@@ -188,7 +214,7 @@ export async function getRecommendations(user: SessionUser, limit = 20): Promise
   const signals = await loadSignals(user);
   if (!canRecommend(signals)) return { state: "needs-profile" };
   const items = await rankJobs(signals, Math.min(Math.max(limit, 1), MAX_LIMIT));
-  return { state: "ready", items, skills: signals.skills };
+  return { state: "ready", items, skills: signals.skills, roles: signals.targetRoles };
 }
 
 /**

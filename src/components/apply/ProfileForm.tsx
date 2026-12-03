@@ -23,11 +23,13 @@ import {
   inputClass,
   MonthField,
   MultiChipGroup,
+  RolesField,
   SkillsField,
   yearOptions,
 } from "@/components/apply/ProfileFields";
 import { WORK_MODE_LABELS, WORK_MODES, type WorkModeValue } from "@/lib/constants";
 import {
+  addRole,
   addSkill,
   missingSentence,
   missingToSave,
@@ -38,6 +40,7 @@ import {
 import {
   educationSchema,
   experienceSchema,
+  MAX_TARGET_ROLES,
   NOTICE_LABELS,
   NOTICE_PERIODS,
   type EducationEntry,
@@ -364,22 +367,24 @@ export default function ProfileForm({
             />
             <FieldError message={errors.city} />
           </div>
-          <div>
+          <div data-has-error={errors.targetRoles ? "" : undefined}>
             <label htmlFor="pf-target-role" className={fieldLabel}>
-              Target role <span className="text-subtle font-normal">(optional)</span>
+              Target roles{" "}
+              <span className="text-subtle font-normal">(optional, up to {MAX_TARGET_ROLES})</span>
             </label>
-            <div className="mt-2">
-              <Combobox
-                id="pf-target-role"
-                value={draft.targetRole}
-                onChange={(v) => set("targetRole", v)}
-                options={roleOptions}
-                placeholder="e.g. Full Stack Web Developer"
-                maxLength={80}
-                invalid={Boolean(errors.targetRole)}
-              />
-            </div>
-            <FieldError message={errors.targetRole} />
+            <RolesField
+              id="pf-target-role"
+              roles={draft.targetRoles}
+              onAdd={(role) =>
+                setDraft((d) => ({ ...d, targetRoles: addRole(d.targetRoles, role) }))
+              }
+              onRemove={(role) =>
+                setDraft((d) => ({ ...d, targetRoles: d.targetRoles.filter((r) => r !== role) }))
+              }
+              options={roleOptions}
+              max={MAX_TARGET_ROLES}
+              error={errors.targetRoles ?? errors["targetRoles.0"]}
+            />
           </div>
         </div>
       </Section>

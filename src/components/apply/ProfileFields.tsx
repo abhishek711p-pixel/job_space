@@ -167,6 +167,89 @@ export function MultiChipGroup<T extends string>({
   );
 }
 
+/** Target roles as chips: Enter or Add puts one in, up to `max`. */
+export function RolesField({
+  id,
+  roles,
+  onAdd,
+  onRemove,
+  options,
+  max,
+  error,
+}: {
+  id: string;
+  roles: string[];
+  onAdd: (role: string) => void;
+  onRemove: (role: string) => void;
+  options: readonly string[];
+  max: number;
+  error?: string;
+}) {
+  const [text, setText] = useState("");
+  const full = roles.length >= max;
+
+  function add(raw: string) {
+    if (raw.trim()) onAdd(raw);
+    setText("");
+  }
+
+  return (
+    <div>
+      {roles.length > 0 && (
+        <ul className="mt-2 flex flex-wrap gap-2" aria-label="Your target roles">
+          {roles.map((role) => (
+            <li
+              key={role}
+              className="border-line bg-surface text-fg flex h-9 max-w-full min-w-0 items-center gap-0.5 rounded-full border pr-1 pl-3.5 text-[15px] font-medium"
+            >
+              <span className="truncate">{role}</span>
+              <button
+                type="button"
+                onClick={() => onRemove(role)}
+                aria-label={`Remove ${role}`}
+                className="text-subtle hover:bg-canvas hover:text-fg grid h-7 w-7 shrink-0 place-items-center rounded-full"
+              >
+                <X size={14} aria-hidden />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {full ? (
+        <p className="text-subtle mt-3 text-sm">
+          You have {max} roles, the most you can add. Remove one to add another.
+        </p>
+      ) : (
+        <div className="mt-3 flex gap-2">
+          <div className="min-w-0 flex-1">
+            <Combobox
+              id={id}
+              value={text}
+              onChange={setText}
+              onSelect={add}
+              options={options}
+              exclude={roles}
+              placeholder={roles.length ? "Add another role" : "e.g. Full Stack Web Developer"}
+              maxLength={80}
+              invalid={Boolean(error)}
+              addLabel={(t) => `Add "${t}"`}
+            />
+          </div>
+          <button
+            type="button"
+            onClick={() => add(text)}
+            disabled={!text.trim()}
+            className="border-line text-fg hover:bg-canvas h-12 rounded-xl border px-4 text-[15px] font-semibold disabled:opacity-50"
+          >
+            Add
+          </button>
+        </div>
+      )}
+      <FieldError message={error} />
+    </div>
+  );
+}
+
 export function SkillsField({
   skills,
   onAdd,

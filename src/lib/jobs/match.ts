@@ -8,8 +8,10 @@ export type MatchSignals = {
   skills: string[];
   /** Lower case spellings of those skills, aliases included, for matching job skills. */
   skillKeys: string[];
-  /** Roles the learner wants or has done, for matching job titles. */
-  roles: string[];
+  /** Roles the learner picked, as they wrote them, in their order. Matched against job titles. */
+  targetRoles: string[];
+  /** Recent job titles not already in targetRoles, normalised. A weaker title signal. */
+  pastRoles: string[];
   /** Phrases that find candidate jobs through the full text index. */
   phrases: string[];
   years: number | null;
@@ -26,7 +28,7 @@ export type MatchSignals = {
 export type SignalInput = {
   profileSkills: string[];
   passportSkills: string[];
-  targetRole: string | null;
+  targetRoles: string[];
   experienceTitles: string[];
   totalExpYears: number | null;
   careerStage: "STUDENT" | "WORKING" | "BETWEEN_JOBS" | null;
@@ -38,7 +40,8 @@ export type SignalInput = {
 };
 
 const MAX_SKILLS = 30;
-const MAX_ROLES = 3;
+const MAX_TARGET_ROLES = 5;
+const MAX_PAST_ROLES = 2;
 const MAX_PHRASES = 40;
 
 const ALIASES = new Map<string, string[]>(
@@ -129,11 +132,19 @@ export function buildSignals(input: SignalInput): MatchSignals {
   // Match on what someone can do. Soft skills count only when nothing else is listed.
   const hard = skills.filter((s) => !isSoftSkill(s));
   const matchOn = hard.length > 0 ? hard : skills;
-  const roles = unique(
-    [input.targetRole ?? "", ...input.experienceTitles].map((r) => r.trim().replace(/\s+/g, " ")),
-  ).slice(0, MAX_ROLES);
+  const clean = (r: string) => r.trim().replace(/\s+/g, " ");
+  // A role only counts if it still says something once "intern" and grade words are gone.
+  const targetRoles = unique(input.targetRoles.map(clean))
+    .filter((r) => roleTerms(r))
+    .slice(0, MAX_TARGET_ROLES);
+  const targetKeys = new Set(targetRoles.map(normalize));
+  const pastRoles = unique(input.experienceTitles.map(clean))
+    .map(normalize)
+    .filter((r) => r && !targetKeys.has(r) && roleTerms(r))
+    .slice(0, MAX_PAST_ROLES);
 
-  const rolePhrases = roles.flatMap((r) => roleTerms(r)?.phrases ?? []);
+  // Target roles first, so they always make it into the candidate search.
+  const rolePhrases = [...targetRoles, ...pastRoles].flatMap((r) => roleTerms(r)?.phrases ?? []);
   const phrases = unique([...rolePhrases, ...matchOn.map(normalize)].filter(Boolean)).slice(
     0,
     MAX_PHRASES,
@@ -143,7 +154,8 @@ export function buildSignals(input: SignalInput): MatchSignals {
   return {
     skills: matchOn,
     skillKeys: skillKeysOf(matchOn),
-    roles: roles.map(normalize).filter(Boolean),
+    targetRoles,
+    pastRoles,
     phrases,
     years,
     fresher: years === 0 || (years == null && input.careerStage === "STUDENT"),
@@ -153,6 +165,17 @@ export function buildSignals(input: SignalInput): MatchSignals {
     city: input.city?.trim() || null,
     appliedJobIds: [...input.appliedJobIds].sort(),
   };
+}
+
+/** "Roles: Data Analyst. Skills: SQL, Excel +2 more." What the matches are based on. */
+export function matchedOnText(roles: string[], skills: string[]): string {
+  const list = (items: string[], shown: number) =>
+    items.slice(0, shown).join(", ") +
+    (items.length > shown ? ` +${items.length - shown} more` : "");
+  const parts: string[] = [];
+  if (roles.length) parts.push(`Roles: ${list(roles, 2)}.`);
+  if (skills.length) parts.push(`Skills: ${list(skills, 3)}.`);
+  return parts.join(" ");
 }
 
 /** A learner needs at least a skill or a role before matching means anything. */
@@ -165,7 +188,10 @@ export type MatchRow = {
   id: string;
   score: number;
   matchedSkills: string[];
-  roleMatch: boolean;
+  /** Index in targetRoles of the first target role the job title matches, or null. */
+  targetRoleIndex: number | null;
+  /** The title matches a past job title (only checked when no target role matched). */
+  pastRoleMatch: boolean;
   expFit: boolean;
   levelOk: boolean | null;
   jobLevel: number;
@@ -212,7 +238,9 @@ export function explainMatch(row: MatchRow, signals: MatchSignals): JobMatch {
   const reasons: MatchReason[] = [];
   if (row.matchedSkills.length > 0)
     reasons.push({ text: `Your skills: ${listSkills(row.matchedSkills)}` });
-  if (row.roleMatch) reasons.push({ text: "Close to your role" });
+  const target = row.targetRoleIndex == null ? undefined : signals.targetRoles[row.targetRoleIndex];
+  if (target) reasons.push({ text: `Your target role: ${target}` });
+  else if (row.pastRoleMatch) reasons.push({ text: "Close to a role you've had" });
   if (row.expFit) {
     reasons.push({
       text:

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { parseResume } from "@/lib/resume/parse";
 import { fieldsToCheck, readCheckParam } from "@/lib/resume/check";
+import { addRole } from "@/lib/profile/strength";
+import { profileFormSchema } from "@/lib/validators/profile";
 
 const TODAY = new Date("2026-11-24T00:00:00Z");
 const parse = (text: string) => parseResume(text, TODAY);
@@ -97,5 +99,22 @@ describe("fields to check", () => {
     expect(readCheckParam("github,name,<script>")).toEqual(["name", "github"]);
     expect(readCheckParam(undefined)).toEqual([]);
     expect(readCheckParam(["linkedin", "portfolio"])).toEqual(["linkedin", "portfolio"]);
+  });
+});
+
+describe("target roles", () => {
+  it("adds roles once, in order, up to five", () => {
+    let roles: string[] = [];
+    for (const r of ["Data Analyst", "  data   analyst ", "BI Analyst", "", "A", "B", "C", "D"]) {
+      roles = addRole(roles, r);
+    }
+    expect(roles).toEqual(["Data Analyst", "BI Analyst", "A", "B", "C"]);
+  });
+
+  it("checks the saved list", () => {
+    const ok = profileFormSchema.shape.targetRoles.safeParse(["A", "B", "C", "D", "E"]);
+    const tooMany = profileFormSchema.shape.targetRoles.safeParse(["A", "B", "C", "D", "E", "F"]);
+    expect(ok.success).toBe(true);
+    expect(tooMany.success).toBe(false);
   });
 });
