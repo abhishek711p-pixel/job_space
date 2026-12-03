@@ -1,0 +1,101 @@
+import { describe, expect, it } from "vitest";
+import { parseResume } from "@/lib/resume/parse";
+import { fieldsToCheck, readCheckParam } from "@/lib/resume/check";
+
+const TODAY = new Date("2026-11-24T00:00:00Z");
+const parse = (text: string) => parseResume(text, TODAY);
+
+describe("name", () => {
+  it("skips a RESUME title and takes the name under it", () => {
+    const r = parse("RESUME\nPriya Nair\npriya.nair@gmail.com | 9876543210\n\nSkills\nPython");
+    expect(r.name).toBe("Priya Nair");
+    expect(r.confidence.name).toBe("high");
+  });
+
+  it("does not take a job title, a college or a section heading", () => {
+    const r = parse(
+      "Software Engineer\nVellore Institute of Technology\nWork Experience\nab12@gmail.com\n\nSkills\nJava",
+    );
+    expect(r.name).toBe("");
+    expect(r.confidence.name).toBe("none");
+  });
+
+  it("splits 'Name - Title' and drops honorifics and degrees", () => {
+    expect(parse("Kabir Malhotra – Backend Developer\nkabir.m@gmail.com").name).toBe(
+      "Kabir Malhotra",
+    );
+    expect(parse("Dr. Anjali Mehta\nanjali.mehta@gmail.com").name).toBe("Anjali Mehta");
+    expect(parse("Rahul Kumar Sharma, B.Tech\nrks@gmail.com").name).toBe("Rahul Kumar Sharma");
+  });
+
+  it("reads a labelled name further down", () => {
+    const r = parse("CURRICULUM VITAE\nSoftware Engineer\nPERSONAL DETAILS\nName: Pranav Joshi");
+    expect(r.name).toBe("Pranav Joshi");
+    expect(r.confidence.name).toBe("high");
+  });
+
+  it("joins a letter-spaced name and title-cases capitals", () => {
+    expect(parse("I S H I T A   V E R M A\nishita.v@gmail.com").name).toBe("Ishita Verma");
+    expect(parse("ARNAV SINGH\narnav.singh.dev@gmail.com").name).toBe("Arnav Singh");
+  });
+});
+
+describe("links", () => {
+  it("finds LinkedIn and GitHub with or without https", () => {
+    const r = parse(
+      "Meera Iyer\nmeera@gmail.com\nlinkedin.com/in/meera-iyer | https://www.github.com/meeraiyer/\n\nSkills\nGo",
+    );
+    expect(r.linkedin).toBe("https://linkedin.com/in/meera-iyer");
+    expect(r.github).toBe("https://github.com/meeraiyer");
+    expect(r.confidence.linkedin).toBe("high");
+    expect(r.confidence.github).toBe("high");
+  });
+
+  it("takes the person's profile, not a repository of someone else", () => {
+    const r = parse(
+      "Arnav Singh\narnav@gmail.com\n\nProjects\nForked: https://github.com/facebook/react\nTaskFlow: https://github.com/arnavsingh/taskflow",
+    );
+    expect(r.github).toBe("https://github.com/arnavsingh");
+  });
+
+  it("does not use a project link or a GitHub link as the portfolio", () => {
+    const r = parse(
+      "Neha Rao\nneha@gmail.com | github.com/neharao\n\nProjects\nShopKart – Live site: https://shopkart.vercel.app",
+    );
+    expect(r.portfolio).toBe("");
+    expect(r.github).toBe("https://github.com/neharao");
+  });
+
+  it("reads a labelled portfolio", () => {
+    const r = parse("Neha Rao\nneha@gmail.com\nPortfolio: neharao.dev\n\nSkills\nFigma");
+    expect(r.portfolio).toBe("https://neharao.dev");
+  });
+
+  it("builds a LinkedIn link from a labelled handle with medium confidence", () => {
+    const r = parse("Neha Rao\nneha@gmail.com\nLinkedIn: neha-rao-21\n\nSkills\nFigma");
+    expect(r.linkedin).toBe("https://www.linkedin.com/in/neha-rao-21");
+    expect(r.confidence.linkedin).toBe("medium");
+  });
+
+  it("leaves links empty when there are none", () => {
+    const r = parse("Sneha Patil\nsneha@gmail.com\n\nExperience\nHR Executive | Kalyani Forge");
+    expect([r.linkedin, r.github, r.portfolio]).toEqual(["", "", ""]);
+  });
+});
+
+describe("fields to check", () => {
+  const draft = { name: "", linkedinUrl: "", githubUrl: "", portfolioUrl: "" };
+
+  it("lists unsure values that were saved, and nothing else", () => {
+    const r = parse("Neha Rao\nneha@gmail.com\nLinkedIn: neha-rao-21\n\nSkills\nFigma");
+    expect(fieldsToCheck(r, { ...draft, linkedinUrl: r.linkedin })).toEqual(["linkedin"]);
+    // The person's own value was kept, so there is nothing to point at.
+    expect(fieldsToCheck(r, { ...draft, linkedinUrl: "https://linkedin.com/in/x" })).toEqual([]);
+  });
+
+  it("reads the query parameter safely", () => {
+    expect(readCheckParam("github,name,<script>")).toEqual(["name", "github"]);
+    expect(readCheckParam(undefined)).toEqual([]);
+    expect(readCheckParam(["linkedin", "portfolio"])).toEqual(["linkedin", "portfolio"]);
+  });
+});

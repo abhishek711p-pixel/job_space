@@ -13,6 +13,7 @@ import { formatPhone } from "@/lib/auth/phone";
 import { getProfileState } from "@/lib/services/profile";
 import { getProfileOptions } from "@/lib/services/profile-options";
 import { formatIstDate } from "@/lib/qualify/rules";
+import { readCheckParam } from "@/lib/resume/check";
 
 export const metadata: Metadata = { title: "Career profile | Job Space", robots: { index: false } };
 
@@ -94,6 +95,7 @@ async function Career({ searchParams }: { searchParams: SearchParams }) {
           resumeName={state.resumeName}
           resumeUploaded={state.resumeUploadedAt ? formatIstDate(state.resumeUploadedAt) : null}
           hasResume={state.hasResume}
+          check={rawReview ? readCheckParam(sp.check) : []}
         />
       </>
     );

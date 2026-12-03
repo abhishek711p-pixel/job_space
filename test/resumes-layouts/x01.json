@@ -1,0 +1,43 @@
+{
+ "name": "Ritika Menon",
+ "email": "ritika.menon.dev@gmail.com",
+ "phone": "9845012345",
+ "city": "Pune",
+ "linkedin": "https://www.linkedin.com/in/ritika-menon-dev",
+ "github": "https://github.com/ritikamenon",
+ "portfolio": "",
+ "targetRole": "Software Developer",
+ "skills": [
+  "JavaScript",
+  "TypeScript",
+  "React",
+  "Next.js",
+  "Node.js",
+  "PostgreSQL",
+  "Git",
+  "Docker"
+ ],
+ "experiences": [
+  {
+   "title": "Software Developer",
+   "company": "Brightwave Technologies",
+   "start": "2022-06",
+   "end": "",
+   "current": true
+  },
+  {
+   "title": "Frontend Intern",
+   "company": "Lumen Labs",
+   "start": "2022-01",
+   "end": "2022-05",
+   "current": false
+  }
+ ],
+ "education": [
+  {
+   "degree": "B.Tech in Computer Science",
+   "institution": "Vishwakarma Institute of Technology",
+   "endYear": 2022
+  }
+ ]
+}

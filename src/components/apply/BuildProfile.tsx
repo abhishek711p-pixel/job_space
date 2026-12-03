@@ -69,13 +69,14 @@ export default function BuildProfile({ profileHref }: Props) {
   const linkedinInput = useRef<HTMLInputElement>(null);
   const [stage, setStage] = useState<Stage>({ kind: "choose" });
   const [showLinkedinHelp, setShowLinkedinHelp] = useState(false);
-  const reviewHref = (source: Source | "manual") => {
+  const reviewHref = (source: Source | "manual", check: string[] = []) => {
     const sep = profileHref.includes("?") ? "&" : "?";
+    const checkQuery = check.length ? `&check=${check.join(",")}` : "";
     return source === "manual"
       ? profileHref.startsWith("/profile/career")
         ? `${profileHref}${sep}edit=1`
         : profileHref
-      : `${profileHref}${sep}from=${source}`;
+      : `${profileHref}${sep}from=${source}${checkQuery}`;
   };
 
   useEffect(() => {
@@ -207,7 +208,7 @@ export default function BuildProfile({ profileHref }: Props) {
               Check each part next. Nothing is shared until you save.
             </p>
             <Link
-              href={reviewHref(stage.source)}
+              href={reviewHref(stage.source, stage.found?.check)}
               className="bg-fg text-canvas mt-5 flex h-13 items-center justify-center gap-2 rounded-2xl text-[17px] font-semibold"
             >
               Review what we found

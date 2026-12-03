@@ -1,0 +1,24 @@
+{
+ "name": "Arnav Singh",
+ "email": "arnav.singh.dev@gmail.com",
+ "phone": "9026012345",
+ "city": "Prayagraj",
+ "linkedin": "",
+ "github": "https://github.com/arnavsingh",
+ "portfolio": "",
+ "targetRole": "",
+ "skills": [
+  "React",
+  "Next.js",
+  "Firebase",
+  "JavaScript"
+ ],
+ "experiences": [],
+ "education": [
+  {
+   "degree": "BCA",
+   "institution": "Allahabad University",
+   "endYear": 2025
+  }
+ ]
+}

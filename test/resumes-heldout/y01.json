@@ -1,0 +1,33 @@
+{
+ "name": "Anjali Mehta",
+ "email": "anjali.mehta.ds@gmail.com",
+ "phone": "9811122233",
+ "city": "Gurugram",
+ "linkedin": "https://linkedin.com/in/anjalimehta-ds",
+ "github": "",
+ "portfolio": "",
+ "targetRole": "Data Scientist",
+ "skills": [
+  "Python",
+  "SQL",
+  "Machine Learning",
+  "TensorFlow",
+  "Tableau"
+ ],
+ "experiences": [
+  {
+   "title": "Data Scientist",
+   "company": "Quantix Analytics",
+   "start": "2021-01",
+   "end": "",
+   "current": true
+  }
+ ],
+ "education": [
+  {
+   "degree": "PhD in Statistics",
+   "institution": "IIT Delhi",
+   "endYear": 2020
+  }
+ ]
+}

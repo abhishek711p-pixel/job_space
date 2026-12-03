@@ -1,0 +1,49 @@
+{
+ "name": "Vikram Singh Rathore",
+ "email": "vikram.rathore.swe@gmail.com",
+ "phone": "9414012345",
+ "city": "Jaipur",
+ "linkedin": "https://www.linkedin.com/in/vikramsrathore",
+ "github": "https://github.com/vsrathore",
+ "portfolio": "",
+ "targetRole": "Senior Software Engineer",
+ "skills": [
+  "Python",
+  "Django",
+  "PostgreSQL",
+  "Redis",
+  "AWS",
+  "Docker",
+  "Kubernetes"
+ ],
+ "experiences": [
+  {
+   "title": "Senior Software Engineer",
+   "company": "Orbit Analytics",
+   "start": "2023-04",
+   "end": "",
+   "current": true
+  },
+  {
+   "title": "Software Engineer",
+   "company": "Cobalt Systems",
+   "start": "2020-07",
+   "end": "2023-03",
+   "current": false
+  },
+  {
+   "title": "Associate Software Engineer",
+   "company": "Tata Consultancy Services",
+   "start": "2018-08",
+   "end": "2020-06",
+   "current": false
+  }
+ ],
+ "education": [
+  {
+   "degree": "B.Tech in Computer Engineering",
+   "institution": "Malaviya National Institute of Technology",
+   "endYear": 2018
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+{
+ "name": "Farhan Qureshi",
+ "email": "farhan.q.2003@gmail.com",
+ "phone": "9820098765",
+ "city": "Mumbai",
+ "linkedin": "",
+ "github": "",
+ "portfolio": "",
+ "targetRole": "",
+ "skills": [
+  "Tally ERP 9",
+  "Excel",
+  "GST"
+ ],
+ "experiences": [],
+ "education": [
+  {
+   "degree": "B.Com",
+   "institution": "St. Xavier's College",
+   "endYear": 2024
+  },
+  {
+   "degree": "HSC",
+   "institution": "Jai Hind College",
+   "endYear": 2021
+  }
+ ]
+}

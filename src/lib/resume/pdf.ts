@@ -14,15 +14,18 @@ const HEADER_LINK_TEXT_RE = /\b(linkedin|github|portfolio|website|behance|dribbb
 
 // Rebuilds lines from text positions. Text pushed far right on the same line (dates,
 // locations) is set apart with " | " so it doesn't run into the title before it.
-function pageLines(items: TextItem[]): string[] {
-  const lines: string[] = [];
+type Line = { text: string; y: number };
+
+function pageLines(items: TextItem[]): Line[] {
+  const lines: Line[] = [];
   let line = "";
+  let lineY = 0;
   let lastEnd = 0;
   let lastY = 0;
   let space = false;
 
   const close = () => {
-    if (line.trim()) lines.push(line.trim());
+    if (line.trim()) lines.push({ text: line.trim(), y: lineY });
     line = "";
     space = false;
   };
@@ -34,9 +37,13 @@ function pageLines(items: TextItem[]): string[] {
       space ||= item.str.length > 0;
     } else {
       if (line && Math.abs(y - lastY) > size * 0.5) close();
+      if (!line) lineY = y;
       if (line) {
         const gap = x - lastEnd;
         if (gap > size * 2.5) line += " | ";
+        // A wide gap inside a letter-spaced line ("I S H I T A   V E R M A") marks a word
+        // break; two spaces keep it. Ordinary text has its spaces collapsed later.
+        else if (gap > size * 0.6) line += "  ";
         else if (space || gap > size * 0.15) line += " ";
       }
       line += item.str;
@@ -48,6 +55,21 @@ function pageLines(items: TextItem[]): string[] {
   }
   close();
   return lines;
+}
+
+/**
+ * Lines come in the order the PDF draws them, which keeps columns apart. But a text box
+ * or header that Word places at the top is often drawn last, so the name would end up at
+ * the bottom. Lines drawn later yet placed above the first line of the page are moved
+ * to the top, highest first.
+ */
+function floatTopLines(lines: Line[]): Line[] {
+  const first = lines[0];
+  if (!first) return lines;
+  const above = lines.slice(1).filter((l) => l.y > first.y + 2);
+  if (above.length === 0) return lines;
+  const rest = lines.filter((l) => !above.includes(l));
+  return [...above.sort((a, b) => b.y - a.y), ...rest];
 }
 
 export async function readPdfText(bytes: Uint8Array): Promise<string> {
@@ -62,9 +84,10 @@ export async function readPdfText(bytes: Uint8Array): Promise<string> {
   for (let p = 1; p <= pages && size < MAX_CHARS; p++) {
     const page = await pdf.getPage(p);
     const content = await page.getTextContent();
-    for (const line of pageLines(content.items.flatMap((i) => ("str" in i ? [i] : [])))) {
-      lines.push(line);
-      size += line.length + 1;
+    const drawn = pageLines(content.items.flatMap((i) => ("str" in i ? [i] : [])));
+    for (const line of p === 1 ? floatTopLines(drawn) : drawn) {
+      lines.push(line.text);
+      size += line.text.length + 1;
     }
 
     const pageHeight = page.getViewport({ scale: 1 }).height || 792;

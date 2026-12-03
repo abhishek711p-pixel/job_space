@@ -45,6 +45,7 @@ import {
   type NoticePeriodValue,
   type ProfileDraft,
 } from "@/lib/validators/profile";
+import type { CheckField } from "@/lib/resume/check";
 
 type Props = {
   doneHref: string;
@@ -60,9 +61,24 @@ type Props = {
   resumeUploaded: string | null;
   hasResume: boolean;
   forApply?: boolean;
+  /** Fields read from the resume with low confidence. */
+  check?: CheckField[];
 };
 
 type Errors = Record<string, string>;
+
+const CHECK_KEY: Partial<Record<keyof ProfileDraft, CheckField>> = {
+  name: "name",
+  githubUrl: "github",
+  linkedinUrl: "linkedin",
+  portfolioUrl: "portfolio",
+};
+
+/** Shown under a field the resume reader was not sure about, until it is edited. */
+function CheckNote({ show }: { show: boolean }) {
+  if (!show) return null;
+  return <p className="text-info mt-1.5 text-sm">Read from your resume. Check it is right.</p>;
+}
 
 const EMPTY_EXPERIENCE: ExperienceEntry = {
   title: "",
@@ -124,8 +140,10 @@ export default function ProfileForm({
   resumeUploaded,
   hasResume,
   forApply = false,
+  check = [],
 }: Props) {
   const [draft, setDraft] = useState<ProfileDraft>(initial);
+  const [toCheck, setToCheck] = useState<ReadonlySet<string>>(() => new Set(check));
   const [expectedText, setExpectedText] = useState(lpaText(initial.expectedCtcLpa));
   const [currentText, setCurrentText] = useState(lpaText(initial.currentCtcLpa));
   const [errors, setErrors] = useState<Errors>({});
@@ -137,8 +155,13 @@ export default function ProfileForm({
     | null
   >(null);
 
-  const set = <K extends keyof ProfileDraft>(key: K, value: ProfileDraft[K]) =>
+  const set = <K extends keyof ProfileDraft>(key: K, value: ProfileDraft[K]) => {
     setDraft((d) => ({ ...d, [key]: value }));
+    const field = CHECK_KEY[key];
+    if (field && toCheck.has(field)) {
+      setToCheck((s) => new Set([...s].filter((f) => f !== field)));
+    }
+  };
 
   const strength = useMemo(
     () => profileStrength(draft, hasResume, forApply),
@@ -294,6 +317,7 @@ export default function ProfileForm({
               aria-invalid={errors.name ? true : undefined}
             />
             <FieldError message={errors.name} />
+            <CheckNote show={!errors.name && toCheck.has("name")} />
           </div>
           <div>
             <label htmlFor="pf-email" className={fieldLabel}>
@@ -590,6 +614,7 @@ export default function ProfileForm({
               aria-invalid={errors.githubUrl ? true : undefined}
             />
             <FieldError message={errors.githubUrl} />
+            <CheckNote show={!errors.githubUrl && toCheck.has("github")} />
           </div>
           <div>
             <label htmlFor="pf-linkedin" className={fieldLabel}>
@@ -607,6 +632,7 @@ export default function ProfileForm({
               aria-invalid={errors.linkedinUrl ? true : undefined}
             />
             <FieldError message={errors.linkedinUrl} />
+            <CheckNote show={!errors.linkedinUrl && toCheck.has("linkedin")} />
           </div>
           <div>
             <label htmlFor="pf-link" className={fieldLabel}>
@@ -624,6 +650,7 @@ export default function ProfileForm({
               aria-invalid={errors.portfolioUrl ? true : undefined}
             />
             <FieldError message={errors.portfolioUrl} />
+            <CheckNote show={!errors.portfolioUrl && toCheck.has("portfolio")} />
           </div>
         </div>
       </Section>
@@ -633,8 +660,9 @@ export default function ProfileForm({
         name={resumeName}
         uploaded={resumeUploaded}
         uploadHref={uploadHref}
-        onReplaced={(nextDraft) => {
+        onReplaced={(nextDraft, nextCheck) => {
           setDraft(nextDraft);
+          setToCheck(new Set(nextCheck));
           setEditing(null);
           setErrors({});
           setFormError("");

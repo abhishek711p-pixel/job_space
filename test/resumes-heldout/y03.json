@@ -1,0 +1,32 @@
+{
+ "name": "Pranav Joshi",
+ "email": "pranav.j.dev@gmail.com",
+ "phone": "9890012345",
+ "city": "Nashik",
+ "linkedin": "",
+ "github": "",
+ "portfolio": "",
+ "targetRole": "Software Engineer",
+ "skills": [
+  "Java",
+  "Spring Boot",
+  "MySQL",
+  "Git"
+ ],
+ "experiences": [
+  {
+   "title": "Software Engineer",
+   "company": "Sahyadri Softech",
+   "start": "2022-07",
+   "end": "",
+   "current": true
+  }
+ ],
+ "education": [
+  {
+   "degree": "B.E. Computer",
+   "institution": "Pune University",
+   "endYear": 2022
+  }
+ ]
+}

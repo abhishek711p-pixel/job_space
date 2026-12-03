@@ -7,6 +7,7 @@ import { extractResumeText } from "@/lib/resume/extract";
 import { checkResumeFile, cleanFileName, RESUME_MIME } from "@/lib/resume/file";
 import { isReadableText, parseResume } from "@/lib/resume/parse";
 import { applyParsedResume, saveProfile } from "@/lib/services/profile";
+import type { CheckField } from "@/lib/resume/check";
 import { submitApplication } from "@/lib/services/applications";
 
 import { profileFormSchema, type ProfileDraft } from "@/lib/validators/profile";
@@ -16,6 +17,8 @@ export type ResumeFound = {
   experience: number;
   education: number;
   skills: number;
+  /** Fields read with low confidence, for the review form to point out. */
+  check: CheckField[];
 };
 
 type ReadResumeResult =
@@ -69,7 +72,7 @@ export async function readResumeAction(formData: FormData): Promise<ReadResumeRe
   }
 
   const parsed = parseResume(text);
-  await applyParsedResume(
+  const { check: toCheck } = await applyParsedResume(
     user,
     parsed,
     { bytes, mime: RESUME_MIME[check.kind], name: cleanFileName(file.name, check.kind) },
@@ -86,6 +89,7 @@ export async function readResumeAction(formData: FormData): Promise<ReadResumeRe
       experience: parsed.experiences.length,
       education: parsed.education.length,
       skills: parsed.skills.length,
+      check: toCheck,
     },
   };
 }

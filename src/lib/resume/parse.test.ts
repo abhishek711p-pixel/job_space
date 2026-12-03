@@ -319,7 +319,7 @@ describe("docx", () => {
       "<w:document><w:body><w:p><w:r><w:t>Aarav Shah</w:t></w:r></w:p><w:p><w:r><w:t>R&amp;D</w:t></w:r><w:tab/><w:r><w:t>Pune</w:t></w:r></w:p></w:body></w:document>";
     const zip = makeZip("word/document.xml", xml);
     expect(sniffResume(zip)).toBe("docx");
-    expect(docxToText(zip)).toBe("Aarav Shah\nR&D | Pune\n");
+    expect(docxToText(zip)).toBe("Aarav Shah\nR&D | Pune");
   });
 
   it("returns null for a zip without a document", () => {

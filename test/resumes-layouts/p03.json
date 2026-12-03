@@ -1,0 +1,32 @@
+{
+ "name": "Kavya Iyer",
+ "email": "kavya.iyer@proton.me",
+ "phone": "9008011223",
+ "city": "Chennai",
+ "linkedin": "https://linkedin.com/in/kavya-iyer",
+ "github": "https://github.com/kavyaiyer-ui",
+ "portfolio": "",
+ "targetRole": "Frontend Developer",
+ "skills": [
+  "Figma",
+  "React",
+  "TypeScript",
+  "Tailwind CSS"
+ ],
+ "experiences": [
+  {
+   "title": "Frontend Developer",
+   "company": "Northwind Labs",
+   "start": "2021-08",
+   "end": "",
+   "current": true
+  }
+ ],
+ "education": [
+  {
+   "degree": "B.E. in Information Technology",
+   "institution": "Anna University",
+   "endYear": 2021
+  }
+ ]
+}

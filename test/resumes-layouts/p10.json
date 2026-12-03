@@ -1,0 +1,34 @@
+{
+ "name": "Ishita Verma",
+ "email": "ishita.verma@yahoo.in",
+ "phone": "7042012345",
+ "city": "Noida",
+ "linkedin": "https://linkedin.com/in/ishita-verma-qa",
+ "github": "https://github.com/ishitaverma-dev",
+ "portfolio": "",
+ "targetRole": "QA Engineer",
+ "skills": [
+  "Selenium",
+  "Java",
+  "TestNG",
+  "JIRA",
+  "Postman",
+  "SQL"
+ ],
+ "experiences": [
+  {
+   "title": "QA Engineer",
+   "company": "Testwise",
+   "start": "2022-09",
+   "end": "",
+   "current": true
+  }
+ ],
+ "education": [
+  {
+   "degree": "MCA",
+   "institution": "Amity University",
+   "endYear": 2022
+  }
+ ]
+}

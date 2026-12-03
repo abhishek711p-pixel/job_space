@@ -1,0 +1,24 @@
+{
+ "name": "Rahul Kumar Sharma",
+ "email": "rks.work2020@gmail.com",
+ "phone": "9935012345",
+ "city": "Lucknow",
+ "linkedin": "",
+ "github": "https://github.com/rks-builds",
+ "portfolio": "",
+ "targetRole": "",
+ "skills": [
+  "React",
+  "JavaScript",
+  "Node.js",
+  "MongoDB"
+ ],
+ "experiences": [],
+ "education": [
+  {
+   "degree": "B.Tech in Computer Science",
+   "institution": "AKTU",
+   "endYear": 2024
+  }
+ ]
+}

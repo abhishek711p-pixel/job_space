@@ -1,0 +1,43 @@
+{
+ "name": "Neha Kapoor",
+ "email": "neha.kapoor.pm@gmail.com",
+ "phone": "9910054321",
+ "city": "Delhi",
+ "linkedin": "https://linkedin.com/in/neha-kapoor-pm",
+ "github": "https://github.com/nehak-pm",
+ "portfolio": "",
+ "targetRole": "Product Manager",
+ "skills": [
+  "SQL",
+  "Jira",
+  "Figma"
+ ],
+ "experiences": [
+  {
+   "title": "Product Manager",
+   "company": "Swiftcart",
+   "start": "2022-04",
+   "end": "",
+   "current": true
+  },
+  {
+   "title": "Associate Product Manager",
+   "company": "Paylite",
+   "start": "2020-07",
+   "end": "2022-03",
+   "current": false
+  }
+ ],
+ "education": [
+  {
+   "degree": "MBA",
+   "institution": "IIM Indore",
+   "endYear": 2020
+  },
+  {
+   "degree": "B.Tech",
+   "institution": "DTU",
+   "endYear": 2018
+  }
+ ]
+}

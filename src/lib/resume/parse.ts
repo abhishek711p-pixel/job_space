@@ -30,6 +30,12 @@ export type ParsedResume = {
   experiences: ParsedExperience[];
   education: ParsedEducation[];
   totalExpYears: number | null;
+  /**
+   * How sure the parser is of each contact field: "high" when the value is unambiguous,
+   * "medium" when it should be checked, "none" when nothing was found. The profile review
+   * asks the person to check anything that isn't "high".
+   */
+  confidence: Record<"name" | "email" | "phone" | "linkedin" | "github" | "portfolio", Confidence>;
 };
 
 const MIN_READABLE_CHARS = 120;
@@ -214,10 +220,15 @@ function normaliseText(text: string): string[] {
     .replace(/ /g, " ")
     .split("\n")
     .map((raw) => {
-      let line = raw.replace(/[ \t]+/g, " ").trim();
-      // "E X P E R I E N C E" → "EXPERIENCE"
-      const tokens = line.split(" ");
-      if (tokens.length >= 4 && tokens.every((t) => t.length === 1)) line = tokens.join("");
+      // "E X P E R I E N C E" → "EXPERIENCE", and "I S H I T A   V E R M A" → "ISHITA VERMA"
+      // (a wider gap between letters marks the space between words).
+      const spaced = raw.trim().split(/\s{2,}|\t+/);
+      const letterSpaced =
+        spaced.join(" ").replace(/\s+/g, " ").split(" ").length >= 4 &&
+        spaced.every((g) => g.split(/\s/).every((t) => t.length === 1));
+      let line = letterSpaced
+        ? spaced.map((g) => g.replace(/\s/g, "")).join(" ")
+        : raw.replace(/[ \t]+/g, " ").trim();
       line = line
         .replace(BULLET_CHARS, "• ")
         .replace(/^(\|\s*)+|(\s*\|)+$/g, "")
@@ -230,7 +241,11 @@ function normaliseText(text: string): string[] {
   const out: string[] = [];
   for (const line of lines) {
     const prev = out.at(-1);
-    if (prev && DASH_END.test(prev) && new RegExp(`^${END}`, "i").test(line)) {
+    if (
+      prev &&
+      ((DASH_END.test(prev) && new RegExp(`^${END}`, "i").test(line)) ||
+        (new RegExp(`\\b${MONTH_WORD}\\.?$`, "i").test(prev) && /^(?:19|20)\d{2}\b/.test(line)))
+    ) {
       out[out.length - 1] = `${prev} ${line}`;
     } else {
       out.push(line);
@@ -262,7 +277,9 @@ const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
 const PHONE_RE = /(?:\+?91[\s-]*|0)?([6-9]\d{2}[\s-]?\d{2}[\s-]?\d{5}|[6-9]\d{4}[\s-]?\d{5})(?!\d)/;
 
 function findEmail(text: string): string {
-  return text.match(EMAIL_RE)?.[0].toLowerCase() ?? "";
+  const found = text.match(EMAIL_RE)?.[0] ?? "";
+  // PDFs sometimes glue a label to the address: "Emailarjun@..." or "Namesid@...".
+  return found.replace(/^(?:E-?mail|Mail|Name|Id)(?=[a-z0-9])/, "").toLowerCase();
 }
 
 export function findPhone(text: string): string {
@@ -270,13 +287,6 @@ export function findPhone(text: string): string {
   if (!match?.[1]) return "";
   const digits = match[1].replace(/\D/g, "");
   return digits.length === 10 ? digits : "";
-}
-
-function findLink(text: string, host: RegExp): string {
-  const match = text.match(host);
-  if (!match) return "";
-  const url = match[0].replace(/[).,;]+$/, "");
-  return url.startsWith("http") ? url : `https://${url}`;
 }
 
 const CITIES = [
@@ -418,37 +428,169 @@ function findCity(lines: string[]): string {
   return "";
 }
 
-const NOT_A_NAME =
-  /resume|curriculum|vitae|\bcv\b|profile|contact|summary|@|\d|linkedin|github|http|www\.|engineer|developer|designer|analyst|manager|student|intern\b|page \d/i;
+// ---------- Name ----------
 
-function nameLike(line: string): boolean {
-  if (!line || NOT_A_NAME.test(line) || headingOf(line)) return false;
-  if (findSkills(line, line).length > 0 || CITY_RE.test(line)) return false;
-  const words = line.split(" ");
-  return words.length <= 5 && words.every((w) => /^[A-Za-z][A-Za-z.'-]*$/.test(w));
-}
+export type Confidence = "high" | "medium" | "none";
+
+// Words that never appear in a person's name but often sit at the top of a resume:
+// titles, headings, job titles, organisations, degrees.
+const NAME_BLOCK_WORDS = new Set(
+  (
+    "resume|résumé|curriculum|vitae|cv|biodata|profile|summary|objective|career|contact|details|" +
+    "personal|information|info|about|me|skills|skill|technical|key|core|experience|work|" +
+    "employment|education|academic|academics|qualification|qualifications|projects|project|" +
+    "certifications|certification|achievements|awards|languages|hobbies|interests|declaration|" +
+    "references|reference|portfolio|page|address|email|mobile|phone|tel|linkedin|github|" +
+    "professional|overview|highlights|strengths|competencies|tools|toolbox|what|where|done|" +
+    "studied|university|college|institute|institution|school|academy|vidyalaya|campus|" +
+    "technologies|technology|solutions|systems|services|labs|lab|software|consulting|pvt|" +
+    "private|ltd|limited|llp|inc|corp|corporation|company|group|studio|studios|foundation|" +
+    "enterprises|industries|bank|hospital|btech|mtech|bachelor|bachelors|master|masters|mba|" +
+    "mca|bca|bsc|msc|bcom|mcom|ba|ma|phd|diploma|hsc|ssc|cbse|icse|degree|fresher|freshers|" +
+    "senior|junior|sr|jr|trainee|india|remote|hybrid|the|of|for|with|in|to|at|from|by|on|" +
+    "my|your|our|this|that|is|are|was|am"
+  ).split("|"),
+);
+// Small joining words some names have ("Mohd bin Rashid", "Maria de Souza").
+const NAME_PARTICLES = new Set(["bin", "binti", "de", "da", "del", "van", "von", "al", "el", "ul"]);
+const NAME_WORD_RE = /^\p{Lu}[\p{L}'’.-]*$|^\p{Lu}\.$/u;
+const NAME_LABEL_RE = /^(?:full\s+)?name\s*[:|-]?\s*/i;
+// Titles in front of a name are not part of it: "Dr. Anjali Mehta", "CA Pooja Desai".
+const HONORIFIC_RE = /^(?:mr|mrs|ms|miss|dr|prof|er|ca|cs|adv|shri|smt|sri)\.?\s+/i;
+// Separators that put a name and a title or city on one line: "Meera Pillai – Backend Engineer".
+const NAME_SPLIT_RE = /\s+[|–—-]\s+|\s*[·•,]\s*|\s+\|\s*/;
 
 function titleCase(words: string[]): string {
   return words
-    .map((w) => (w === w.toUpperCase() && w.length > 1 ? w[0] + w.slice(1).toLowerCase() : w))
+    .map((w) =>
+      w.length > 1 && w === w.toUpperCase()
+        ? w
+            .toLowerCase()
+            .replace(/(^|[-'’.])(\p{L})/gu, (_, sep: string, ch: string) => sep + ch.toUpperCase())
+        : w,
+    )
     .join(" ");
 }
 
-function findName(lines: string[]): string {
-  const top = lines
-    .slice(0, 14)
-    .map((l) => (l.split(" | ")[0] ?? "").replace(/^name\s*:\s*/i, "").trim());
-  for (let i = 0; i < top.length; i++) {
-    const line = top[i] ?? "";
-    if (!nameLike(line)) continue;
-    const words = line.split(" ");
-    if (words.length >= 2) return titleCase(words);
-    // Some designs put the first and last name on separate lines.
-    const next = top[i + 1] ?? "";
-    if (nameLike(next) && next.split(" ").length <= 2)
-      return titleCase([...words, ...next.split(" ")]);
+/** True when the words could be a person's name: 1 to 5 capitalised words, nothing else. */
+function nameWords(part: string): string[] | null {
+  const cleaned = part
+    .replace(NAME_LABEL_RE, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(HONORIFIC_RE, "");
+  if (!cleaned || cleaned.length > 45 || /[\d@/:_]|https?|www\./i.test(cleaned)) return null;
+  if (headingOf(cleaned) || CITY_RE.test(cleaned) || findSkills(cleaned, cleaned).length > 0) {
+    return null;
   }
-  return "";
+  const words = cleaned.split(" ");
+  if (words.length > 5) return null;
+  for (const w of words) {
+    const bare = w.toLowerCase().replace(/[.'’]/g, "");
+    if (NAME_PARTICLES.has(bare)) continue;
+    if (NAME_BLOCK_WORDS.has(bare) || ROLE_RE.test(w)) return null;
+    if (!NAME_WORD_RE.test(w)) return null;
+  }
+  if (words.every((w) => NAME_PARTICLES.has(w.toLowerCase()))) return null;
+  return words;
+}
+
+/** Name words that also appear in the email address ("arjun.nair.codes@..."). */
+function emailOverlap(words: string[], email: string): number {
+  const local =
+    email
+      .split("@")[0]
+      ?.toLowerCase()
+      .replace(/[^a-z]/g, " ") ?? "";
+  if (!local.trim()) return 0;
+  const squashed = local.replace(/\s+/g, "");
+  return words.filter((w) => {
+    const part = w.toLowerCase().replace(/[^a-z]/g, "");
+    return part.length >= 3 && squashed.includes(part);
+  }).length;
+}
+
+/**
+ * Finds the candidate's name from the top of the resume, a "Name:" line or a personal
+ * details table. Each possible line gets points for being near the top, for words that
+ * also appear in the email address, and for an explicit "Name" label. Lines that look
+ * like headings, job titles, organisations, degrees, places or skills never count.
+ * Returns nothing rather than a guess when no line qualifies.
+ */
+function findName(lines: string[], email: string): { value: string; confidence: Confidence } {
+  type Candidate = { words: string[]; score: number; labelled: boolean; index: number };
+  const candidates: Candidate[] = [];
+
+  const consider = (raw: string, index: number, labelled: boolean) => {
+    const parts = labelled ? [raw] : raw.split(NAME_SPLIT_RE);
+    // Only the first piece of a line can be the name ("Name | Title | City").
+    const words = nameWords(parts[0] ?? "");
+    if (!words) return;
+    let score = labelled ? 60 : Math.max(0, 30 - index * 2);
+    score += emailOverlap(words, email) * 20;
+    if (words.length >= 2 && words.length <= 4) score += 10;
+    if (parts.length === 1) score += 4;
+    candidates.push({ words, score, labelled, index });
+  };
+
+  const top = lines.slice(0, 25);
+  top.forEach((line, i) => {
+    if (NAME_LABEL_RE.test(line) && !/name\s*of/i.test(line)) {
+      consider(line.replace(NAME_LABEL_RE, ""), i, true);
+    } else {
+      consider(line, i, false);
+    }
+  });
+  // "Name | Farhan Qureshi" in a personal details table, or "Name: ..." further down.
+  lines.slice(25).forEach((line, i) => {
+    const m = line.match(/^(?:full\s+)?name\s*(?:[:|-]|\s{2,})\s*(.+)$/i);
+    if (m?.[1]) consider(m[1], 25 + i, true);
+  });
+
+  // A letter-spaced name that lost its word gap ("ISHITAVERMA"): split it the way the
+  // email address does ("ishita.verma@...").
+  const localParts = (email.split("@")[0] ?? "")
+    .toLowerCase()
+    .split(/[._-]+/)
+    .filter((x) => /^[a-z]{2,}$/.test(x));
+  if (localParts.length >= 2) {
+    top.slice(0, 6).forEach((line, i) => {
+      const squashed = line.replace(/\s+/g, "");
+      if (/^[A-Za-z]+$/.test(squashed) && squashed.toLowerCase() === localParts.join("")) {
+        let at = 0;
+        const words = localParts.map((part) => {
+          const w = squashed.slice(at, at + part.length);
+          at += part.length;
+          return w;
+        });
+        candidates.push({ words, score: 50 - i * 2, labelled: false, index: i });
+      }
+    });
+  }
+
+  // First and last name on separate lines ("RITIKA" / "MENON").
+  for (let i = 0; i < top.length - 1; i++) {
+    const a = nameWords(top[i] ?? "");
+    const b = nameWords(top[i + 1] ?? "");
+    if (a?.length === 1 && b?.length === 1) {
+      candidates.push({
+        words: [...a, ...b],
+        score: Math.max(0, 30 - i * 2) + emailOverlap([...a, ...b], email) * 20 + 6,
+        labelled: false,
+        index: i,
+      });
+    }
+  }
+
+  const best = candidates
+    .filter((c) => c.words.length >= 2 || c.labelled)
+    .sort((a, b) => b.score - a.score || a.index - b.index)[0];
+  if (!best || best.score < 20) return { value: "", confidence: "none" };
+
+  const fromEmail = emailOverlap(best.words, email) > 0;
+  const confidence: Confidence =
+    best.labelled || fromEmail || (best.index <= 3 && best.words.length >= 2) ? "high" : "medium";
+  return { value: titleCase(best.words), confidence };
 }
 
 // ---------- Dates ----------
@@ -872,6 +1014,26 @@ function educationEntryFromLines(block: string[]): ParsedEducation | null {
     }
   });
   if (!degree && !institution) return null;
+  // "B.Tech in Computer Science, AKTU" or "MBA in HR, Symbiosis": a short proper name after
+  // the last comma is the institution, unless it is the branch ("B.Tech, Mechanical").
+  if (degree && !institution && degree.includes(",")) {
+    const pieces = degree.split(/,\s*/);
+    const last = pieces.at(-1) ?? "";
+    const words = last.split(" ");
+    const branch =
+      /\b(engineering|science|sciences|commerce|arts|computer|computers|technology|management|electronics|electrical|mechanical|civil|communication|information|statistics|mathematics|physics|chemistry|biology|economics|finance|marketing|accounting|design|honours|hons)\b/i;
+    if (
+      pieces.length >= 2 &&
+      words.length <= 6 &&
+      !DEGREE_RE.test(last) &&
+      !isPlace(last) &&
+      !branch.test(last) &&
+      words.every((w) => /^[A-Z]/.test(w) || /^(of|and|for|the)$/.test(w))
+    ) {
+      institution = last;
+      degree = pieces.slice(0, -1).join(", ");
+    }
+  }
   // No college word ("Devi Ahilya Vishwavidyalaya", "ICAI"): take the other named line.
   if (degree && !institution) {
     institution =
@@ -1163,30 +1325,165 @@ function findAllSkills(all: string, section: string[], workText: string): string
   return skills.filter((s) => !seen.has(s.toLowerCase()) && seen.add(s.toLowerCase())).slice(0, 30);
 }
 
-const PORTFOLIO_LABEL_RE = /^(?:portfolio|website|web|site|blog)\s*:\s*(.+)$/i;
-const PORTFOLIO_URL_RE =
-  /(?<![@\w.])(?:(?:https?:\/\/|www\.)(?!(?:www\.)?(?:[a-z]{2,3}\.)?(?:linkedin|github|leetcode|codeforces|codechef|hackerrank|hackerearth|geeksforgeeks|kaggle|instagram|facebook|twitter|x|youtube)\.(?:com|org)\b)[^\s)|,]+|[a-z0-9-]+\.(?:vercel\.app|netlify\.app|github\.io)(?:\/[^\s)|,]*)?)/i;
+// ---------- Profile links ----------
 
-function findPortfolio(lines: string[], sections: Sections): string {
-  // Only scan header/contact lines or explicitly labelled Portfolio/Website lines so
-  // live project URLs in Projects or Experience never become the candidate's portfolio.
+type LinkPick = { value: string; confidence: Confidence };
+const NO_LINK: LinkPick = { value: "", confidence: "none" };
+
+/** The header and contact area: everything before the first real section heading. */
+function contactZone(lines: string[]): Set<number> {
+  const zone = new Set<number>();
+  for (let i = 0; i < Math.min(lines.length, 18); i++) {
+    const h = headingOf(lines[i] ?? "");
+    if (h && h !== "other") break;
+    zone.add(i);
+  }
+  return zone;
+}
+
+/** Puts back a link that wrapped onto the next line ("github.com/ananya-" / "bose-ux"). */
+function joinWrappedLinks(lines: string[]): string[] {
+  const out: string[] = [];
   for (const line of lines) {
-    const labelled = line.match(PORTFOLIO_LABEL_RE);
-    if (labelled?.[1]) {
-      const found = findLink(labelled[1], PORTFOLIO_URL_RE);
-      if (found) return found;
+    const prev = out.at(-1);
+    if (
+      prev &&
+      /(?:linkedin\.com\/in\/|github\.com\/)[\w%.-]*[-/]$/i.test(prev) &&
+      /^[A-Za-z0-9][\w%.-]*(?:\s|$)/.test(line)
+    ) {
+      const [first, ...rest] = line.split(" ");
+      out[out.length - 1] = `${prev}${first}`;
+      if (rest.length > 0) out.push(rest.join(" "));
+    } else {
+      out.push(line);
     }
   }
-  const candidates: string[] = [];
-  for (const line of lines.slice(0, 18)) {
-    const h = headingOf(line);
-    if (h && h !== "other") break;
-    candidates.push(line);
+  return out;
+}
+
+const LINKEDIN_URL_RE =
+  /(?:https?:\/\/)?(?:[a-z]{2,3}\.)?linkedin\.com\/(?:in|pub)\/([A-Za-z0-9][\w%.-]{1,99})/gi;
+// "LinkedIn: arjun-nair" or "LinkedIn: in/arjun-nair" with no domain.
+const LINKEDIN_LABEL_RE =
+  /\blinked\s?in\b\s*(?:id|profile|url)?\s*[:–-]\s*(?:in\/)?([A-Za-z0-9][\w%-]{2,99})(?![\w.]*\.[a-z])/i;
+const GITHUB_URL_RE =
+  /(?:https?:\/\/)?(?:www\.)?github\.com\/(?!(?:features|topics|trending|explore|orgs|marketplace|settings|about|pricing|enterprise|login|signup|sponsors|collections|events)\b)([A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38})(\/[\w.-]+)?/gi;
+const GITHUB_LABEL_RE =
+  /\bgit\s?hub\b\s*(?:id|profile|url|username)?\s*[:–-]\s*@?([A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38})(?![\w.]*\.[a-z])/i;
+
+function cleanUrl(raw: string): string {
+  const url = raw.replace(/[).,;:'"]+$/, "").replace(/\/+$/, "");
+  return /^https?:\/\//i.test(url) ? url : `https://${url}`;
+}
+
+/**
+ * LinkedIn: a linkedin.com/in/ link anywhere, preferring the header and contact area;
+ * otherwise a labelled handle ("LinkedIn: arjun-nair").
+ */
+function findLinkedin(lines: string[], zone: Set<number>): LinkPick {
+  let fallback = "";
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i] ?? "";
+    for (const m of line.matchAll(LINKEDIN_URL_RE)) {
+      const url = cleanUrl(m[0]);
+      if (zone.has(i)) return { value: url, confidence: "high" };
+      fallback ||= url;
+    }
   }
-  for (const line of sections.other ?? []) {
-    candidates.push(line);
+  if (fallback) return { value: fallback, confidence: "high" };
+  for (const line of lines) {
+    const m = line.match(LINKEDIN_LABEL_RE);
+    if (m?.[1] && !/^(?:profile|link|url|com)$/i.test(m[1])) {
+      return { value: `https://www.linkedin.com/in/${m[1]}`, confidence: "medium" };
+    }
   }
-  return findLink(candidates.join("\n"), PORTFOLIO_URL_RE);
+  return NO_LINK;
+}
+
+/**
+ * GitHub: the person's own profile, not a repository they mention in a project. A
+ * profile link (github.com/user) in the header or contact area wins; then a labelled
+ * handle ("GitHub: user"); then a profile link elsewhere. A repository link counts only
+ * when its owner matches the person's name or email (github.com/ritikamenon/shoplite),
+ * never for someone else's repository (github.com/vercel/commerce).
+ */
+function findGithub(
+  lines: string[],
+  zone: Set<number>,
+  sections: Sections,
+  nameWordsLower: string[],
+  email: string,
+): LinkPick {
+  const projectLines = new Set([...(sections.projects ?? []), ...(sections.experience ?? [])]);
+  const ownerMatches = (owner: string) => {
+    const o = owner.toLowerCase().replace(/[^a-z]/g, "");
+    const local =
+      email
+        .split("@")[0]
+        ?.toLowerCase()
+        .replace(/[^a-z]/g, "") ?? "";
+    return (
+      nameWordsLower.some((w) => w.length >= 3 && o.includes(w)) ||
+      (local.length >= 4 && (o.includes(local) || local.includes(o)))
+    );
+  };
+
+  type Hit = { url: string; score: number };
+  const hits: Hit[] = [];
+  lines.forEach((line, i) => {
+    for (const m of line.matchAll(GITHUB_URL_RE)) {
+      const owner = m[1] ?? "";
+      const isRepo = Boolean(m[2]);
+      const labelled = /\bgit\s?hub\s*[:–-]/i.test(line);
+      let score = 0;
+      if (zone.has(i)) score += 10;
+      if (labelled) score += 8;
+      if (!isRepo) score += 5;
+      if (isRepo && ownerMatches(owner)) score += 6;
+      if (projectLines.has(line) && !ownerMatches(owner)) score -= 20;
+      if (isRepo && !zone.has(i) && !labelled && !ownerMatches(owner)) score -= 20;
+      hits.push({ url: cleanUrl(`https://github.com/${owner}`), score });
+    }
+  });
+  const best = hits.sort((a, b) => b.score - a.score)[0];
+  if (best && best.score > 0)
+    return { value: best.url, confidence: best.score >= 10 ? "high" : "medium" };
+
+  for (const line of lines) {
+    const m = line.match(GITHUB_LABEL_RE);
+    if (m?.[1] && !/^(?:profile|link|url|com)$/i.test(m[1])) {
+      return { value: `https://github.com/${m[1]}`, confidence: "medium" };
+    }
+  }
+  return NO_LINK;
+}
+
+// A label at the start of a line or of a " | " piece: "Portfolio: ...", "Behance: ...".
+// "Live site:" or "Demo:" inside a project line is never the person's portfolio.
+const PORTFOLIO_LABEL_RE =
+  /(?:^|[|·•]\s*)(?:portfolio|website|personal website|personal site|blog|behance|dribbble)\s*:\s*(\S+)/i;
+const PORTFOLIO_URL_RE =
+  /(?<![@\w.])(?:(?:https?:\/\/|www\.)(?!(?:www\.)?(?:[a-z]{2,3}\.)?(?:linkedin|github|leetcode|codeforces|codechef|hackerrank|hackerearth|geeksforgeeks|kaggle|instagram|facebook|twitter|x|youtube)\.(?:com|org)\b)[^\s)|,]+|[a-z0-9-]+\.(?:vercel\.app|netlify\.app|github\.io)(?:\/[^\s)|,]*)?|(?:behance\.net|dribbble\.com)\/[\w.-]+)/i;
+const BARE_DOMAIN_RE =
+  /^(?:https?:\/\/)?(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}(?:\/\S*)?$/i;
+const NOT_PORTFOLIO_RE =
+  /(?:linkedin|github|leetcode|codeforces|codechef|hackerrank|hackerearth|geeksforgeeks|kaggle|instagram|facebook|twitter|youtube)\.(?:com|org)/i;
+
+function findPortfolio(lines: string[], sections: Sections, zone: Set<number>): LinkPick {
+  // A labelled "Portfolio: ..." or "Behance: ..." anywhere on a line wins.
+  const projectLines = new Set([...(sections.projects ?? []), ...(sections.experience ?? [])]);
+  for (const line of lines) {
+    if (projectLines.has(line)) continue;
+    const labelled = line.match(PORTFOLIO_LABEL_RE)?.[1]?.replace(/[).,;]+$/, "");
+    if (labelled && BARE_DOMAIN_RE.test(labelled) && !NOT_PORTFOLIO_RE.test(labelled)) {
+      return { value: cleanUrl(labelled), confidence: "high" };
+    }
+  }
+  // Otherwise only the header, contact and "other" lines, so a live project URL in
+  // Projects or Experience never becomes the candidate's portfolio.
+  const candidates = [...zone].map((i) => lines[i] ?? "").concat(sections.other ?? []);
+  const found = candidates.join("\n").match(PORTFOLIO_URL_RE)?.[0];
+  return found ? { value: cleanUrl(found), confidence: "medium" } : NO_LINK;
 }
 
 function findTargetRole(lines: string[], name: string, experiences: ParsedExperience[]): string {
@@ -1207,7 +1504,7 @@ function findTargetRole(lines: string[], name: string, experiences: ParsedExperi
         .trim();
       if (!cleaned || cleaned.length > 60 || /[.!]/.test(cleaned)) continue;
       if (ROLE_RE.test(cleaned) && !CITY_RE.test(cleaned)) {
-        return cleaned;
+        return cleaned === cleaned.toUpperCase() ? titleCase(cleaned.split(" ")) : cleaned;
       }
     }
   }
@@ -1217,29 +1514,52 @@ function findTargetRole(lines: string[], name: string, experiences: ParsedExperi
 // ---------- Resume ----------
 
 export function parseResume(text: string, today = new Date()): ParsedResume {
-  const lines = normaliseText(text);
+  const lines = joinWrappedLinks(normaliseText(text));
   const sections = splitSections(lines);
   const all = lines.join("\n");
+  const zone = contactZone(lines);
 
-  const name = findName(lines);
-  const experiences = parseExperience(sections.experience ?? [], today);
+  const email = findEmail(all);
+  const phone = findPhone(all);
+  const name = findName(lines, email);
+  // A resume with unusual headings ("What I've done") has no experience section; dated
+  // role lines outside education and skills are still read.
+  const outside = lines.filter(
+    (l) =>
+      !(sections.education ?? []).includes(l) &&
+      !(sections.skills ?? []).includes(l) &&
+      !(sections.projects ?? []).includes(l),
+  );
+  const experiences = sections.experience
+    ? parseExperience(sections.experience, today)
+    : outside.some((l) => DATE_RANGE_RE.test(l))
+      ? parseExperience(outside, today).filter((e) => e.start)
+      : [];
   const education = parseEducation(sections.education ?? lines);
   // LinkedIn PDFs run straight from "Top Skills" into the name and headline.
   const skillLines = sections.skills ?? [];
-  const nameAt = skillLines.findIndex((l) => name && l.toLowerCase() === name.toLowerCase());
+  const nameAt = skillLines.findIndex(
+    (l) => name.value && l.toLowerCase() === name.value.toLowerCase(),
+  );
+  const linkedin = findLinkedin(lines, zone);
+  const github = findGithub(
+    lines,
+    zone,
+    sections,
+    name.value.toLowerCase().split(" ").filter(Boolean),
+    email,
+  );
+  const portfolio = findPortfolio(lines, sections, zone);
 
   return {
-    name,
-    email: findEmail(all),
-    phone: findPhone(all),
+    name: name.value,
+    email,
+    phone,
     city: findCity(lines),
-    targetRole: findTargetRole(lines, name, experiences),
-    linkedin: findLink(all, /(?:https?:\/\/)?(?:[a-z]{2,3}\.)?linkedin\.com\/in\/[A-Za-z0-9_.-]+/i),
-    github: findLink(
-      all,
-      /(?:https?:\/\/)?(?:www\.)?github\.com\/(?!(?:features|topics|trending|explore|orgs|marketplace|settings|about|pricing|enterprise|login|signup)\b)[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}/i,
-    ),
-    portfolio: findPortfolio(lines, sections),
+    targetRole: findTargetRole(lines, name.value, experiences),
+    linkedin: linkedin.value,
+    github: github.value,
+    portfolio: portfolio.value,
     skills: findAllSkills(
       all,
       nameAt >= 0 ? skillLines.slice(0, nameAt) : skillLines,
@@ -1248,5 +1568,13 @@ export function parseResume(text: string, today = new Date()): ParsedResume {
     experiences,
     education,
     totalExpYears: totalYears(experiences, today),
+    confidence: {
+      name: name.confidence,
+      email: email ? "high" : "none",
+      phone: phone ? "high" : "none",
+      linkedin: linkedin.confidence,
+      github: github.confidence,
+      portfolio: portfolio.confidence,
+    },
   };
 }

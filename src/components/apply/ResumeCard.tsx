@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Eye, FileText, RefreshCw } from "lucide-react";
 import { replaceResumeAction } from "@/app/profile/actions";
 import type { ProfileDraft } from "@/lib/validators/profile";
+import type { CheckField } from "@/lib/resume/check";
 
 const ACCEPT =
   ".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
@@ -21,7 +22,7 @@ export default function ResumeCard({
   name: string | null;
   uploaded: string | null;
   uploadHref: string;
-  onReplaced?: (draft: ProfileDraft) => void;
+  onReplaced?: (draft: ProfileDraft, check: CheckField[]) => void;
 }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
@@ -40,7 +41,7 @@ export default function ResumeCard({
           setMessage({ ok: false, text: result.error });
           return;
         }
-        onReplaced?.(result.draft);
+        onReplaced?.(result.draft, result.check);
         setMessage({
           ok: true,
           text: `Resume replaced and profile updated (${result.found.experience} roles, ${result.found.education} education, ${result.found.skills} skills).`,

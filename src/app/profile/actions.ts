@@ -8,6 +8,7 @@ import { extractResumeText } from "@/lib/resume/extract";
 import { checkResumeFile, cleanFileName, RESUME_MIME } from "@/lib/resume/file";
 import { isReadableText, parseResume } from "@/lib/resume/parse";
 import { applyParsedResume } from "@/lib/services/profile";
+import type { CheckField } from "@/lib/resume/check";
 import { MAX_PHOTO_BYTES, removePhoto, savePhoto, sniffPhoto } from "@/lib/services/photo";
 import type { ProfileDraft } from "@/lib/validators/profile";
 
@@ -16,6 +17,7 @@ type ReplaceResumeResult =
       ok: true;
       name: string;
       draft: ProfileDraft;
+      check: CheckField[];
       found: { experience: number; education: number; skills: number };
     }
   | { ok: false; error: string };
@@ -55,7 +57,7 @@ export async function replaceResumeAction(formData: FormData): Promise<ReplaceRe
 
   const name = cleanFileName(file.name, check.kind);
   const parsed = parseResume(text);
-  const draft = await applyParsedResume(
+  const { draft, check: toCheck } = await applyParsedResume(
     user,
     parsed,
     { bytes, mime: RESUME_MIME[check.kind], name },
@@ -71,6 +73,7 @@ export async function replaceResumeAction(formData: FormData): Promise<ReplaceRe
     ok: true,
     name,
     draft,
+    check: toCheck,
     found: {
       experience: parsed.experiences.length,
       education: parsed.education.length,

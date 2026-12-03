@@ -1,0 +1,43 @@
+{
+ "name": "Arjun Nair",
+ "email": "arjun.nair.codes@outlook.com",
+ "phone": "9886012345",
+ "city": "Bengaluru",
+ "linkedin": "https://linkedin.com/in/arjun-nair-27",
+ "github": "https://github.com/arjunnair27",
+ "portfolio": "",
+ "targetRole": "Software Developer",
+ "skills": [
+  "JavaScript",
+  "TypeScript",
+  "React",
+  "Next.js",
+  "Node.js",
+  "PostgreSQL",
+  "Git",
+  "Docker"
+ ],
+ "experiences": [
+  {
+   "title": "Software Developer",
+   "company": "Brightwave Technologies",
+   "start": "2022-06",
+   "end": "",
+   "current": true
+  },
+  {
+   "title": "Frontend Intern",
+   "company": "Lumen Labs",
+   "start": "2022-01",
+   "end": "2022-05",
+   "current": false
+  }
+ ],
+ "education": [
+  {
+   "degree": "B.Tech in Computer Science",
+   "institution": "Vishwakarma Institute of Technology",
+   "endYear": 2022
+  }
+ ]
+}

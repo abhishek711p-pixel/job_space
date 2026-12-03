@@ -12,6 +12,7 @@ import { getApplyJob } from "@/lib/services/apply-job";
 import { getProfileState } from "@/lib/services/profile";
 import { getProfileOptions } from "@/lib/services/profile-options";
 import { formatIstDate } from "@/lib/qualify/rules";
+import { readCheckParam } from "@/lib/resume/check";
 
 export const metadata: Metadata = { title: "Your profile | Job Space", robots: { index: false } };
 
@@ -22,7 +23,8 @@ const FROM = ["resume", "linkedin", "manual", "edit"] as const;
 
 async function Profile({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   const { id } = await params;
-  const raw = (await searchParams).from;
+  const sp = await searchParams;
+  const raw = sp.from;
   if (raw === "edit" || raw === "manual") redirect(`/jobs/${id}/apply/profile`);
   const rawFrom = FROM.find((f) => f === raw);
   const here =
@@ -60,6 +62,7 @@ async function Profile({ params, searchParams }: { params: Params; searchParams:
         resumeName={state.resumeName}
         resumeUploaded={state.resumeUploadedAt ? formatIstDate(state.resumeUploadedAt) : null}
         hasResume={state.hasResume}
+        check={rawFrom === "resume" || rawFrom === "linkedin" ? readCheckParam(sp.check) : []}
       />
     </>
   );

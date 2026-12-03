@@ -1,0 +1,31 @@
+{
+ "name": "Ananya Bose",
+ "email": "ananya.bose.ux@gmail.com",
+ "phone": "9831012345",
+ "city": "Kolkata",
+ "linkedin": "https://www.linkedin.com/in/ananya-bose-design",
+ "github": "https://github.com/ananya-bose-ux",
+ "portfolio": "https://behance.net/ananyabose",
+ "targetRole": "Product Designer",
+ "skills": [
+  "Figma",
+  "Adobe XD",
+  "Illustrator"
+ ],
+ "experiences": [
+  {
+   "title": "Product Designer",
+   "company": "Pixelcraft Studio",
+   "start": "2022-02",
+   "end": "",
+   "current": true
+  }
+ ],
+ "education": [
+  {
+   "degree": "Bachelor of Design",
+   "institution": "National Institute of Design",
+   "endYear": 2021
+  }
+ ]
+}

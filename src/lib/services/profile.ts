@@ -14,6 +14,7 @@ import {
   type ProfileDraft,
   type ProfileForm,
 } from "@/lib/validators/profile";
+import { fieldsToCheck, type CheckField } from "@/lib/resume/check";
 
 type ProfileSourceValue = "RESUME" | "LINKEDIN" | "MANUAL";
 
@@ -105,7 +106,7 @@ export async function applyParsedResume(
   file: { bytes: Uint8Array; mime: string; name: string },
   source: "RESUME" | "LINKEDIN",
   options?: { replaceAll?: boolean },
-): Promise<ProfileDraft> {
+): Promise<{ draft: ProfileDraft; check: CheckField[] }> {
   const existing = await getProfileState(user);
   const draft = existing.draft;
 
@@ -146,13 +147,16 @@ export async function applyParsedResume(
   await setCurrentResume(user.id, file, data);
 
   const userUpdate: { name?: string; city?: string } = {};
-  if (parsed.name && (fullReplace || !user.name)) userUpdate.name = parsed.name;
+  // The account name is only replaced by a name the parser is sure of. A doubtful read
+  // (a heading, a college or a job title can look like a name) never overwrites it.
+  const nameIsSure = parsed.confidence.name === "high";
+  if (parsed.name && ((fullReplace && nameIsSure) || !user.name)) userUpdate.name = parsed.name;
   if (parsed.city && (fullReplace || !user.city)) userUpdate.city = parsed.city;
   if (Object.keys(userUpdate).length > 0) {
     await prisma.user.update({ where: { id: user.id }, data: userUpdate });
   }
 
-  return {
+  const next: ProfileDraft = {
     ...draft,
     name: userUpdate.name ?? draft.name,
     city: userUpdate.city ?? draft.city,
@@ -165,6 +169,7 @@ export async function applyParsedResume(
     githubUrl,
     linkedinUrl,
   };
+  return { draft: next, check: fieldsToCheck(parsed, next) };
 }
 
 type SaveProfileError = "EMAIL_TAKEN" | "RESUME_REQUIRED" | "EXPERIENCE_REQUIRED";

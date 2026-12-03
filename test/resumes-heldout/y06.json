@@ -1,0 +1,30 @@
+{
+ "name": "Sneha Patil",
+ "email": "sneha.patil.hr@gmail.com",
+ "phone": "9763012345",
+ "city": "Pune",
+ "linkedin": "",
+ "github": "",
+ "portfolio": "",
+ "targetRole": "HR Executive",
+ "skills": [
+  "Payroll",
+  "Excel"
+ ],
+ "experiences": [
+  {
+   "title": "HR Executive",
+   "company": "Kalyani Forge",
+   "start": "2021-08",
+   "end": "",
+   "current": true
+  }
+ ],
+ "education": [
+  {
+   "degree": "MBA in HR",
+   "institution": "Symbiosis",
+   "endYear": 2021
+  }
+ ]
+}

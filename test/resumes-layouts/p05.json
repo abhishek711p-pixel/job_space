@@ -1,0 +1,34 @@
+{
+ "name": "Meera Pillai",
+ "email": "meera.pillai.be@gmail.com",
+ "phone": "8547012345",
+ "city": "Kochi",
+ "linkedin": "https://in.linkedin.com/in/meera-pillai-be",
+ "github": "https://github.com/meerapillai-be",
+ "portfolio": "https://meerapillai.dev",
+ "targetRole": "Backend Engineer",
+ "skills": [
+  "Java",
+  "Spring Boot",
+  "AWS",
+  "PostgreSQL",
+  "Kafka",
+  "Docker"
+ ],
+ "experiences": [
+  {
+   "title": "Backend Engineer",
+   "company": "Keystone Fintech",
+   "start": "2021-07",
+   "end": "",
+   "current": true
+  }
+ ],
+ "education": [
+  {
+   "degree": "B.Tech, Electronics and Communication",
+   "institution": "College of Engineering Trivandrum",
+   "endYear": 2021
+  }
+ ]
+}
