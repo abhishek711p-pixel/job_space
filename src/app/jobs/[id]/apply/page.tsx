@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "@/components/ui/Link";
 import { notFound, redirect } from "next/navigation";
-import { BadgeCheck, CircleAlert, ExternalLink, Inbox } from "lucide-react";
+import { CircleAlert, ExternalLink, Inbox } from "lucide-react";
 import ApplyShell from "@/components/apply/ApplyShell";
 import FlowAside from "@/components/apply/FlowAside";
 import ApplyJobCard from "@/components/apply/ApplyJobCard";
@@ -155,14 +155,15 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
   }
 
   const slot = pickPassport(await passportSlots(user.id), job.level);
+  const eligibility = `${job.companyName} takes Level ${fit.need} and above. Your Level ${fit.have} passport (${passport.score}%) is valid to ${passport.validTo}.`;
   const sendStep =
     job.applicationMode === "EXTERNAL" ? (
-      <section className="border-line bg-surface mt-6 rounded-2xl border p-5">
-        <h2 className="text-fg text-[18px] font-semibold">
+      <section className="mt-7">
+        <h1 className="text-fg text-[28px] leading-tight font-bold tracking-tight">
           Apply on {job.companyName}&apos;s site
-        </h2>
-        <p className="text-subtle mt-1 text-[15px] leading-relaxed">
-          This company takes applications on its own website. Mention your Job ID{" "}
+        </h1>
+        <p className="text-subtle mt-2 text-[16px] leading-relaxed">
+          {eligibility} This company takes applications on its own website. Mention your Job ID{" "}
           <span className="text-fg font-semibold">{passport.hunterId}</span> so they can check your
           scores.
         </p>
@@ -171,7 +172,7 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
             href={job.externalUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="bg-accent mt-4 flex items-center justify-center gap-2 rounded-2xl py-3.5 text-[16px] font-semibold text-white"
+            className="bg-accent mt-5 flex items-center justify-center gap-2 rounded-2xl py-3.5 text-[16px] font-semibold text-white"
           >
             Open the company&apos;s page
             <ExternalLink size={17} aria-hidden />
@@ -182,19 +183,21 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
       <ApplyForm
         jobId={job.id}
         companyName={job.companyName}
+        eligibility={eligibility}
         applicationsLeft={slot.applicationsTotal - slot.used}
-        applicationsTotal={slot.applicationsTotal}
       />
     ) : (
-      <section className="border-line bg-surface mt-6 rounded-2xl border p-5">
-        <h2 className="text-fg text-[18px] font-semibold">No applications left</h2>
-        <p className="text-subtle mt-1 text-[15px] leading-relaxed">
+      <section className="mt-7">
+        <h1 className="text-fg text-[28px] leading-tight font-bold tracking-tight">
+          No applications left
+        </h1>
+        <p className="text-subtle mt-2 text-[16px] leading-relaxed">
           You&apos;ve used all {passport.applicationsTotal} applications on this passport. A new
           Qualification round gives you a new passport with fresh applications.
         </p>
         <Link
           href="/applications"
-          className="bg-fg text-canvas mt-4 block rounded-2xl py-3.5 text-center text-[16px] font-semibold"
+          className="bg-fg text-canvas mt-5 block rounded-2xl py-3.5 text-center text-[16px] font-semibold"
         >
           See your applications
         </Link>
@@ -207,18 +210,8 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
         <ApplySteps current={4} jobId={job.id} />
       </div>
       <ApplyJobCard job={job} />
-      <span className="bg-success-soft text-success mt-7 hidden h-12 w-12 place-items-center rounded-2xl md:grid">
-        <BadgeCheck size={24} aria-hidden />
-      </span>
-      <h1 className="text-fg mt-6 text-[28px] leading-tight font-bold tracking-tight md:mt-4">
-        You can apply to this job
-      </h1>
-      <p className="text-subtle mt-2 text-[16px] leading-relaxed">
-        {job.companyName} takes Level {fit.need} and above. Your passport is Level {fit.have} (
-        {passport.score}%), valid to {passport.validTo}.
-      </p>
       {sendStep}
-      <div className="mx-auto mt-6 max-w-md pb-3">
+      <div className="mx-auto mt-8 max-w-md pb-3">
         <PassportPanel passport={passport} />
       </div>
     </>
