@@ -8,10 +8,10 @@ import { APPLICATIONS_PER_PASSPORT, PASSPORT_VALID_MONTHS } from "@/lib/qualify/
  * passport, How it works and the recruiter pages.
  */
 export const EXAMPLE_AREAS = [
-  { label: "JS & logic", score: 84 },
-  { label: "UI engineering", score: 82 },
-  { label: "JavaScript / Next.js", score: 83 },
-  { label: "SQL (DBMS) / UI", score: 85 },
+  { label: "JS", score: 84 },
+  { label: "JavaScript", score: 83 },
+  { label: "SQL", score: 85 },
+  { label: "ML", score: 82 },
 ];
 
 /**
