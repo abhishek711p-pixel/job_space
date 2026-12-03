@@ -243,7 +243,7 @@ export default function PassportCard({
           <p className="text-subtle font-ocr truncate text-[14px] tracking-[0.01em]">
             {passport.track}
           </p>
-          <p className={`${LABEL} mt-4`}>Hunter ID</p>
+          <p className={`${LABEL} mt-4`}>Job ID</p>
           <p className="text-accent font-ocr mt-0.5 text-[15px] font-bold tracking-[0.04em] whitespace-nowrap sm:text-[17px]">
             {passport.hunterId}
           </p>
@@ -255,7 +255,7 @@ export default function PassportCard({
               label={
                 sample
                   ? "Sample code, not scannable"
-                  : `Pattern for ${passport.hunterId}, verify by Hunter ID`
+                  : `Pattern for ${passport.hunterId}, verify by Job ID`
               }
             />
           </div>

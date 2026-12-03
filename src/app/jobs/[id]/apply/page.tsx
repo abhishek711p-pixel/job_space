@@ -159,7 +159,7 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
           Apply on {job.companyName}&apos;s site
         </h2>
         <p className="text-subtle mt-1 text-[15px] leading-relaxed">
-          This company takes applications on its own website. Mention your Hunter ID{" "}
+          This company takes applications on its own website. Mention your Job ID{" "}
           <span className="text-fg font-semibold">{passport.hunterId}</span> so they can check your
           scores.
         </p>

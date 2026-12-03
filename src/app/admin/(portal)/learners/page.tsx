@@ -102,7 +102,7 @@ async function LearnersTable({ searchParams }: { searchParams: SearchParams }) {
         <DebouncedSearchInput
           param="q"
           initialValue={q}
-          placeholder="Search name, phone, email, or Hunter ID..."
+          placeholder="Search name, phone, email, or Job ID..."
           label="Search learners"
           className="w-full max-w-md"
         />
