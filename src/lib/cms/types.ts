@@ -124,7 +124,6 @@ export type CmsContentConfig = {
     levelsGuideHeading: string;
     bookingHeading: string;
     bookingFailureNote: string;
-    profileAsideLockNote: string;
   };
   recruiters: {
     valueProps: CmsIconStep[];

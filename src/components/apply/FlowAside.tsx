@@ -1,13 +1,4 @@
-import {
-  Briefcase,
-  Check,
-  Code2,
-  GraduationCap,
-  Lock,
-  RotateCcw,
-  Target,
-  UserRound,
-} from "lucide-react";
+import { Briefcase, Check, Code2, GraduationCap, RotateCcw, Target, UserRound } from "lucide-react";
 import ApplyJobCard from "@/components/apply/ApplyJobCard";
 import { getSessionUser } from "@/lib/auth/session";
 import { getApplyJob } from "@/lib/services/apply-job";
@@ -85,10 +76,6 @@ export default async function FlowAside({ kind, ...source }: Source & { kind: Fl
               ))}
             </ul>
           </div>
-          <p className="border-line bg-canvas text-subtle flex gap-2.5 rounded-xl border p-4 text-[13px] leading-relaxed">
-            <Lock size={14} className="text-fg mt-0.5 shrink-0" aria-hidden />
-            {cms.content.passport.profileAsideLockNote}
-          </p>
         </>
       )}
 

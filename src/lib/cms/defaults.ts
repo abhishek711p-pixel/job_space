@@ -154,8 +154,6 @@ export const DEFAULT_CMS_CONFIG: CmsConfig = {
       levelsGuideHeading: "How levels work",
       bookingHeading: "Book your Qualification round",
       bookingFailureNote: "Below the pass mark the round doesn't qualify.",
-      profileAsideLockNote:
-        "Employers see your profile only for jobs you apply to. Your resume is never public.",
     },
     recruiters: {
       valueProps: [

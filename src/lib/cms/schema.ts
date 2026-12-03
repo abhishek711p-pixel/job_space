@@ -156,7 +156,6 @@ const contentSchema = z.object({
     levelsGuideHeading: CLEAN_TEXT(60),
     bookingHeading: CLEAN_TEXT(80),
     bookingFailureNote: CLEAN_TEXT(160),
-    profileAsideLockNote: CLEAN_TEXT(240),
   }),
   recruiters: z.object({
     valueProps: z.array(iconStepSchema).length(3),

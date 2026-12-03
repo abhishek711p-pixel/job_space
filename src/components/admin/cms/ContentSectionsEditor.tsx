@@ -866,13 +866,6 @@ export default function ContentSectionsEditor({
               onChange={(bookingFailureNote) => patchPass({ bookingFailureNote })}
             />
           </div>
-          <CmsTextField
-            id="pass-lock-note"
-            label="Profile privacy notice"
-            value={c.passport.profileAsideLockNote}
-            publishedValue={p.passport.profileAsideLockNote}
-            onChange={(profileAsideLockNote) => patchPass({ profileAsideLockNote })}
-          />
         </CmsSectionCard>
       </div>
     );
