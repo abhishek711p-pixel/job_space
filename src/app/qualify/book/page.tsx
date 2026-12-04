@@ -14,7 +14,6 @@ import { isLearnerProfileComplete } from "@/lib/services/profile";
 import { centreSeatsTaken, getQualifyState, seatsTaken } from "@/lib/services/qualify";
 import { centresForBooking } from "@/lib/services/centres";
 import { getPublishedCmsConfig } from "@/lib/services/cms";
-import { isCentreOnlyLevel } from "@/lib/cms/helpers";
 import {
   bookableDays,
   formatIstDate,
@@ -168,7 +167,7 @@ async function Book({ searchParams }: { searchParams: SearchParams }) {
     ),
   ]);
 
-  if (job && isCentreOnlyLevel(job.level, cms.levels) && centres.length === 0) {
+  if (job && job.roundMode === "CENTRE" && centres.length === 0) {
     return (
       <>
         {header}
@@ -178,8 +177,8 @@ async function Book({ searchParams }: { searchParams: SearchParams }) {
           </span>
           <h1 className="text-fg mt-3 text-[22px] font-bold">No centre is open for this job yet</h1>
           <p className="text-subtle mx-auto mt-2 max-w-sm text-[15px] leading-relaxed">
-            Level {job.level} rounds run only at a PW centre, and none is open yet. Check back in a
-            few days.
+            This job&apos;s round runs at a PW centre, and none is open yet. Check back in a few
+            days.
           </p>
           <Link
             href={`/jobs/${job.id}`}
@@ -223,6 +222,7 @@ async function Book({ searchParams }: { searchParams: SearchParams }) {
         hasPassportLevel={state.passport?.level ?? null}
         lastScore={state.lastResult?.scorePercent ?? null}
         jobLevel={jobLevel}
+        jobRoundMode={job?.roundMode ?? null}
         levels={cms.levels}
         rules={cms.rules}
         copy={cms.content.passport}

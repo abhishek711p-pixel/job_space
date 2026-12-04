@@ -25,6 +25,12 @@ enum JobAudience {
   INTERNAL
 }
 
+enum JobRoundMode {
+  ONLINE
+  CENTRE
+  BOTH
+}
+
 enum ApplicationMode {
   IN_PORTAL
   EXTERNAL
@@ -131,6 +137,7 @@ model Job {
   /// Weighted full text search vector. Filled by a database trigger, never written by the app.
   searchVector        Unsupported("tsvector")?
   audience            JobAudience              @default(PUBLIC)
+  roundMode           JobRoundMode             @default(BOTH)
   applicationMode     ApplicationMode          @default(IN_PORTAL)
   externalUrl         String?
   status              JobStatus                @default(DRAFT)

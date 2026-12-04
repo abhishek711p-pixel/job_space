@@ -10,6 +10,7 @@ import {
   istDayKey,
   istInstant,
   levelForAttempt,
+  modesForJob,
   modesForLevel,
   makeHunterId,
   makePassCode,
@@ -238,5 +239,14 @@ describe("formatIstShortDate", () => {
   });
   it("adds the year for an earlier year", () => {
     expect(formatIstShortDate(new Date("2025-10-16T10:00:00Z"), now)).toBe("16 Oct 2025");
+  });
+});
+
+describe("modesForJob", () => {
+  it("uses the job poster's roundMode choice regardless of level", () => {
+    expect(modesForJob("ONLINE")).toEqual(["ONLINE"]);
+    expect(modesForJob("CENTRE")).toEqual(["CENTRE"]);
+    expect(modesForJob("BOTH", true)).toEqual(["ONLINE", "CENTRE"]);
+    expect(modesForJob("BOTH", false)).toEqual(["ONLINE"]);
   });
 });

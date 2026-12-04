@@ -18,6 +18,7 @@ const DEFAULTS: Record<string, string> = {
   expMin: "0",
   expMax: "0",
   audience: "PUBLIC",
+  roundMode: "ONLINE",
   applicationMode: "IN_PORTAL",
 };
 

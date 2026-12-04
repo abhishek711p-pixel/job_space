@@ -1,4 +1,10 @@
-import { type JobTypeValue, type LevelValue, type WorkModeValue } from "@/lib/constants";
+import {
+  type JobRoundModeValue,
+  type JobTypeValue,
+  type LevelValue,
+  type WorkModeValue,
+} from "@/lib/constants";
+import { jobRoundWhereLabel } from "@/lib/qualify/rules";
 import { DEFAULT_CMS_CONFIG } from "@/lib/cms/defaults";
 import { clampCmsLevel, findLevelConfig } from "@/lib/cms/helpers";
 import type { CmsLevelConfig } from "@/lib/cms/types";
@@ -33,6 +39,7 @@ export type JobCardData = {
   stipendMin: number | null;
   stipendMax: number | null;
   level: number;
+  roundMode?: JobRoundModeValue;
   applicants: number;
   replyTimeDays: number | null;
   postedDaysAgo: number;
@@ -78,6 +85,7 @@ export function toJobCard(job: JobCardSource, now = Date.now()): JobCardData {
     stipendMin: job.stipendMin,
     stipendMax: job.stipendMax,
     level: job.level,
+    roundMode: job.roundMode,
     applicants: job.applicantsCount,
     replyTimeDays: job.replyTimeDays,
     postedDaysAgo: daysSince(job.publishedAt, now),
@@ -152,6 +160,14 @@ export function buildJobCardView(
   const meta = [place, experienceLabel(job.fresher, job.expMin, job.expMax)];
   if (showFullTime || job.type !== "FULL_TIME") meta.push(jobTypeLabel(job.type));
 
+  const roundMode: JobRoundModeValue = job.roundMode ?? (levelInfo.online ? "BOTH" : "CENTRE");
+  const qualifyLabel =
+    roundMode === "ONLINE"
+      ? "Qualify online"
+      : roundMode === "CENTRE"
+        ? "Qualify at a PW centre"
+        : "Qualify online or at a PW centre";
+
   return {
     pay: payOf(job),
     noPayLabel: job.type === "INTERNSHIP" ? "Unpaid" : "Salary not disclosed",
@@ -164,11 +180,11 @@ export function buildJobCardView(
     passportInfo: {
       level,
       maxLevel: Math.max(...activeLevels.map((l) => l.level)),
-      where: levelInfo.where,
+      where: jobRoundWhereLabel(roundMode),
       roundMinutes: levelInfo.roundMinutes,
     },
     levelLabel: `Level ${level} job`,
-    qualifyLabel: levelInfo.online ? "Qualify online or at a PW centre" : "Qualify at a PW centre",
+    qualifyLabel,
     postedLabel: postedLabel(job.postedDaysAgo),
   };
 }

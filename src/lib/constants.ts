@@ -5,11 +5,19 @@ import type { CmsLevelConfig } from "@/lib/cms/types";
 export const WORK_MODES = ["ON_SITE", "HYBRID", "REMOTE"] as const;
 export const OTP_LENGTH = 6;
 export const JOB_TYPES = ["FULL_TIME", "PART_TIME", "INTERNSHIP", "CONTRACT"] as const;
+export const JOB_ROUND_MODES = ["ONLINE", "CENTRE", "BOTH"] as const;
 export const EXPERIENCE_BANDS = ["fresher", "0-2", "2-5", "5+"] as const;
 
 export type WorkModeValue = (typeof WORK_MODES)[number];
 export type JobTypeValue = (typeof JOB_TYPES)[number];
+export type JobRoundModeValue = (typeof JOB_ROUND_MODES)[number];
 export type ExperienceBand = (typeof EXPERIENCE_BANDS)[number];
+
+export const JOB_ROUND_MODE_LABELS: Record<JobRoundModeValue, string> = {
+  ONLINE: "Online",
+  CENTRE: "Offline (PW centre)",
+  BOTH: "Online or PW centre",
+};
 
 export const WORK_MODE_LABELS: Record<WorkModeValue, string> = {
   ON_SITE: "On-site",

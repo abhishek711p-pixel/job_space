@@ -293,7 +293,7 @@ export default function AdminShell({
 
   return (
     <div className="bg-canvas min-h-dvh">
-      <header className="border-line bg-surface relative z-40 h-16 border-b">
+      <header className="border-line bg-surface/95 fixed inset-x-0 top-0 z-40 h-16 border-b backdrop-blur">
         <div className="flex h-full w-full items-center gap-2 px-3 sm:gap-3 sm:px-5">
           <button
             type="button"
@@ -344,7 +344,7 @@ export default function AdminShell({
         </aside>
       )}
 
-      <div className="flex min-h-[calc(100dvh-4rem)] w-full">
+      <div className="flex min-h-dvh w-full pt-16">
         <aside
           id="admin-sidebar"
           aria-label="Admin sidebar"

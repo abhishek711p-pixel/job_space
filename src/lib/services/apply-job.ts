@@ -2,6 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { prismaRead } from "@/lib/db";
 import { JOBS_CACHE_TAG, PUBLIC_JOB_WHERE } from "@/lib/services/job-scope";
+import type { JobRoundModeValue } from "@/lib/constants";
 import { formatLpa, formatStipend } from "@/lib/format";
 
 export type ApplyJob = {
@@ -13,6 +14,7 @@ export type ApplyJob = {
   pay: string | null;
   skills: string[];
   level: number;
+  roundMode: JobRoundModeValue;
   applicationMode: "IN_PORTAL" | "EXTERNAL";
   externalUrl: string | null;
 };
@@ -34,6 +36,7 @@ export async function getApplyJob(id: string): Promise<ApplyJob | null> {
       stipendMax: true,
       skills: true,
       level: true,
+      roundMode: true,
       applicationMode: true,
       externalUrl: true,
       company: { select: { name: true, logoColor: true, logoUrl: true } },
@@ -54,6 +57,7 @@ export async function getApplyJob(id: string): Promise<ApplyJob | null> {
         : formatLpa(job.salaryMin, job.salaryMax),
     skills: job.skills,
     level: job.level,
+    roundMode: job.roundMode,
     applicationMode: job.applicationMode,
     externalUrl: job.externalUrl,
   };

@@ -67,8 +67,7 @@ export default function CentrePicker({
       ))}
 
       <p className="text-subtle text-sm">
-        Required for Level 3 jobs. Optional for Level 1 and 2: with no centre picked, the round is
-        online only.
+        Select at least one PW centre where candidates can take this round.
       </p>
 
       {pickedList.length > 0 && (

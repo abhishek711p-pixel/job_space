@@ -21,6 +21,7 @@ import {
   quickSlotAt,
   istInstant,
   levelForAttempt,
+  modesForJob,
   modesForLevel,
   roundFormatFor,
   toLevel,
@@ -165,6 +166,7 @@ type BookError =
   | "TOO_SOON"
   | "BAD_CENTRE"
   | "CENTRE_ONLY"
+  | "ONLINE_ONLY"
   | "SLOT_GONE"
   | "ALREADY_COVERED";
 
@@ -201,7 +203,10 @@ export async function createBooking(input: {
     getPublishedCmsConfig(),
     getQualifyState(input.userId, now),
     input.jobId
-      ? prisma.job.findUnique({ where: { id: input.jobId }, select: { id: true, level: true } })
+      ? prisma.job.findUnique({
+          where: { id: input.jobId },
+          select: { id: true, level: true, roundMode: true },
+        })
       : null,
   ]);
   const jobId = job?.id ?? null;
@@ -211,8 +216,13 @@ export async function createBooking(input: {
   const held = state.passport?.level ?? 0;
 
   if (state.upcoming || state.awaitingResult) return { ok: false, error: "ALREADY_BOOKED" };
-  if (!modesForLevel(targetLevel, cms.levels).includes(input.mode))
+  if (job) {
+    if (!modesForJob(job.roundMode).includes(input.mode)) {
+      return { ok: false, error: job.roundMode === "CENTRE" ? "CENTRE_ONLY" : "ONLINE_ONLY" };
+    }
+  } else if (!modesForLevel(targetLevel, cms.levels).includes(input.mode)) {
     return { ok: false, error: "CENTRE_ONLY" };
+  }
   if (!testing && held >= targetLevel) return { ok: false, error: "ALREADY_COVERED" };
   if (!testing && state.nextBookableAt) {
     return { ok: false, error: "TOO_SOON", until: state.nextBookableAt };

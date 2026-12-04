@@ -21,22 +21,9 @@ import { CATEGORIES_CACHE_TAG } from "@/lib/services/admin-categories";
 import { createJobSchema, updateJobSchema } from "@/lib/validators/job";
 import { formDataToJobInput, formDataToValues } from "@/lib/admin/job-form";
 import { assertAdmin } from "@/lib/admin/auth";
-import { getPublishedCmsConfig } from "@/lib/services/cms";
-import { jobLevel } from "@/lib/jobs/level";
 
-async function centreRequiredMessage(formData: FormData): Promise<string> {
-  const cms = await getPublishedCmsConfig();
-  const lvl = jobLevel(
-    {
-      type: String(formData.get("type") ?? "FULL_TIME"),
-      salaryMax: Number(formData.get("salaryMax") ?? 0) || null,
-      stipendMax: Number(formData.get("stipendMax") ?? 0) || null,
-      ppoCtcMax: Number(formData.get("ppoCtcMax") ?? 0) || null,
-    },
-    cms.levels,
-  ).level;
-  return `This job is Level ${lvl} because of its pay, and rounds for this level happen only at a PW centre. Pick at least one centre.`;
-}
+const CENTRES_REQUIRED =
+  "Pick at least one PW centre for an offline or hybrid qualification round.";
 
 export type JobFormState = {
   message?: string;
@@ -155,7 +142,7 @@ export async function createJobAction(
     }
     if (err instanceof Error && err.message === "CENTRES_REQUIRED") {
       return failed(formData, "Fix the highlighted fields.", {
-        centreIds: [await centreRequiredMessage(formData)],
+        centreIds: [CENTRES_REQUIRED],
       });
     }
     throw err;
@@ -228,7 +215,7 @@ export async function updateJobAction(
     }
     if (err instanceof Error && err.message === "CENTRES_REQUIRED") {
       return failed(formData, "Fix the highlighted fields.", {
-        centreIds: [await centreRequiredMessage(formData)],
+        centreIds: [CENTRES_REQUIRED],
       });
     }
     throw err;

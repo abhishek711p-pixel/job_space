@@ -18,7 +18,7 @@ import type { LucideIcon } from "lucide-react";
 import { bookRoundAction } from "@/app/qualify/actions";
 import Dropdown from "@/components/ui/Dropdown";
 import BringWithYou from "@/components/qualify/BringWithYou";
-import { passMarkPhrase, type LevelValue } from "@/lib/constants";
+import { passMarkPhrase, type JobRoundModeValue, type LevelValue } from "@/lib/constants";
 import { DEFAULT_CMS_CONFIG } from "@/lib/cms/defaults";
 import { findLevelConfig, sortedLevels } from "@/lib/cms/helpers";
 import type { CmsContentConfig, CmsLevelConfig, CmsRulesConfig } from "@/lib/cms/types";
@@ -46,6 +46,8 @@ type Props = {
   lastScore: number | null;
   /** The job poster's level. Null when booking without a job: the learner picks. */
   jobLevel: LevelValue | null;
+  /** The job poster's exam mode choice. Null when booking without a job. */
+  jobRoundMode?: JobRoundModeValue | null;
   levels?: CmsLevelConfig[];
   rules?: CmsRulesConfig;
   copy?: CmsContentConfig["passport"];
@@ -61,6 +63,7 @@ export default function BookingForm({
   hasPassportLevel,
   lastScore,
   jobLevel,
+  jobRoundMode = null,
   levels = DEFAULT_CMS_CONFIG.levels,
   rules = DEFAULT_CMS_CONFIG.rules,
   copy = DEFAULT_CMS_CONFIG.content.passport,
@@ -77,12 +80,13 @@ export default function BookingForm({
   const [pickedLevel, setPickedLevel] = useState<LevelValue>(firstOpen);
   const level: LevelValue = jobLevel ?? pickedLevel;
   const levelInfo = findLevelConfig(orderedLevels, level);
-  const centreOnly = !levelInfo.online;
+  const centreOnly = jobRoundMode !== null ? jobRoundMode === "CENTRE" : !levelInfo.online;
+  const onlineOnly = jobRoundMode === "ONLINE";
   const upgrade = held > 0 && level > held;
   const [chosenMode, setMode] = useState<RoundModeValue>(
     centreOnly && !noCentres ? "CENTRE" : "ONLINE",
   );
-  const mode: RoundModeValue = centreOnly ? "CENTRE" : chosenMode;
+  const mode: RoundModeValue = centreOnly ? "CENTRE" : onlineOnly ? "ONLINE" : chosenMode;
   const [here, setHere] = useState<LatLng | null>(null);
   const [locating, setLocating] = useState<"idle" | "asking" | "denied" | "unavailable">("idle");
   const [pickedCentre, setPickedCentre] = useState<string | null>(null);
@@ -218,16 +222,24 @@ export default function BookingForm({
       )}
 
       <h2 className="text-fg mt-7 text-[19px] font-bold">
-        {centreOnly ? "Where you'll take it" : "How do you want to take it?"}
+        {centreOnly || onlineOnly ? "Where you'll take it" : "How do you want to take it?"}
       </h2>
       {centreOnly && (
         <p className="bg-accent-soft text-fg mt-3 flex items-start gap-2 rounded-xl px-4 py-3 text-sm leading-relaxed">
           <Info size={15} className="text-accent mt-0.5 shrink-0" aria-hidden />
-          Level {level} rounds run only at a PW centre.
+          {jobRoundMode === "CENTRE"
+            ? "Rounds for this job run only at a PW centre."
+            : `Level ${level} rounds run only at a PW centre.`}
+        </p>
+      )}
+      {onlineOnly && (
+        <p className="bg-accent-soft text-fg mt-3 flex items-start gap-2 rounded-xl px-4 py-3 text-sm leading-relaxed">
+          <Info size={15} className="text-accent mt-0.5 shrink-0" aria-hidden />
+          Rounds for this job run online from home.
         </p>
       )}
       <div
-        className={`mt-3 grid gap-3 ${centreOnly ? "" : "sm:grid-cols-2"}`}
+        className={`mt-3 grid gap-3 ${centreOnly || onlineOnly ? "" : "sm:grid-cols-2"}`}
         role="radiogroup"
         aria-label="Round type"
       >
@@ -235,22 +247,30 @@ export default function BookingForm({
           <ModeCard
             icon={Home}
             title={formatMap.ONLINE.title}
-            level={maxOnlineLevel > 0 ? `Up to Level ${maxOnlineLevel}` : "Online"}
+            level={
+              jobRoundMode !== null
+                ? `Level ${level}`
+                : maxOnlineLevel > 0
+                  ? `Up to Level ${maxOnlineLevel}`
+                  : "Online"
+            }
             meta={`${formatMap.ONLINE.questions} questions · ${formatMap.ONLINE.minutes} min · ${formatMap.ONLINE.areas} areas`}
             selected={mode === "ONLINE"}
             onSelect={() => pickMode("ONLINE")}
           />
         )}
-        <ModeCard
-          icon={Building2}
-          title={formatMap.CENTRE.title}
-          level={`Up to Level ${maxLevel}`}
-          meta={`${formatMap.CENTRE.questions} questions · ${formatMap.CENTRE.minutes} min · ${formatMap.CENTRE.areas} areas`}
-          selected={mode === "CENTRE"}
-          disabled={noCentres}
-          disabledNote="This job's round is online only. No PW centre was picked for it."
-          onSelect={() => pickMode("CENTRE")}
-        />
+        {!onlineOnly && (
+          <ModeCard
+            icon={Building2}
+            title={formatMap.CENTRE.title}
+            level={jobRoundMode !== null ? `Level ${level}` : `Up to Level ${maxLevel}`}
+            meta={`${formatMap.CENTRE.questions} questions · ${formatMap.CENTRE.minutes} min · ${formatMap.CENTRE.areas} areas`}
+            selected={mode === "CENTRE"}
+            disabled={noCentres}
+            disabledNote="This job's round is online only. No PW centre was picked for it."
+            onSelect={() => pickMode("CENTRE")}
+          />
+        )}
       </div>
       <p className="text-subtle mt-3 flex items-start gap-2 text-sm leading-relaxed">
         <Info size={15} className="mt-0.5 shrink-0" aria-hidden />

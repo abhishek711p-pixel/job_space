@@ -15,6 +15,7 @@ export const JOB_CARD_SELECT = {
   stipendMin: true,
   stipendMax: true,
   level: true,
+  roundMode: true,
   applicantsCount: true,
   replyTimeDays: true,
   publishedAt: true,

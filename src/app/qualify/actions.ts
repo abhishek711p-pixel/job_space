@@ -40,7 +40,9 @@ function bookErrorMessage(
     case "BAD_CENTRE":
       return "Choose a PW centre.";
     case "CENTRE_ONLY":
-      return "This level runs only at a PW centre. Book a centre round.";
+      return "This round runs only at a PW centre. Book a centre round.";
+    case "ONLINE_ONLY":
+      return "This job's round runs online only. Book an online round.";
     case "SLOT_GONE":
       return "That time is no longer open. Pick another time.";
     case "ALREADY_COVERED":

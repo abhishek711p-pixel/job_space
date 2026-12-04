@@ -1,6 +1,12 @@
 import { z } from "zod";
 import "@/lib/validators/messages";
-import { EXPERIENCE_BANDS, JOB_SORTS, JOB_TYPES, WORK_MODES } from "@/lib/constants";
+import {
+  EXPERIENCE_BANDS,
+  JOB_ROUND_MODES,
+  JOB_SORTS,
+  JOB_TYPES,
+  WORK_MODES,
+} from "@/lib/constants";
 import { decodeCursor, MAX_PAGE } from "@/lib/pagination";
 
 export const jobQuerySchema = z.object({
@@ -80,6 +86,7 @@ const jobBase = z.object({
     .enum(["PUBLIC", "INTERNAL"])
     .optional()
     .transform(() => "PUBLIC" as const),
+  roundMode: z.enum(JOB_ROUND_MODES).optional(),
   applicationMode: z.enum(["IN_PORTAL", "EXTERNAL"]).optional(),
   externalUrl: z.url().nullish(),
   deadline: z.coerce.date().nullish(),

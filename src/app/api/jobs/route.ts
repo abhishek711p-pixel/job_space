@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
     }
     if (err instanceof Error && err.message === "CENTRES_REQUIRED") {
       return NextResponse.json(
-        { error: "Level 3 jobs need at least one active centre in centreIds" },
+        { error: "Offline and hybrid rounds need at least one active centre in centreIds" },
         { status: 400 },
       );
     }

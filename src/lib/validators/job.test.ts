@@ -123,6 +123,13 @@ describe("updateJobSchema", () => {
     const result = updateJobSchema.parse({ audience: "INTERNAL" });
     expect(result.audience).toBe("PUBLIC");
   });
+
+  it("accepts valid roundMode values and rejects unknown ones", () => {
+    expect(updateJobSchema.safeParse({ roundMode: "ONLINE" }).success).toBe(true);
+    expect(updateJobSchema.safeParse({ roundMode: "CENTRE" }).success).toBe(true);
+    expect(updateJobSchema.safeParse({ roundMode: "BOTH" }).success).toBe(true);
+    expect(updateJobSchema.safeParse({ roundMode: "OTHER" }).success).toBe(false);
+  });
 });
 
 describe("jobQuerySchema", () => {

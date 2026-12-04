@@ -1,9 +1,11 @@
 import {
+  type JobRoundModeValue,
   type JobTypeValue,
   type LevelValue,
   type WorkModeValue,
   passMarkPhrase,
 } from "@/lib/constants";
+import { jobRoundWhereLabel } from "@/lib/qualify/rules";
 import { DEFAULT_CMS_CONFIG } from "@/lib/cms/defaults";
 import { clampCmsLevel, findLevelConfig } from "@/lib/cms/helpers";
 import type { CmsConfig, CmsLevelConfig } from "@/lib/cms/types";
@@ -40,6 +42,7 @@ export type JobDetailSource = {
   joiningTimeline: string | null;
   officeDaysPerWeek: number | null;
   level: number;
+  roundMode?: JobRoundModeValue;
   openings: number | null;
   applicantsCount: number;
   skills: string[];
@@ -109,6 +112,10 @@ export function buildJobDetailView(
   const levels = cms.levels.length > 0 ? cms.levels : DEFAULT_CMS_CONFIG.levels;
   const level = levelOf(job.level, levels);
   const levelInfo = findLevelConfig(levels, level);
+  const roundMode: JobRoundModeValue = job.roundMode ?? (levelInfo.online ? "BOTH" : "CENTRE");
+  const whereLabel = jobRoundWhereLabel(roundMode);
+  const roundMinutes =
+    roundMode === "CENTRE" ? cms.rules.centreRound.minutes : cms.rules.onlineRound.minutes;
   const isInternship = job.type === "INTERNSHIP";
   const isRemote = job.workMode === "REMOTE";
 
@@ -151,14 +158,14 @@ export function buildJobDetailView(
     {
       label: "Passport level",
       value: `Level ${level}`,
-      note: `${levelInfo.where} · ${levelInfo.roundMinutes} min`,
+      note: `${whereLabel} · ${roundMinutes} min`,
       info: {
         field: "passport" as const,
         context: {
           level,
           maxLevel: Math.max(...levels.map((l) => l.level)),
-          where: levelInfo.where,
-          roundMinutes: levelInfo.roundMinutes,
+          where: whereLabel,
+          roundMinutes,
         },
       },
     },
@@ -213,9 +220,12 @@ export function buildJobDetailView(
       { title: "Profile", detail: "Filled from your resume" },
       {
         title: "Qualification round",
-        detail: levelInfo.online
-          ? `${levelInfo.roundMinutes} min · online, from home`
-          : `${levelInfo.roundMinutes} min · at a PW centre`,
+        detail:
+          roundMode === "ONLINE"
+            ? `${cms.rules.onlineRound.minutes} min · online, from home`
+            : roundMode === "CENTRE"
+              ? `${cms.rules.centreRound.minutes} min · at a PW centre`
+              : `${cms.rules.onlineRound.minutes} min online or at a PW centre`,
       },
       {
         title: "Apply with your passport",
@@ -223,7 +233,7 @@ export function buildJobDetailView(
       },
       { title: "Applied", detail: `${company.name} decides. You see the result here` },
     ],
-    pathNote: `Level ${level} pass mark: ${passMarkPhrase(level, levels)}${levelInfo.online ? "" : " at a PW centre"}. Each passport gives ${cms.rules.applicationsPerPassport} applications over ${cms.rules.passportValidMonths} months. Retake after ${cms.rules.reattemptDays} days.`,
+    pathNote: `Level ${level} pass mark: ${passMarkPhrase(level, levels)}${roundMode === "CENTRE" ? " at a PW centre" : roundMode === "ONLINE" ? " (online)" : ""}. Each passport gives ${cms.rules.applicationsPerPassport} applications over ${cms.rules.passportValidMonths} months. Retake after ${cms.rules.reattemptDays} days.`,
     postedBy: {
       name: job.postedByName ?? "Hiring team",
       role: job.postedByRole ?? `Recruiter · ${company.name}`,

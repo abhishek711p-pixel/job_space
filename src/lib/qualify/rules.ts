@@ -1,4 +1,4 @@
-import { type LevelValue } from "@/lib/constants";
+import { type JobRoundModeValue, type LevelValue } from "@/lib/constants";
 import { DEFAULT_CMS_CONFIG } from "@/lib/cms/defaults";
 import {
   findLevelConfig,
@@ -82,6 +82,19 @@ export function modesForLevel(
   levels: readonly CmsLevelConfig[] = DEFAULT_CMS_CONFIG.levels,
 ): RoundModeValue[] {
   return isCentreOnlyLevel(level, levels) ? ["CENTRE"] : roundModesForCmsLevel(level, levels);
+}
+
+/** Allowed round modes for a specific job, decided by the job poster. */
+export function modesForJob(roundMode: JobRoundModeValue, hasCentres = true): RoundModeValue[] {
+  if (roundMode === "ONLINE") return ["ONLINE"];
+  if (roundMode === "CENTRE") return ["CENTRE"];
+  return hasCentres ? ["ONLINE", "CENTRE"] : ["ONLINE"];
+}
+
+export function jobRoundWhereLabel(roundMode: JobRoundModeValue): string {
+  if (roundMode === "ONLINE") return "Online";
+  if (roundMode === "CENTRE") return "PW centre only";
+  return "Online or PW centre";
 }
 
 export function toLevel(

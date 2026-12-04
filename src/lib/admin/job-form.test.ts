@@ -80,6 +80,27 @@ describe("formDataToJobInput", () => {
     expect(input.audience).toBe("PUBLIC");
     expect(input.packageText).toBe("6 LPA");
   });
+
+  it("maps roundMode and clears centres when roundMode is ONLINE", () => {
+    const fd = form({ ...base, roundMode: "ONLINE", centresField: "1" });
+    fd.append("centreIds", "c1");
+    const onlineInput = formDataToJobInput(fd);
+    expect(onlineInput.roundMode).toBe("ONLINE");
+    expect(onlineInput.centreIds).toEqual([]);
+
+    const centreFd = form({ ...base, roundMode: "CENTRE", centresField: "1" });
+    centreFd.append("centreIds", "c1");
+    const centreInput = formDataToJobInput(centreFd);
+    expect(centreInput.roundMode).toBe("CENTRE");
+    expect(centreInput.centreIds).toEqual(["c1"]);
+  });
+
+  it("omits Hiring section fields when absent from the form so edits preserve them", () => {
+    const input = formDataToJobInput(form(base));
+    expect("postedByName" in input).toBe(false);
+    expect("workDetails" in input).toBe(false);
+    expect("qualificationChecks" in input).toBe(false);
+  });
 });
 
 describe("jobToFormValues", () => {
@@ -116,6 +137,7 @@ describe("jobToFormValues", () => {
       openings: 12,
       skills: ["SQL", "Excel"],
       audience: "PUBLIC",
+      roundMode: "CENTRE",
       applicationMode: "IN_PORTAL",
       externalUrl: null,
       deadline: new Date("2026-12-31T00:00:00Z"),
@@ -155,5 +177,6 @@ describe("jobToFormValues", () => {
     expect(values.industry).toBe("Tech");
     expect(values.packageText).toBe("4–5.5 LPA");
     expect(values.joiningTimeline).toBe("15");
+    expect(values.roundMode).toBe("CENTRE");
   });
 });

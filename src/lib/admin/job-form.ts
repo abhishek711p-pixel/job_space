@@ -70,6 +70,7 @@ function lpaToRupees(v: number | null): number | null {
 }
 
 export function formDataToJobInput(fd: FormData) {
+  const roundMode = optionalText(fd, "roundMode");
   return {
     title: text(fd, "title"),
     summary: text(fd, "summary"),
@@ -103,6 +104,7 @@ export function formDataToJobInput(fd: FormData) {
       .map((s) => s.trim())
       .filter(Boolean),
     audience: "PUBLIC" as const,
+    roundMode,
     applicationMode: optionalText(fd, "applicationMode"),
     externalUrl: clearableText(fd, "externalUrl"),
     deadline: clearableText(fd, "deadline"),
@@ -122,16 +124,21 @@ export function formDataToJobInput(fd: FormData) {
     tools: linesOf(fd, "tools"),
     education: clearableText(fd, "education"),
     benefits: benefitsOf(fd),
-    workDetails: clearableText(fd, "workDetails"),
-    qualificationChecks: linesOf(fd, "qualificationChecks"),
-    hiringProcess: linesOf(fd, "hiringProcess"),
-    roleDetails: clearableText(fd, "roleDetails"),
-    postedByName: clearableText(fd, "postedByName"),
-    postedByRole: clearableText(fd, "postedByRole"),
-    replyTimeDays: clearableNumber(fd, "replyTimeDays"),
-    centreIds: fd.has("centresField")
-      ? fd.getAll("centreIds").filter((v): v is string => typeof v === "string" && v !== "")
-      : undefined,
+    ...(fd.has("workDetails") ? { workDetails: clearableText(fd, "workDetails") } : {}),
+    ...(fd.has("qualificationChecks")
+      ? { qualificationChecks: linesOf(fd, "qualificationChecks") }
+      : {}),
+    ...(fd.has("hiringProcess") ? { hiringProcess: linesOf(fd, "hiringProcess") } : {}),
+    ...(fd.has("roleDetails") ? { roleDetails: clearableText(fd, "roleDetails") } : {}),
+    ...(fd.has("postedByName") ? { postedByName: clearableText(fd, "postedByName") } : {}),
+    ...(fd.has("postedByRole") ? { postedByRole: clearableText(fd, "postedByRole") } : {}),
+    ...(fd.has("replyTimeDays") ? { replyTimeDays: clearableNumber(fd, "replyTimeDays") } : {}),
+    centreIds:
+      roundMode === "ONLINE"
+        ? []
+        : fd.has("centresField")
+          ? fd.getAll("centreIds").filter((v): v is string => typeof v === "string" && v !== "")
+          : undefined,
   };
 }
 
@@ -179,6 +186,7 @@ type JobFormSource = {
   openings: number | null;
   skills: string[];
   audience: string;
+  roundMode?: string;
   applicationMode: string;
   externalUrl: string | null;
   deadline: Date | null;
@@ -235,6 +243,7 @@ export function jobToFormValues(job: JobFormSource): Record<string, string> {
     openings: str(job.openings),
     skills: job.skills.join(", "),
     audience: "PUBLIC",
+    roundMode: job.roundMode ?? "BOTH",
     applicationMode: job.applicationMode,
     externalUrl: job.externalUrl ?? "",
     deadline: job.deadline ? job.deadline.toISOString().slice(0, 10) : "",

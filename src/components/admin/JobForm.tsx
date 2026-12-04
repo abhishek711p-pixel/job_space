@@ -11,11 +11,29 @@ import type { Centre } from "@/lib/qualify/centres";
 import type { JobFormState } from "@/app/admin/actions";
 import { formDataToValues } from "@/lib/admin/job-form";
 import Select from "@/components/ui/Select";
-import { JOB_TYPE_LABELS, JOB_TYPES, WORK_MODE_LABELS, WORK_MODES } from "@/lib/constants";
+import {
+  JOB_ROUND_MODES,
+  JOB_ROUND_MODE_LABELS,
+  JOB_TYPE_LABELS,
+  JOB_TYPES,
+  WORK_MODE_LABELS,
+  WORK_MODES,
+  type JobRoundModeValue,
+} from "@/lib/constants";
 import { jobLevel } from "@/lib/jobs/level";
 import { DEFAULT_CMS_CONFIG } from "@/lib/cms/defaults";
-import { findLevelConfig, sortedLevels } from "@/lib/cms/helpers";
+import { findLevelConfig, passMarkText, sortedLevels } from "@/lib/cms/helpers";
 import type { CmsLevelConfig } from "@/lib/cms/types";
+
+const ROUND_MODE_DESCRIPTIONS: Record<JobRoundModeValue, string> = {
+  ONLINE: "Taken online from home",
+  CENTRE: "Taken in person at a PW centre",
+  BOTH: "Candidate chooses online or a PW centre",
+};
+
+function normalizeRoundMode(raw: string | undefined): JobRoundModeValue {
+  return raw === "ONLINE" || raw === "CENTRE" || raw === "BOTH" ? raw : "ONLINE";
+}
 
 const PAY_INPUTS = [
   "type",
@@ -207,8 +225,11 @@ export default function JobForm({
     {},
   );
 
-  // Declared before the draft effect below, which restores pay from the draft.
+  // Declared before the draft effect below, which restores pay & roundMode from the draft.
   const [pay, setPay] = useState<PayInputs>(() => payFromValues(initialValues));
+  const [roundMode, setRoundMode] = useState<JobRoundModeValue>(() =>
+    normalizeRoundMode(initialValues.roundMode),
+  );
 
   // Local-only draft stored in browser localStorage (never saved to the DB).
   useEffect(() => {
@@ -218,6 +239,7 @@ export default function JobForm({
       setDraftValues(restored);
       setDraftRestored(true);
       setPay(payFromValues(restored));
+      if (restored.roundMode) setRoundMode(normalizeRoundMode(restored.roundMode));
       setFormVersion((v) => v + 1);
     });
   }, [draftKey]);
@@ -252,6 +274,7 @@ export default function JobForm({
   if (payKey !== state.submittedAt) {
     setPayKey(state.submittedAt);
     setPay(payFromValues(state.values ?? initialValues));
+    setRoundMode(normalizeRoundMode((state.values ?? initialValues).roundMode));
   }
   const level = levelOf(pay, levels);
   const internship = pay.type === "INTERNSHIP";
@@ -274,6 +297,7 @@ export default function JobForm({
     setDraftRestored(false);
     setSaveStatus("idle");
     setPay(payFromValues(initialValues));
+    setRoundMode(normalizeRoundMode(initialValues.roundMode));
     setFormVersion((v) => v + 1);
   }
 
@@ -595,18 +619,67 @@ export default function JobForm({
         </Field>
       </Section>
 
-      <Section title="Qualification round centres">
+      <Section title="Qualification round">
         <div className="min-w-0 sm:col-span-2">
           <LevelBox level={level} levels={levels} compact />
         </div>
         <div className="min-w-0 sm:col-span-2">
-          <CentrePicker
-            centres={centres}
-            initial={value("centreIds").split(",").filter(Boolean)}
-            error={error("centreIds")}
-            onChange={scheduleSave}
-          />
+          <input type="hidden" name="roundMode" value={roundMode} />
+          <p className="text-fg mb-2 text-sm font-medium">Exam mode</p>
+          <div role="radiogroup" aria-label="Exam mode" className="grid gap-2.5 sm:grid-cols-3">
+            {JOB_ROUND_MODES.map((m) => {
+              const selected = roundMode === m;
+              return (
+                <button
+                  key={m}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  onClick={() => {
+                    setRoundMode(m);
+                    queueMicrotask(() => scheduleSave());
+                  }}
+                  className={`rounded-xl border px-3.5 py-2.5 text-left transition-colors ${
+                    selected
+                      ? "border-fg bg-canvas ring-fg/10 ring-1"
+                      : "border-line bg-surface hover:bg-canvas"
+                  }`}
+                >
+                  <span className="text-fg block text-sm font-semibold">
+                    {JOB_ROUND_MODE_LABELS[m]}
+                  </span>
+                  <span className="text-subtle mt-0.5 block text-xs">
+                    {ROUND_MODE_DESCRIPTIONS[m]}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          {error("roundMode") && (
+            <p className="text-danger mt-1.5 text-xs font-medium">{error("roundMode")}</p>
+          )}
         </div>
+        {roundMode === "ONLINE" ? (
+          <div className="min-w-0 sm:col-span-2">
+            <p className="border-line bg-canvas text-subtle rounded-xl border px-4 py-3 text-sm">
+              Candidates take this qualification round online from home. No PW centres needed.
+            </p>
+            {error("centreIds") && (
+              <p id="centreIds-error" className="text-danger mt-1.5 text-xs font-medium">
+                {error("centreIds")}
+              </p>
+            )}
+          </div>
+        ) : (
+          <div className="min-w-0 sm:col-span-2">
+            <CentrePicker
+              centres={centres}
+              initial={value("centreIds").split(",").filter(Boolean)}
+              error={error("centreIds")}
+              onChange={scheduleSave}
+            />
+          </div>
+        )}
       </Section>
 
       <Section title="Team and joining">
@@ -950,139 +1023,59 @@ export default function JobForm({
         )}
       </Section>
 
-      <Section title="Hiring">
-        <Field
-          label="What the Qualification round checks"
-          name="qualificationChecks"
-          hint="One per line."
-          error={error("qualificationChecks")}
-          wide
-        >
-          <textarea
-            id="qualificationChecks"
-            name="qualificationChecks"
-            rows={3}
-            defaultValue={value("qualificationChecks")}
-            className="ui-input"
-            placeholder="JavaScript fundamentals"
-            {...a11y("qualificationChecks")}
-          />
-        </Field>
-        <Field label="Work details" name="workDetails" error={error("workDetails")} wide>
-          <textarea
-            id="workDetails"
-            name="workDetails"
-            rows={3}
-            defaultValue={value("workDetails")}
-            className="ui-input"
-            placeholder="Office hours, shifts, travel"
-            {...a11y("workDetails")}
-          />
-        </Field>
-        <Field label="Role details" name="roleDetails" error={error("roleDetails")} wide>
-          <textarea
-            id="roleDetails"
-            name="roleDetails"
-            rows={3}
-            defaultValue={value("roleDetails")}
-            className="ui-input"
-            placeholder="Anything else candidates should know"
-            {...a11y("roleDetails")}
-          />
-        </Field>
-        <Field label="Posted by" name="postedByName" error={error("postedByName")}>
-          <input
-            id="postedByName"
-            name="postedByName"
-            defaultValue={value("postedByName")}
-            className="ui-input"
-            placeholder="Hiring team"
-            {...a11y("postedByName")}
-          />
-        </Field>
-        <Field label="Their role" name="postedByRole" error={error("postedByRole")}>
-          <input
-            id="postedByRole"
-            name="postedByRole"
-            defaultValue={value("postedByRole")}
-            className="ui-input"
-            placeholder="Recruiter at Brightpath Learning"
-            {...a11y("postedByRole")}
-          />
-        </Field>
-        <Field
-          label="Usually replies within (days)"
-          name="replyTimeDays"
-          error={error("replyTimeDays")}
-        >
-          <input
-            id="replyTimeDays"
-            name="replyTimeDays"
-            type="number"
-            min="1"
-            max="60"
-            defaultValue={value("replyTimeDays")}
-            className="ui-input"
-            placeholder="3"
-            {...a11y("replyTimeDays")}
-          />
-        </Field>
-      </Section>
-
-      <div className="border-line bg-surface/95 flex flex-col gap-3 rounded-2xl border px-4 py-3.5 shadow-sm backdrop-blur sm:flex-row sm:items-center sm:justify-between md:sticky md:bottom-3 md:z-20 md:px-6 md:py-4">
-        {saveStatus !== "idle" ? (
-          <div className="text-subtle text-xs font-medium" aria-live="polite">
+      <div className="border-line bg-surface/95 flex flex-wrap items-center justify-end gap-2 rounded-2xl border px-3 py-2 shadow-sm backdrop-blur md:sticky md:bottom-3 md:z-20 md:ml-auto md:w-fit">
+        {saveStatus !== "idle" && (
+          <span
+            className="text-subtle mr-auto px-1.5 text-xs font-medium md:mr-2"
+            aria-live="polite"
+          >
             {saveStatus === "saving" ? "Saving…" : "Saved just now"}
-          </div>
-        ) : (
-          <div className="hidden sm:block" aria-live="polite" />
+          </span>
         )}
-        <div className="flex flex-wrap items-center justify-end gap-2.5 sm:gap-3">
-          <Link
-            href="/admin/jobs"
-            className="border-line text-fg hover:bg-canvas rounded-xl border px-4 py-2.5 text-[15px] font-semibold transition-colors"
-          >
-            Cancel
-          </Link>
+        <Link
+          href="/admin/jobs"
+          className="border-line text-fg hover:bg-canvas inline-flex h-9 items-center rounded-xl border px-3.5 text-sm font-semibold transition-colors"
+        >
+          Cancel
+        </Link>
+        <button
+          type="submit"
+          name="intent"
+          value="draft"
+          disabled={pending}
+          onClick={() => setSubmitIntent("draft")}
+          className="border-line bg-surface text-fg hover:bg-canvas inline-flex h-9 items-center rounded-xl border px-3.5 text-sm font-semibold transition-colors disabled:opacity-60"
+        >
+          {pending && submitIntent === "draft" ? "Saving draft…" : "Save as draft"}
+        </button>
+        {mode === "edit" && (
           <button
             type="submit"
             name="intent"
-            value="draft"
+            value="archive"
             disabled={pending}
-            onClick={() => setSubmitIntent("draft")}
-            className="border-line bg-surface text-fg hover:bg-canvas rounded-xl border px-4 py-2.5 text-[15px] font-semibold transition-colors disabled:opacity-60"
+            onClick={() => setSubmitIntent("archive")}
+            className="border-line bg-canvas text-subtle hover:text-danger hover:border-danger/30 inline-flex h-9 items-center rounded-xl border px-3.5 text-sm font-medium transition-colors disabled:opacity-60"
           >
-            {pending && submitIntent === "draft" ? "Saving draft…" : "Save as draft"}
+            {pending && submitIntent === "archive" ? "Archiving…" : "Archive"}
           </button>
-          {mode === "edit" && (
-            <button
-              type="submit"
-              name="intent"
-              value="archive"
-              disabled={pending}
-              onClick={() => setSubmitIntent("archive")}
-              className="border-line bg-canvas text-subtle hover:text-danger hover:border-danger/30 rounded-xl border px-4 py-2.5 text-[15px] font-medium transition-colors disabled:opacity-60"
-            >
-              {pending && submitIntent === "archive" ? "Archiving…" : "Archive"}
-            </button>
-          )}
-          <button
-            type="submit"
-            name="intent"
-            value="save"
-            disabled={pending}
-            onClick={() => setSubmitIntent("save")}
-            className="bg-fg text-canvas rounded-xl px-5 py-2.5 text-[15px] font-semibold transition-opacity hover:opacity-90 disabled:opacity-60"
-          >
-            {pending && submitIntent === "save"
-              ? mode === "create"
-                ? "Publishing…"
-                : "Saving…"
-              : mode === "create"
-                ? "Publish job"
-                : "Save changes"}
-          </button>
-        </div>
+        )}
+        <button
+          type="submit"
+          name="intent"
+          value="save"
+          disabled={pending}
+          onClick={() => setSubmitIntent("save")}
+          className="bg-fg text-canvas inline-flex h-9 items-center rounded-xl px-4 text-sm font-semibold transition-opacity hover:opacity-90 disabled:opacity-60"
+        >
+          {pending && submitIntent === "save"
+            ? mode === "create"
+              ? "Publishing…"
+              : "Saving…"
+            : mode === "create"
+              ? "Publish job"
+              : "Save changes"}
+        </button>
       </div>
     </form>
   );
@@ -1114,14 +1107,12 @@ function LevelBox({
         className="border-line bg-canvas flex flex-wrap items-center justify-between gap-2 rounded-xl border px-4 py-2.5 text-sm"
         aria-live="polite"
       >
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
           <span className="border-line bg-surface text-fg rounded-lg border px-2 py-0.5 text-xs font-semibold">
             Level {level.level} · {levelDef.name}
           </span>
           <span className="text-subtle text-xs">
-            {levelDef.online
-              ? "Online or PW centre round"
-              : "PW centre required — pick at least one centre below"}
+            Pass mark: {passMarkText(levelDef)} · Choose how candidates take this round below
           </span>
         </div>
       </div>
@@ -1148,16 +1139,11 @@ function LevelBox({
 
   return (
     <div className="border-line bg-canvas rounded-xl border px-4 py-3.5" aria-live="polite">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <span className="border-line bg-surface text-fg rounded-lg border px-2.5 py-1 text-xs font-semibold">
-            Level {level.level} · {levelDef.name}
-          </span>
-          <span className="text-fg text-sm">{reasonText}</span>
-        </div>
-        {!levelDef.online && (
-          <span className="text-accent text-xs font-semibold">PW centre required</span>
-        )}
+      <div className="flex flex-wrap items-center gap-2.5">
+        <span className="border-line bg-surface text-fg rounded-lg border px-2.5 py-1 text-xs font-semibold">
+          Level {level.level} · {levelDef.name}
+        </span>
+        <span className="text-fg text-sm">{reasonText}</span>
       </div>
 
       <dl className="border-line mt-3 grid gap-2 border-t pt-2.5 text-xs sm:grid-cols-2">
