@@ -14,7 +14,7 @@ import Select from "@/components/ui/Select";
 import { JOB_TYPE_LABELS, JOB_TYPES, WORK_MODE_LABELS, WORK_MODES } from "@/lib/constants";
 import { jobLevel } from "@/lib/jobs/level";
 import { DEFAULT_CMS_CONFIG } from "@/lib/cms/defaults";
-import { findLevelConfig, levelLimitsSummary } from "@/lib/cms/helpers";
+import { findLevelConfig, sortedLevels } from "@/lib/cms/helpers";
 import type { CmsLevelConfig } from "@/lib/cms/types";
 
 const PAY_INPUTS = [
@@ -597,7 +597,7 @@ export default function JobForm({
 
       <Section title="Qualification round centres">
         <div className="min-w-0 sm:col-span-2">
-          <LevelBox level={level} levels={levels} />
+          <LevelBox level={level} levels={levels} compact />
         </div>
         <div className="min-w-0 sm:col-span-2">
           <CentrePicker
@@ -1088,30 +1088,88 @@ export default function JobForm({
   );
 }
 
+function formatLpaShort(inr: number): string {
+  const v = Number((inr / 100_000).toFixed(1).replace(/\.0$/, ""));
+  return `₹${v}L`;
+}
+
 function LevelBox({
   level,
   levels,
+  compact = false,
 }: {
   level: ReturnType<typeof levelOf>;
   levels: readonly CmsLevelConfig[];
+  compact?: boolean;
 }) {
   const levelDef = findLevelConfig(levels, level.level);
-  return (
-    <div className="border-line bg-canvas flex items-start gap-3 rounded-xl border px-4 py-3">
-      <span
-        className="bg-accent grid h-9 min-w-9 place-items-center rounded-lg px-2 text-sm font-bold text-white"
-        aria-hidden
+  const ordered = sortedLevels(levels);
+  const reasonText = level.reason.startsWith("no pay")
+    ? `No pay specified — defaults to Level ${level.level}`
+    : `Based on ${level.reason}`;
+
+  if (compact) {
+    return (
+      <div
+        className="border-line bg-canvas flex flex-wrap items-center justify-between gap-2 rounded-xl border px-4 py-2.5 text-sm"
+        aria-live="polite"
       >
-        L{level.level}
-      </span>
-      <p className="text-fg text-sm leading-relaxed" aria-live="polite">
-        <span className="font-semibold">
-          Level {level.level} ({levelDef.name})
-        </span>
-        , set from the pay: {level.reason}.
-        {!levelDef.online && " The round is at a PW centre, so pick at least one centre."}
-        <span className="text-subtle mt-0.5 block text-xs">{levelLimitsSummary(levels)}</span>
-      </p>
+        <div className="flex items-center gap-2.5">
+          <span className="border-line bg-surface text-fg rounded-lg border px-2 py-0.5 text-xs font-semibold">
+            Level {level.level} · {levelDef.name}
+          </span>
+          <span className="text-subtle text-xs">
+            {levelDef.online
+              ? "Online or PW centre round"
+              : "PW centre required — pick at least one centre below"}
+          </span>
+        </div>
+      </div>
+    );
+  }
+
+  const salaryRules = ordered
+    .map((l, i) => {
+      if (l.salaryMaxInr !== null) return `L${l.level} ≤ ${formatLpaShort(l.salaryMaxInr)}`;
+      const prev = i > 0 ? ordered[i - 1]?.salaryMaxInr : null;
+      return prev != null ? `L${l.level} > ${formatLpaShort(prev)}` : `L${l.level}`;
+    })
+    .join(" · ");
+
+  const stipendRules = ordered
+    .map((l, i) => {
+      if (l.stipendMaxInr !== null) {
+        return `L${l.level} ≤ ₹${l.stipendMaxInr.toLocaleString("en-IN")}/mo`;
+      }
+      const prev = i > 0 ? ordered[i - 1]?.stipendMaxInr : null;
+      return prev != null ? `L${l.level} > ₹${prev.toLocaleString("en-IN")}/mo` : `L${l.level}`;
+    })
+    .join(" · ");
+
+  return (
+    <div className="border-line bg-canvas rounded-xl border px-4 py-3.5" aria-live="polite">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="border-line bg-surface text-fg rounded-lg border px-2.5 py-1 text-xs font-semibold">
+            Level {level.level} · {levelDef.name}
+          </span>
+          <span className="text-fg text-sm">{reasonText}</span>
+        </div>
+        {!levelDef.online && (
+          <span className="text-accent text-xs font-semibold">PW centre required</span>
+        )}
+      </div>
+
+      <dl className="border-line mt-3 grid gap-2 border-t pt-2.5 text-xs sm:grid-cols-2">
+        <div className="flex flex-wrap items-baseline gap-x-2">
+          <dt className="text-subtle font-medium">Full-time:</dt>
+          <dd className="text-fg tabular-nums">{salaryRules}</dd>
+        </div>
+        <div className="flex flex-wrap items-baseline gap-x-2">
+          <dt className="text-subtle font-medium">Internship:</dt>
+          <dd className="text-fg tabular-nums">{stipendRules}</dd>
+        </div>
+      </dl>
     </div>
   );
 }

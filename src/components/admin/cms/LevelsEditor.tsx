@@ -7,7 +7,7 @@ import {
   CmsTextField,
   PublishedComparisonNote,
 } from "@/components/admin/cms/CmsFieldRow";
-import { levelLimitsSummary, passMarkText, sortedLevels } from "@/lib/cms/helpers";
+import { passMarkText, sortedLevels } from "@/lib/cms/helpers";
 import type { CmsLevelConfig, PassMarkMode } from "@/lib/cms/types";
 
 function parseNonNegInt(raw: string, fallback: number): number {
@@ -32,6 +32,35 @@ function reindexLevels(list: CmsLevelConfig[]): CmsLevelConfig[] {
       stipendMaxInr: isLast ? null : (item.stipendMaxInr ?? prevStipend + 10_000),
     };
   });
+}
+
+function formatLpaValue(inr: number | null): string {
+  if (inr === null) return "";
+  return String(Number((inr / 100_000).toFixed(2)).toString());
+}
+
+function fullTimeRange(
+  lvl: CmsLevelConfig,
+  idx: number,
+  ordered: readonly CmsLevelConfig[],
+): string {
+  const prev = idx > 0 ? (ordered[idx - 1]?.salaryMaxInr ?? null) : null;
+  if (idx === 0 && lvl.salaryMaxInr !== null)
+    return `Up to ₹${formatLpaValue(lvl.salaryMaxInr)} LPA`;
+  if (lvl.salaryMaxInr === null) return `Above ₹${formatLpaValue(prev)} LPA`;
+  return `₹${formatLpaValue(prev)}–${formatLpaValue(lvl.salaryMaxInr)} LPA`;
+}
+
+function internshipRange(
+  lvl: CmsLevelConfig,
+  idx: number,
+  ordered: readonly CmsLevelConfig[],
+): string {
+  const prev = idx > 0 ? (ordered[idx - 1]?.stipendMaxInr ?? null) : null;
+  const fmt = (v: number | null) => (v === null ? "" : `₹${v.toLocaleString("en-IN")}`);
+  if (idx === 0 && lvl.stipendMaxInr !== null) return `Up to ${fmt(lvl.stipendMaxInr)}/mo`;
+  if (lvl.stipendMaxInr === null) return `Above ${fmt(prev)}/mo`;
+  return `${fmt(prev)}–${fmt(lvl.stipendMaxInr)}/mo`;
 }
 
 export default function LevelsEditor({
@@ -109,41 +138,43 @@ export default function LevelsEditor({
   return (
     <div className="space-y-5">
       <CmsSectionCard
-        title="Threshold summary & live preview"
-        description="Compensation automatically determines a job's required level. Candidates clear that level's pass mark to unlock all roles at or below their passport level."
-        whereUsed={["Job pay classification", "Round grading", "/recruiters", "/passport", "/jobs"]}
+        title="Levels & Thresholds"
+        description="Pay thresholds map each job to a qualification level. Candidates pass a level to unlock jobs at or below it."
       >
-        <div className="border-line bg-canvas rounded-xl border p-4">
-          <p className="text-subtle text-xs font-semibold tracking-wider uppercase">
-            Active draft formula
-          </p>
-          <p className="text-fg mt-1.5 text-sm leading-relaxed font-medium">
-            {levelLimitsSummary(ordered)}
-          </p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {ordered.map((lvl, idx) => {
-              const prevSalary = idx > 0 ? ordered[idx - 1]?.salaryMaxInr : null;
-              const payRange =
-                idx === 0 && lvl.salaryMaxInr !== null
-                  ? `Up to ₹${lpaDisplay(lvl.salaryMaxInr)} LPA`
-                  : lvl.salaryMaxInr === null
-                    ? `Above ₹${lpaDisplay(prevSalary ?? null)} LPA`
-                    : `₹${lpaDisplay(prevSalary ?? null)}-${lpaDisplay(lvl.salaryMaxInr)} LPA`;
-              return (
-                <span
-                  key={lvl.level}
-                  className="border-line bg-surface text-fg inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold"
-                >
-                  <span>
-                    L{lvl.level} {lvl.name}
-                  </span>
-                  <span className="text-subtle font-normal">· {payRange}</span>
-                  <span className="text-accent">· Pass {passMarkText(lvl)}</span>
+        <div className="grid [grid-template-columns:repeat(auto-fit,minmax(210px,1fr))] gap-3">
+          {ordered.map((lvl, idx) => (
+            <div key={lvl.level} className="border-line bg-canvas rounded-xl border p-3.5">
+              <div className="flex items-baseline justify-between gap-2">
+                <p className="text-fg text-sm font-semibold">
+                  Level {lvl.level} · {lvl.name}
+                </p>
+                <span className="text-accent shrink-0 text-xs font-semibold">
+                  Pass {passMarkText(lvl)}
                 </span>
-              );
-            })}
-          </div>
+              </div>
+              <dl className="mt-2.5 space-y-1 text-xs">
+                <div className="flex items-baseline justify-between gap-2">
+                  <dt className="text-subtle">Full-time</dt>
+                  <dd className="text-fg font-medium tabular-nums">
+                    {fullTimeRange(lvl, idx, ordered)}
+                  </dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-2">
+                  <dt className="text-subtle">Internship</dt>
+                  <dd className="text-fg font-medium tabular-nums">
+                    {internshipRange(lvl, idx, ordered)}
+                  </dd>
+                </div>
+              </dl>
+              <p className="border-line text-subtle mt-2.5 border-t pt-2 text-xs">
+                {lvl.roundMinutes} min · {lvl.online ? "Online or PW centre" : "PW centre only"}
+              </p>
+            </div>
+          ))}
         </div>
+        <p className="text-subtle text-xs">
+          For internships with a PPO, the higher of stipend or PPO CTC determines the level.
+        </p>
 
         {levelIssues.length > 0 && (
           <div
@@ -190,11 +221,10 @@ export default function LevelsEditor({
           <section key={lvl.level} className="border-line bg-surface rounded-2xl border p-4 md:p-6">
             <div className="border-line flex flex-wrap items-center justify-between gap-3 border-b pb-4">
               <div>
-                <div className="flex items-center gap-2">
-                  <span className="bg-ink rounded-lg px-2.5 py-1 font-mono text-xs font-bold text-white">
-                    LEVEL {lvl.level}
-                  </span>
-                  <h3 className="text-fg text-lg font-bold">{lvl.name || `Level ${lvl.level}`}</h3>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="text-fg text-base font-bold">
+                    Level {lvl.level} — {lvl.name || `Level ${lvl.level}`}
+                  </h3>
                   {pub && JSON.stringify(pub) !== JSON.stringify(lvl) && (
                     <span className="bg-accent-soft text-accent rounded-full px-2 py-0.5 text-[11px] font-semibold">
                       Edited in draft

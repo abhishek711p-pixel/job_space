@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { FileText, Loader2, Sparkles, UploadCloud, X, CheckCircle2 } from "lucide-react";
+import { FileText, Loader2, UploadCloud, X, CheckCircle2 } from "lucide-react";
 import { parseJdAction, type ParseJdResult } from "@/app/admin/actions";
 import type { ParsedJdFields } from "@/lib/admin/jd-parser";
 
@@ -158,11 +158,7 @@ export default function JdUploadArea({
           onClick={() => handleProcess()}
           className="border-line bg-surface text-fg hover:bg-canvas inline-flex items-center gap-2 rounded-xl border px-3.5 py-1.5 text-xs font-semibold shadow-xs transition-colors disabled:opacity-50"
         >
-          {isPending ? (
-            <Loader2 size={14} className="text-accent animate-spin" aria-hidden />
-          ) : (
-            <Sparkles size={14} className="text-accent" aria-hidden />
-          )}
+          {isPending && <Loader2 size={14} className="text-accent animate-spin" aria-hidden />}
           {isPending ? "Parsing JD & filling fields..." : "Auto-fill fields from JD"}
         </button>
       </div>

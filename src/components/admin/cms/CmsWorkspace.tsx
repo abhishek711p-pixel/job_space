@@ -164,8 +164,8 @@ export default function CmsWorkspace({
   return (
     <div className="space-y-5">
       <header className="border-line bg-surface rounded-2xl border p-4 md:p-6">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-          <div className="min-w-0">
+        <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
+          <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-fg text-2xl font-bold tracking-tight md:text-3xl">
                 Content Management
@@ -181,18 +181,18 @@ export default function CmsWorkspace({
                 </span>
               )}
             </div>
-            <p className="text-subtle mt-1 text-[15px] leading-relaxed">
+            <p className="text-subtle mt-1 max-w-2xl text-[15px] leading-relaxed">
               Manage qualification thresholds, business rules, and website copy dynamically. Save to
               Draft to test in Preview, then Publish to update every page cleanly.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:shrink-0 sm:flex-nowrap sm:items-center">
             <button
               type="button"
               disabled={pending}
               onClick={() => setPreviewOpen(true)}
-              className="border-line text-fg hover:bg-canvas inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-sm font-semibold transition-colors"
+              className="border-line text-fg hover:bg-canvas inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border px-3.5 text-sm font-semibold whitespace-nowrap transition-colors"
             >
               <Eye size={16} aria-hidden />
               Preview
@@ -204,7 +204,7 @@ export default function CmsWorkspace({
                 pending || (!hasPendingDiffFromPublished && !workspace.hasUnpublishedChanges)
               }
               onClick={() => setDiscardOpen(true)}
-              className="border-line text-fg hover:bg-canvas inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-45"
+              className="border-line text-fg hover:bg-canvas inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border px-3.5 text-sm font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-45"
             >
               <RotateCcw size={15} aria-hidden />
               Discard draft
@@ -214,7 +214,7 @@ export default function CmsWorkspace({
               type="button"
               disabled={pending || !clientValidation.ok}
               onClick={handleSaveDraft}
-              className="border-fg bg-canvas text-fg hover:bg-surface inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-45"
+              className="border-fg bg-canvas text-fg hover:bg-surface inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border px-3.5 text-sm font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-45"
             >
               <Save size={15} aria-hidden />
               {pending ? "Saving..." : "Save draft"}
@@ -224,7 +224,7 @@ export default function CmsWorkspace({
               type="button"
               disabled={pending || !clientValidation.ok}
               onClick={() => setPublishOpen(true)}
-              className="bg-accent inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold text-white transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-45"
+              className="bg-accent inline-flex h-10 items-center justify-center gap-1.5 rounded-xl px-4 text-sm font-semibold whitespace-nowrap text-white transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-45"
             >
               <UploadCloud size={16} aria-hidden />
               Publish live
@@ -411,13 +411,12 @@ export default function CmsWorkspace({
       )}
 
       <div className="min-w-0 space-y-5">
-        <div className="border-line bg-surface rounded-2xl border px-4 py-3.5 md:px-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-fg text-sm font-bold">{activeMeta.label}</p>
-            <p className="text-subtle text-xs">Where used: {activeMeta.whereUsed.join(" · ")}</p>
+        {effectiveCategory !== "levels" && (
+          <div className="border-line bg-surface rounded-2xl border px-4 py-3.5 md:px-6">
+            <p className="text-fg text-base font-semibold">{activeMeta.label}</p>
+            <p className="text-subtle mt-1 text-sm leading-relaxed">{activeMeta.description}</p>
           </div>
-          <p className="text-subtle mt-1 text-xs leading-relaxed">{activeMeta.description}</p>
-        </div>
+        )}
 
         {effectiveCategory === "levels" && (
           <LevelsEditor
