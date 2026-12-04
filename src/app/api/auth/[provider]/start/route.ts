@@ -9,7 +9,7 @@ import {
   redirectUri,
   sealState,
 } from "@/lib/auth/oauth";
-import { safeNextPath } from "@/lib/auth/next-path";
+import { afterSignInPath } from "@/lib/auth/next-path";
 import { clientIp } from "@/lib/client-ip";
 import { env } from "@/lib/env";
 import { hitRateLimit, LIMITS } from "@/lib/rate-limit";
@@ -17,7 +17,7 @@ import { hitRateLimit, LIMITS } from "@/lib/rate-limit";
 export async function GET(req: NextRequest, { params }: { params: Promise<{ provider: string }> }) {
   await connection();
   const { provider } = await params;
-  const next = safeNextPath(req.nextUrl.searchParams.get("next"));
+  const next = afterSignInPath(req.nextUrl.searchParams.get("next"));
   const back = (error: string) =>
     NextResponse.redirect(
       new URL(`/signin?next=${encodeURIComponent(next)}&error=${error}`, req.nextUrl.origin),

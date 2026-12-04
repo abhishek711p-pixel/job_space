@@ -7,6 +7,19 @@ export function safeNextPath(raw: string | string[] | null | undefined, fallback
   return value;
 }
 
+/** Where a learner lands when sign-in started from home: the jobs list. */
+export const SIGNED_IN_HOME = "/jobs";
+
+/**
+ * Where to go after signing in: back to the page sign-in started from (a job, the
+ * apply flow, a saved list), but home and a missing `next` go to the jobs list,
+ * since a learner who signs in from the landing page came to find a job.
+ */
+export function afterSignInPath(raw: string | string[] | null | undefined): string {
+  const path = safeNextPath(raw, SIGNED_IN_HOME);
+  return /^\/(?:[?#]|$)/.test(path) ? SIGNED_IN_HOME : path;
+}
+
 export function isApplyPath(path: string): boolean {
   return /^\/jobs\/[^/?#]+\/apply(?:[/?#]|$)/.test(path);
 }

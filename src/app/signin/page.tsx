@@ -5,7 +5,7 @@ import BackButton from "@/components/ui/BackButton";
 import SiteHeader from "@/components/layout/SiteHeader";
 import SignInFlow from "@/components/auth/SignInFlow";
 import { getSessionUser } from "@/lib/auth/session";
-import { isApplyPath, safeNextPath } from "@/lib/auth/next-path";
+import { afterSignInPath, isApplyPath, safeNextPath } from "@/lib/auth/next-path";
 import { enabledProviders } from "@/lib/auth/oauth";
 
 const OAUTH_ERRORS: Record<string, string> = {
@@ -26,7 +26,7 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 async function SignInGate({ searchParams }: { searchParams: SearchParams }) {
   const sp = await searchParams;
-  const nextPath = safeNextPath(sp.next);
+  const nextPath = afterSignInPath(sp.next);
   const error = typeof sp.error === "string" ? (OAUTH_ERRORS[sp.error] ?? null) : null;
   const applying = isApplyPath(nextPath);
   const user = await getSessionUser();

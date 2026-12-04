@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { formatPhone, formatTypedMobile, normalizeIndianMobile } from "@/lib/auth/phone";
 import {
   applyJobOf,
+  afterSignInPath,
   finishProfileHref,
   isApplyPath,
   safeNextPath,
@@ -127,5 +128,28 @@ describe("after sign-in with an unfinished profile", () => {
     expect(applyJobOf(`/qualify/book?job=${job}#x`)).toBe(job);
     expect(applyJobOf(`/jobs/${job}`)).toBeNull();
     expect(applyJobOf(`/jobs?job=${job}`)).toBeNull();
+  });
+});
+
+describe("afterSignInPath", () => {
+  it("sends a sign-in from home to the jobs list", () => {
+    expect(afterSignInPath(undefined)).toBe("/jobs");
+    expect(afterSignInPath("/")).toBe("/jobs");
+    expect(afterSignInPath("/?q=react")).toBe("/jobs");
+  });
+
+  it("returns to the job or apply step sign-in started from", () => {
+    expect(afterSignInPath("/jobs/cmwuqh4xn0005gs7dz3z0g2so")).toBe(
+      "/jobs/cmwuqh4xn0005gs7dz3z0g2so",
+    );
+    expect(afterSignInPath("/jobs/cmwuqh4xn0005gs7dz3z0g2so/apply")).toBe(
+      "/jobs/cmwuqh4xn0005gs7dz3z0g2so/apply",
+    );
+    expect(afterSignInPath("/saved")).toBe("/saved");
+  });
+
+  it("never leaves the site", () => {
+    expect(afterSignInPath("//evil.example")).toBe("/jobs");
+    expect(afterSignInPath("https://evil.example")).toBe("/jobs");
   });
 });

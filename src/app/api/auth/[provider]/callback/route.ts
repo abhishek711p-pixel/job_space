@@ -9,6 +9,7 @@ import {
   redirectUri,
 } from "@/lib/auth/oauth";
 import { sessionCookie } from "@/lib/auth/session";
+import { SIGNED_IN_HOME } from "@/lib/auth/next-path";
 import { env } from "@/lib/env";
 import { createOAuthUser, findOAuthUser } from "@/lib/services/oauth";
 
@@ -22,7 +23,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ prov
   await connection();
   const { provider } = await params;
   const st = readState(req.cookies.get(STATE_COOKIE)?.value);
-  const next = st?.next ?? "/";
+  const next = st?.next ?? SIGNED_IN_HOME;
   const secure = env.NODE_ENV === "production";
 
   const go = (path: string) => {

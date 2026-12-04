@@ -1,12 +1,12 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth/session";
-import { finishProfileHref, safeNextPath, signInHref } from "@/lib/auth/next-path";
+import { afterSignInPath, finishProfileHref, signInHref } from "@/lib/auth/next-path";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 async function Welcome({ searchParams }: { searchParams: SearchParams }): Promise<null> {
-  const next = safeNextPath((await searchParams).next, "/");
+  const next = afterSignInPath((await searchParams).next);
   const user = await requireUser(next, { allowUnfinished: true });
   if (!user.name) redirect(signInHref(next));
 
