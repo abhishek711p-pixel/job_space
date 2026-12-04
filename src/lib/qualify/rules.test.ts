@@ -5,6 +5,7 @@ import {
   quickSlotAt,
   addMonths,
   bookableDays,
+  formatIstShortDate,
   isBookableSlot,
   istDayKey,
   istInstant,
@@ -225,5 +226,17 @@ describe("quick test slot", () => {
     expect(isQuickSlot(new Date("2026-11-23T19:00:00Z"), now, 10)).toBe(true);
     expect(isQuickSlot(new Date("2026-11-23T17:00:00Z"), now, 10)).toBe(false);
     expect(isQuickSlot(new Date("2026-11-23T20:00:00Z"), now, 10)).toBe(false);
+  });
+});
+
+describe("formatIstShortDate", () => {
+  const now = new Date("2026-12-04T06:00:00Z");
+  it("shows day and month in India time", () => {
+    expect(formatIstShortDate(new Date("2026-10-16T10:00:00Z"), now)).toBe("16 Oct");
+    // 20:00 UTC on 15 Oct is already 16 Oct in India.
+    expect(formatIstShortDate(new Date("2026-10-15T20:00:00Z"), now)).toBe("16 Oct");
+  });
+  it("adds the year for an earlier year", () => {
+    expect(formatIstShortDate(new Date("2025-10-16T10:00:00Z"), now)).toBe("16 Oct 2025");
   });
 });

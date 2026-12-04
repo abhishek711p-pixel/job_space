@@ -38,6 +38,32 @@ export const APPLICATION_STATUS_TONE: Record<ApplicationStatusValue, StatusTone>
   NOT_SELECTED: "bad",
 };
 
+/** One segment of the three-step bar: sent, reviewed, decision. */
+export type ProgressStep = "done" | "current" | "todo" | "good" | "bad";
+
+/**
+ * How far an application has moved, as three segments. Past steps are "done",
+ * the step it is waiting on is "current", the rest "todo". The last segment
+ * shows the outcome once there is one.
+ */
+export function applicationProgress(
+  status: ApplicationStatusValue,
+): [ProgressStep, ProgressStep, ProgressStep] {
+  switch (status) {
+    case "APPLIED":
+      return ["current", "todo", "todo"];
+    case "IN_REVIEW":
+      return ["done", "current", "todo"];
+    case "SHORTLISTED":
+    case "INTERVIEW":
+      return ["done", "done", "current"];
+    case "SELECTED":
+      return ["done", "done", "good"];
+    case "NOT_SELECTED":
+      return ["done", "done", "bad"];
+  }
+}
+
 export function isApplicationStatus(value: unknown): value is ApplicationStatusValue {
   return typeof value === "string" && (APPLICATION_STATUSES as readonly string[]).includes(value);
 }

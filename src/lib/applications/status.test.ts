@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { isApplicationStatus, pickPassport } from "@/lib/applications/status";
+import {
+  APPLICATION_STATUSES,
+  applicationProgress,
+  isApplicationStatus,
+  pickPassport,
+} from "@/lib/applications/status";
 
 const pass = (id: string, level: number, total: number, used: number) => ({
   id,
@@ -24,5 +29,23 @@ describe("isApplicationStatus", () => {
   it("knows the statuses", () => {
     expect(isApplicationStatus("SHORTLISTED")).toBe(true);
     expect(isApplicationStatus("HIRED")).toBe(false);
+  });
+});
+
+describe("applicationProgress", () => {
+  it("moves the current step forward with the status", () => {
+    expect(applicationProgress("APPLIED")).toEqual(["current", "todo", "todo"]);
+    expect(applicationProgress("IN_REVIEW")).toEqual(["done", "current", "todo"]);
+    expect(applicationProgress("SHORTLISTED")).toEqual(["done", "done", "current"]);
+    expect(applicationProgress("INTERVIEW")).toEqual(["done", "done", "current"]);
+  });
+
+  it("shows the outcome on the last step", () => {
+    expect(applicationProgress("SELECTED")).toEqual(["done", "done", "good"]);
+    expect(applicationProgress("NOT_SELECTED")).toEqual(["done", "done", "bad"]);
+  });
+
+  it("has three steps for every status", () => {
+    for (const status of APPLICATION_STATUSES) expect(applicationProgress(status)).toHaveLength(3);
   });
 });

@@ -270,6 +270,18 @@ export function formatIstTime(date: Date): string {
     .replace(/\s?(am|pm)$/i, (m) => ` ${m.trim().toUpperCase()}`);
 }
 
+/** "16 Oct" in India time; adds the year when it isn't the current one ("16 Oct 2025"). */
+export function formatIstShortDate(date: Date, now: Date = new Date()): string {
+  const year = (d: Date) =>
+    d.toLocaleDateString("en-IN", { year: "numeric", timeZone: "Asia/Kolkata" });
+  return date.toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    ...(year(date) === year(now) ? {} : { year: "numeric" }),
+    timeZone: "Asia/Kolkata",
+  });
+}
+
 export function formatIstDate(date: Date): string {
   return date.toLocaleDateString("en-IN", {
     day: "numeric",
