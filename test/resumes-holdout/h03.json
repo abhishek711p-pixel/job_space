@@ -1,0 +1,40 @@
+{
+ "name": "Rahul Verma",
+ "email": "rahul.verma.dev@gmail.com",
+ "phone": "9910223344",
+ "city": "Noida",
+ "linkedin": "https://linkedin.com/in/rahulverma-dev",
+ "github": "",
+ "portfolio": "",
+ "targetRole": "Full Stack Developer",
+ "skills": [
+  "React",
+  "Node.js",
+  "MongoDB",
+  "TypeScript",
+  "Redux"
+ ],
+ "experiences": [
+  {
+   "title": "Full Stack Developer",
+   "company": "Paytm",
+   "start": "2021-08",
+   "end": "",
+   "current": true
+  },
+  {
+   "title": "Web Developer",
+   "company": "Infoedge",
+   "start": "2019-01",
+   "end": "2021-12",
+   "current": false
+  }
+ ],
+ "education": [
+  {
+   "degree": "B.Tech (CSE)",
+   "institution": "Amity University",
+   "endYear": 2019
+  }
+ ]
+}

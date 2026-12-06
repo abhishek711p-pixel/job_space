@@ -1,0 +1,26 @@
+{
+ "name": "Imran Shaikh",
+ "email": "imran.shaikh.dev@gmail.com",
+ "phone": "7738221100",
+ "city": "Nagpur",
+ "linkedin": "",
+ "github": "https://github.com/imranshaikh-dev",
+ "portfolio": "",
+ "targetRole": "",
+ "skills": [
+  "React",
+  "Node.js",
+  "MongoDB",
+  "Flutter",
+  "Firebase",
+  "AWS"
+ ],
+ "experiences": [],
+ "education": [
+  {
+   "degree": "B.E. in Computer Engineering",
+   "institution": "RTMNU",
+   "endYear": 2024
+  }
+ ]
+}

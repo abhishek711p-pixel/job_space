@@ -1,0 +1,40 @@
+{
+ "name": "Divya Narayanan",
+ "email": "divya.n@gmail.com",
+ "phone": "9840077881",
+ "city": "Chennai",
+ "linkedin": "",
+ "github": "https://github.com/divyan",
+ "portfolio": "",
+ "targetRole": "Software Engineer (Backend)",
+ "skills": [
+  "Go",
+  "Python",
+  "PostgreSQL",
+  "Redis",
+  "Kubernetes"
+ ],
+ "experiences": [
+  {
+   "title": "Software Engineer (Backend)",
+   "company": "PhonePe",
+   "start": "2023-08",
+   "end": "",
+   "current": true
+  },
+  {
+   "title": "Software Engineer Intern",
+   "company": "Chargebee",
+   "start": "2023-01",
+   "end": "2023-06",
+   "current": false
+  }
+ ],
+ "education": [
+  {
+   "degree": "B.Tech in Information Technology",
+   "institution": "SSN College of Engineering",
+   "endYear": 2023
+  }
+ ]
+}

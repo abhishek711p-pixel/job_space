@@ -48,7 +48,7 @@ import {
   type NoticePeriodValue,
   type ProfileDraft,
 } from "@/lib/validators/profile";
-import type { CheckField } from "@/lib/resume/check";
+import { isRoleCheck, type CheckField } from "@/lib/resume/check";
 
 type Props = {
   doneHref: string;
@@ -147,6 +147,16 @@ export default function ProfileForm({
 }: Props) {
   const [draft, setDraft] = useState<ProfileDraft>(initial);
   const [toCheck, setToCheck] = useState<ReadonlySet<string>>(() => new Set(check));
+  // Roles the resume reader was unsure of, held by the entry itself so the mark stays on
+  // the right role when others are added or removed, and goes once the role is edited.
+  const [roleChecks] = useState<ReadonlySet<ExperienceEntry>>(
+    () =>
+      new Set(
+        check
+          .filter(isRoleCheck)
+          .flatMap((c) => initial.experiences[Number(c.slice("role-".length))] ?? []),
+      ),
+  );
   const [expectedText, setExpectedText] = useState(lpaText(initial.expectedCtcLpa));
   const [currentText, setCurrentText] = useState(lpaText(initial.currentCtcLpa));
   const [errors, setErrors] = useState<Errors>({});
@@ -441,6 +451,7 @@ export default function ProfileForm({
                 meta={`${monthLabel(entry.start) || "Start?"} – ${entry.current ? "Present" : monthLabel(entry.end) || "End?"}`}
                 needsCheck={
                   !experienceSchema.safeParse(entry).success ||
+                  roleChecks.has(entry) ||
                   Boolean(errors[`experiences.${index}.title`])
                 }
                 onEdit={() => setEditing({ kind: "experience", index, entry, errors: {} })}

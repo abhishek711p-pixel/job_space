@@ -23,6 +23,18 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   output: "standalone",
   cacheComponents: true,
+  // OCR for scanned resumes runs Tesseract in a worker thread and loads its WebAssembly
+  // and English model from disk, so it stays out of the bundle and its files ship with
+  // the standalone build.
+  serverExternalPackages: ["tesseract.js", "tesseract.js-core"],
+  outputFileTracingIncludes: {
+    "/**": [
+      "./node_modules/tesseract.js/src/**/*",
+      "./node_modules/tesseract.js-core/{index.js,package.json,*lstm*}",
+      "./node_modules/@tesseract.js-data/eng/package.json",
+      "./node_modules/@tesseract.js-data/eng/4.0.0_best_int/*",
+    ],
+  },
   experimental: {
     serverActions: { bodySizeLimit: "3mb" },
   },

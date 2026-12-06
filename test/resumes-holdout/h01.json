@@ -1,0 +1,40 @@
+{
+ "name": "Sneha Joshi",
+ "email": "sneha.joshi.hr@gmail.com",
+ "phone": "9823145678",
+ "city": "Nashik",
+ "linkedin": "",
+ "github": "",
+ "portfolio": "",
+ "targetRole": "HR Business Partner",
+ "skills": [
+  "Talent Acquisition",
+  "Payroll",
+  "HRMS",
+  "Employee Engagement",
+  "Excel"
+ ],
+ "experiences": [
+  {
+   "title": "HR Business Partner",
+   "company": "Mahindra & Mahindra Ltd.",
+   "start": "2021-01",
+   "end": "",
+   "current": true
+  },
+  {
+   "title": "HR Executive",
+   "company": "Bosch India",
+   "start": "2018-06",
+   "end": "2020-12",
+   "current": false
+  }
+ ],
+ "education": [
+  {
+   "degree": "MBA (HR)",
+   "institution": "Symbiosis Institute of Business Management",
+   "endYear": 2018
+  }
+ ]
+}

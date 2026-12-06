@@ -1,0 +1,40 @@
+{
+ "name": "Ananya Ghosh",
+ "email": "ananya.ghosh.da@gmail.com",
+ "phone": "9007123456",
+ "city": "Kolkata",
+ "linkedin": "",
+ "github": "",
+ "portfolio": "",
+ "targetRole": "Data Analyst",
+ "skills": [
+  "SQL",
+  "Power BI",
+  "Python",
+  "Pandas",
+  "Excel"
+ ],
+ "experiences": [
+  {
+   "title": "Data Analyst",
+   "company": "TCS iON",
+   "start": "2022-01",
+   "end": "",
+   "current": true
+  },
+  {
+   "title": "Junior Data Analyst",
+   "company": "Mu Sigma",
+   "start": "2020-01",
+   "end": "2022-12",
+   "current": false
+  }
+ ],
+ "education": [
+  {
+   "degree": "M.Sc. in Statistics",
+   "institution": "University of Calcutta",
+   "endYear": 2020
+  }
+ ]
+}

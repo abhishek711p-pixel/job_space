@@ -1,0 +1,40 @@
+{
+ "name": "Aditya Rao",
+ "email": "aditya.rao@iitb.ac.in",
+ "phone": "7022334455",
+ "city": "Mumbai",
+ "linkedin": "https://linkedin.com/in/aditya-rao-iitb",
+ "github": "https://github.com/adirao",
+ "portfolio": "",
+ "targetRole": "Machine Learning Intern",
+ "skills": [
+  "Python",
+  "PyTorch",
+  "XGBoost",
+  "SQL",
+  "Pandas"
+ ],
+ "experiences": [
+  {
+   "title": "Machine Learning Intern",
+   "company": "Sarvam AI",
+   "start": "2024-05",
+   "end": "2024-07",
+   "current": false
+  },
+  {
+   "title": "Data Science Intern",
+   "company": "Meesho",
+   "start": "2023-12",
+   "end": "2024-01",
+   "current": false
+  }
+ ],
+ "education": [
+  {
+   "degree": "B.Tech in Electrical Engineering",
+   "institution": "IIT Bombay",
+   "endYear": 2025
+  }
+ ]
+}

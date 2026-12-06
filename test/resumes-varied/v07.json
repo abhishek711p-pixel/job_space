@@ -1,0 +1,40 @@
+{
+ "name": "Meghna Bose",
+ "email": "meghna.bose.design@gmail.com",
+ "phone": "9830778899",
+ "city": "Kolkata",
+ "linkedin": "",
+ "github": "",
+ "portfolio": "https://behance.net/meghnabose",
+ "targetRole": "Product Designer",
+ "skills": [
+  "Figma",
+  "Framer",
+  "Illustrator",
+  "Prototyping",
+  "User Research"
+ ],
+ "experiences": [
+  {
+   "title": "Product Designer",
+   "company": "Razorpay",
+   "start": "2022-02",
+   "end": "",
+   "current": true
+  },
+  {
+   "title": "UI Designer",
+   "company": "Pixelbay Studio",
+   "start": "2020-07",
+   "end": "2022-01",
+   "current": false
+  }
+ ],
+ "education": [
+  {
+   "degree": "B.Des in Communication Design",
+   "institution": "NID Ahmedabad",
+   "endYear": 2020
+  }
+ ]
+}

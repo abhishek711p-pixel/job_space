@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseResume } from "@/lib/resume/parse";
-import { fieldsToCheck, readCheckParam } from "@/lib/resume/check";
+import { fieldsToCheck, fromScan, readCheckParam } from "@/lib/resume/check";
 import { addRole } from "@/lib/profile/strength";
 import { profileFormSchema } from "@/lib/validators/profile";
 
@@ -95,8 +95,29 @@ describe("fields to check", () => {
     expect(fieldsToCheck(r, { ...draft, linkedinUrl: "https://linkedin.com/in/x" })).toEqual([]);
   });
 
+  it("lists unsure roles only when the profile took the parsed roles", () => {
+    const r = parse(
+      "Riya Sen\nriya@x.com\nEXPERIENCE\nAnalyst | Zoho | Jan 2020 – Present\nNorth Star\nBlue Ocean",
+    );
+    expect(fieldsToCheck(r, { ...draft, experiences: r.experiences })).toEqual(["role-1"]);
+    expect(fieldsToCheck(r, { ...draft, experiences: [] })).toEqual([]);
+  });
+
+  it("asks to check the name, links and every role of a scanned resume", () => {
+    const r = fromScan(
+      parse(
+        "Neha Rao\nneha@gmail.com\ngithub.com/neharao\nEXPERIENCE\nAnalyst | Zoho | Jan 2020 – Present",
+      ),
+    );
+    expect(r.confidence.name).toBe("medium");
+    expect(r.confidence.github).toBe("medium");
+    expect(r.confidence.linkedin).toBe("none");
+    expect(r.rolesToCheck).toEqual([0]);
+  });
+
   it("reads the query parameter safely", () => {
     expect(readCheckParam("github,name,<script>")).toEqual(["name", "github"]);
+    expect(readCheckParam("role-0,role-3,role-x,role-12")).toEqual(["role-0", "role-3"]);
     expect(readCheckParam(undefined)).toEqual([]);
     expect(readCheckParam(["linkedin", "portfolio"])).toEqual(["linkedin", "portfolio"]);
   });

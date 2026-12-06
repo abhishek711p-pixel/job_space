@@ -1,0 +1,40 @@
+{
+ "name": "Kavya Reddy",
+ "email": "kavya.reddy.pa@gmail.com",
+ "phone": "9701556677",
+ "city": "Hyderabad",
+ "linkedin": "",
+ "github": "",
+ "portfolio": "",
+ "targetRole": "Product Analyst Intern",
+ "skills": [
+  "SQL",
+  "Python",
+  "Excel",
+  "Tableau",
+  "Statistics"
+ ],
+ "experiences": [
+  {
+   "title": "Product Analyst Intern",
+   "company": "Swiggy",
+   "start": "2023-05",
+   "end": "2023-07",
+   "current": false
+  },
+  {
+   "title": "Business Analyst Intern",
+   "company": "Dunzo",
+   "start": "2022-12",
+   "end": "2023-02",
+   "current": false
+  }
+ ],
+ "education": [
+  {
+   "degree": "BBA",
+   "institution": "Christ University",
+   "endYear": 2024
+  }
+ ]
+}

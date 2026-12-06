@@ -1,0 +1,40 @@
+{
+ "name": "Harsh Vardhan",
+ "email": "harsh.vardhan.codes@gmail.com",
+ "phone": "8800112233",
+ "city": "Delhi",
+ "linkedin": "",
+ "github": "https://github.com/harshvcodes",
+ "portfolio": "",
+ "targetRole": "Frontend Developer Intern",
+ "skills": [
+  "React",
+  "TypeScript",
+  "Next.js",
+  "Tailwind CSS",
+  "Git"
+ ],
+ "experiences": [
+  {
+   "title": "Frontend Developer Intern",
+   "company": "Zeta",
+   "start": "2024-05",
+   "end": "2024-08",
+   "current": false
+  },
+  {
+   "title": "Tech Lead",
+   "company": "Google Developer Student Club, DTU",
+   "start": "2023-08",
+   "end": "2024-07",
+   "current": false
+  }
+ ],
+ "education": [
+  {
+   "degree": "B.Tech in Software Engineering",
+   "institution": "Delhi Technological University",
+   "endYear": 2025
+  }
+ ]
+}

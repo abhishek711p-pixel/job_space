@@ -1,0 +1,40 @@
+{
+ "name": "Manish Tiwari",
+ "email": "manish.tiwari.fin@gmail.com",
+ "phone": "9555667788",
+ "city": "Gurugram",
+ "linkedin": "",
+ "github": "",
+ "portfolio": "",
+ "targetRole": "Finance Analyst",
+ "skills": [
+  "Excel",
+  "Power BI",
+  "SAP FICO",
+  "Financial Modelling",
+  "SQL"
+ ],
+ "experiences": [
+  {
+   "title": "Senior Finance Analyst",
+   "company": "EY GDS",
+   "start": "2022-04",
+   "end": "",
+   "current": true
+  },
+  {
+   "title": "Finance Analyst",
+   "company": "American Express",
+   "start": "2019-07",
+   "end": "2022-03",
+   "current": false
+  }
+ ],
+ "education": [
+  {
+   "degree": "B.Com (Hons)",
+   "institution": "Shri Ram College of Commerce",
+   "endYear": 2019
+  }
+ ]
+}

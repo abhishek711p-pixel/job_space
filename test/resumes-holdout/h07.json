@@ -1,0 +1,40 @@
+{
+ "name": "Zoya Khan",
+ "email": "zoya.khan.design@gmail.com",
+ "phone": "9769334455",
+ "city": "Mumbai",
+ "linkedin": "",
+ "github": "",
+ "portfolio": "https://dribbble.com/zoyakhan",
+ "targetRole": "Art Director",
+ "skills": [
+  "Photoshop",
+  "Illustrator",
+  "InDesign",
+  "Art Direction",
+  "Typography"
+ ],
+ "experiences": [
+  {
+   "title": "Art Director",
+   "company": "OGILVY INDIA",
+   "start": "2021-03",
+   "end": "",
+   "current": true
+  },
+  {
+   "title": "Visualiser",
+   "company": "LEO BURNETT",
+   "start": "2018-01",
+   "end": "2021-02",
+   "current": false
+  }
+ ],
+ "education": [
+  {
+   "degree": "BFA in Applied Art",
+   "institution": "Sir J.J. Institute of Applied Art",
+   "endYear": 2017
+  }
+ ]
+}

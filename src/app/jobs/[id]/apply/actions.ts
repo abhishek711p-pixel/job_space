@@ -7,7 +7,7 @@ import { extractResumeText } from "@/lib/resume/extract";
 import { checkResumeFile, cleanFileName, RESUME_MIME } from "@/lib/resume/file";
 import { isReadableText, parseResume } from "@/lib/resume/parse";
 import { applyParsedResume, saveProfile } from "@/lib/services/profile";
-import type { CheckField } from "@/lib/resume/check";
+import { fromScan, type CheckField } from "@/lib/resume/check";
 import { submitApplication } from "@/lib/services/applications";
 
 import { profileFormSchema, type ProfileDraft } from "@/lib/validators/profile";
@@ -66,12 +66,13 @@ export async function readResumeAction(formData: FormData): Promise<ReadResumeRe
       reason: "unreadable",
       error:
         check.kind === "pdf"
-          ? "This PDF has no text we can read. It's usually a scan or a photo of a page."
+          ? "We couldn't read any text in this PDF, even as a scan. Upload a clearer copy, a text PDF or a Word file."
           : "This file has no text we can read.",
     };
   }
 
-  const parsed = parseResume(text);
+  // A scan read by OCR is filled in, but everything doubtful is shown for checking.
+  const parsed = extracted.ok && extracted.ocr ? fromScan(parseResume(text)) : parseResume(text);
   const { check: toCheck } = await applyParsedResume(
     user,
     parsed,

@@ -1,0 +1,40 @@
+{
+ "name": "Rohit Agarwal",
+ "email": "rohit.agarwal.sales@gmail.com",
+ "phone": "9826445566",
+ "city": "Indore",
+ "linkedin": "",
+ "github": "",
+ "portfolio": "",
+ "targetRole": "Area Sales Manager",
+ "skills": [
+  "Channel Sales",
+  "Distribution Management",
+  "Negotiation",
+  "Excel",
+  "CRM"
+ ],
+ "experiences": [
+  {
+   "title": "Area Sales Manager",
+   "company": "Hindustan Unilever Ltd.",
+   "start": "2019-04",
+   "end": "2024-03",
+   "current": false
+  },
+  {
+   "title": "Sales Officer",
+   "company": "ITC Limited",
+   "start": "2015-07",
+   "end": "2019-03",
+   "current": false
+  }
+ ],
+ "education": [
+  {
+   "degree": "PGDM in Sales and Marketing",
+   "institution": "IPS Academy",
+   "endYear": 2015
+  }
+ ]
+}

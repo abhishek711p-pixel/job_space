@@ -1,0 +1,47 @@
+{
+ "name": "Lakshmi Priya",
+ "email": "lakshmi.priya.r@gmail.com",
+ "phone": "9443556677",
+ "city": "Coimbatore",
+ "linkedin": "",
+ "github": "",
+ "portfolio": "",
+ "targetRole": "Freelance Graphic Designer",
+ "skills": [
+  "Photoshop",
+  "Illustrator",
+  "R",
+  "Python",
+  "Figma"
+ ],
+ "experiences": [
+  {
+   "title": "Freelance Graphic Designer",
+   "company": "Self-employed",
+   "start": "2021-01",
+   "end": "",
+   "current": true
+  },
+  {
+   "title": "Research Intern",
+   "company": "IISc Bangalore",
+   "start": "2022-05",
+   "end": "2022-07",
+   "current": false
+  },
+  {
+   "title": "Teaching Assistant",
+   "company": "PSG College of Technology",
+   "start": "2020-07",
+   "end": "2021-04",
+   "current": false
+  }
+ ],
+ "education": [
+  {
+   "degree": "M.Sc. Data Science",
+   "institution": "PSG College of Technology",
+   "endYear": 2021
+  }
+ ]
+}
