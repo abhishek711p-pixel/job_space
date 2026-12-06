@@ -8,7 +8,6 @@ import ApplyJobCard from "@/components/apply/ApplyJobCard";
 import ApplySteps from "@/components/apply/ApplySteps";
 import BookingTicket from "@/components/qualify/BookingTicket";
 import { CancelBookingButton, EmailLinkButton } from "@/components/qualify/TicketActions";
-import MockRoundCard from "@/components/qualify/MockRoundCard";
 import BringWithYou from "@/components/qualify/BringWithYou";
 import { requireUser } from "@/lib/auth/session";
 import { jobBackHref, signInHref } from "@/lib/auth/next-path";
@@ -19,7 +18,6 @@ import { prisma } from "@/lib/db";
 import EmailVerify from "@/components/coding/EmailVerify";
 import { formatIstDay, formatIstTime, roundPhase } from "@/lib/qualify/rules";
 import { getPublishedCmsConfig } from "@/lib/services/cms";
-import { env } from "@/lib/env";
 import { emailEnabled } from "@/lib/email";
 
 export const metadata: Metadata = { title: "Your booking | Job Space", robots: { index: false } };
@@ -122,6 +120,8 @@ async function Booked({ params, searchParams }: { params: Params; searchParams: 
         </Link>
         <a
           href={`/qualify/${booking.passCode}/calendar`}
+          target="_blank"
+          rel="noopener noreferrer"
           className="bg-fg text-canvas flex h-12 items-center justify-center gap-2 rounded-2xl text-[15px] font-semibold"
         >
           <CalendarPlus size={17} aria-hidden />
@@ -160,11 +160,6 @@ async function Booked({ params, searchParams }: { params: Params; searchParams: 
           </div>
         </section>
       )}
-
-      <MockRoundCard
-        url={env.LINEUPX_MOCK_URL ?? null}
-        hasEmail={Boolean(user.email) && emailEnabled}
-      />
 
       <section className="bg-canvas mt-4 rounded-2xl p-4">
         <p className="text-fg flex items-center gap-2 text-[16px] font-semibold">

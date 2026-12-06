@@ -59,3 +59,48 @@ export function buildIcs(event: {
     .map(fold)
     .join("\r\n");
 }
+
+type CalendarEvent = {
+  start: Date;
+  minutes: number;
+  title: string;
+  location: string;
+  description: string;
+};
+
+// Personal Microsoft mailboxes open Outlook on the web; every other email is taken to
+// Google Calendar in that same Google account (Gmail and Google Workspace logins).
+const MICROSOFT_MAIL = /@(?:outlook|hotmail|live|msn)\.[a-z.]+$/i;
+
+/**
+ * The add-event page of the calendar that belongs to the learner's signed-in email,
+ * so the round lands in that account's calendar rather than a file for the device.
+ * Null without an email (the .ics file is used then).
+ */
+export function calendarLinkFor(email: string | null, event: CalendarEvent): string | null {
+  if (!email) return null;
+  const end = new Date(event.start.getTime() + event.minutes * 60_000);
+  if (MICROSOFT_MAIL.test(email)) {
+    const q = new URLSearchParams({
+      path: "/calendar/action/compose",
+      rru: "addevent",
+      subject: event.title,
+      startdt: event.start.toISOString(),
+      enddt: end.toISOString(),
+      location: event.location,
+      body: event.description,
+      login_hint: email,
+    });
+    return `https://outlook.live.com/calendar/0/deeplink/compose?${q}`;
+  }
+  const q = new URLSearchParams({
+    action: "TEMPLATE",
+    text: event.title,
+    dates: `${stamp(event.start)}/${stamp(end)}`,
+    location: event.location,
+    details: event.description,
+    // Opens the calendar of this exact Google account when several are signed in.
+    authuser: email,
+  });
+  return `https://calendar.google.com/calendar/render?${q}`;
+}

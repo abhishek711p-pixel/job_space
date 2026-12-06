@@ -4,7 +4,6 @@ import { getSessionUser } from "@/lib/auth/session";
 import { hitRateLimit, LIMITS, retryText } from "@/lib/rate-limit";
 import { appOrigin } from "@/lib/app-url";
 import { sendEmail } from "@/lib/email";
-import { env } from "@/lib/env";
 import {
   formatIstDate,
   formatIstDay,
@@ -146,28 +145,6 @@ export async function emailTestLinkAction(passCode: string): Promise<EmailResult
   } catch (err) {
     console.warn("[email] test link not sent", err);
     return { ok: false, error: "We couldn't send the email. Copy the link instead." };
-  }
-  return { ok: true, to: user.email };
-}
-
-export async function emailMockLinkAction(): Promise<EmailResult> {
-  const user = await getSessionUser();
-  if (!user) return { ok: false, error: "Your session ended. Sign in again." };
-  if (!user.email) return { ok: false, error: "Add an email to your profile first." };
-  if (!env.LINEUPX_MOCK_URL) return { ok: false, error: "Mock rounds open soon." };
-  const limited = await hitRateLimit(`email:${user.id}`, LIMITS.emailPerUser);
-  if (!limited.ok)
-    return { ok: false, error: `Too many emails. ${retryText(limited.retryInSeconds)}` };
-  try {
-    const outcome = await sendEmail({
-      to: user.email,
-      subject: "Your free mock round",
-      text: `Same format as the real round, no score saved. Open it on a laptop or desktop: ${env.LINEUPX_MOCK_URL}`,
-    });
-    if (outcome === "logged") return { ok: false, error: NO_EMAIL };
-  } catch (err) {
-    console.warn("[email] mock link not sent", err);
-    return { ok: false, error: "We couldn't send the email. Try again later." };
   }
   return { ok: true, to: user.email };
 }
