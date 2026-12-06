@@ -5,12 +5,19 @@ import ThemeToggle from "./ThemeToggle";
 import NavLinks from "./NavLinks";
 import AccountButton from "./AccountButton";
 import SignInButton from "./SignInButton";
+import GuestHeaderAutoHide from "./GuestHeaderAutoHide";
 import { getSessionUser } from "@/lib/auth/session";
 
 async function NavAccount() {
   const user = await getSessionUser();
   // Signed out: a plain Sign in button (no "Get started" box).
-  if (!user) return <SignInButton />;
+  if (!user)
+    return (
+      <>
+        <SignInButton />
+        <GuestHeaderAutoHide />
+      </>
+    );
   return <AccountButton name={user.name} photoUrl={user.photoUrl} />;
 }
 
