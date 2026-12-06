@@ -161,7 +161,8 @@ export async function addToCalendarAction(passCode: string): Promise<EmailResult
   const user = await getSessionUser();
   if (!user) return { ok: false, error: "Your session ended. Sign in again." };
   if (!user.email) return { ok: false, error: "Add an email to your profile first." };
-  if (!emailEnabled) return { ok: false, error: NO_EMAIL };
+  const notSetUp = `Email isn't set up on this server yet, so it can't be added to the calendar of ${user.email}.`;
+  if (!emailEnabled) return { ok: false, error: notSetUp };
   const limited = await hitRateLimit(`email:${user.id}`, LIMITS.emailPerUser);
   if (!limited.ok)
     return { ok: false, error: `Too many emails. ${retryText(limited.retryInSeconds)}` };
@@ -176,7 +177,7 @@ export async function addToCalendarAction(passCode: string): Promise<EmailResult
       ...bookingEmail(booking, link, cms),
       icalEvent: roundInvite(booking, link, cms, user.email, senderAddress()),
     });
-    if (sent === "logged") return { ok: false, error: NO_EMAIL };
+    if (sent === "logged") return { ok: false, error: notSetUp };
   } catch (err) {
     console.warn("[email] calendar invite not sent", err);
     return { ok: false, error: "We couldn't add it right now. Try again in a minute." };

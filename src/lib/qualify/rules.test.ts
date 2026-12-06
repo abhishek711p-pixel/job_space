@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildIcs, calendarLinkFor } from "@/lib/qualify/ics";
+import { buildIcs } from "@/lib/qualify/ics";
 import {
   isQuickSlot,
   quickSlotAt,
@@ -236,35 +236,6 @@ describe("formatIstShortDate", () => {
   });
   it("adds the year for an earlier year", () => {
     expect(formatIstShortDate(new Date("2025-10-16T10:00:00Z"), now)).toBe("16 Oct 2025");
-  });
-});
-
-describe("add to calendar", () => {
-  const event = {
-    start: new Date("2026-12-10T04:30:00Z"),
-    minutes: 90,
-    title: "PW Qualification round",
-    location: "PW centre, Bengaluru",
-    description: "Booking pass: QR-1234",
-  };
-  it("opens Google Calendar in the signed-in Google account", () => {
-    const url = new URL(calendarLinkFor("asha@gmail.com", event)!);
-    expect(url.origin + url.pathname).toBe("https://calendar.google.com/calendar/render");
-    expect(url.searchParams.get("authuser")).toBe("asha@gmail.com");
-    expect(url.searchParams.get("dates")).toBe("20261210T043000Z/20261210T060000Z");
-    expect(url.searchParams.get("text")).toBe("PW Qualification round");
-    // A Google Workspace address (company or college) goes to Google too.
-    expect(calendarLinkFor("asha@pwioi.com", event)).toContain("authuser=asha%40pwioi.com");
-  });
-  it("opens Outlook for Microsoft mailboxes", () => {
-    const url = new URL(calendarLinkFor("ravi@outlook.com", event)!);
-    expect(url.host).toBe("outlook.live.com");
-    expect(url.searchParams.get("startdt")).toBe("2026-12-10T04:30:00.000Z");
-    expect(url.searchParams.get("login_hint")).toBe("ravi@outlook.com");
-    expect(calendarLinkFor("ravi@hotmail.co.uk", event)).toContain("outlook.live.com");
-  });
-  it("falls back to the file without an email", () => {
-    expect(calendarLinkFor(null, event)).toBeNull();
   });
 });
 

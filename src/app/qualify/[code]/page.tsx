@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "@/components/ui/Link";
 import { notFound, redirect } from "next/navigation";
-import { ArrowRight, CalendarPlus, LifeBuoy, Mail } from "lucide-react";
+import { ArrowRight, LifeBuoy, Mail } from "lucide-react";
 import ApplyShell from "@/components/apply/ApplyShell";
 import FlowAside from "@/components/apply/FlowAside";
 import ApplyJobCard from "@/components/apply/ApplyJobCard";
@@ -122,23 +122,12 @@ async function Booked({ params, searchParams }: { params: Params; searchParams: 
         >
           Go to home
         </Link>
-        {/* Into the calendar of the email they signed up with; a link when email can't be sent. */}
-        {user.email && emailEnabled ? (
-          <AddToCalendarButton
-            passCode={booking.passCode}
-            className="bg-fg text-canvas flex h-12 w-full items-center justify-center gap-2 rounded-2xl text-[15px] font-semibold"
-          />
-        ) : (
-          <a
-            href={`/qualify/${booking.passCode}/calendar`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="bg-fg text-canvas flex h-12 items-center justify-center gap-2 rounded-2xl text-[15px] font-semibold"
-          >
-            <CalendarPlus size={17} aria-hidden />
-            Add to calendar
-          </a>
-        )}
+        {/* Only ever into the calendar of the account's own email, sent as an invitation.
+            A browser link would open whichever Google account is signed in on this device. */}
+        <AddToCalendarButton
+          passCode={booking.passCode}
+          className="bg-fg text-canvas flex h-12 w-full items-center justify-center gap-2 rounded-2xl text-[15px] font-semibold"
+        />
       </div>
 
       {booking.mode === "CENTRE" && <BringWithYou className="mt-6" />}
