@@ -35,5 +35,7 @@ export async function setApplicationStatusAction(
   if (!saved) return { message: "That application no longer exists." };
   updateTag(ADMIN_DASHBOARD_CACHE_TAG);
   revalidatePath("/admin/applications");
+  // The learner sees the new step in Applied and on the job's page.
+  revalidatePath("/applications");
   return { ok: true, message: "Saved", savedAt: Date.now() };
 }

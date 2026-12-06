@@ -1,7 +1,7 @@
 "use client";
 
 import ApplyLink from "@/components/jobs/ApplyLink";
-import { Check } from "lucide-react";
+import { Check, X } from "lucide-react";
 import SaveJobButton from "@/components/jobs/SaveJobButton";
 import { useJobViewer } from "@/lib/jobs/use-job-viewer";
 
@@ -22,19 +22,28 @@ export default function JobActionBar({
   applyLabel = "Apply",
   appliedLabel = "Applied",
 }: Props) {
-  const applied = Boolean(useJobViewer(jobId)?.applied);
+  const status = useJobViewer(jobId)?.applied?.status ?? null;
+  const applied = status !== null;
+  const rejected = status === "NOT_SELECTED";
   const href = applied ? "/applications" : applyHref;
-  const label = applied ? (
+  const label = rejected ? (
+    <>
+      <X size={18} strokeWidth={2.5} aria-hidden />
+      Not selected
+    </>
+  ) : applied ? (
     <>
       <Check size={18} aria-hidden />
-      {appliedLabel}
+      {status === "SELECTED" ? "Selected" : appliedLabel}
     </>
   ) : (
     applyLabel
   );
-  const applyTone = applied
-    ? "bg-success-soft text-success gap-1.5"
-    : "bg-accent shadow-accent text-white hover:brightness-95";
+  const applyTone = rejected
+    ? "bg-danger-soft text-danger gap-1.5"
+    : applied
+      ? "bg-success-soft text-success gap-1.5"
+      : "bg-accent shadow-accent text-white hover:brightness-95";
 
   if (inline) {
     return (

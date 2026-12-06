@@ -1,10 +1,9 @@
 "use client";
 
-import Link from "@/components/ui/Link";
 import ApplyLink from "@/components/jobs/ApplyLink";
 import { Check } from "lucide-react";
-import { APPLICATION_STATUS_LABELS } from "@/lib/applications/status";
 import { useJobViewer } from "@/lib/jobs/use-job-viewer";
+import ApplicationJourney from "@/components/jobs/ApplicationJourney";
 
 type Step = { title: string; detail: string };
 
@@ -22,12 +21,23 @@ export default function ApplyPath({
 }) {
   const viewer = useJobViewer(jobId);
   const applied = viewer?.applied ?? null;
+  // After applying, the steps to apply give way to where the application stands.
+  if (applied) {
+    return (
+      <ApplicationJourney
+        status={applied.status}
+        appliedAt={applied.appliedAt}
+        note={applied.note}
+        events={applied.events}
+      />
+    );
+  }
   const flags = [
     Boolean(viewer?.signedIn),
     Boolean(viewer?.profileDone),
-    Boolean(viewer?.passportFits) || Boolean(applied),
-    Boolean(applied),
-    Boolean(applied),
+    Boolean(viewer?.passportFits),
+    false,
+    false,
   ];
   const done = steps.filter((_, i) => flags[i]).length;
   const current = flags.findIndex((f, i) => i < steps.length && !f);
@@ -41,7 +51,7 @@ export default function ApplyPath({
         Your path to this job
       </h2>
       <p className="text-subtle mt-1 text-[15px]">
-        {applied ? "Applied" : `${done} of ${steps.length} done`}
+        {done} of {steps.length} done
       </p>
       <ol className="mt-5">
         {steps.map((step, i) => {
@@ -70,32 +80,18 @@ export default function ApplyPath({
               </span>
               <div className="pt-1.5">
                 <p className="text-fg text-[16px] font-semibold">{step.title}</p>
-                <p className="text-subtle mt-0.5 text-[15px]">
-                  {isLast && applied
-                    ? `Status: ${APPLICATION_STATUS_LABELS[applied.status]}`
-                    : step.detail}
-                </p>
+                <p className="text-subtle mt-0.5 text-[15px]">{step.detail}</p>
               </div>
             </li>
           );
         })}
       </ol>
-      {applied ? (
-        <Link
-          href="/applications"
-          className="border-line text-fg hover:bg-canvas mt-6 flex h-12 items-center justify-center gap-2 rounded-xl border text-[16px] font-semibold transition-colors"
-        >
-          <Check size={18} className="text-success" aria-hidden />
-          Applied · see status
-        </Link>
-      ) : (
-        <ApplyLink
-          href={applyHref}
-          className="bg-accent shadow-accent mt-6 flex h-12 items-center justify-center rounded-xl text-[16px] font-semibold text-white transition hover:brightness-95"
-        >
-          {done > 0 ? "Continue" : "Start"}
-        </ApplyLink>
-      )}
+      <ApplyLink
+        href={applyHref}
+        className="bg-accent shadow-accent mt-6 flex h-12 items-center justify-center rounded-xl text-[16px] font-semibold text-white transition hover:brightness-95"
+      >
+        {done > 0 ? "Continue" : "Start"}
+      </ApplyLink>
       <p className="text-subtle mt-4 text-sm leading-relaxed">{note}</p>
     </section>
   );

@@ -64,6 +64,81 @@ export function applicationProgress(
   }
 }
 
+/** The steps an application moves through after it is sent, in order. */
+export const APPLICATION_JOURNEY = [
+  "APPLIED",
+  "IN_REVIEW",
+  "SHORTLISTED",
+  "INTERVIEW",
+  "SELECTED",
+] as const satisfies readonly ApplicationStatusValue[];
+
+export type JourneyStepState = "done" | "current" | "todo" | "selected" | "rejected";
+
+export type JourneyStep = {
+  status: ApplicationStatusValue;
+  label: string;
+  state: JourneyStepState;
+  /** When the application reached this step; null when that was never recorded. */
+  at: string | null;
+};
+
+export type StatusEvent = { status: ApplicationStatusValue; at: string };
+
+/**
+ * The application's journey for the learner, from its current status and the recorded
+ * status changes (oldest first).
+ *
+ * - Steps up to the current one are done, the current one is highlighted, later ones wait.
+ *   An admin may skip steps (Applied straight to Interview); the skipped ones count as done.
+ * - Selected ends the journey on a green step.
+ * - Not selected keeps the steps that were reached before it and ends on a red step in
+ *   place of the rest.
+ * - Each step carries the date it was last reached. Applied always has the date it was sent.
+ */
+export function applicationJourney(
+  status: ApplicationStatusValue,
+  events: StatusEvent[],
+  appliedAt: string,
+): JourneyStep[] {
+  const lastAt = (s: ApplicationStatusValue): string | null => {
+    for (let i = events.length - 1; i >= 0; i--) if (events[i]!.status === s) return events[i]!.at;
+    return s === "APPLIED" ? appliedAt : null;
+  };
+  const rank = (s: ApplicationStatusValue) => (APPLICATION_JOURNEY as readonly string[]).indexOf(s);
+
+  if (status === "NOT_SELECTED") {
+    // The furthest step reached before the decision, from the history; Applied if none.
+    let reached = 0;
+    for (const e of events) {
+      if (e.status === "NOT_SELECTED" || e.status === "SELECTED") continue;
+      reached = Math.max(reached, rank(e.status));
+    }
+    return [
+      ...APPLICATION_JOURNEY.slice(0, reached + 1).map((s) => ({
+        status: s,
+        label: APPLICATION_STATUS_LABELS[s],
+        state: "done" as const,
+        at: lastAt(s),
+      })),
+      {
+        status: "NOT_SELECTED",
+        label: APPLICATION_STATUS_LABELS.NOT_SELECTED,
+        state: "rejected",
+        at: lastAt("NOT_SELECTED"),
+      },
+    ];
+  }
+
+  const current = rank(status);
+  return APPLICATION_JOURNEY.map((s, i) => ({
+    status: s,
+    label: APPLICATION_STATUS_LABELS[s],
+    state: i < current ? "done" : i > current ? "todo" : s === "SELECTED" ? "selected" : "current",
+    at: i <= current ? lastAt(s) : null,
+  }));
+}
+
 export function isApplicationStatus(value: unknown): value is ApplicationStatusValue {
   return typeof value === "string" && (APPLICATION_STATUSES as readonly string[]).includes(value);
 }

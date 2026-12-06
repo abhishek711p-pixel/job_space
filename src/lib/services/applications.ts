@@ -133,6 +133,8 @@ export async function submitApplication(
           score: passport.score,
           note,
           resumeFileId: profile?.resumeFileId ?? null,
+          // The first step of the journey the learner sees on the job page.
+          events: { create: { status: "APPLIED" } },
         },
         select: { id: true },
       });
@@ -252,6 +254,11 @@ export async function listApplicationsForAdmin(filter: AdminApplicationFilter) {
         statusNote: true,
         note: true,
         createdAt: true,
+        events: {
+          orderBy: { createdAt: "asc" },
+          take: 20,
+          select: { id: true, status: true, createdAt: true },
+        },
         hunterId: true,
         level: true,
         score: true,
@@ -290,16 +297,49 @@ export async function jobsWithApplications() {
   });
 }
 
+/**
+ * Moves an application to a status and records the change in its history, so the
+ * learner's journey shows when each step happened. Saving the same status again only
+ * updates the note to the candidate; it adds no new step.
+ */
 export async function setApplicationStatus(
   id: string,
   status: ApplicationStatusValue,
   statusNote: string | null,
 ): Promise<boolean> {
-  const result = await prisma.application.updateMany({
-    where: { id },
-    data: { status, statusNote, statusAt: new Date() },
+  return prisma.$transaction(async (tx) => {
+    const current = await tx.application.findUnique({ where: { id }, select: { status: true } });
+    if (!current) return false;
+    const changed = current.status !== status;
+    const now = new Date();
+    await tx.application.update({
+      where: { id },
+      data: { status, statusNote, ...(changed ? { statusAt: now } : {}) },
+    });
+    if (changed) {
+      await tx.applicationStatusEvent.create({
+        data: { applicationId: id, status, note: statusNote, createdAt: now },
+      });
+    }
+    return true;
   });
-  return result.count === 1;
+}
+
+/** The learner's own application for one job, with its status history (oldest first). */
+export async function applicationJourneyFor(userId: string, jobId: string) {
+  return prisma.application.findUnique({
+    where: { userId_jobId: { userId, jobId } },
+    select: {
+      status: true,
+      statusNote: true,
+      createdAt: true,
+      events: {
+        orderBy: { createdAt: "asc" },
+        take: 50,
+        select: { status: true, createdAt: true },
+      },
+    },
+  });
 }
 
 /** Job ids look like cuids. Anything else is ignored before it reaches the database. */

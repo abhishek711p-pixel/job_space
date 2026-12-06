@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth/session";
+import { applicationJourneyFor } from "@/lib/services/applications";
 import { jobEligibility } from "@/lib/qualify/eligibility";
 import type { ApplicationStatusValue } from "@/lib/applications/status";
 
@@ -11,7 +12,14 @@ export type JobViewer = {
   signedIn: boolean;
   profileDone: boolean;
   passportFits: boolean;
-  applied: { status: ApplicationStatusValue } | null;
+  applied: {
+    status: ApplicationStatusValue;
+    appliedAt: string;
+    /** The admin's note to the candidate with the latest status, if any. */
+    note: string | null;
+    /** Status changes, oldest first. */
+    events: { status: ApplicationStatusValue; at: string }[];
+  } | null;
 };
 
 const GUEST: JobViewer = {
@@ -37,10 +45,7 @@ export async function getJobViewerAction(jobId: string): Promise<JobViewer> {
       where: { userId: user.id },
       select: { completedAt: true },
     }),
-    prisma.application.findUnique({
-      where: { userId_jobId: { userId: user.id, jobId } },
-      select: { status: true },
-    }),
+    applicationJourneyFor(user.id, jobId),
     prisma.passport.findFirst({
       where: { userId: user.id, validTo: { gt: now } },
       orderBy: [{ validTo: "desc" }],
@@ -53,6 +58,16 @@ export async function getJobViewerAction(jobId: string): Promise<JobViewer> {
     signedIn: true,
     profileDone: Boolean(profile?.completedAt),
     passportFits: Boolean(passport && job && jobEligibility(job.level, passport.level).eligible),
-    applied: application ? { status: application.status } : null,
+    applied: application
+      ? {
+          status: application.status,
+          appliedAt: application.createdAt.toISOString(),
+          note: application.statusNote,
+          events: application.events.map((e) => ({
+            status: e.status,
+            at: e.createdAt.toISOString(),
+          })),
+        }
+      : null,
   };
 }
