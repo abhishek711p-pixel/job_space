@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "@/components/ui/Link";
+import ApplyLink from "@/components/jobs/ApplyLink";
 import { Check } from "lucide-react";
 import { APPLICATION_STATUS_LABELS } from "@/lib/applications/status";
 import { useJobViewer } from "@/lib/jobs/use-job-viewer";
@@ -88,12 +89,12 @@ export default function ApplyPath({
           Applied · see status
         </Link>
       ) : (
-        <Link
+        <ApplyLink
           href={applyHref}
           className="bg-accent shadow-accent mt-6 flex h-12 items-center justify-center rounded-xl text-[16px] font-semibold text-white transition hover:brightness-95"
         >
           {done > 0 ? "Continue" : "Start"}
-        </Link>
+        </ApplyLink>
       )}
       <p className="text-subtle mt-4 text-sm leading-relaxed">{note}</p>
     </section>

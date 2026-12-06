@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "@/components/ui/Link";
+import ApplyLink from "@/components/jobs/ApplyLink";
 import { Check } from "lucide-react";
 import SaveJobButton from "@/components/jobs/SaveJobButton";
 import { useJobViewer } from "@/lib/jobs/use-job-viewer";
@@ -42,12 +42,12 @@ export default function JobActionBar({
         <span className="border-line bg-surface grid h-11 w-11 place-items-center rounded-xl border">
           <SaveJobButton jobId={jobId} title={title} />
         </span>
-        <Link
+        <ApplyLink
           href={href}
           className={`${applyTone} flex h-11 items-center rounded-xl px-7 text-[16px] font-semibold transition`}
         >
           {label}
-        </Link>
+        </ApplyLink>
       </div>
     );
   }
@@ -56,12 +56,12 @@ export default function JobActionBar({
     <div className="border-line bg-surface/95 fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
       <div className="mx-auto flex max-w-2xl items-center gap-3 px-4 py-3">
         <SaveJobButton jobId={jobId} title={title} size="lg" />
-        <Link
+        <ApplyLink
           href={href}
           className={`${applyTone} flex h-13 flex-1 items-center justify-center rounded-2xl text-lg font-semibold transition`}
         >
           {label}
-        </Link>
+        </ApplyLink>
       </div>
     </div>
   );

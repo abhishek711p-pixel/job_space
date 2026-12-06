@@ -8,8 +8,8 @@ import ApplyJobCard from "@/components/apply/ApplyJobCard";
 import BuildProfile from "@/components/apply/BuildProfile";
 import ApplySteps from "@/components/apply/ApplySteps";
 import PassportPanel from "@/components/passport/PassportPanel";
-import { requireUser } from "@/lib/auth/session";
-import { signInHref } from "@/lib/auth/next-path";
+import { getSessionUser, requireUser } from "@/lib/auth/session";
+import { applySignInBack, signInHref } from "@/lib/auth/next-path";
 import { passMarkPhrase } from "@/lib/constants";
 import { findLevelConfig } from "@/lib/cms/helpers";
 import { getPublishedCmsConfig } from "@/lib/services/cms";
@@ -29,8 +29,10 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 async function Apply({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   const { id } = await params;
-  const { start, step } = await searchParams;
+  const { start, step, from } = await searchParams;
   const here = `/jobs/${id}/apply`;
+  // Signed out: sign in and come back to the page the Apply button was tapped on.
+  if (!(await getSessionUser())) redirect(signInHref(applySignInBack(id, from)));
   const user = await requireUser(here, { allowUnfinished: true });
   if (!user.name) redirect(signInHref(here));
 
