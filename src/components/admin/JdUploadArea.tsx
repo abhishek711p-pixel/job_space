@@ -197,8 +197,8 @@ export default function JdUploadArea({
               <span className="bg-canvas border-line text-accent grid h-10 w-10 place-items-center rounded-xl border">
                 <FileText size={20} />
               </span>
-              <div className="text-left">
-                <p className="text-fg text-sm font-semibold">{fileName}</p>
+              <div className="min-w-0 text-left">
+                <p className="text-fg text-sm font-semibold [overflow-wrap:anywhere]">{fileName}</p>
                 <p className="text-subtle text-xs">{fileSize}</p>
               </div>
               <button

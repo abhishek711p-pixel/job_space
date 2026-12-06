@@ -233,7 +233,8 @@ export default function ProfileForm({
             ? "Your profile"
             : "Fill in your profile"}
       </h1>
-      <p className="text-subtle mt-2 text-[16px] leading-relaxed">
+      {/* A long file name ("Name_Company_Role_Resume_v3.pdf") wraps instead of widening the page. */}
+      <p className="text-subtle mt-2 text-[16px] leading-relaxed [overflow-wrap:anywhere]">
         {reviewing
           ? `We filled in what we could read${resumeName ? ` from ${resumeName}` : ""}. Fix anything that's off, then save.`
           : "Takes about 2 minutes. Companies you apply to see this with your passport."}
