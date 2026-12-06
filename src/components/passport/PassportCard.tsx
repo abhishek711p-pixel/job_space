@@ -217,6 +217,11 @@ type Props = {
   onMoreSkills?: () => void;
   /** Makes "+N more areas" a button, for the popup with every area score. */
   onMoreAreas?: () => void;
+  /**
+   * From tablet up, grow to the height of the column it sits in (next to taller text),
+   * sharing the extra room evenly between its sections.
+   */
+  stretch?: boolean;
 };
 
 /** The passport card. PassportPanel wraps it with the skills popup. */
@@ -227,6 +232,7 @@ export default function PassportCard({
   levels,
   onMoreSkills,
   onMoreAreas,
+  stretch = false,
 }: Props) {
   const activeLevels = levels && levels.length > 0 ? levels : DEFAULT_CMS_CONFIG.levels;
   const info = findLevelConfig(activeLevels, passport.level);
@@ -237,7 +243,9 @@ export default function PassportCard({
   return (
     <article
       aria-label={`PW Job Passport for ${passport.name}`}
-      className="border-line bg-surface @container relative overflow-hidden rounded-[26px] border shadow-[0_18px_40px_-18px_rgb(0_0_0/0.35)]"
+      className={`border-line bg-surface @container relative overflow-hidden rounded-[26px] border shadow-[0_18px_40px_-18px_rgb(0_0_0/0.35)] ${
+        stretch ? "md:flex md:h-full md:flex-col" : ""
+      }`}
     >
       <PassportHeader
         right={
@@ -290,6 +298,7 @@ export default function PassportCard({
         </div>
       </div>
 
+      {stretch && <div aria-hidden className="hidden md:block md:flex-1" />}
       <div className="bg-ink mx-3 mt-4 flex items-center gap-4 rounded-2xl py-3.5 pr-3 pl-4 sm:mt-5 sm:py-5 sm:pl-5">
         <LevelRing
           level={notIssued ? "–" : passport.level}
@@ -312,6 +321,7 @@ export default function PassportCard({
         </div>
       </div>
 
+      {stretch && <div aria-hidden className="hidden md:block md:flex-1" />}
       <dl className="grid grid-cols-4 gap-x-3 gap-y-3 px-4 pt-4 sm:grid-cols-2 sm:gap-x-4 sm:gap-y-4 sm:px-5 sm:pt-5 @sm:grid-cols-4 @sm:gap-3">
         {areas.map((area) => (
           <div key={area.label} className="flex min-w-0 flex-col">
@@ -351,6 +361,7 @@ export default function PassportCard({
         </div>
       )}
 
+      {stretch && <div aria-hidden className="hidden md:block md:flex-1" />}
       <div className="border-line relative mt-3 flex items-center justify-between gap-2 overflow-hidden border-t px-4 py-3 sm:mt-5 sm:gap-3 sm:px-5 sm:py-3.5">
         <span className={`${LABEL} shrink-0`}>Skills</span>
         <SkillChips

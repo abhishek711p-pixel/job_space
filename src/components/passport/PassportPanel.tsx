@@ -13,6 +13,8 @@ type Props = {
   levels?: readonly CmsLevelConfig[];
   /** On phones, shrink the card just enough that the whole passport is on one screen. */
   fitScreen?: boolean;
+  /** From tablet up, fill the height of the column it sits in. */
+  stretch?: boolean;
 };
 
 /**
@@ -47,6 +49,7 @@ export default function PassportPanel({
   notIssued = false,
   levels,
   fitScreen = false,
+  stretch = false,
 }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const fitRef = useRef<HTMLDivElement>(null);
@@ -59,7 +62,7 @@ export default function PassportPanel({
 
   return (
     <>
-      <div ref={fitRef}>
+      <div ref={fitRef} className={stretch ? "md:h-full" : undefined}>
         <PassportCard
           passport={passport}
           sample={sample}
@@ -67,6 +70,7 @@ export default function PassportPanel({
           levels={levels}
           onMoreSkills={() => open("skills")}
           onMoreAreas={() => open("areas")}
+          stretch={stretch}
         />
       </div>
       <dialog
