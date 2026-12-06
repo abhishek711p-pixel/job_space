@@ -86,10 +86,9 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
     );
   }
 
-  // A finished profile goes to the Qualify step, where it can still be edited. Only a
-  // profile missing what applying needs (expected CTC, notice period) opens the form.
-  if (!readyToApply) redirect(`${here}/profile`);
-  if (step !== "apply") redirect(`${here}/ready`);
+  // A finished profile always goes to the Qualify step (step 3), never back to the profile
+  // form. A profile missing expected CTC or notice period is asked for just those there.
+  if (!readyToApply || step !== "apply") redirect(`${here}/ready`);
 
   const { passport } = state;
   if (!passport) {

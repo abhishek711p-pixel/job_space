@@ -162,17 +162,15 @@ describe("profile strength", () => {
       workModes: ["REMOTE"],
     };
     expect(profileStrength(full, true).percent).toBe(100);
-    expect(profileStrength(full, false).done).toBe(4);
-    expect(profileStrength(full, true, true).items).toHaveLength(6);
-    expect(profileStrength({ ...full, expectedCtcLpa: null }, true, true).done).toBe(5);
+    expect(profileStrength(full, true).items).toHaveLength(6);
+    expect(profileStrength(full, false).done).toBe(5);
+    expect(profileStrength({ ...full, expectedCtcLpa: null }, true).done).toBe(5);
   });
 
   it("says what's missing to save", () => {
     const draft = { ...empty, name: "Aarav", email: "a@b.co", city: "Pune", skills: ["React"] };
+    // Expected CTC and notice period are asked with the first resume, on every profile.
     expect(missingSentence(missingToSave(draft, true))).toBe(
-      "Add experience (a role, or tick Fresher) to save",
-    );
-    expect(missingSentence(missingToSave(draft, true, true))).toBe(
       "Add experience (a role, or tick Fresher), expected CTC and notice period to save",
     );
     const fresher = {

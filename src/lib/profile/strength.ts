@@ -3,7 +3,7 @@ import { MAX_TARGET_ROLES, NOTICE_LABELS, type ProfileDraft } from "@/lib/valida
 
 type StrengthItem = { key: string; label: string; done: boolean; hint: string };
 
-export function profileStrength(draft: ProfileDraft, hasResume: boolean, forApply = false) {
+export function profileStrength(draft: ProfileDraft, hasResume: boolean) {
   const items: StrengthItem[] = [
     {
       key: "basics",
@@ -29,16 +29,12 @@ export function profileStrength(draft: ProfileDraft, hasResume: boolean, forAppl
       done: draft.skills.length >= 3,
       hint: "At least 3 skills",
     },
-    ...(forApply
-      ? [
-          {
-            key: "looking",
-            label: "For this application",
-            done: Boolean(draft.expectedCtcLpa && draft.noticePeriod && draft.workModes.length > 0),
-            hint: "Expected CTC, notice period and work mode",
-          },
-        ]
-      : []),
+    {
+      key: "looking",
+      label: "Job preferences",
+      done: Boolean(draft.expectedCtcLpa && draft.noticePeriod && draft.workModes.length > 0),
+      hint: "Expected CTC, notice period and work mode",
+    },
     {
       key: "proof",
       label: "Resume or links",
@@ -58,15 +54,16 @@ export function hasExperienceAnswer(draft: Pick<ProfileDraft, "experiences" | "t
   return draft.experiences.length > 0 || draft.totalExpYears !== null;
 }
 
-export function missingToSave(draft: ProfileDraft, hasResume: boolean, forApply = false): string[] {
+export function missingToSave(draft: ProfileDraft, hasResume: boolean): string[] {
   const missing: string[] = [];
   if (draft.name.trim().length < 2) missing.push("your name");
   if (!draft.email.trim()) missing.push("email");
   if (draft.city.trim().length < 2) missing.push("city");
   if (!hasExperienceAnswer(draft)) missing.push("experience (a role, or tick Fresher)");
   if (draft.skills.length === 0) missing.push("a skill");
-  if (forApply && !draft.expectedCtcLpa) missing.push("expected CTC");
-  if (forApply && !draft.noticePeriod) missing.push("notice period");
+  // Asked with the first resume so that applying never needs another form.
+  if (!draft.expectedCtcLpa) missing.push("expected CTC");
+  if (!draft.noticePeriod) missing.push("notice period");
   if (!hasResume) missing.push("your resume");
   return missing;
 }

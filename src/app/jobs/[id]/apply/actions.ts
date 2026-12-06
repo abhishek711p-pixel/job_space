@@ -6,10 +6,11 @@ import { hitRateLimit, LIMITS, retryText } from "@/lib/rate-limit";
 import { extractResumeText } from "@/lib/resume/extract";
 import { checkResumeFile, cleanFileName, RESUME_MIME } from "@/lib/resume/file";
 import { isReadableText, parseResume } from "@/lib/resume/parse";
-import { applyParsedResume, saveProfile } from "@/lib/services/profile";
+import { applyParsedResume, savePreferences, saveProfile } from "@/lib/services/profile";
 import { fromScan, type CheckField } from "@/lib/resume/check";
 import { submitApplication } from "@/lib/services/applications";
 
+import { z } from "zod";
 import { profileFormSchema, type ProfileDraft } from "@/lib/validators/profile";
 
 export type ResumeFound = {
@@ -98,10 +99,7 @@ export async function readResumeAction(formData: FormData): Promise<ReadResumeRe
 type SaveProfileResult =
   { ok: true } | { ok: false; error: string; fieldErrors?: Record<string, string> };
 
-export async function saveProfileAction(
-  input: ProfileDraft,
-  forApply = false,
-): Promise<SaveProfileResult> {
+export async function saveProfileAction(input: ProfileDraft): Promise<SaveProfileResult> {
   const user = await getSessionUser();
   if (!user) return { ok: false, error: "Your session ended. Sign in again." };
 
@@ -114,7 +112,8 @@ export async function saveProfileAction(
     }
     return { ok: false, error: "Check the highlighted fields.", fieldErrors };
   }
-  if (forApply && (parsed.data.expectedCtcLpa == null || parsed.data.noticePeriod == null)) {
+  // Expected CTC and notice period are part of every profile, so applying never asks again.
+  if (parsed.data.expectedCtcLpa == null || parsed.data.noticePeriod == null) {
     return {
       ok: false,
       error: "Check the highlighted fields.",
@@ -145,6 +144,41 @@ export async function saveProfileAction(
   }
   revalidatePath("/for-you");
   revalidatePath("/jobs");
+  revalidatePath("/profile/career");
+  return { ok: true };
+}
+
+// A field left out was not asked (the profile has it); a field sent as null was left empty.
+const preferencesSchema = z.object({
+  expectedCtcLpa: profileFormSchema.shape.expectedCtcLpa.unwrap().optional(),
+  noticePeriod: profileFormSchema.shape.noticePeriod.unwrap().optional(),
+});
+
+/** The Qualify step's short form: only the answers a finished profile is missing. */
+export async function savePreferencesAction(input: {
+  expectedCtcLpa?: number | null;
+  noticePeriod?: string | null;
+}): Promise<SaveProfileResult> {
+  const user = await getSessionUser();
+  if (!user) return { ok: false, error: "Your session ended. Sign in again." };
+
+  const parsed = preferencesSchema.safeParse(input);
+  if (!parsed.success) {
+    const fieldErrors: Record<string, string> = {};
+    for (const issue of parsed.error.issues) {
+      const key = issue.path.join(".");
+      fieldErrors[key] ??=
+        key === "expectedCtcLpa" && input.expectedCtcLpa == null
+          ? "Add your expected CTC"
+          : key === "noticePeriod"
+            ? "Choose your notice period"
+            : issue.message;
+    }
+    return { ok: false, error: "Check the highlighted fields.", fieldErrors };
+  }
+  if (!(await savePreferences(user.id, parsed.data))) {
+    return { ok: false, error: "Finish your profile first." };
+  }
   revalidatePath("/profile/career");
   return { ok: true };
 }

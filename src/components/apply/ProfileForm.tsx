@@ -21,8 +21,11 @@ import {
   FieldError,
   fieldLabel,
   inputClass,
+  LpaInput,
+  lpaText,
   MonthField,
   MultiChipGroup,
+  parseLpa,
   RolesField,
   SkillsField,
   yearOptions,
@@ -128,15 +131,6 @@ function issuesOf(result: {
   return out;
 }
 
-function lpaText(value: number | null): string {
-  return value == null ? "" : String(value);
-}
-
-function parseLpa(text: string): number | null {
-  const n = Number(text.replace(/[^\d.]/g, ""));
-  return text.trim() === "" || !Number.isFinite(n) ? null : n;
-}
-
 export default function ProfileForm({
   doneHref,
   uploadHref,
@@ -175,18 +169,15 @@ export default function ProfileForm({
     }
   };
 
-  const strength = useMemo(
-    () => profileStrength(draft, hasResume, forApply),
-    [draft, hasResume, forApply],
-  );
-  const missing = missingToSave(draft, hasResume, forApply);
+  const strength = useMemo(() => profileStrength(draft, hasResume), [draft, hasResume]);
+  const missing = missingToSave(draft, hasResume);
   const fit = skillFit(jobSkills, draft.skills);
   const reviewing = from === "resume" || from === "linkedin";
 
   function save() {
     setFormError("");
     startTransition(async () => {
-      const result = await saveProfileAction(draft, forApply);
+      const result = await saveProfileAction(draft);
       if (result.ok) {
         window.location.assign(doneHref);
         return;
@@ -542,73 +533,70 @@ export default function ProfileForm({
         </div>
       </Section>
 
-      {forApply && (
-        <>
-          <Section title="For this application">
-            <div className="space-y-5">
-              <div>
-                <span className={fieldLabel}>Total experience</span>
-                <Dropdown
-                  label="Total experience"
-                  value={draft.totalExpYears == null ? "" : String(draft.totalExpYears)}
-                  onChange={(v) => set("totalExpYears", v === "" ? null : Number(v))}
-                  options={EXPERIENCE_OPTIONS}
-                  triggerClassName={`${dropdownTrigger} ${draft.totalExpYears == null ? "text-subtle" : ""}`}
-                  menuClassName="w-full"
-                />
-              </div>
-              <div className="grid gap-5 sm:grid-cols-2">
-                <div data-has-error={errors.expectedCtcLpa ? "" : undefined}>
-                  <label htmlFor="pf-expected" className={fieldLabel}>
-                    Expected CTC
-                  </label>
-                  <LpaInput
-                    id="pf-expected"
-                    value={expectedText}
-                    onChange={(text) => {
-                      setExpectedText(text);
-                      set("expectedCtcLpa", parseLpa(text));
-                    }}
-                    invalid={Boolean(errors.expectedCtcLpa)}
-                  />
-                  <FieldError message={errors.expectedCtcLpa} />
-                </div>
-                <div>
-                  <label htmlFor="pf-current" className={fieldLabel}>
-                    Current CTC <span className="text-subtle font-normal">(optional)</span>
-                  </label>
-                  <LpaInput
-                    id="pf-current"
-                    value={currentText}
-                    onChange={(text) => {
-                      setCurrentText(text);
-                      set("currentCtcLpa", parseLpa(text));
-                    }}
-                    invalid={Boolean(errors.currentCtcLpa)}
-                  />
-                  <FieldError message={errors.currentCtcLpa} />
-                </div>
-              </div>
-              <div data-has-error={errors.noticePeriod ? "" : undefined}>
-                <ChipGroup<NoticePeriodValue>
-                  label="Notice period"
-                  options={NOTICE_PERIODS.map((value) => ({ value, label: NOTICE_LABELS[value] }))}
-                  value={draft.noticePeriod ? [draft.noticePeriod] : []}
-                  onChange={([value]) => set("noticePeriod", value ?? null)}
-                  error={errors.noticePeriod}
-                />
-              </div>
-              <MultiChipGroup<WorkModeValue>
-                label="Work mode"
-                hint="Pick all that work for you"
-                options={WORK_MODES.map((value) => ({ value, label: WORK_MODE_LABELS[value] }))}
-                value={draft.workModes}
-                onChange={(value) => set("workModes", value)}
+      {/* Asked once, with the first resume, so applying never sends anyone back for it. */}
+      <Section title={forApply ? "For this application" : "Job preferences"}>
+        <div className="space-y-5">
+          <div>
+            <span className={fieldLabel}>Total experience</span>
+            <Dropdown
+              label="Total experience"
+              value={draft.totalExpYears == null ? "" : String(draft.totalExpYears)}
+              onChange={(v) => set("totalExpYears", v === "" ? null : Number(v))}
+              options={EXPERIENCE_OPTIONS}
+              triggerClassName={`${dropdownTrigger} ${draft.totalExpYears == null ? "text-subtle" : ""}`}
+              menuClassName="w-full"
+            />
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div data-has-error={errors.expectedCtcLpa ? "" : undefined}>
+              <label htmlFor="pf-expected" className={fieldLabel}>
+                Expected CTC
+              </label>
+              <LpaInput
+                id="pf-expected"
+                value={expectedText}
+                onChange={(text) => {
+                  setExpectedText(text);
+                  set("expectedCtcLpa", parseLpa(text));
+                }}
+                invalid={Boolean(errors.expectedCtcLpa)}
               />
+              <FieldError message={errors.expectedCtcLpa} />
             </div>
-          </Section>
-        </>
-      )}
+            <div>
+              <label htmlFor="pf-current" className={fieldLabel}>
+                Current CTC <span className="text-subtle font-normal">(optional)</span>
+              </label>
+              <LpaInput
+                id="pf-current"
+                value={currentText}
+                onChange={(text) => {
+                  setCurrentText(text);
+                  set("currentCtcLpa", parseLpa(text));
+                }}
+                invalid={Boolean(errors.currentCtcLpa)}
+              />
+              <FieldError message={errors.currentCtcLpa} />
+            </div>
+          </div>
+          <div data-has-error={errors.noticePeriod ? "" : undefined}>
+            <ChipGroup<NoticePeriodValue>
+              label="Notice period"
+              options={NOTICE_PERIODS.map((value) => ({ value, label: NOTICE_LABELS[value] }))}
+              value={draft.noticePeriod ? [draft.noticePeriod] : []}
+              onChange={([value]) => set("noticePeriod", value ?? null)}
+              error={errors.noticePeriod}
+            />
+          </div>
+          <MultiChipGroup<WorkModeValue>
+            label="Work mode"
+            hint="Pick all that work for you"
+            options={WORK_MODES.map((value) => ({ value, label: WORK_MODE_LABELS[value] }))}
+            value={draft.workModes}
+            onChange={(value) => set("workModes", value)}
+          />
+        </div>
+      </Section>
 
       <Section title="Links">
         <div className="space-y-4">
@@ -742,38 +730,6 @@ function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
       <Plus size={16} aria-hidden />
       {label}
     </button>
-  );
-}
-
-function LpaInput({
-  id,
-  value,
-  onChange,
-  invalid,
-}: {
-  id: string;
-  value: string;
-  onChange: (text: string) => void;
-  invalid: boolean;
-}) {
-  return (
-    <div className="relative">
-      <span className="text-subtle pointer-events-none absolute top-1/2 left-4 mt-1 -translate-y-1/2 text-[16px]">
-        ₹
-      </span>
-      <input
-        id={id}
-        inputMode="decimal"
-        className={`${inputClass} pr-14 pl-8`}
-        value={value}
-        onChange={(e) => onChange(e.target.value.replace(/[^\d.]/g, "").slice(0, 6))}
-        placeholder="6.5"
-        aria-invalid={invalid ? true : undefined}
-      />
-      <span className="text-subtle pointer-events-none absolute top-1/2 right-4 mt-1 -translate-y-1/2 text-[15px]">
-        LPA
-      </span>
-    </div>
   );
 }
 

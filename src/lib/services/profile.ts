@@ -83,6 +83,24 @@ export async function getProfileState(user: SessionUser): Promise<ProfileState> 
   };
 }
 
+/**
+ * Saves only the two answers applying needs (expected CTC, notice period) on a finished
+ * profile that lacks them, so the Qualify step can ask for just those instead of the form.
+ */
+export async function savePreferences(
+  userId: string,
+  prefs: { expectedCtcLpa?: number; noticePeriod?: NonNullable<ProfileForm["noticePeriod"]> },
+): Promise<boolean> {
+  const { count } = await prisma.learnerProfile.updateMany({
+    where: { userId, completedAt: { not: null } },
+    data: {
+      ...(prefs.expectedCtcLpa != null ? { expectedCtc: lpaToRupees(prefs.expectedCtcLpa) } : {}),
+      ...(prefs.noticePeriod ? { noticePeriod: prefs.noticePeriod } : {}),
+    },
+  });
+  return count > 0;
+}
+
 export async function isReadyToApply(userId: string): Promise<boolean> {
   return (await applyProfileStatus(userId)).ready;
 }
