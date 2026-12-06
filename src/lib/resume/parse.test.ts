@@ -470,15 +470,6 @@ Secretary, Entrepreneurship Cell, CUSAT | Jul 2022 – Jun 2023`),
     ]);
   });
 
-  it("flags roles it could not read with confidence", () => {
-    const r = parseResume(
-      `Riya Sen\nriya@x.com\nEXPERIENCE\nSoftware Engineer | Zoho | Jan 2020 – Present\nNorth Star\nBlue Ocean`,
-      TODAY,
-    );
-    expect(r.experiences.map((e) => e.title || e.company)).toHaveLength(2);
-    expect(r.rolesToCheck).toEqual([1]);
-  });
-
   it("reads bullets drawn with a symbol font as bullets", () => {
     expect(
       roles(
@@ -633,6 +624,20 @@ Research Intern | IIT Patna AI Lab | May 2024 – Jul 2024`,
       "Teamwork",
       "Problem Solving",
       "Time Management",
+    ]);
+  });
+});
+
+describe("education entries with part of the details", () => {
+  it("keeps what was found and leaves the rest empty", () => {
+    const r = parseResume(
+      `Asha N\nasha@x.com\nEducation\nCompleted High School (12th), 2023\nMahesh Pre-University College, 93.8%\nIndian Institute of Technology, 8.9 CPI`,
+      TODAY,
+    );
+    expect(r.education.map((e) => [e.degree, e.institution, e.endYear, e.grade])).toEqual([
+      ["Completed High School (12th)", "", 2023, ""],
+      ["", "Mahesh Pre-University College", null, "93.8%"],
+      ["", "Indian Institute of Technology", null, "8.9 CPI"],
     ]);
   });
 });

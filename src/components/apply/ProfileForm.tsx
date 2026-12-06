@@ -48,7 +48,7 @@ import {
   type NoticePeriodValue,
   type ProfileDraft,
 } from "@/lib/validators/profile";
-import { isRoleCheck, type CheckField } from "@/lib/resume/check";
+import type { CheckField } from "@/lib/resume/check";
 
 type Props = {
   doneHref: string;
@@ -76,6 +76,14 @@ const CHECK_KEY: Partial<Record<keyof ProfileDraft, CheckField>> = {
   linkedinUrl: "linkedin",
   portfolioUrl: "portfolio",
 };
+
+/** The dates of a role as far as they are known: "Jan 2023 – Present", "Mar 2024", or none. */
+function roleDates(entry: ExperienceEntry): string {
+  const start = monthLabel(entry.start);
+  const end = entry.current ? "Present" : monthLabel(entry.end);
+  if (start && end) return start === end ? start : `${start} – ${end}`;
+  return start ? `From ${start}` : end ? `Until ${end}` : "";
+}
 
 /** Shown under a field the resume reader was not sure about, until it is edited. */
 function CheckNote({ show }: { show: boolean }) {
@@ -147,16 +155,7 @@ export default function ProfileForm({
 }: Props) {
   const [draft, setDraft] = useState<ProfileDraft>(initial);
   const [toCheck, setToCheck] = useState<ReadonlySet<string>>(() => new Set(check));
-  // Roles the resume reader was unsure of, held by the entry itself so the mark stays on
-  // the right role when others are added or removed, and goes once the role is edited.
-  const [roleChecks] = useState<ReadonlySet<ExperienceEntry>>(
-    () =>
-      new Set(
-        check
-          .filter(isRoleCheck)
-          .flatMap((c) => initial.experiences[Number(c.slice("role-".length))] ?? []),
-      ),
-  );
+
   const [expectedText, setExpectedText] = useState(lpaText(initial.expectedCtcLpa));
   const [currentText, setCurrentText] = useState(lpaText(initial.currentCtcLpa));
   const [errors, setErrors] = useState<Errors>({});
@@ -446,14 +445,10 @@ export default function ProfileForm({
               <EntryRow
                 key={`${entry.title}-${entry.company}-${index}`}
                 icon={Briefcase}
-                title={entry.title || "Role title missing"}
-                subtitle={entry.company || "Company missing"}
-                meta={`${monthLabel(entry.start) || "Start?"} – ${entry.current ? "Present" : monthLabel(entry.end) || "End?"}`}
-                needsCheck={
-                  !experienceSchema.safeParse(entry).success ||
-                  roleChecks.has(entry) ||
-                  Boolean(errors[`experiences.${index}.title`])
-                }
+                title={entry.title || entry.company}
+                subtitle={entry.title ? entry.company : ""}
+                meta={roleDates(entry)}
+                needsCheck={Object.keys(errors).some((k) => k.startsWith(`experiences.${index}.`))}
                 onEdit={() => setEditing({ kind: "experience", index, entry, errors: {} })}
                 onDelete={() =>
                   set(
@@ -501,17 +496,19 @@ export default function ProfileForm({
               <EntryRow
                 key={`${entry.degree}-${index}`}
                 icon={GraduationCap}
-                title={entry.degree || "Degree missing"}
-                subtitle={entry.institution || "College missing"}
+                title={entry.degree || entry.institution}
+                subtitle={entry.degree ? entry.institution : ""}
                 meta={[
                   entry.startYear && entry.endYear
                     ? `${entry.startYear} – ${entry.endYear}`
-                    : (entry.endYear ?? ""),
+                    : entry.startYear
+                      ? `${entry.startYear} – Present`
+                      : (entry.endYear ?? ""),
                   entry.grade,
                 ]
                   .filter(Boolean)
                   .join(" · ")}
-                needsCheck={!educationSchema.safeParse(entry).success}
+                needsCheck={Object.keys(errors).some((k) => k.startsWith(`education.${index}.`))}
                 onEdit={() => setEditing({ kind: "education", index, entry, errors: {} })}
                 onDelete={() =>
                   set(
@@ -808,7 +805,7 @@ function EntryRow({
       </span>
       <span className="min-w-0 flex-1">
         <span className="text-fg block text-[16px] font-semibold">{title}</span>
-        <span className="text-subtle block text-[15px]">{subtitle}</span>
+        {subtitle && <span className="text-subtle block text-[15px]">{subtitle}</span>}
         {meta && <span className="text-subtle block text-sm">{meta}</span>}
         {needsCheck && (
           <span className="text-accent mt-1 block text-sm font-semibold">Needs a check</span>

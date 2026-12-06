@@ -15,17 +15,22 @@ export const NOTICE_LABELS: Record<NoticePeriodValue, string> = {
 
 const MONTH = /^(19|20)\d{2}-(0[1-9]|1[0-2])$/;
 
+// A role keeps whatever the resume or the person gave: a title or a company is enough,
+// and dates are optional. Only an end before the start is refused.
 export const experienceSchema = z
   .object({
-    title: z.string().trim().min(2, "Add the role title").max(80),
-    company: z.string().trim().min(1, "Add the company").max(80),
-    start: z.string().regex(MONTH, "Pick a start month"),
+    title: z.string().trim().max(80),
+    company: z.string().trim().max(80),
+    start: z.string().refine((v) => v === "" || MONTH.test(v), "Pick a start month"),
     end: z.string().refine((v) => v === "" || MONTH.test(v), "Pick an end month"),
     current: z.boolean(),
     summary: z.string().trim().max(400, "Keep it under 400 characters"),
   })
-  .refine((e) => e.current || e.end !== "", { path: ["end"], message: "Pick an end month" })
-  .refine((e) => e.current || e.end >= e.start, {
+  .refine((e) => e.title !== "" || e.company !== "", {
+    path: ["title"],
+    message: "Add the role title or the company",
+  })
+  .refine((e) => e.current || !e.start || !e.end || e.end >= e.start, {
     path: ["end"],
     message: "End can't be before start",
   });
@@ -34,13 +39,19 @@ export type ExperienceEntry = z.infer<typeof experienceSchema>;
 
 const year = z.number().int().min(1970).max(2040).nullable();
 
-export const educationSchema = z.object({
-  degree: z.string().trim().min(2, "Add the degree").max(120),
-  institution: z.string().trim().min(2, "Add the college or school").max(120),
-  startYear: year,
-  endYear: year,
-  grade: z.string().trim().max(20),
-});
+// Education keeps whatever was found: a degree or a college is enough.
+export const educationSchema = z
+  .object({
+    degree: z.string().trim().max(120),
+    institution: z.string().trim().max(120),
+    startYear: year,
+    endYear: year,
+    grade: z.string().trim().max(20),
+  })
+  .refine((e) => e.degree !== "" || e.institution !== "", {
+    path: ["degree"],
+    message: "Add the degree or the college",
+  });
 
 export type EducationEntry = z.infer<typeof educationSchema>;
 

@@ -36,11 +36,6 @@ export type ParsedResume = {
    * asks the person to check anything that isn't "high".
    */
   confidence: Record<"name" | "email" | "phone" | "linkedin" | "github" | "portfolio", Confidence>;
-  /**
-   * Roles the parser could not read with confidence: no dates, or nothing in the text said
-   * which part was the title and which the company. Indexes into `experiences`.
-   */
-  rolesToCheck: number[];
 };
 
 const MIN_READABLE_CHARS = 120;
@@ -1221,7 +1216,8 @@ function isDegreePiece(piece: string): boolean {
   if (!m) return false;
   if (!INSTITUTION_RE.test(piece)) return true;
   const after = piece.slice((m.index ?? 0) + m[0].length);
-  return /^\s*(?:$|in\b|of\b|\(|,|[-–—:|])/i.test(after);
+  // "High School (12th)": a degree word closing a bracket also names the qualification.
+  return /^\s*(?:$|in\b|of\b|\(|\)|,|[-–—:|])/i.test(after);
 }
 
 const COUNTRY_RE =
@@ -2029,7 +2025,6 @@ export function parseResume(text: string, today = new Date()): ParsedResume {
     experiences,
     education,
     totalExpYears: totalYears(jobs, today),
-    rolesToCheck: parsedRoles.flatMap((e, i) => (e.sure && e.start ? [] : [i])),
     confidence: {
       name: name.confidence,
       email: email ? "high" : "none",
