@@ -267,3 +267,40 @@ describe("add to calendar", () => {
     expect(calendarLinkFor(null, event)).toBeNull();
   });
 });
+
+describe("calendar invitation to the account email", () => {
+  const base = {
+    uid: "b1@jobspace.pwskills",
+    start: new Date("2026-12-10T04:30:00Z"),
+    minutes: 90,
+    title: "PW Qualification round",
+    location: "PW centre, Bengaluru",
+    description: "Booking pass: QR-1234",
+    now: new Date("2026-12-07T00:00:00Z"),
+  };
+  it("is an accepted invitation addressed to that email", () => {
+    // Unfold the 75-character line breaks the format requires.
+    const ics = buildIcs({
+      ...base,
+      invite: { method: "REQUEST", organizer: "hello@jobspace.in", attendee: "asha@gmail.com" },
+    }).replace(/\r\n /g, "");
+    expect(ics).toContain("METHOD:REQUEST");
+    expect(ics).toContain("ORGANIZER;CN=Job Space by PW Skills:mailto:hello@jobspace.in");
+    expect(ics).toContain("PARTSTAT=ACCEPTED;RSVP=FALSE:mailto:asha@gmail.com");
+    expect(ics).toContain("STATUS:CONFIRMED");
+  });
+  it("cancels the same event", () => {
+    const ics = buildIcs({
+      ...base,
+      invite: { method: "CANCEL", organizer: "hello@jobspace.in", attendee: "asha@gmail.com" },
+    });
+    expect(ics).toContain("METHOD:CANCEL");
+    expect(ics).toContain("UID:b1@jobspace.pwskills");
+    expect(ics).toContain("STATUS:CANCELLED");
+    expect(ics).toContain("SEQUENCE:1");
+  });
+  it("stays a plain file without an invitation", () => {
+    expect(buildIcs(base)).toContain("METHOD:PUBLISH");
+    expect(buildIcs(base)).not.toContain("ORGANIZER");
+  });
+});

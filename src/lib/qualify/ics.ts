@@ -32,17 +32,32 @@ export function buildIcs(event: {
   location: string;
   description: string;
   now?: Date;
+  /**
+   * Sent as an invitation to the learner's own email: their mail service (Gmail,
+   * Outlook) puts it in that account's calendar. CANCEL takes it out again.
+   */
+  invite?: { method: "REQUEST" | "CANCEL"; organizer: string; attendee: string };
 }): string {
   const end = new Date(event.start.getTime() + event.minutes * 60_000);
+  const invite = event.invite;
   return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
     "PRODID:-//PW Skills//Job Space//EN",
     "CALSCALE:GREGORIAN",
-    "METHOD:PUBLISH",
+    `METHOD:${invite?.method ?? "PUBLISH"}`,
     "BEGIN:VEVENT",
     `UID:${event.uid}`,
     `DTSTAMP:${stamp(event.now ?? new Date())}`,
+    ...(invite
+      ? [
+          `ORGANIZER;CN=Job Space by PW Skills:mailto:${invite.organizer}`,
+          // Already accepted, so it is added without asking the learner to reply.
+          `ATTENDEE;ROLE=REQ-PARTICIPANT;PARTSTAT=ACCEPTED;RSVP=FALSE:mailto:${invite.attendee}`,
+          `SEQUENCE:${invite.method === "CANCEL" ? 1 : 0}`,
+          `STATUS:${invite.method === "CANCEL" ? "CANCELLED" : "CONFIRMED"}`,
+        ]
+      : []),
     `DTSTART:${stamp(event.start)}`,
     `DTEND:${stamp(end)}`,
     `SUMMARY:${escape(event.title)}`,

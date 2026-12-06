@@ -7,7 +7,11 @@ import FlowAside from "@/components/apply/FlowAside";
 import ApplyJobCard from "@/components/apply/ApplyJobCard";
 import ApplySteps from "@/components/apply/ApplySteps";
 import BookingTicket from "@/components/qualify/BookingTicket";
-import { CancelBookingButton, EmailLinkButton } from "@/components/qualify/TicketActions";
+import {
+  AddToCalendarButton,
+  CancelBookingButton,
+  EmailLinkButton,
+} from "@/components/qualify/TicketActions";
 import BringWithYou from "@/components/qualify/BringWithYou";
 import { requireUser } from "@/lib/auth/session";
 import { jobBackHref, signInHref } from "@/lib/auth/next-path";
@@ -111,22 +115,30 @@ async function Booked({ params, searchParams }: { params: Params; searchParams: 
         levels={cms.levels}
       />
 
-      <div className="mt-4 grid grid-cols-2 gap-3">
+      <div className="mt-4 grid grid-cols-2 items-start gap-3">
         <Link
           href="/"
           className="border-line text-fg hover:bg-canvas flex h-12 items-center justify-center rounded-2xl border text-[15px] font-semibold"
         >
           Go to home
         </Link>
-        <a
-          href={`/qualify/${booking.passCode}/calendar`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="bg-fg text-canvas flex h-12 items-center justify-center gap-2 rounded-2xl text-[15px] font-semibold"
-        >
-          <CalendarPlus size={17} aria-hidden />
-          Add to calendar
-        </a>
+        {/* Into the calendar of the email they signed up with; a link when email can't be sent. */}
+        {user.email && emailEnabled ? (
+          <AddToCalendarButton
+            passCode={booking.passCode}
+            className="bg-fg text-canvas flex h-12 w-full items-center justify-center gap-2 rounded-2xl text-[15px] font-semibold"
+          />
+        ) : (
+          <a
+            href={`/qualify/${booking.passCode}/calendar`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="bg-fg text-canvas flex h-12 items-center justify-center gap-2 rounded-2xl text-[15px] font-semibold"
+          >
+            <CalendarPlus size={17} aria-hidden />
+            Add to calendar
+          </a>
+        )}
       </div>
 
       {booking.mode === "CENTRE" && <BringWithYou className="mt-6" />}

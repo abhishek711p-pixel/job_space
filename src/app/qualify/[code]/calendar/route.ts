@@ -1,7 +1,7 @@
 import { getSessionUser } from "@/lib/auth/session";
 import { appOrigin } from "@/lib/app-url";
 import { buildIcs, calendarLinkFor } from "@/lib/qualify/ics";
-import { roundFormatFor } from "@/lib/qualify/rules";
+import { roundEvent, roundUid } from "@/lib/qualify/invite";
 import { getBookingByCode } from "@/lib/services/qualify";
 import { getPublishedCmsConfig } from "@/lib/services/cms";
 
@@ -16,20 +16,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ code: st
   ]);
   if (!booking || booking.status !== "BOOKED") return new Response("Not found", { status: 404 });
 
-  const centre = booking.centre;
   const link = `${await appOrigin()}/qualify/${booking.passCode}/start`;
-  const format = roundFormatFor(cms.rules, cms.levels)[booking.mode];
-  const event = {
-    start: booking.slotAt,
-    minutes: booking.durationMin,
-    title: "PW Qualification round",
-    location: centre ? `${centre.name}, ${centre.address}` : "Online (laptop or desktop)",
-    description: [
-      `${format.title}. ${booking.questions} questions, ${booking.durationMin} min.`,
-      `Booking pass: ${booking.passCode}`,
-      centre ? "Bring a government photo ID. Arrive 20 minutes early." : `Test link: ${link}`,
-    ].join("\n"),
-  };
+  const event = roundEvent(booking, link, cms);
 
   // Into the calendar of the email they signed in with. The .ics file only when there
   // is no email on the account, or when asked for (?file=1).
@@ -42,7 +30,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ code: st
     });
   }
 
-  const ics = buildIcs({ uid: `${booking.id}@jobspace.pwskills`, ...event });
+  const ics = buildIcs({ uid: roundUid(booking), ...event });
 
   return new Response(ics, {
     headers: {
