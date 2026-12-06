@@ -17,6 +17,7 @@ function canGoBackInApp(): boolean {
   }
 }
 
+/** Back to the previous page. Hidden on phones, which have the system back gesture. */
 export default function BackButton({
   fallbackHref = "/",
   label = "Back",
@@ -32,7 +33,7 @@ export default function BackButton({
     <button
       type="button"
       onClick={() => (canGoBackInApp() ? router.back() : router.push(fallbackHref))}
-      className={`text-subtle hover:text-fg inline-flex items-center gap-1.5 text-[15px] font-medium ${className}`}
+      className={`text-subtle hover:text-fg hidden items-center gap-1.5 text-[15px] font-medium md:inline-flex ${className}`}
     >
       <ArrowLeft size={16} aria-hidden />
       {label}

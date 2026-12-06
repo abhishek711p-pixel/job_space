@@ -15,12 +15,12 @@ export default function EditCentrePage({ params }: { params: Params }) {
     <div className="w-full max-w-5xl">
       <Link
         href="/admin/centres"
-        className="text-subtle flex items-center gap-1.5 text-sm font-medium"
+        className="text-subtle hidden items-center gap-1.5 text-sm font-medium md:flex"
       >
         <ArrowLeft size={16} aria-hidden />
         Back
       </Link>
-      <h1 className="text-fg mt-3 mb-6 text-2xl font-bold tracking-tight md:text-3xl">
+      <h1 className="text-fg mb-6 text-2xl font-bold tracking-tight md:mt-3 md:text-3xl">
         Edit centre
       </h1>
       <Suspense

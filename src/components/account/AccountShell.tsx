@@ -33,7 +33,7 @@ export default function AccountShell({
         }`}
       >
         {back !== false && (
-          <div className="pt-2 md:pt-0">
+          <div className="hidden md:block">
             <BackButton fallbackHref={back} className="h-9" />
           </div>
         )}

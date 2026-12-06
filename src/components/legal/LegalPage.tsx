@@ -24,7 +24,9 @@ export default function LegalPage({
       <SiteHeader />
       <main className="mx-auto max-w-2xl px-4 pt-4 pb-28 md:px-6 md:pt-8 md:pb-16">
         <BackButton className="h-9" />
-        <h1 className="text-fg mt-4 text-[34px] leading-tight font-bold tracking-tight">{title}</h1>
+        <h1 className="text-fg text-[34px] leading-tight font-bold tracking-tight md:mt-4">
+          {title}
+        </h1>
         <p className="text-subtle mt-2 text-[17px]">Last updated {lastUpdated}</p>
 
         {sections.map((section) => (
