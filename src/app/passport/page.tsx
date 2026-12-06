@@ -121,7 +121,7 @@ async function Passport() {
     const b = state.awaitingResult;
     const centre = b.centre;
     return (
-      <>
+      <PhoneFirst card={<PassportPreview sample={samplePassport} levels={levels} />}>
         {heading}
         <EmptyState
           icon={Hourglass}
@@ -130,16 +130,15 @@ async function Passport() {
         >
           <p className="text-subtle mt-4 text-sm">Booking pass {b.passCode}</p>
         </EmptyState>
-        <PassportPreview sample={samplePassport} levels={levels} />
         <LevelsGuide levels={levels} heading={copy.levelsGuideHeading} />
-      </>
+      </PhoneFirst>
     );
   }
 
   if (state.upcoming) {
     const b = state.upcoming;
     return (
-      <>
+      <PhoneFirst card={<PassportPreview sample={samplePassport} levels={levels} />}>
         {heading}
         <EmptyState
           icon={CalendarCheck}
@@ -147,9 +146,8 @@ async function Passport() {
           body={`${formatIstDay(b.slotAt)}, ${formatIstTime(b.slotAt)} IST · ${formatMap[b.mode].title}. Your passport appears here once results are declared.`}
           action={{ href: `/qualify/${b.passCode}`, label: "View booking pass" }}
         />
-        <PassportPreview sample={samplePassport} levels={levels} />
         <LevelsGuide levels={levels} heading={copy.levelsGuideHeading} />
-      </>
+      </PhoneFirst>
     );
   }
 
@@ -157,7 +155,7 @@ async function Passport() {
   if (last && last.level === null) {
     const target = toLevel(last.targetLevel, levels) ?? 1;
     return (
-      <>
+      <PhoneFirst card={<PassportPreview sample={samplePassport} levels={levels} phoneOnly />}>
         {heading}
         <EmptyState
           icon={RotateCcw}
@@ -172,12 +170,12 @@ async function Passport() {
           }
         />
         <LevelsGuide levels={levels} heading={copy.levelsGuideHeading} />
-      </>
+      </PhoneFirst>
     );
   }
 
   return (
-    <>
+    <PhoneFirst card={<PassportPreview sample={samplePassport} levels={levels} phoneOnly />}>
       {heading}
       <p className="text-subtle mt-1 text-[15px]">
         {first ? `${first}, prove` : "Prove"} it once and apply with proof. Pass a round at the
@@ -208,25 +206,43 @@ async function Passport() {
         </Link>
       </EmptyState>
       <LevelsGuide levels={levels} heading={copy.levelsGuideHeading} />
-    </>
+    </PhoneFirst>
+  );
+}
+
+/** Phones: the passport card first, on one screen; everything else follows below it. */
+function PhoneFirst({ card, children }: { card: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col">
+      <div className="order-2 md:order-1">{children}</div>
+      <div className="order-1 md:order-2">{card}</div>
+    </div>
   );
 }
 
 function PassportPreview({
   sample,
   levels,
+  phoneOnly = false,
 }: {
   sample: ReturnType<typeof buildSamplePassport>;
   levels: ReturnType<typeof sortedLevels>;
+  /** Shown on phones only, where the passport always leads the page. */
+  phoneOnly?: boolean;
 }) {
   return (
-    <section className="mt-8" aria-labelledby="preview-heading">
+    <section
+      className={`mt-3 md:mt-8 ${phoneOnly ? "md:hidden" : ""}`}
+      aria-labelledby="preview-heading"
+    >
       <h2 id="preview-heading" className="text-fg text-[18px] font-bold">
         How your passport will look
       </h2>
-      <p className="text-subtle mt-1 text-[15px]">A sample. Yours shows your own scores.</p>
-      <div className="mt-5 pb-3">
-        <PassportPanel passport={sample} sample levels={levels} />
+      <p className="text-subtle mt-0.5 text-[14px] md:mt-1 md:text-[15px]">
+        A sample. Yours shows your own scores.
+      </p>
+      <div className="mt-3 pb-3 md:mt-5">
+        <PassportPanel passport={sample} sample levels={levels} fitScreen />
       </div>
     </section>
   );
