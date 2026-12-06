@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import PassportCard from "@/components/passport/PassportCard";
 import type { CmsLevelConfig } from "@/lib/cms/types";
@@ -11,7 +11,33 @@ type Props = {
   sample?: boolean;
   notIssued?: boolean;
   levels?: readonly CmsLevelConfig[];
+  /** On phones, shrink the card just enough that the whole passport is on one screen. */
+  fitScreen?: boolean;
 };
+
+/**
+ * Scales the passport down on short phone screens so it fits between its top and the
+ * bottom navigation without scrolling. Never enlarges it, and does nothing from tablet up.
+ */
+function useFitToScreen(ref: React.RefObject<HTMLDivElement | null>, enabled: boolean) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!enabled || !el) return;
+    const fit = () => {
+      el.style.zoom = "";
+      if (window.innerWidth >= 768) return;
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      const nav = document.querySelector<HTMLElement>("[data-bottom-nav]");
+      const below = (nav?.offsetHeight ?? 0) + 12;
+      const room = window.innerHeight - top - below;
+      const scale = Math.min(1, Math.max(0.72, room / el.offsetHeight));
+      if (scale < 1) el.style.zoom = String(Math.floor(scale * 100) / 100);
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, [ref, enabled]);
+}
 
 /** The passport card. "+N" on skills or areas opens the full list in a popup. */
 export default function PassportPanel({
@@ -19,8 +45,11 @@ export default function PassportPanel({
   sample = false,
   notIssued = false,
   levels,
+  fitScreen = false,
 }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const fitRef = useRef<HTMLDivElement>(null);
+  useFitToScreen(fitRef, fitScreen);
   const [view, setView] = useState<"skills" | "areas">("skills");
   const open = (next: "skills" | "areas") => {
     setView(next);
@@ -29,14 +58,16 @@ export default function PassportPanel({
 
   return (
     <>
-      <PassportCard
-        passport={passport}
-        sample={sample}
-        notIssued={notIssued}
-        levels={levels}
-        onMoreSkills={() => open("skills")}
-        onMoreAreas={() => open("areas")}
-      />
+      <div ref={fitRef}>
+        <PassportCard
+          passport={passport}
+          sample={sample}
+          notIssued={notIssued}
+          levels={levels}
+          onMoreSkills={() => open("skills")}
+          onMoreAreas={() => open("areas")}
+        />
+      </div>
       <dialog
         ref={dialogRef}
         aria-labelledby="passport-more-title"

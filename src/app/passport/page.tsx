@@ -45,17 +45,22 @@ async function Passport() {
     const nextCentreOnly = isCentreOnlyLevel(nextLevel, levels);
     return (
       <>
-        <p className="text-accent mt-5 text-sm font-bold tracking-[0.16em] uppercase">
-          Level {passport.level} · {passport.score}%
-        </p>
-        <h1 className="text-fg mt-1 text-[30px] leading-tight font-bold tracking-tight">
-          You&apos;re a HUNTER{first ? `, ${first}` : ""}
-        </h1>
-        <p className="text-subtle mt-1 text-[15px]">
-          Valid to {passport.validTo}. Employers see your level, area scores and skills.
-        </p>
-        <div className="mt-6">
-          <PassportPanel passport={passport} levels={levels} />
+        {/* Phones: the whole passport first, on one screen; the rest follows below. */}
+        <div className="flex flex-col">
+          <div className="order-2 md:order-1">
+            <p className="text-accent mt-6 text-sm font-bold tracking-[0.16em] uppercase md:mt-5">
+              Level {passport.level} · {passport.score}%
+            </p>
+            <h1 className="text-fg mt-1 text-[30px] leading-tight font-bold tracking-tight">
+              You&apos;re a HUNTER{first ? `, ${first}` : ""}
+            </h1>
+            <p className="text-subtle mt-1 text-[15px]">
+              Valid to {passport.validTo}. Employers see your level, area scores and skills.
+            </p>
+          </div>
+          <div className="order-1 mt-3 md:order-2 md:mt-6">
+            <PassportPanel passport={passport} levels={levels} fitScreen />
+          </div>
         </div>
         <PassportActions name={passport.name} />
 
