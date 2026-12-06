@@ -546,3 +546,93 @@ describe("headings, contact and education", () => {
     expect(r.skills).toContain("Financial Modelling");
   });
 });
+
+// Education and skills kept apart (Dec 2026): places, colleges, degree lines and titles
+// never become skills, and education is found wherever it sits.
+describe("education and skills kept apart", () => {
+  it("moves education, a city and a headline out of a skills list with no heading after it", () => {
+    const r = parseResume(
+      `SKILLS
+Python
+PyTorch
+SQL
+B.Tech, Majors in CSE
+IIT Patna
+2021 – 2025
+Class XII (Science)
+Mahesh Pre-University College
+2021
+Patna, India
+Aditi Kumari
+AI Researcher
+aditi.kumari@gmail.com | 9631 445566
+EXPERIENCE
+Research Intern | IIT Patna AI Lab | May 2024 – Jul 2024`,
+      TODAY,
+    );
+    expect(r.skills).toEqual(["Python", "PyTorch", "SQL"]);
+    expect(r.education.map((e) => [e.degree, e.institution, e.endYear])).toEqual([
+      ["B.Tech, Majors in CSE", "IIT Patna", 2025],
+      ["Class XII (Science)", "Mahesh Pre-University College", 2021],
+    ]);
+    expect(r.city).toBe("Patna");
+    expect(r.targetRole).toBe("AI Researcher");
+  });
+
+  it("never takes a place, college, degree, title or employer as a skill", () => {
+    const r = parseResume(
+      `Neha Rao\nneha@x.com\nSkills\nPython, Patna, India, Data Analyst, Delhi University, MBA, Excel\nExperience\nAnalyst | Zoho Corporation | Jan 2020 – Present\n• Built Zoho reports.`,
+      TODAY,
+    );
+    expect(r.skills).toEqual(["Python", "Excel"]);
+  });
+
+  it("reads a combined heading, a degree being pursued, and skips certifications", () => {
+    const r = parseResume(
+      `Rohan Mishra\nrohan@x.com\nEducation & Certifications\nB.Tech in Computer Science, BIT Mesra, 2022 – Present (Pursuing), CGPA 8.6\nClass XII (CBSE), DAV Public School, Ranchi, 2022, 91%\nAWS Certified Cloud Practitioner, 2024`,
+      TODAY,
+    );
+    expect(r.education.map((e) => [e.degree, e.institution, e.startYear, e.endYear])).toEqual([
+      ["B.Tech in Computer Science", "BIT Mesra", 2022, null],
+      ["Class XII (CBSE)", "DAV Public School", null, 2022],
+    ]);
+  });
+
+  it("reads labelled education lines and a specialisation on its own line", () => {
+    const labelled = parseResume(
+      `Pranav K\np@x.com\nEducation\nGraduation: B.E. (Computer Engineering)\nCollege: Pune Institute of Computer Technology\nYear of passing: 2020`,
+      TODAY,
+    );
+    expect(labelled.education.map((e) => [e.degree, e.institution, e.endYear])).toEqual([
+      ["B.E. (Computer Engineering)", "Pune Institute of Computer Technology", 2020],
+    ]);
+    const field = parseResume(
+      `Farah S\nf@x.com\nAcademic Background\nBachelor of Design | 2019 – 2023\nSpecialisation: Interaction Design\nNational Institute of Fashion Technology, Delhi`,
+      TODAY,
+    );
+    expect(field.education.map((e) => [e.degree, e.institution, e.endYear])).toEqual([
+      [
+        "Bachelor of Design in Interaction Design",
+        "National Institute of Fashion Technology",
+        2023,
+      ],
+    ]);
+  });
+
+  it("reads soft skills in a list but not in a sentence, and merges React.js with React", () => {
+    const r = parseResume(
+      `Riya Sen\nriya@x.com\nSkills\nReact.js, React, Java, JavaScript\nSoft Skills\nCommunication, Leadership, Teamwork, Problem Solving, Time Management\nExperience\nAnalyst | Zoho | Jan 2020 – Present\n• Worked under the leadership of the CTO on the CRM import pipeline.`,
+      TODAY,
+    );
+    expect(r.skills).toEqual([
+      "React",
+      "Java",
+      "JavaScript",
+      "Communication",
+      "Leadership",
+      "Teamwork",
+      "Problem Solving",
+      "Time Management",
+    ]);
+  });
+});

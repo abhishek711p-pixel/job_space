@@ -1,0 +1,34 @@
+{
+ "name": "Nikhil Rao",
+ "email": "nikhil.rao@gmail.com",
+ "phone": "9008776655",
+ "city": "Mysuru",
+ "linkedin": "",
+ "github": "",
+ "portfolio": "",
+ "targetRole": "Backend Developer",
+ "skills": [
+  "REST APIs",
+  "PostgreSQL",
+  "Docker",
+  "GitHub Actions",
+  "Django",
+  "SQLite"
+ ],
+ "experiences": [
+  {
+   "title": "Backend Developer",
+   "company": "Zoho Corporation",
+   "start": "2022-06",
+   "end": "",
+   "current": true
+  }
+ ],
+ "education": [
+  {
+   "degree": "B.E. in Information Science",
+   "institution": "The National Institute of Engineering",
+   "endYear": 2022
+  }
+ ]
+}

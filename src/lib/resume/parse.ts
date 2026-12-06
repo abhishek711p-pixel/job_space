@@ -254,6 +254,12 @@ function headingOf(line: string): SectionKey | null {
   if (line.length > 50 || /:\s*\S/.test(line)) return null;
   const exact = HEADING_OF.get(headingKey(line));
   if (exact) return exact;
+  // A combined heading takes its first part: "Education & Certifications" is education.
+  const first = line.split(/\s*(?:&|\/|,|\band\b|\+)\s*/i)[0] ?? "";
+  if (first !== line && first.split(/\s+/).length <= 3) {
+    const combined = HEADING_OF.get(headingKey(first));
+    if (combined) return combined;
+  }
   // A short line, every word capitalised, no digits, links or role words ("Education
   // Counsellor" is a job title, not a heading).
   const clean = line.replace(/[:|]+$/, "").trim();
@@ -487,8 +493,16 @@ function findCity(lines: string[]): string {
     .concat(
       lines.filter((l) => EMAIL_RE.test(l) || PHONE_RE.test(l) || /address|location/i.test(l)),
     );
-  for (const line of contact) {
-    if (headingOf(line)) continue;
+  for (const raw of contact) {
+    if (headingOf(raw)) continue;
+    // A city inside a college name or an email ("IIT Patna", "@bits-pilani.ac.in") is not
+    // where the person lives: look only at the other pieces of the line.
+    const line = raw
+      .replace(new RegExp(EMAIL_RE.source, "g"), " ")
+      .replace(/\b(?:https?:\/\/|www\.)\S+|\b\S+\.(?:com|in|io|me|dev)\/\S*/gi, " ")
+      .split(/\s*[|·•]\s*|\s+[-–—]\s+/)
+      .filter((p) => !INSTITUTION_RE.test(p))
+      .join(" | ");
     const pair = line.match(CITY_STATE_RE);
     if (pair?.[1]) return cityName(pair[1]);
     const city = line.match(CITY_RE);
@@ -1210,14 +1224,59 @@ function isDegreePiece(piece: string): boolean {
   return /^\s*(?:$|in\b|of\b|\(|,|[-–—:|])/i.test(after);
 }
 
+const COUNTRY_RE =
+  /^(?:india|bharat|usa|u\.s\.a\.?|united states|uk|united kingdom|canada|singapore|uae|united arab emirates|dubai|germany|australia|nepal|bangladesh|sri lanka|japan|france|netherlands|ireland)$/i;
+// Words that only appear in education lines: majors, boards, grades, status.
+const EDU_WORD_RE =
+  /\b(?:majors?|minors?|speciali[sz]ation|branch|stream|cgpa|gpa|sgpa|cpi|percentage|pursuing|semester|board|cbse|icse|isc|hsc|ssc|puc|pre-?university|higher secondary|senior secondary|matriculation|graduation|post-?graduation|year of passing|passing year)\b/i;
+const LEVEL_RE =
+  /\s*\((?:basic|beginner|intermediate|advanced|expert|proficient|fluent|native)\)/gi;
+const LOCATION_LABEL_RE =
+  /^(?:location|address|city|based in|current location|residence)\s*[:-]?\s*/i;
+
+/** A line that is only a place: "Patna, India", "Location: Pune, Maharashtra". */
+function isPlaceText(text: string): boolean {
+  const parts = text
+    .replace(LOCATION_LABEL_RE, "")
+    .split(/,\s*|\s*\|\s*|\s+-\s+/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  return parts.length > 0 && parts.every((p) => isPlace(p) || COUNTRY_RE.test(p));
+}
+
+/** A line about a degree, a school or college, or a grade: not a skill. */
+function isEducationText(text: string): boolean {
+  const bare = text.replace(LEVEL_RE, "");
+  return (
+    bare.split(/,\s*|\s*\|\s*/).some(isDegreePiece) ||
+    INSTITUTION_RE.test(bare) ||
+    EDU_WORD_RE.test(bare)
+  );
+}
+
 const notPlace = (piece: string) =>
   piece
     .split(/,\s*/)
     .filter((p) => p && !isPlace(p))
     .join(", ");
 
-function educationEntryFromLines(block: string[]): ParsedEducation | null {
-  const text = block.join(" | ");
+// "Specialisation: Interaction Design" on its own line names the field of the degree.
+const FIELD_LINE_RE =
+  /^(?:speciali[sz]ation|specialized in|major|majors|branch|stream|field of study|concentration)\s*[:–-]\s*(.+)$/i;
+// Labels in front of education values: "College: ...", "Year of passing: 2020".
+const EDU_LABEL_RE =
+  /^(?:graduation|post[- ]?graduation|under[- ]?graduation|degree|course|qualification|programme|program|college|institute|institution|university|school|board|year of passing|passing year|year|duration|cgpa|gpa|percentage|score|marks|grade)\s*[:–-]\s*/i;
+// Certifications and courses are listed under education headings but are not degrees.
+const CERT_LINE_RE =
+  /\b(?:certified|certificate|certification|coursera|udemy|nptel|edx|bootcamp|nanodegree|workshop)\b/i;
+const CURRENT_EDU_RE = /\b(?:present|pursuing|ongoing|current|currently|till date|now)\b/i;
+const EXPECTED_YEAR_RE =
+  /\b(?:expected|exp\.?|class of|batch of|graduating(?: in)?)\s*[:-]?\s*((?:19|20)\d{2})\b/i;
+
+function educationEntryFromLines(rawBlock: string[]): ParsedEducation | null {
+  const field = rawBlock.map((l) => l.match(FIELD_LINE_RE)?.[1]?.trim()).find(Boolean) ?? "";
+  const block = rawBlock.filter((l) => !FIELD_LINE_RE.test(l));
+  const text = rawBlock.join(" | ");
   let degree = "";
   let institution = "";
   block.forEach((line, i) => {
@@ -1288,12 +1347,29 @@ function educationEntryFromLines(block: string[]): ParsedEducation | null {
         .map((l) => notPlace(cleanPiece(l)))
         .find((l) => /[A-Za-z]{3}/.test(l) && !DEGREE_RE.test(l) && l.length <= 80) ?? "";
   }
+  if (field && degree && !degree.toLowerCase().includes(field.toLowerCase())) {
+    degree = `${degree} in ${field}`;
+  } else if (field && !degree) {
+    degree = field;
+  }
   const years = [...text.matchAll(YEAR_RE)].map((m) => Number(m[1])).sort((a, b) => a - b);
+  // A degree still being studied ("2022 – Present", "Pursuing") has no end year unless
+  // one is given as expected ("Expected 2026", "2022 – 2026 (Pursuing)").
+  const expected = text.match(EXPECTED_YEAR_RE)?.[1];
+  const current = CURRENT_EDU_RE.test(text);
+  const endYear = expected
+    ? Number(expected)
+    : current
+      ? years.length > 1
+        ? (years.at(-1) ?? null)
+        : null
+      : (years.at(-1) ?? null);
+  const startYear = years.length > 1 || (current && years.length === 1) ? (years[0] ?? null) : null;
   return {
     degree: degree.slice(0, 120),
     institution: institution.slice(0, 120),
-    startYear: years.length > 1 ? (years[0] ?? null) : null,
-    endYear: years.at(-1) ?? null,
+    startYear: startYear === endYear ? null : startYear,
+    endYear,
     grade: findGrade(text).slice(0, 20),
   };
 }
@@ -1302,7 +1378,8 @@ const isYearLine = (line: string) =>
   /\b(?:19|20)\d{2}\b/.test(line) &&
   !/[A-Za-z]{3}/.test(line.replace(DATE_RANGE_RE, "").replace(/present|current|now/gi, ""));
 
-function parseEducation(lines: string[]): ParsedEducation[] {
+function parseEducation(rawLines: string[]): ParsedEducation[] {
+  const lines = rawLines.map((l) => (FIELD_LINE_RE.test(l) ? l : l.replace(EDU_LABEL_RE, "")));
   const blocks: string[][] = [];
   let block: string[] = [];
   let hasDegree = false;
@@ -1315,6 +1392,17 @@ function parseEducation(lines: string[]): ParsedEducation[] {
 
   for (const line of lines) {
     if (line.split(/\s*\|\s*/).every((p) => TABLE_HEADER_RE.test(p.trim()))) continue;
+    // A certification ends the entry above it and is not an entry itself.
+    if (CERT_LINE_RE.test(line) && !DEGREE_RE.test(line)) {
+      if (block.length) blocks.push(block);
+      block = [];
+      hasDegree = hasInstitution = false;
+      continue;
+    }
+    if (FIELD_LINE_RE.test(line)) {
+      if (block.length) block.push(line);
+      continue;
+    }
     if (yearFirst && isYearLine(line)) {
       if (block.length && (hasDegree || hasInstitution)) blocks.push(block);
       block = [line];
@@ -1578,15 +1666,85 @@ function skillItems(lines: string[]): { items: string[]; proseLines: string[] } 
 
 const URL_LINE = /https?:\/\/|www\.|\.(?:com|in|io|app|dev)\b|@/i;
 
+type SkillSection = { skills: string[]; education: string[]; places: string[]; roles: string[] };
+
+/**
+ * Sorts the lines under a skills heading. A skills list often runs straight into what
+ * comes next when that has no heading of its own (a sidebar read top to bottom): the
+ * degree and college, the city, the name and headline. Those lines go where they belong;
+ * only the rest is read as skills.
+ */
+function sortSkillSection(lines: string[], name: string): SkillSection {
+  const out: SkillSection = { skills: [], education: [], places: [], roles: [] };
+  const kinds = lines.map((raw) => {
+    const text = raw.replace(/^•\s*/, "").trim();
+    const bare = text.replace(LEVEL_RE, "").trim();
+    if (!bare || (name && bare.toLowerCase() === name.toLowerCase())) return "other";
+    if (EMAIL_RE.test(bare) || PHONE_RE.test(bare)) return "other";
+    if (isPlaceText(bare)) return "place";
+    if (isYearLine(bare) || (DATE_RANGE_RE.test(bare) && !/[A-Za-z]{3}/.test(stripDates(bare))))
+      return "date";
+    if (isKnownSkill(bare)) return "skill";
+    const pieces = bare.split(/\s*,\s*/).filter(Boolean);
+    // A list naming any known skill stays a skills list; its odd items are dropped later.
+    const anySkill = pieces.some((p) => isKnownSkill(p.replace(LEVEL_RE, "")));
+    if (!anySkill && isEducationText(bare)) return "education";
+    if (!bare.includes(",") && !/:/.test(bare) && TITLE_END_RE.test(bare)) return "role";
+    return "skill";
+  });
+  kinds.forEach((kind, i) => {
+    const line = lines[i] ?? "";
+    if (kind === "skill") out.skills.push(line);
+    else if (kind === "education") out.education.push(line);
+    else if (kind === "place") out.places.push(line.replace(LOCATION_LABEL_RE, ""));
+    else if (kind === "role") out.roles.push(line);
+    // A year between education lines belongs to that degree.
+    else if (kind === "date" && (kinds[i - 1] === "education" || kinds[i + 1] === "education"))
+      out.education.push(line);
+  });
+  return out;
+}
+
+/**
+ * True for a value that is never a skill: a place, a college or degree, a job title,
+ * a section heading, the person's name, or a company or college from this resume.
+ */
+type NotSkills = { names: string[]; orgs: string[] };
+
+function notASkill(skill: string, not: NotSkills): boolean {
+  const lower = skill.toLowerCase();
+  // "Zoho" is a skill, unless the person worked at Zoho Corporation and that is the source.
+  const isOrg = not.orgs.some((o) => o === lower || o.startsWith(`${lower} `));
+  if (isKnownSkill(skill)) return isOrg || not.names.includes(lower);
+  return (
+    isOrg ||
+    not.names.includes(lower) ||
+    isPlaceText(skill) ||
+    COUNTRY_RE.test(skill) ||
+    isEducationText(skill) ||
+    TITLE_END_RE.test(skill) ||
+    headingOf(skill) !== null
+  );
+}
+
 // The skills list first, then well known skills named in role and project descriptions.
-function findAllSkills(all: string, section: string[], workText: string): string[] {
+function findAllSkills(
+  extraText: string,
+  section: string[],
+  workText: string,
+  not: NotSkills,
+): string[] {
   const { items, proseLines } = skillItems(section.filter((l) => !URL_LINE.test(l)));
   const proseText = proseLines.join("\n");
   let skills = [...items, ...(proseText ? findSkills(proseText) : []), ...findSkills(workText)];
-  // With no usable skills list, fall back to skills named anywhere in the resume.
-  if (skills.length < 3) skills = [...skills, ...findSkills(all, items.join("\n"))];
+  // With no usable skills list, add well known skills named in the summary or courses.
+  // Not the whole resume: a city, a college or the header is never evidence of a skill.
+  if (skills.length < 3) skills = [...skills, ...findSkills(extraText, items.join("\n"))];
   const seen = new Set<string>();
-  return skills.filter((s) => !seen.has(s.toLowerCase()) && seen.add(s.toLowerCase())).slice(0, 30);
+  return skills
+    .filter((s) => !notASkill(s, not))
+    .filter((s) => !seen.has(s.toLowerCase()) && seen.add(s.toLowerCase()))
+    .slice(0, 30);
 }
 
 // ---------- Profile links ----------
@@ -1750,8 +1908,16 @@ function findPortfolio(lines: string[], sections: Sections, zone: Set<number>): 
   return found ? { value: cleanUrl(found), confidence: "medium" } : NO_LINK;
 }
 
-function findTargetRole(lines: string[], name: string, experiences: ParsedExperience[]): string {
-  for (const raw of lines.slice(0, 8)) {
+function findTargetRole(
+  lines: string[],
+  name: string,
+  experiences: ParsedExperience[],
+  headlines: string[] = [],
+): string {
+  // The headline usually sits right under the name, wherever the name is in the text.
+  const at = name ? lines.findIndex((l) => l.toLowerCase() === name.toLowerCase()) : -1;
+  const near = at >= 0 ? lines.slice(at + 1, at + 3) : [];
+  for (const raw of [...near, ...lines.slice(0, 8), ...headlines]) {
     if (headingOf(raw)) break;
     if (name && raw.toLowerCase() === name.toLowerCase()) continue;
     for (const part of raw.split(/\s*[|·•]\s*/)) {
@@ -1813,11 +1979,20 @@ export function parseResume(text: string, today = new Date()): ParsedResume {
     current: e.current,
     summary: e.summary,
   }));
-  const education = parseEducation(sections.education ?? lines);
   // LinkedIn PDFs run straight from "Top Skills" into the name and headline.
-  const skillLines = sections.skills ?? [];
-  const nameAt = skillLines.findIndex(
+  const rawSkillLines = sections.skills ?? [];
+  const nameAt = rawSkillLines.findIndex(
     (l) => name.value && l.toLowerCase() === name.value.toLowerCase(),
+  );
+  const sorted = sortSkillSection(
+    nameAt >= 0 ? rawSkillLines.slice(0, nameAt) : rawSkillLines,
+    name.value,
+  );
+  // Education lines found under the skills heading join the education section. With no
+  // education anywhere, only the header area is searched, never the roles or projects.
+  const educationLines = [...(sections.education ?? []), ...sorted.education];
+  const education = parseEducation(
+    educationLines.length > 0 ? educationLines : [...sections.top, ...(sections.summary ?? [])],
   );
   const linkedin = findLinkedin(lines, zone);
   const github = findGithub(
@@ -1833,15 +2008,23 @@ export function parseResume(text: string, today = new Date()): ParsedResume {
     name: name.value,
     email,
     phone,
-    city: findCity(lines),
-    targetRole: findTargetRole(lines, name.value, experiences),
+    city: findCity(lines) || (sorted.places[0] ? findCity(sorted.places) : ""),
+    targetRole: findTargetRole(lines, name.value, experiences, sorted.roles),
     linkedin: linkedin.value,
     github: github.value,
     portfolio: portfolio.value,
     skills: findAllSkills(
-      all,
-      nameAt >= 0 ? skillLines.slice(0, nameAt) : skillLines,
+      [...(sections.summary ?? []), ...(sections.certifications ?? [])].join("\n"),
+      sorted.skills,
       [...experiences.map((e) => e.summary), ...(sections.projects ?? [])].join("\n"),
+      {
+        names: [name.value, ...experiences.map((e) => e.title)]
+          .filter(Boolean)
+          .map((v) => v.toLowerCase()),
+        orgs: [...experiences.map((e) => e.company), ...education.map((e) => e.institution)]
+          .filter(Boolean)
+          .map((v) => v.toLowerCase()),
+      },
     ),
     experiences,
     education,

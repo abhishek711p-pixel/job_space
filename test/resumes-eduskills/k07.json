@@ -1,0 +1,38 @@
+{
+ "name": "Aditi Kumari",
+ "email": "aditi.kumari.ai@gmail.com",
+ "phone": "9631445566",
+ "city": "Patna",
+ "linkedin": "",
+ "github": "",
+ "portfolio": "",
+ "targetRole": "AI Researcher",
+ "skills": [
+  "Python",
+  "PyTorch",
+  "Machine Learning",
+  "SQL",
+  "Git"
+ ],
+ "experiences": [
+  {
+   "title": "Research Intern",
+   "company": "IIT Patna AI Lab",
+   "start": "2024-05",
+   "end": "2024-07",
+   "current": false
+  }
+ ],
+ "education": [
+  {
+   "degree": "B.Tech, Majors in CSE",
+   "institution": "IIT Patna",
+   "endYear": 2025
+  },
+  {
+   "degree": "Class XII (Science)",
+   "institution": "Mahesh Pre-University College",
+   "endYear": 2021
+  }
+ ]
+}

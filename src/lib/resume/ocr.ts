@@ -204,6 +204,8 @@ export function cleanOcrText(text: string): string {
       // "Karthik lyer", "Photoshop, lllustrator": a capital I read as a small l, which
       // almost never starts an English word before another consonant.
       .replace(/(?<=\b[A-Z][a-z]+,?\s)l(?=[bcdfghjklmnpqrstvwxyz][a-z]{1,10}\b)/g, "I")
+      // A column rule or separator read as a brace or bracket: "Engineer { PhonePe".
+      .replace(/(?<=\S)\s+[{}[\]]\s+(?=\S)/g, " | ")
       .replace(/[ \t]{3,}/g, " | ")
   );
 }

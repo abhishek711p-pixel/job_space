@@ -1,0 +1,39 @@
+{
+ "name": "Rohan Mishra",
+ "email": "rohan.mishra.dev@gmail.com",
+ "phone": "8210334455",
+ "city": "Ranchi",
+ "linkedin": "",
+ "github": "",
+ "portfolio": "",
+ "targetRole": "",
+ "skills": [
+  "Java",
+  "JavaScript",
+  "C++",
+  "Python",
+  "React",
+  "Node.js",
+  "Express",
+  "MySQL",
+  "MongoDB",
+  "Communication",
+  "Leadership",
+  "Teamwork",
+  "Problem Solving",
+  "Time Management"
+ ],
+ "experiences": [],
+ "education": [
+  {
+   "degree": "B.Tech in Computer Science and Engineering",
+   "institution": "BIT Mesra",
+   "endYear": null
+  },
+  {
+   "degree": "Class XII (CBSE)",
+   "institution": "DAV Public School",
+   "endYear": 2022
+  }
+ ]
+}

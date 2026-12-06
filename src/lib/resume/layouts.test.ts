@@ -5,7 +5,7 @@ import { docxToText } from "@/lib/resume/docx";
 import { ocrPdfText } from "@/lib/resume/ocr";
 import { isReadableText, parseResume, type ParsedResume } from "@/lib/resume/parse";
 import { readPdfText } from "@/lib/resume/pdf";
-import { canonicalSkill } from "@/lib/resume/skills";
+import { canonicalSkill, isKnownSkill } from "@/lib/resume/skills";
 
 // Invented resumes built to trip parsers: name in the page header, a text box or a
 // layout table, links hidden behind words or in field codes, links in headers and
@@ -16,6 +16,8 @@ import { canonicalSkill } from "@/lib/resume/skills";
 // non-tech layouts, single and season dates, tables, timelines, unusual headings and
 // scanned copies read by OCR. resumes-holdout was made after those fixes, scored once
 // before any change, then used to find the next fixes (see its tools/ notes).
+// resumes-eduskills holds education and skills layouts: education with no heading after
+// a skills list, combined headings, degrees still being pursued, soft skills.
 // Each folder's tools/ has the scripts that made it.
 // The test prints field-level accuracy over all of them.
 // RESUME_DIR points the test at another folder of resumes with answer files.
@@ -26,6 +28,7 @@ const DIRS = process.env.RESUME_DIR
       "../../../test/resumes-heldout/",
       "../../../test/resumes-varied/",
       "../../../test/resumes-holdout/",
+      "../../../test/resumes-eduskills/",
     ].map((d) => fileURLToPath(new URL(d, import.meta.url)));
 const TODAY = new Date("2026-11-24T00:00:00Z");
 
@@ -116,6 +119,15 @@ describe.each(files)("%s", (file) => {
     // Skills must be short names, not sentences.
     for (const s of r.skills) {
       if (s.split(/\s+/).length > 4) score("skills (no sentences)", short, "", s, false);
+    }
+    // A skill the answer doesn't list must at least be a known skill name: never a place,
+    // a college, a degree or a job title. (The older sets list only some of each resume's
+    // skills, so a known skill they leave out is not counted as wrong.)
+    const wanted = new Set(answer.skills.map((s) => canonicalSkill(s).toLowerCase()));
+    for (const s of r.skills) {
+      if (!wanted.has(s.toLowerCase()) && !isKnownSkill(s)) {
+        score("skills (not a skill)", short, "", s, false);
+      }
     }
 
     const exp = (e: { title: string; company: string; start: string; end: string }) =>
