@@ -123,6 +123,10 @@ export async function submitApplication(
         select: { resumeFileId: true },
       });
 
+      // Sent, then straight into review for every application: the learner sees Applied
+      // done and In review as the current step from the moment they apply.
+      const sentAt = new Date();
+      const reviewAt = new Date(sentAt.getTime() + 1);
       const application = await tx.application.create({
         data: {
           userId,
@@ -133,8 +137,15 @@ export async function submitApplication(
           score: passport.score,
           note,
           resumeFileId: profile?.resumeFileId ?? null,
-          // The first step of the journey the learner sees on the job page.
-          events: { create: { status: "APPLIED" } },
+          status: "IN_REVIEW",
+          statusAt: reviewAt,
+          createdAt: sentAt,
+          events: {
+            create: [
+              { status: "APPLIED", createdAt: sentAt },
+              { status: "IN_REVIEW", createdAt: reviewAt },
+            ],
+          },
         },
         select: { id: true },
       });
