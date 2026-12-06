@@ -30,7 +30,8 @@ function useFitToScreen(ref: React.RefObject<HTMLDivElement | null>, enabled: bo
       const nav = document.querySelector<HTMLElement>("[data-bottom-nav]");
       const below = (nav?.offsetHeight ?? 0) + 12;
       const room = window.innerHeight - top - below;
-      const scale = Math.min(1, Math.max(0.72, room / el.offsetHeight));
+      // Never below 90%: a slightly taller card reads better than a tiny one.
+      const scale = Math.min(1, Math.max(0.9, room / el.offsetHeight));
       if (scale < 1) el.style.zoom = String(Math.floor(scale * 100) / 100);
     };
     fit();

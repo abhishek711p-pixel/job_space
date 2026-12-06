@@ -235,13 +235,13 @@ function PassportPreview({
       className={`mt-3 md:mt-8 ${phoneOnly ? "md:hidden" : ""}`}
       aria-labelledby="preview-heading"
     >
-      <h2 id="preview-heading" className="text-fg text-[18px] font-bold">
+      <h2 id="preview-heading" className="text-fg text-[17px] font-bold md:text-[18px]">
         How your passport will look
       </h2>
-      <p className="text-subtle mt-0.5 text-[14px] md:mt-1 md:text-[15px]">
+      <p className="text-subtle mt-1 hidden text-[15px] md:block">
         A sample. Yours shows your own scores.
       </p>
-      <div className="mt-3 pb-3 md:mt-5">
+      <div className="mt-2.5 pb-3 md:mt-5">
         <PassportPanel passport={sample} sample levels={levels} fitScreen />
       </div>
     </section>

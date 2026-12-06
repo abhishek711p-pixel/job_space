@@ -312,7 +312,7 @@ export default function PassportCard({
         </div>
       </div>
 
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-3 px-5 pt-4 sm:gap-y-4 sm:pt-5 @sm:grid-cols-4 @sm:gap-3">
+      <dl className="grid grid-cols-4 gap-x-3 gap-y-3 px-4 pt-4 sm:grid-cols-2 sm:gap-x-4 sm:gap-y-4 sm:px-5 sm:pt-5 @sm:grid-cols-4 @sm:gap-3">
         {areas.map((area) => (
           <div key={area.label} className="flex min-w-0 flex-col">
             <dt
