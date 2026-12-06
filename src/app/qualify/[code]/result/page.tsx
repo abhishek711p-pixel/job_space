@@ -182,7 +182,7 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
             Your PW Job Passport
           </h2>
           <p className="text-subtle mt-1 text-[15px]">
-            Employers see this when you apply. Job ID {passport.hunterId}.
+            Employers see this when you apply. Passport ID {passport.hunterId}.
           </p>
           <div className="mx-auto mt-5 max-w-md pb-4">
             <PassportPanel passport={passport} levels={cms.levels} />

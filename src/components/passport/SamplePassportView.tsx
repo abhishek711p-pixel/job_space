@@ -20,7 +20,7 @@ async function CoverageFacts({
   return (
     <PassportFacts
       rows={[
-        { label: "Job ID", value: hunterId },
+        { label: "Passport ID", value: hunterId },
         { label: "Level", value: `Level ${level} · ${score}%` },
         { label: "Jobs it covers", value: `${covered} of ${total}` },
       ]}

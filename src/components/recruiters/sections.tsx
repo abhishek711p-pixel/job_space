@@ -346,7 +346,7 @@ export function HiringCard({ cms = DEFAULT_CMS_CONFIG }: { cms?: CmsConfig }) {
         </ul>
 
         <dl className="mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-          {[onlineSummary, centreSummary, ["Verification", "Check any Job ID"]].map(
+          {[onlineSummary, centreSummary, ["Verification", "Check any Passport ID"]].map(
             ([label, val]) => (
               <div
                 key={label}
@@ -403,7 +403,7 @@ const SAMPLE_SHORTLIST = [
 ] as const;
 
 const BUNDLE_ITEMS = [
-  "Verified Job ID",
+  "Verified Passport ID",
   "Area-wise breakdown",
   "Locked resume PDF",
   "Stage tracking",
