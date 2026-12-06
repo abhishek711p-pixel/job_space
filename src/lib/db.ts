@@ -15,13 +15,16 @@ const globalForPrisma = globalThis as unknown as {
 
 function hasCmsModels(client: PrismaClient | undefined): client is PrismaClient {
   if (!client) return false;
+  // A client kept from before `prisma generate` lacks the newest models; make a new one.
   const candidate = client as unknown as {
     cmsConfigState?: { findUnique?: unknown };
     cmsRevision?: { findMany?: unknown };
+    applicationStatusEvent?: { findMany?: unknown };
   };
   return (
     typeof candidate.cmsConfigState?.findUnique === "function" &&
-    typeof candidate.cmsRevision?.findMany === "function"
+    typeof candidate.cmsRevision?.findMany === "function" &&
+    typeof candidate.applicationStatusEvent?.findMany === "function"
   );
 }
 
