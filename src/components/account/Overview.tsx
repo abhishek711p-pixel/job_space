@@ -43,22 +43,39 @@ function greeting(now: Date) {
   return "Good evening";
 }
 
-const STATUS_TITLE: Record<ApplicationStatusValue, (company: string) => string> = {
+type FeaturedStatus = Exclude<ApplicationStatusValue, "NOT_SELECTED">;
+
+const STATUS_TITLE: Record<FeaturedStatus, (company: string) => string> = {
   APPLIED: (c) => `Your application to ${c} is sent`,
   IN_REVIEW: (c) => `${c} is reviewing your application`,
   SHORTLISTED: (c) => `${c} shortlisted you`,
   INTERVIEW: (c) => `${c} wants to interview you`,
   SELECTED: (c) => `${c} selected you`,
-  NOT_SELECTED: (c) => `Not selected at ${c}`,
 };
 
-/** The latest application update, by when its status last changed. */
-function latestUpdate(applications: MyApplication[]) {
-  return applications.reduce<MyApplication | null>(
-    (best, a) =>
-      !best || (a.statusAt ?? a.createdAt) > (best.statusAt ?? best.createdAt) ? a : best,
-    null,
-  );
+/**
+ * The application that most needs the learner: the furthest along wins (selected, then
+ * interview, shortlisted, in review, applied), the most recent update breaks a tie. A
+ * "Not selected" is never featured here; it shows in the counts and on Applications.
+ */
+const FEATURE_ORDER: FeaturedStatus[] = [
+  "SELECTED",
+  "INTERVIEW",
+  "SHORTLISTED",
+  "IN_REVIEW",
+  "APPLIED",
+];
+
+function featuredApplication(applications: MyApplication[]) {
+  const updatedAt = (a: MyApplication) => (a.statusAt ?? a.createdAt).getTime();
+  for (const status of FEATURE_ORDER) {
+    const matches = applications.filter((a) => a.status === status);
+    if (matches.length > 0) {
+      const pick = matches.reduce((best, a) => (updatedAt(a) > updatedAt(best) ? a : best));
+      return { app: pick, status };
+    }
+  }
+  return null;
 }
 
 function NextUp({ next }: { next: Next }) {
@@ -106,7 +123,7 @@ export default async function Overview({
     notSelected: applications.filter((a) => a.status === "NOT_SELECTED").length,
   };
 
-  const latest = latestUpdate(applications);
+  const featured = featuredApplication(applications);
   let next: Next;
   if (upcoming) {
     next = {
@@ -139,11 +156,11 @@ export default async function Overview({
       href: "/passport",
       action: "View",
     };
-  } else if (latest) {
+  } else if (featured) {
     next = {
-      title: STATUS_TITLE[latest.status](latest.job.companyName),
-      body: APPLICATION_STATUS_HELP[latest.status],
-      href: `/jobs/${latest.job.id}`,
+      title: STATUS_TITLE[featured.status](featured.app.job.companyName),
+      body: APPLICATION_STATUS_HELP[featured.status],
+      href: `/jobs/${featured.app.job.id}`,
       action: "View",
     };
   } else if (passport) {
