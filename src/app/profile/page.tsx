@@ -24,7 +24,7 @@ async function Me() {
       {/* Desktop: the overview the rail's first item opens. */}
       <div className="hidden lg:block">
         <Suspense fallback={null}>
-          <Overview user={user} profileComplete={profileComplete} />
+          <Overview user={user} />
         </Suspense>
       </div>
     </>

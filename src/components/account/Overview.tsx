@@ -1,17 +1,17 @@
 import Link from "@/components/ui/Link";
-import { ArrowRight, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import CompanyLogo from "@/components/jobs/CompanyLogo";
 import ApplicationProgress from "@/components/applications/ApplicationProgress";
 import PassportPanel from "@/components/passport/PassportPanel";
 import PassportStack, { PassportSummaryBody } from "@/components/passport/PassportStack";
 import { PassportPhoto } from "@/components/passport/PassportCard";
 import type { SessionUser } from "@/lib/auth/session";
+import { APPLICATION_STATUS_TONE, type ApplicationStatusValue } from "@/lib/applications/status";
 import {
-  APPLICATION_STATUS_HELP,
-  APPLICATION_STATUS_TONE,
-  type ApplicationStatusValue,
-} from "@/lib/applications/status";
-import { listMyApplications, type MyApplication } from "@/lib/services/applications";
+  listMyApplications,
+  listMyRecentUpdates,
+  type ApplicationUpdate,
+} from "@/lib/services/applications";
 import { getQualifyState } from "@/lib/services/qualify";
 import { getPublishedCmsConfig } from "@/lib/services/cms";
 import { sortedLevels } from "@/lib/cms/helpers";
@@ -28,8 +28,6 @@ const panel =
 const raised =
   "bg-surface rounded-xl shadow-[0_0_0_1px_rgb(27_33_36/0.07),0_1px_1px_rgb(27_33_36/0.03),0_4px_8px_-2px_rgb(27_33_36/0.05),0_12px_24px_-12px_rgb(27_33_36/0.1)]";
 
-type Next = { title: string; body: string; href: string; action: string };
-
 function greeting(now: Date) {
   const hour = Number(
     new Intl.DateTimeFormat("en-IN", {
@@ -43,71 +41,66 @@ function greeting(now: Date) {
   return "Good evening";
 }
 
-type FeaturedStatus = Exclude<ApplicationStatusValue, "NOT_SELECTED">;
-
-const STATUS_TITLE: Record<FeaturedStatus, (company: string) => string> = {
-  APPLIED: (c) => `Your application to ${c} is sent`,
+const UPDATE_TEXT: Record<ApplicationStatusValue, (company: string) => string> = {
+  APPLIED: (c) => `You applied to ${c}`,
   IN_REVIEW: (c) => `${c} is reviewing your application`,
   SHORTLISTED: (c) => `${c} shortlisted you`,
   INTERVIEW: (c) => `${c} wants to interview you`,
   SELECTED: (c) => `${c} selected you`,
+  NOT_SELECTED: (c) => `Not selected at ${c}`,
 };
 
-/**
- * The application that most needs the learner: the furthest along wins (selected, then
- * interview, shortlisted, in review, applied), the most recent update breaks a tie. A
- * "Not selected" is never featured here; it shows in the counts and on Applications.
- */
-const FEATURE_ORDER: FeaturedStatus[] = [
-  "SELECTED",
-  "INTERVIEW",
-  "SHORTLISTED",
-  "IN_REVIEW",
-  "APPLIED",
-];
+const UPDATE_DOT = {
+  neutral: "bg-subtle/60",
+  progress: "bg-accent",
+  good: "bg-success",
+  bad: "bg-danger",
+} as const;
 
-function featuredApplication(applications: MyApplication[]) {
-  const updatedAt = (a: MyApplication) => (a.statusAt ?? a.createdAt).getTime();
-  for (const status of FEATURE_ORDER) {
-    const matches = applications.filter((a) => a.status === status);
-    if (matches.length > 0) {
-      const pick = matches.reduce((best, a) => (updatedAt(a) > updatedAt(best) ? a : best));
-      return { app: pick, status };
-    }
-  }
-  return null;
-}
-
-function NextUp({ next }: { next: Next }) {
+function LatestUpdates({ updates, now }: { updates: ApplicationUpdate[]; now: Date }) {
   return (
-    <div className={`${raised} relative flex items-center gap-4 overflow-hidden p-5`}>
-      <span aria-hidden className="bg-accent absolute inset-y-0 left-0 w-[3px]" />
-      <span className="bg-accent-soft text-accent grid h-10 w-10 shrink-0 place-items-center rounded-[10px]">
-        <ArrowRight size={18} aria-hidden />
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="text-fg truncate text-[15px] leading-6 font-bold">{next.title}</p>
-        <p className="text-subtle truncate text-[14px] leading-[22px]">{next.body}</p>
-      </div>
-      <Link
-        href={next.href}
-        className="bg-ink text-ink-fg flex h-[34px] shrink-0 items-center rounded-[9px] px-3 text-[13.5px] font-semibold shadow-[inset_0_1px_0_rgb(255_255_255/0.12)] transition-opacity hover:opacity-90"
+    <section aria-labelledby="updates-heading" className={`${raised} overflow-hidden`}>
+      <h2
+        id="updates-heading"
+        className="text-subtle border-line border-b px-5 py-3 text-[12px] font-semibold tracking-[0.08em] uppercase"
       >
-        {next.action}
-      </Link>
-    </div>
+        Latest updates
+      </h2>
+      <ul className="divide-line divide-y">
+        {updates.map((u) => (
+          <li key={u.id}>
+            <Link
+              href={`/jobs/${u.job.id}`}
+              className="hover:bg-canvas focus-visible:bg-canvas flex items-center gap-3.5 px-5 py-3 transition-colors focus-visible:outline-none"
+            >
+              <span
+                aria-hidden
+                className={`h-2 w-2 shrink-0 rounded-full ${UPDATE_DOT[APPLICATION_STATUS_TONE[u.status]]}`}
+              />
+              <span className="min-w-0 flex-1">
+                <span className="text-fg block truncate text-[14.5px] font-semibold">
+                  {UPDATE_TEXT[u.status](u.job.companyName)}
+                </span>
+                <span className="text-subtle block truncate text-[13px]">{u.job.title}</span>
+              </span>
+              <time
+                dateTime={u.at.toISOString()}
+                className="text-subtle shrink-0 text-[13px] tabular-nums"
+              >
+                {formatIstShortDate(u.at, now)}
+              </time>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
-export default async function Overview({
-  user,
-  profileComplete,
-}: {
-  user: SessionUser;
-  profileComplete: boolean;
-}) {
-  const [applications, state, cms] = await Promise.all([
+export default async function Overview({ user }: { user: SessionUser }) {
+  const [applications, updates, state, cms] = await Promise.all([
     listMyApplications(user.id),
+    listMyRecentUpdates(user.id),
     getQualifyState(user.id),
     getPublishedCmsConfig(),
   ]);
@@ -122,69 +115,6 @@ export default async function Overview({
     selected: applications.filter((a) => a.status === "SELECTED").length,
     notSelected: applications.filter((a) => a.status === "NOT_SELECTED").length,
   };
-
-  const featured = featuredApplication(applications);
-  let next: Next;
-  if (upcoming) {
-    next = {
-      title: `Your Level ${upcoming.targetLevel} round is on ${formatIstDay(upcoming.slotAt)}, ${formatIstTime(upcoming.slotAt)}`,
-      body:
-        upcoming.mode === "CENTRE" && upcoming.centre
-          ? `At ${upcoming.centre.name}. Bring your booking pass.`
-          : "Online. The link opens on your booking pass.",
-      href: `/qualify/${upcoming.passCode}`,
-      action: "View pass",
-    };
-  } else if (!user.profileDone) {
-    next = {
-      title: "Finish setting up your profile",
-      body: "Add your resume, then you can book rounds and apply.",
-      href: "/profile/career",
-      action: "Finish",
-    };
-  } else if (!profileComplete) {
-    next = {
-      title: "Finish your profile",
-      body: "Companies see it with every application you send.",
-      href: "/profile/edit",
-      action: "Finish",
-    };
-  } else if (awaitingResult) {
-    next = {
-      title: "Your round result is on its way",
-      body: "Results usually come in 3 to 5 working days.",
-      href: "/passport",
-      action: "View",
-    };
-  } else if (featured) {
-    next = {
-      title: STATUS_TITLE[featured.status](featured.app.job.companyName),
-      body: APPLICATION_STATUS_HELP[featured.status],
-      href: `/jobs/${featured.app.job.id}`,
-      action: "View",
-    };
-  } else if (passport) {
-    next = {
-      title: "Apply with your passport",
-      body: `${passport.applicationsLeft} of ${passport.applicationsTotal} applications left, valid to ${passport.validTo}.`,
-      href: "/for-you",
-      action: "Find jobs",
-    };
-  } else {
-    next = state.nextBookableAt
-      ? {
-          title: "Book your next round",
-          body: `You can book a new round from ${formatIstDate(state.nextBookableAt)}.`,
-          href: "/passport",
-          action: "View",
-        }
-      : {
-          title: "Get your passport",
-          body: "Pass one Qualification round, then apply with proof.",
-          href: "/qualify/book",
-          action: "Book",
-        };
-  }
 
   const stats = [
     { value: counts.applied, label: "Applied" },
@@ -211,7 +141,7 @@ export default async function Overview({
               {first ? `, ${first}` : ""}
             </h2>
             <p className="text-subtle text-[14px] leading-[22px]">
-              Here&rsquo;s what needs you next.
+              Here&rsquo;s where your applications stand.
             </p>
           </div>
         </div>
@@ -224,7 +154,7 @@ export default async function Overview({
         </Link>
       </div>
 
-      <NextUp next={next} />
+      {updates.length > 0 && <LatestUpdates updates={updates} now={now} />}
 
       <dl className="grid grid-cols-4 gap-3">
         {stats.map((s) => (
