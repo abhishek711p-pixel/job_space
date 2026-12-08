@@ -6,6 +6,7 @@ import AccountShell from "@/components/account/AccountShell";
 import EmptyState from "@/components/account/EmptyState";
 import PassportPanel from "@/components/passport/PassportPanel";
 import PassportActions from "@/components/passport/PassportActions";
+import PassportStack, { PassportSummaryBody } from "@/components/passport/PassportStack";
 import { AddSkillRow, LevelsGuide } from "@/components/passport/PassportDetails";
 import { buildSamplePassport, GUEST_PASSPORT_HREF } from "@/lib/passport/sample";
 import { getSessionUser } from "@/lib/auth/session";
@@ -45,71 +46,89 @@ async function Passport() {
     const nextCentreOnly = isCentreOnlyLevel(nextLevel, levels);
     return (
       <>
-        {/* Phones: the whole passport first, on one screen; the rest follows below. */}
-        <div className="flex flex-col">
-          <div className="order-2 md:order-1">
-            <p className="text-accent mt-6 text-sm font-bold tracking-[0.16em] uppercase md:mt-5">
-              Level {passport.level} · {passport.score}%
-            </p>
-            <h1 className="text-fg mt-1 text-[30px] leading-tight font-bold tracking-tight">
-              You&apos;re a HUNTER{first ? `, ${first}` : ""}
-            </h1>
-            <p className="text-subtle mt-1 text-[15px]">
-              Valid to {passport.validTo}. Employers see your level, area scores and skills.
-            </p>
+        {/* Phones: the whole passport first, on one screen; the rest follows below.
+            Desktop: the details on the left, the passport on the right. */}
+        <div className="flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_392px] lg:items-start lg:gap-x-12">
+          <div className="contents lg:col-start-1 lg:row-start-1 lg:block">
+            <div className="order-2 md:order-1">
+              <p className="text-accent mt-6 text-sm font-bold tracking-[0.16em] uppercase md:mt-5">
+                Level {passport.level} · {passport.score}%
+              </p>
+              <h1 className="text-fg mt-1 text-[30px] leading-tight font-bold tracking-tight">
+                You&apos;re a HUNTER{first ? `, ${first}` : ""}
+              </h1>
+              <p className="text-subtle mt-1 text-[15px]">
+                Valid to {passport.validTo}. Employers see your level, area scores and skills.
+              </p>
+            </div>
+            <div className="order-3">
+              <div className="border-line bg-surface mt-6 hidden flex-col gap-3.5 rounded-2xl border px-[18px] py-4 lg:flex">
+                <PassportSummaryBody
+                  passport={passport}
+                  level={levels.find((l) => l.level === passport.level)}
+                />
+              </div>
+              <PassportActions name={passport.name} />
+
+              <Link
+                href="/jobs"
+                className="bg-fg text-canvas mt-4 flex h-13 items-center justify-center gap-2 rounded-2xl text-[16px] font-semibold"
+              >
+                See more jobs
+                <ArrowRight size={18} aria-hidden />
+              </Link>
+              <AddSkillRow href={ADD_SKILL_HREF} label={copy.addSkillRowLabel} />
+
+              {passport.level < topLevel && !pendingBooking && (
+                <section className="border-line bg-surface mt-4 rounded-2xl border p-4">
+                  <p className="text-fg text-[16px] font-semibold">Move up to Level {nextLevel}</p>
+                  <p className="text-subtle mt-1 text-[15px] leading-relaxed">
+                    Pass a Level {nextLevel} round
+                    {nextCentreOnly
+                      ? ` at a PW centre (${formatMap.CENTRE.minutes} min)`
+                      : ""} with {passMarkPhrase(nextLevel, levels)}. This passport moves up in
+                    place, with a fresh {cms.rules.passportValidMonths} months and{" "}
+                    {cms.rules.applicationsPerPassport} new applications from that day.{" "}
+                    {state.nextBookableAt
+                      ? `You can book your next round from ${formatIstDate(state.nextBookableAt)}.`
+                      : "You can book it now."}
+                  </p>
+                  {!state.nextBookableAt && (
+                    <Link
+                      href="/qualify/book"
+                      className="text-accent mt-2 inline-block text-[15px] font-semibold"
+                    >
+                      Book a Level {nextLevel} round
+                    </Link>
+                  )}
+                </section>
+              )}
+              {pendingBooking && (
+                <Link
+                  href={`/qualify/${pendingBooking.passCode}`}
+                  className="border-line bg-surface hover:bg-canvas mt-4 flex items-center gap-3 rounded-2xl border p-4"
+                >
+                  <CalendarCheck size={20} className="text-accent shrink-0" aria-hidden />
+                  <span className="text-fg flex-1 text-[15px]">
+                    Next round: {formatIstDay(pendingBooking.slotAt)},{" "}
+                    {formatIstTime(pendingBooking.slotAt)}
+                  </span>
+                  <ArrowRight size={16} className="text-subtle" aria-hidden />
+                </Link>
+              )}
+              <LevelsGuide
+                current={passport.level}
+                levels={levels}
+                heading={copy.levelsGuideHeading}
+              />
+            </div>
           </div>
-          <div className="order-1 mt-3 md:order-2 md:mt-6">
-            <PassportPanel passport={passport} levels={levels} fitScreen />
+          <div className="order-1 mt-3 md:order-2 md:mt-6 lg:sticky lg:top-10 lg:col-start-2 lg:row-start-1 lg:mt-5">
+            <PassportStack sheets="desktop" className="lg:mb-6">
+              <PassportPanel passport={passport} levels={levels} fitScreen />
+            </PassportStack>
           </div>
         </div>
-        <PassportActions name={passport.name} />
-
-        <Link
-          href="/jobs"
-          className="bg-fg text-canvas mt-4 flex h-13 items-center justify-center gap-2 rounded-2xl text-[16px] font-semibold"
-        >
-          See more jobs
-          <ArrowRight size={18} aria-hidden />
-        </Link>
-        <AddSkillRow href={ADD_SKILL_HREF} label={copy.addSkillRowLabel} />
-
-        {passport.level < topLevel && !pendingBooking && (
-          <section className="border-line bg-surface mt-4 rounded-2xl border p-4">
-            <p className="text-fg text-[16px] font-semibold">Move up to Level {nextLevel}</p>
-            <p className="text-subtle mt-1 text-[15px] leading-relaxed">
-              Pass a Level {nextLevel} round
-              {nextCentreOnly ? ` at a PW centre (${formatMap.CENTRE.minutes} min)` : ""} with{" "}
-              {passMarkPhrase(nextLevel, levels)}. This passport moves up in place, with a fresh{" "}
-              {cms.rules.passportValidMonths} months and {cms.rules.applicationsPerPassport} new
-              applications from that day.{" "}
-              {state.nextBookableAt
-                ? `You can book your next round from ${formatIstDate(state.nextBookableAt)}.`
-                : "You can book it now."}
-            </p>
-            {!state.nextBookableAt && (
-              <Link
-                href="/qualify/book"
-                className="text-accent mt-2 inline-block text-[15px] font-semibold"
-              >
-                Book a Level {nextLevel} round
-              </Link>
-            )}
-          </section>
-        )}
-        {pendingBooking && (
-          <Link
-            href={`/qualify/${pendingBooking.passCode}`}
-            className="border-line bg-surface hover:bg-canvas mt-4 flex items-center gap-3 rounded-2xl border p-4"
-          >
-            <CalendarCheck size={20} className="text-accent shrink-0" aria-hidden />
-            <span className="text-fg flex-1 text-[15px]">
-              Next round: {formatIstDay(pendingBooking.slotAt)},{" "}
-              {formatIstTime(pendingBooking.slotAt)}
-            </span>
-            <ArrowRight size={16} className="text-subtle" aria-hidden />
-          </Link>
-        )}
-        <LevelsGuide current={passport.level} levels={levels} heading={copy.levelsGuideHeading} />
       </>
     );
   }
@@ -213,9 +232,11 @@ async function Passport() {
 /** Phones: the passport card first, on one screen; everything else follows below it. */
 function PhoneFirst({ card, children }: { card: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="flex flex-col">
-      <div className="order-2 md:order-1">{children}</div>
-      <div className="order-1 md:order-2">{card}</div>
+    <div className="flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_392px] lg:items-start lg:gap-x-12">
+      <div className="order-2 md:order-1 lg:col-start-1 lg:row-start-1">{children}</div>
+      <div className="order-1 md:order-2 lg:sticky lg:top-10 lg:col-start-2 lg:row-start-1">
+        {card}
+      </div>
     </div>
   );
 }
@@ -227,12 +248,12 @@ function PassportPreview({
 }: {
   sample: ReturnType<typeof buildSamplePassport>;
   levels: ReturnType<typeof sortedLevels>;
-  /** Shown on phones only, where the passport always leads the page. */
+  /** Hidden on tablets, where the page links to the sample instead. */
   phoneOnly?: boolean;
 }) {
   return (
     <section
-      className={`mt-3 md:mt-8 ${phoneOnly ? "md:hidden" : ""}`}
+      className={`mt-3 md:mt-8 lg:mt-5 ${phoneOnly ? "md:hidden lg:block" : ""}`}
       aria-labelledby="preview-heading"
     >
       <h2 id="preview-heading" className="text-fg text-[17px] font-bold md:text-[18px]">
@@ -242,7 +263,9 @@ function PassportPreview({
         A sample. Yours shows your own scores.
       </p>
       <div className="mt-2.5 pb-3 md:mt-5">
-        <PassportPanel passport={sample} sample levels={levels} fitScreen />
+        <PassportStack sheets="desktop" className="lg:mb-6">
+          <PassportPanel passport={sample} sample levels={levels} fitScreen />
+        </PassportStack>
       </div>
     </section>
   );
@@ -250,7 +273,7 @@ function PassportPreview({
 
 export default function PassportPage() {
   return (
-    <AccountShell narrow>
+    <AccountShell narrow="until-desktop" desktopBack={false}>
       <Passport />
     </AccountShell>
   );

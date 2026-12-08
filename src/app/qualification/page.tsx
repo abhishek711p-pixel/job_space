@@ -162,7 +162,7 @@ async function Qualification() {
 
 export default function QualificationPage() {
   return (
-    <AccountShell>
+    <AccountShell desktopBack={false}>
       <Qualification />
     </AccountShell>
   );

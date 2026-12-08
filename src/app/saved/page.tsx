@@ -25,7 +25,7 @@ async function Saved() {
 
 export default function SavedPage() {
   return (
-    <AccountShell>
+    <AccountShell desktopBack={false}>
       <Saved />
     </AccountShell>
   );
