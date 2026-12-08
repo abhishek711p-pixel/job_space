@@ -1,5 +1,5 @@
 export type RailSection =
-  "overview" | "for-you" | "applications" | "saved" | "qualification" | "passport" | "profile";
+  "overview" | "jobs" | "applications" | "saved" | "qualification" | "passport" | "profile";
 
 const NO_RAIL = ["/admin", "/signin"];
 
@@ -18,7 +18,8 @@ export function showRail(pathname: string, signedIn: boolean): boolean {
 export function railSection(pathname: string): RailSection | null {
   if (under(pathname, "/profile/edit")) return "profile";
   if (under(pathname, "/profile")) return "overview";
-  if (under(pathname, "/for-you")) return "for-you";
+  // The job list with its filters, its "For you" tab and every job page.
+  if (under(pathname, "/jobs") || under(pathname, "/for-you")) return "jobs";
   if (under(pathname, "/applications")) return "applications";
   if (under(pathname, "/saved")) return "saved";
   if (under(pathname, "/qualification") || under(pathname, "/qualify")) return "qualification";

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import AccountShell from "@/components/account/AccountShell";
+import JobsTabs from "@/components/jobs/list/JobsTabs";
 import { RecommendedList } from "@/components/jobs/RecommendedJobs";
 import { requireUser } from "@/lib/auth/session";
 
@@ -12,8 +13,9 @@ async function ForYou() {
 
 export default function ForYouPage() {
   return (
-    <AccountShell>
+    <AccountShell desktopBack={false}>
       <h1 className="text-fg mt-4 text-[28px] font-bold tracking-tight">Jobs</h1>
+      <JobsTabs current="/for-you" className="mt-4" />
       <ForYou />
     </AccountShell>
   );

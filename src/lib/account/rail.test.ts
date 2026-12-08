@@ -29,13 +29,14 @@ describe("railSection", () => {
     expect(railSection("/profile")).toBe("overview");
     expect(railSection("/profile/coding")).toBe("overview");
     expect(railSection("/profile/edit")).toBe("profile");
-    expect(railSection("/for-you")).toBe("for-you");
+    expect(railSection("/for-you")).toBe("jobs");
     expect(railSection("/applications")).toBe("applications");
     expect(railSection("/saved")).toBe("saved");
     expect(railSection("/qualify/book")).toBe("qualification");
     expect(railSection("/qualification")).toBe("qualification");
     expect(railSection("/passport")).toBe("passport");
     expect(railSection("/passport/sample")).toBe(null);
-    expect(railSection("/jobs")).toBe(null);
+    expect(railSection("/jobs")).toBe("jobs");
+    expect(railSection("/jobs/abc")).toBe("jobs");
   });
 });

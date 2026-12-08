@@ -6,7 +6,7 @@ import BottomNav from "@/components/layout/BottomNav";
 import JobsToolbar from "@/components/jobs/list/JobsToolbar";
 import JobsList from "@/components/jobs/list/JobsList";
 import FilterSidebar from "@/components/jobs/list/FilterSidebar";
-import Link from "@/components/ui/Link";
+import JobsTabs from "@/components/jobs/list/JobsTabs";
 import { JobsNavProvider } from "@/components/jobs/list/JobsNav";
 import { filtersQuery, pickFilters } from "@/lib/jobs/list-params";
 import { parseListQuery } from "@/lib/jobs/list-query";
@@ -127,33 +127,13 @@ export default function JobsPage({ searchParams }: { searchParams: SearchParams 
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto w-full max-w-2xl px-4 pb-28 md:max-w-3xl md:px-6 md:pb-16 lg:max-w-6xl lg:pb-20">
-        <div className="hidden md:block md:pt-6">
+      <main className="mx-auto w-full max-w-2xl px-4 pb-28 md:max-w-3xl md:px-6 md:pb-16 lg:max-w-6xl lg:px-8 lg:pb-20">
+        <div className="hidden md:block md:pt-6 lg:hidden">
           <BackButton className="h-9" />
         </div>
-        <div className="hidden md:block md:pt-4 md:pb-5">
+        <div className="hidden md:block md:pt-4 md:pb-6 lg:pt-10 lg:pb-8">
           <JobsIntro />
-          <nav aria-label="Job lists" className="mt-6 flex gap-2">
-            <Link
-              href="/jobs"
-              aria-current="page"
-              className="bg-fg text-canvas rounded-full px-4 py-1.5 text-[14px] font-semibold"
-            >
-              All jobs
-            </Link>
-            <Link
-              href="/for-you"
-              className="border-line bg-surface text-subtle hover:text-fg rounded-full border px-4 py-1.5 text-[14px] font-semibold transition-colors"
-            >
-              For you
-            </Link>
-            <Link
-              href="/saved"
-              className="border-line bg-surface text-subtle hover:text-fg rounded-full border px-4 py-1.5 text-[14px] font-semibold transition-colors"
-            >
-              Saved
-            </Link>
-          </nav>
+          <JobsTabs current="/jobs" className="mt-6" />
         </div>
         <h1 className="sr-only md:hidden">Jobs</h1>
         <Suspense fallback={null}>
