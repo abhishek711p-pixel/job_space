@@ -271,7 +271,7 @@ export default function PassportCard({
           className="h-16 w-16 rounded-xl text-2xl sm:h-20 sm:w-20"
         />
         <div className="min-w-0 flex-1">
-          <p className={LABEL}>Hunter</p>
+          <p className={LABEL}>Name</p>
           <p className="text-fg font-ocr mt-0.5 line-clamp-2 text-[17px] leading-tight font-bold tracking-[0.01em] break-words sm:text-[20px]">
             {passport.name}
           </p>

@@ -290,7 +290,7 @@ export const DEFAULT_CMS_CONFIG: CmsConfig = {
       termsSections: [
         {
           heading: "Who we are",
-          body: "Job Space is a job search and skills verification service run by PW Skills. These terms apply when you search, create an account, take a HUNTER Qualification round or skill round, or apply to a job.",
+          body: "Job Space is a job search and skills verification service run by PW Skills. These terms apply when you search, create an account, take a Qualification round or skill round, or apply to a job.",
         },
         {
           heading: "Your account",
@@ -301,7 +301,7 @@ export const DEFAULT_CMS_CONFIG: CmsConfig = {
           ],
         },
         {
-          heading: "HUNTER Qualification rounds",
+          heading: "Qualification rounds",
           points: [
             "Online rounds are proctored by camera, microphone and screen sharing. Centre rounds are supervised in person.",
             "Outside help, sharing questions or impersonation voids the attempt and may close your account.",

@@ -55,7 +55,7 @@ async function Passport() {
                 Level {passport.level} · {passport.score}%
               </p>
               <h1 className="text-fg mt-1 text-[30px] leading-tight font-bold tracking-tight">
-                You&apos;re a HUNTER{first ? `, ${first}` : ""}
+                You&apos;re qualified{first ? `, ${first}` : ""}
               </h1>
               <p className="text-subtle mt-1 text-[15px]">
                 Valid to {passport.validTo}. Employers see your level, area scores and skills.
