@@ -6,7 +6,7 @@ import AccountShell from "@/components/account/AccountShell";
 import EmptyState from "@/components/account/EmptyState";
 import PassportPanel from "@/components/passport/PassportPanel";
 import PassportActions from "@/components/passport/PassportActions";
-import PassportStack, { PassportSummaryBody } from "@/components/passport/PassportStack";
+import { PassportSummaryBody } from "@/components/passport/PassportSummary";
 import { AddSkillRow, LevelsGuide } from "@/components/passport/PassportDetails";
 import { buildSamplePassport, GUEST_PASSPORT_HREF } from "@/lib/passport/sample";
 import { getSessionUser } from "@/lib/auth/session";
@@ -124,9 +124,7 @@ async function Passport() {
             </div>
           </div>
           <div className="order-1 mt-3 md:order-2 md:mt-6 lg:sticky lg:top-10 lg:col-start-2 lg:row-start-1 lg:mt-5">
-            <PassportStack sheets="desktop" className="lg:mb-6">
-              <PassportPanel passport={passport} levels={levels} fitScreen />
-            </PassportStack>
+            <PassportPanel passport={passport} levels={levels} fitScreen />
           </div>
         </div>
       </>
@@ -263,9 +261,7 @@ function PassportPreview({
         A sample. Yours shows your own scores.
       </p>
       <div className="mt-2.5 pb-3 md:mt-5">
-        <PassportStack sheets="desktop" className="lg:mb-6">
-          <PassportPanel passport={sample} sample levels={levels} fitScreen />
-        </PassportStack>
+        <PassportPanel passport={sample} sample levels={levels} fitScreen />
       </div>
     </section>
   );

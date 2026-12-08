@@ -2,33 +2,6 @@ import { Check } from "lucide-react";
 import type { CmsLevelConfig } from "@/lib/cms/types";
 import type { PassportView } from "@/lib/passport/types";
 
-/** The passport with two loose sheets behind it, the way the desktop design shows it. */
-export default function PassportStack({
-  children,
-  sheets = "always",
-  className = "",
-}: {
-  children: React.ReactNode;
-  /** "desktop" draws the sheets from desktop width up only. */
-  sheets?: "always" | "desktop";
-  className?: string;
-}) {
-  const shown = sheets === "desktop" ? "hidden lg:block" : "";
-  return (
-    <div className={`relative isolate ${className}`}>
-      <span
-        aria-hidden
-        className={`${shown} absolute top-8 right-4 -bottom-3 -left-5 -z-20 -rotate-3 rounded-[18px] bg-[#f2f1ec] shadow-[0_20px_40px_rgb(0_0_0/0.18)] dark:bg-[#2a2d30]`}
-      />
-      <span
-        aria-hidden
-        className={`${shown} absolute inset-x-0 top-2 bottom-2 -z-10 rotate-[4deg] rounded-[18px] bg-[linear-gradient(153deg,#e97862_8%,#d2614b_92%)] shadow-[0_30px_60px_rgb(150_61_44/0.35)]`}
-      />
-      {children}
-    </div>
-  );
-}
-
 /** Level, round, validity, what the level opens and the applications left. */
 export function PassportSummaryBody({
   passport,

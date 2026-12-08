@@ -3,7 +3,7 @@ import { Search } from "lucide-react";
 import CompanyLogo from "@/components/jobs/CompanyLogo";
 import ApplicationProgress from "@/components/applications/ApplicationProgress";
 import PassportPanel from "@/components/passport/PassportPanel";
-import PassportStack, { PassportSummaryBody } from "@/components/passport/PassportStack";
+import { PassportSummaryBody } from "@/components/passport/PassportSummary";
 import { PassportPhoto } from "@/components/passport/PassportCard";
 import type { SessionUser } from "@/lib/auth/session";
 import { APPLICATION_STATUS_TONE } from "@/lib/applications/status";
@@ -105,77 +105,66 @@ export default async function Overview({ user }: { user: SessionUser }) {
       </dl>
 
       <div className="grid grid-cols-[minmax(0,1fr)_392px] items-start gap-12">
-        <section aria-labelledby="recent-heading" className="flex flex-col gap-3">
-          <div className="flex items-center justify-between">
-            <h2
-              id="recent-heading"
-              className="text-fg text-[20px] leading-7 font-bold tracking-[-0.02em]"
-            >
-              Recent applications
-            </h2>
-            {applications.length > 0 && (
-              <Link
-                href="/applications"
-                className="text-fg text-[14px] font-semibold hover:underline"
+        <div className="flex flex-col gap-6">
+          <section aria-labelledby="recent-heading" className="flex flex-col gap-3">
+            <div className="flex items-center justify-between">
+              <h2
+                id="recent-heading"
+                className="text-fg text-[20px] leading-7 font-bold tracking-[-0.02em]"
               >
-                View all
-              </Link>
-            )}
-          </div>
-          {applications.length === 0 ? (
-            <div className={`${raised} px-5 py-6`}>
-              <p className="text-fg text-[15px] font-semibold">No applications yet</p>
-              <p className="text-subtle mt-1 text-[14px]">
-                Every job you apply to shows up here, with each status update.
-              </p>
-              <Link
-                href="/for-you"
-                className="text-accent mt-3 inline-block text-[14px] font-semibold"
-              >
-                Browse jobs
-              </Link>
+                Recent applications
+              </h2>
+              {applications.length > 0 && (
+                <Link
+                  href="/applications"
+                  className="text-fg text-[14px] font-semibold hover:underline"
+                >
+                  View all
+                </Link>
+              )}
             </div>
-          ) : (
-            <ul className={`${raised} divide-line divide-y overflow-hidden`}>
-              {applications.slice(0, 3).map((a) => (
-                <li key={a.id}>
-                  <Link
-                    href={`/jobs/${a.job.id}`}
-                    className="hover:bg-canvas focus-visible:bg-canvas grid grid-cols-[40px_minmax(0,1fr)_minmax(0,190px)] items-center gap-4 px-[18px] py-4 transition-colors focus-visible:outline-none"
-                  >
-                    <CompanyLogo
-                      name={a.job.companyName}
-                      color={a.job.logoColor}
-                      logoUrl={a.job.logoUrl}
-                      size={40}
-                    />
-                    <div className="min-w-0">
-                      <p className="text-fg line-clamp-2 text-[15px] leading-6 font-semibold">
-                        {a.job.title}
-                      </p>
-                      <p className="text-subtle truncate text-[12px] leading-[18px]">
-                        {a.job.companyName} · {formatIstShortDate(a.createdAt, now)}
-                      </p>
-                    </div>
-                    <ApplicationProgress status={a.status} />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
-        <section aria-labelledby="passport-heading" className="flex flex-col gap-3">
-          <h2
-            id="passport-heading"
-            className="text-fg text-[20px] leading-7 font-bold tracking-[-0.02em]"
-          >
-            Your passport
-          </h2>
-          <PassportStack className="mb-6">
-            <PassportPanel passport={shown} sample={!passport} levels={levels} />
-          </PassportStack>
-
+            {applications.length === 0 ? (
+              <div className={`${raised} px-5 py-6`}>
+                <p className="text-fg text-[15px] font-semibold">No applications yet</p>
+                <p className="text-subtle mt-1 text-[14px]">
+                  Every job you apply to shows up here, with each status update.
+                </p>
+                <Link
+                  href="/for-you"
+                  className="text-accent mt-3 inline-block text-[14px] font-semibold"
+                >
+                  Browse jobs
+                </Link>
+              </div>
+            ) : (
+              <ul className={`${raised} divide-line divide-y overflow-hidden`}>
+                {applications.slice(0, 3).map((a) => (
+                  <li key={a.id}>
+                    <Link
+                      href={`/jobs/${a.job.id}`}
+                      className="hover:bg-canvas focus-visible:bg-canvas grid grid-cols-[40px_minmax(0,1fr)_minmax(0,190px)] items-center gap-4 px-[18px] py-4 transition-colors focus-visible:outline-none"
+                    >
+                      <CompanyLogo
+                        name={a.job.companyName}
+                        color={a.job.logoColor}
+                        logoUrl={a.job.logoUrl}
+                        size={40}
+                      />
+                      <div className="min-w-0">
+                        <p className="text-fg line-clamp-2 text-[15px] leading-6 font-semibold">
+                          {a.job.title}
+                        </p>
+                        <p className="text-subtle truncate text-[12px] leading-[18px]">
+                          {a.job.companyName} · {formatIstShortDate(a.createdAt, now)}
+                        </p>
+                      </div>
+                      <ApplicationProgress status={a.status} />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
           <div className="border-line bg-surface flex flex-col gap-3.5 rounded-2xl border px-[18px] py-4">
             {passport ? (
               <PassportSummaryBody passport={passport} level={level} />
@@ -205,11 +194,11 @@ export default async function Overview({ user }: { user: SessionUser }) {
               </>
             ) : (
               <>
-                <p className="text-fg text-[15px] font-semibold">This is a sample</p>
+                <p className="text-fg text-[15px] font-semibold">No passport yet</p>
                 <p className="text-subtle -mt-2.5 text-[13.5px]">
                   {state.nextBookableAt
                     ? `You can book a new round from ${formatIstDate(state.nextBookableAt)}.`
-                    : "Pass one Qualification round and yours shows your own scores."}
+                    : "The passport on the right is a sample. Pass one Qualification round and yours shows your own scores."}
                 </p>
                 {!state.nextBookableAt && (
                   <Link
@@ -222,6 +211,16 @@ export default async function Overview({ user }: { user: SessionUser }) {
               </>
             )}
           </div>
+        </div>
+
+        <section aria-labelledby="passport-heading" className="flex flex-col gap-3">
+          <h2
+            id="passport-heading"
+            className="text-fg text-[20px] leading-7 font-bold tracking-[-0.02em]"
+          >
+            Your passport
+          </h2>
+          <PassportPanel passport={shown} sample={!passport} levels={levels} />
         </section>
       </div>
     </div>
