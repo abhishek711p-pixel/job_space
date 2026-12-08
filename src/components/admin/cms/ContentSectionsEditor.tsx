@@ -1097,13 +1097,6 @@ export default function ContentSectionsEditor({
             publishedValue={p.footer.copyrightOwner}
             onChange={(copyrightOwner) => patchFooter({ copyrightOwner })}
           />
-          <CmsTextField
-            id="foot-right"
-            label="Right-hand note"
-            value={c.footer.rightNote}
-            publishedValue={p.footer.rightNote}
-            onChange={(rightNote) => patchFooter({ rightNote })}
-          />
         </div>
         <div className="grid gap-5 md:grid-cols-3">
           <CmsTextField

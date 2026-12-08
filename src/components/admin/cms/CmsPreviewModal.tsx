@@ -242,8 +242,7 @@ export default function CmsPreviewModal({
                   {draft.content.footer.taglineSuffix}
                 </p>
                 <p className="text-subtle mt-3 text-xs">
-                  © 2026 {draft.content.footer.copyrightOwner} · {draft.content.footer.supportEmail}{" "}
-                  · {draft.content.footer.rightNote}
+                  © 2026 {draft.content.footer.copyrightOwner} · {draft.content.footer.supportEmail}
                 </p>
               </div>
             </div>

@@ -94,7 +94,6 @@ export default async function Footer({ reserveBottomBar = false }: FooterProps) 
           <p>
             © {year} {f.copyrightOwner}
           </p>
-          <p>{f.rightNote}</p>
         </div>
       </div>
     </footer>
