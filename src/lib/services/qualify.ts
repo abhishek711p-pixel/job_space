@@ -521,7 +521,7 @@ export async function declareResult(
         mode: true,
         targetLevel: true,
         status: true,
-        job: { select: { title: true, skills: true } },
+        job: { select: { category: { select: { name: true } } } },
         user: { select: { profile: { select: { skills: true } } } },
       },
     }),
@@ -551,7 +551,9 @@ export async function declareResult(
   const score = overallScore(areas.map((a) => a.score));
   const target = toLevel(booking.targetLevel, cms.levels) ?? 1;
   const level = levelForAttempt(score, target, cms.levels);
-  const track = booking.job?.title?.trim() || "General";
+  // The passport names the job's category (Tech, Sales and ops, ...), not one job's title,
+  // so it reads as the learner's area. Rounds booked without a job say General.
+  const track = booking.job?.category?.name?.trim() || "General";
   const skills = booking.user.profile?.skills ?? [];
 
   const saved = await prisma.$transaction(async (tx) => {

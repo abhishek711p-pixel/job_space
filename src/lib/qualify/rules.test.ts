@@ -121,6 +121,10 @@ describe("codes", () => {
     expect(trackCode("Frontend engineering")).toBe("FE");
     expect(trackCode("Sales")).toBe("SA");
     expect(trackCode("")).toBe("GN");
+    // Passports now carry the job's category.
+    expect(trackCode("Tech")).toBe("TE");
+    expect(trackCode("Sales and ops")).toBe("SA");
+    expect(trackCode("General")).toBe("GE");
     expect(makeHunterId("Data analyst", new Date("2026-11-07T00:00:00Z"), fixed)).toBe(
       "HNT-DA-26-1000",
     );
