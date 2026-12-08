@@ -117,6 +117,13 @@ export default async function Overview({
       href: `/qualify/${upcoming.passCode}`,
       action: "View pass",
     };
+  } else if (!user.profileDone) {
+    next = {
+      title: "Finish setting up your profile",
+      body: "Add your resume, then you can book rounds and apply.",
+      href: "/profile/career",
+      action: "Finish",
+    };
   } else if (!profileComplete) {
     next = {
       title: "Finish your profile",

@@ -3,10 +3,13 @@
 import { useEffect, useState } from "react";
 import { Bookmark } from "lucide-react";
 import EmptyState from "@/components/account/EmptyState";
+import Link from "@/components/ui/Link";
+import CompanyLogo from "@/components/jobs/CompanyLogo";
 import JobCard from "@/components/jobs/JobCard";
+import SaveJobButton from "@/components/jobs/SaveJobButton";
 import { getSavedJobCardsAction } from "@/app/saved/actions";
 import type { CmsLevelConfig } from "@/lib/cms/types";
-import type { JobCardData } from "@/lib/jobs/card";
+import { buildJobCardView, type JobCardData } from "@/lib/jobs/card";
 import { removeSaved, useSavedIds } from "@/lib/saved-jobs";
 
 function Skeleton() {
@@ -16,6 +19,36 @@ function Skeleton() {
         <li key={i} className="border-line bg-surface h-36 animate-pulse rounded-2xl border" />
       ))}
     </ul>
+  );
+}
+
+function SavedRow({ job, levels }: { job: JobCardData; levels?: readonly CmsLevelConfig[] }) {
+  const view = buildJobCardView(job, { showFullTime: true, levels });
+  return (
+    <li className="hover:bg-canvas relative flex items-center gap-3.5 px-4 py-3.5 transition-colors">
+      <CompanyLogo name={job.companyName} color={job.logoColor} logoUrl={job.logoUrl} size={40} />
+      <div className="min-w-0 flex-1">
+        <h3 className="text-fg truncate text-[15px] leading-6 font-semibold">
+          <Link href={`/jobs/${job.id}`} className="after:absolute after:inset-0">
+            {job.title}
+          </Link>
+        </h3>
+        <p className="text-subtle truncate text-[12.5px] leading-[18px]">
+          {job.companyName} · {view.meta}
+        </p>
+      </div>
+      <div className="shrink-0 text-right">
+        <p className="text-fg text-[14px] leading-6 font-bold">
+          {view.pay
+            ? `${view.pay.primary}${view.pay.unit ? ` ${view.pay.unit}` : ""}`
+            : view.noPayLabel}
+        </p>
+        <p className="text-subtle text-[12px] leading-[18px]">{view.postedLabel}</p>
+      </div>
+      <span className="relative z-10 shrink-0">
+        <SaveJobButton jobId={job.id} title={job.title} />
+      </span>
+    </li>
   );
 }
 
@@ -105,10 +138,16 @@ export default function SavedJobsView({
 
   return (
     <>
-      <p className="text-subtle mt-5 text-[15px]">
+      <p className="text-subtle mt-5 text-[15px] lg:hidden">
         {visible.length} {visible.length === 1 ? "job" : "jobs"} saved
       </p>
-      <ul className="mt-3 space-y-3">
+      {/* Desktop: one compact list, pay and posted date on the right. */}
+      <ul className="bg-surface divide-line mt-6 hidden divide-y overflow-hidden rounded-xl shadow-[0_0_0_1px_rgb(27_33_36/0.07),0_1px_1px_rgb(27_33_36/0.03),0_4px_8px_-2px_rgb(27_33_36/0.05),0_12px_24px_-12px_rgb(27_33_36/0.1)] lg:block">
+        {visible.map((job) => (
+          <SavedRow key={job.id} job={job} levels={levels} />
+        ))}
+      </ul>
+      <ul className="mt-3 space-y-3 lg:hidden">
         {visible.map((job) => (
           <li key={job.id}>
             <JobCard job={job} levels={levels} />
