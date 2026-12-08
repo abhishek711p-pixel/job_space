@@ -1,0 +1,47 @@
+{
+ "name": "Tanvi Deshmukh",
+ "email": "tanvi.deshmukh@coep.ac.in",
+ "phone": "8600778899",
+ "city": "Pune",
+ "linkedin": "https://linkedin.com/in/tanvi-deshmukh",
+ "github": "",
+ "portfolio": "",
+ "targetRole": "Embedded Systems Intern",
+ "skills": [
+  "C",
+  "Embedded C",
+  "MATLAB",
+  "Arduino",
+  "PCB Design"
+ ],
+ "experiences": [
+  {
+   "title": "Embedded Systems Intern",
+   "company": "Tata Elxsi",
+   "start": "2023-06",
+   "end": "2023-08",
+   "current": false
+  },
+  {
+   "title": "Head",
+   "company": "Robotics Club, COEP",
+   "start": "2022-08",
+   "end": "2023-05",
+   "current": false
+  },
+  {
+   "title": "Sponsorship Lead",
+   "company": "Mind Spark Fest",
+   "start": "2022-01",
+   "end": "2022-12",
+   "current": false
+  }
+ ],
+ "education": [
+  {
+   "degree": "B.Tech in Electronics and Telecommunication",
+   "institution": "COEP Technological University",
+   "endYear": 2024
+  }
+ ]
+}

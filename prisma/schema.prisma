@@ -444,25 +444,27 @@ enum ApplicationStatus {
 }
 
 model Application {
-  id           String            @id @default(cuid())
+  id           String                   @id @default(cuid())
   userId       String
-  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user         User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
   jobId        String
-  job          Job               @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  job          Job                      @relation(fields: [jobId], references: [id], onDelete: Cascade)
   passportId   String
-  passport     Passport          @relation(fields: [passportId], references: [id], onDelete: Cascade)
-  status       ApplicationStatus @default(APPLIED)
+  passport     Passport                 @relation(fields: [passportId], references: [id], onDelete: Cascade)
+  status       ApplicationStatus        @default(APPLIED)
   /// What the employer saw when the learner applied. Later passports don't change it.
   hunterId     String
   level        Int
   score        Int
   resumeFileId String?
-  resumeFile   ResumeFile?       @relation(fields: [resumeFileId], references: [id], onDelete: SetNull)
+  resumeFile   ResumeFile?              @relation(fields: [resumeFileId], references: [id], onDelete: SetNull)
   note         String?
   statusNote   String?
   statusAt     DateTime?
-  createdAt    DateTime          @default(now())
-  updatedAt    DateTime          @updatedAt
+  createdAt    DateTime                 @default(now())
+  updatedAt    DateTime                 @updatedAt
+  /// Every status the application has been moved to, so the learner sees when each step happened.
+  events       ApplicationStatusEvent[]
 
   @@unique([userId, jobId])
   @@index([userId, createdAt(sort: Desc)])
@@ -470,6 +472,19 @@ model Application {
   @@index([status, createdAt(sort: Desc)])
   @@index([passportId])
   @@index([resumeFileId])
+}
+
+/// One status change on an application, written when it is sent and each time an admin moves it.
+model ApplicationStatusEvent {
+  id            String            @id @default(cuid())
+  applicationId String
+  application   Application       @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  status        ApplicationStatus
+  /// The note to the candidate saved with this change, if any.
+  note          String?
+  createdAt     DateTime          @default(now())
+
+  @@index([applicationId, createdAt])
 }
 
 /// The learner's own photo, one per user. Bytes live in S3 when it is set up, else here.

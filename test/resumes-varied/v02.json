@@ -1,0 +1,48 @@
+{
+ "name": "Karthik Iyer",
+ "email": "karthik.iyer.dev@outlook.com",
+ "phone": "9003044556",
+ "city": "Chennai",
+ "linkedin": "",
+ "github": "https://github.com/karthik-iyer",
+ "portfolio": "",
+ "targetRole": "Backend Engineer",
+ "skills": [
+  "Java",
+  "Spring Boot",
+  "PostgreSQL",
+  "Kafka",
+  "Docker",
+  "AWS"
+ ],
+ "experiences": [
+  {
+   "title": "Senior Backend Engineer",
+   "company": "Freshworks",
+   "start": "2022-01",
+   "end": "",
+   "current": true
+  },
+  {
+   "title": "Backend Engineer",
+   "company": "Zoho Corporation",
+   "start": "2019-06",
+   "end": "2021-12",
+   "current": false
+  },
+  {
+   "title": "Assistant System Engineer",
+   "company": "Tata Consultancy Services",
+   "start": "2018-07",
+   "end": "2019-05",
+   "current": false
+  }
+ ],
+ "education": [
+  {
+   "degree": "B.Tech, Computer Science",
+   "institution": "Anna University",
+   "endYear": 2018
+  }
+ ]
+}

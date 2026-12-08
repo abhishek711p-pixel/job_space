@@ -6,6 +6,7 @@ import ApplyShell from "@/components/apply/ApplyShell";
 import FlowAside from "@/components/apply/FlowAside";
 import ApplyJobCard from "@/components/apply/ApplyJobCard";
 import ApplySteps from "@/components/apply/ApplySteps";
+import MissingPreferences from "@/components/apply/MissingPreferences";
 import { requireUser } from "@/lib/auth/session";
 import { signInHref } from "@/lib/auth/next-path";
 import { getApplyJob } from "@/lib/services/apply-job";
@@ -32,9 +33,14 @@ async function Ready({ params }: { params: Params }) {
     getQualifyState(user.id),
   ]);
   if (!job) notFound();
-  if (!profile.completedAt || profile.draft.expectedCtcLpa == null || !profile.draft.noticePeriod) {
-    redirect(`/jobs/${id}/apply/profile`);
-  }
+  // No profile yet: the resume upload builds it. A finished profile stays here, on step 3,
+  // even when it lacks expected CTC or notice period; those are asked for below.
+  if (!profile.completedAt) redirect(`/jobs/${id}/apply`);
+  const missing = {
+    expectedCtc: profile.draft.expectedCtcLpa == null,
+    noticePeriod: !profile.draft.noticePeriod,
+  };
+  const needsPreferences = missing.expectedCtc || missing.noticePeriod;
 
   const booking = state.upcoming ?? state.awaitingResult;
   if (booking) redirect(`/qualify/${booking.passCode}?job=${id}`);
@@ -120,7 +126,13 @@ async function Ready({ params }: { params: Params }) {
         )}
       </section>
 
-      {state.passport ? (
+      {needsPreferences ? (
+        <MissingPreferences
+          askExpectedCtc={missing.expectedCtc}
+          askNoticePeriod={missing.noticePeriod}
+          companyName={job.companyName}
+        />
+      ) : state.passport ? (
         <a
           href={`/jobs/${id}/apply?step=apply`}
           className="bg-accent mt-4 flex items-center justify-center gap-2 rounded-2xl py-3.5 text-[16px] font-semibold text-white transition hover:brightness-95"

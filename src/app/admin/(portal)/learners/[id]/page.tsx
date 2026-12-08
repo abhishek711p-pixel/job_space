@@ -31,7 +31,7 @@ export default function AdminLearnerPage({ params }: { params: Params }) {
     <>
       <Link
         href="/admin/learners"
-        className="text-subtle hover:text-fg inline-flex items-center gap-1.5 text-sm font-medium"
+        className="text-subtle hover:text-fg hidden items-center gap-1.5 text-sm font-medium md:inline-flex"
       >
         <ArrowLeft size={15} aria-hidden />
         Back
@@ -99,7 +99,7 @@ async function Learner({ params }: { params: Params }) {
               <dl className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
                 <Fact label="Level" value={`Level ${level} · ${levelDef.name}`} />
                 <Fact
-                  label="Job ID"
+                  label="Passport ID"
                   value={<span className="font-mono">{passport.hunterId}</span>}
                 />
                 <Fact label="Status" value={valid ? "Valid" : "Expired"} />

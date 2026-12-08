@@ -19,12 +19,12 @@ export default function EditJobPage({ params }: { params: Params }) {
     <div className="w-full max-w-5xl">
       <Link
         href="/admin/jobs"
-        className="text-subtle hover:text-fg inline-flex items-center gap-1.5 text-sm font-medium"
+        className="text-subtle hover:text-fg hidden items-center gap-1.5 text-sm font-medium md:inline-flex"
       >
         <ArrowLeft size={16} aria-hidden />
         Back
       </Link>
-      <h1 className="text-fg mt-3 text-2xl font-bold tracking-tight md:text-3xl">Edit job</h1>
+      <h1 className="text-fg text-2xl font-bold tracking-tight md:mt-3 md:text-3xl">Edit job</h1>
       <p className="text-subtle mt-1 text-[15px]">
         Changes go live on the site as soon as you save.
       </p>

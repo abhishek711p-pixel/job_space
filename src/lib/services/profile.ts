@@ -83,6 +83,24 @@ export async function getProfileState(user: SessionUser): Promise<ProfileState> 
   };
 }
 
+/**
+ * Saves only the two answers applying needs (expected CTC, notice period) on a finished
+ * profile that lacks them, so the Qualify step can ask for just those instead of the form.
+ */
+export async function savePreferences(
+  userId: string,
+  prefs: { expectedCtcLpa?: number; noticePeriod?: NonNullable<ProfileForm["noticePeriod"]> },
+): Promise<boolean> {
+  const { count } = await prisma.learnerProfile.updateMany({
+    where: { userId, completedAt: { not: null } },
+    data: {
+      ...(prefs.expectedCtcLpa != null ? { expectedCtc: lpaToRupees(prefs.expectedCtcLpa) } : {}),
+      ...(prefs.noticePeriod ? { noticePeriod: prefs.noticePeriod } : {}),
+    },
+  });
+  return count > 0;
+}
+
 export async function isReadyToApply(userId: string): Promise<boolean> {
   return (await applyProfileStatus(userId)).ready;
 }
@@ -119,27 +137,23 @@ export async function applyParsedResume(
   // Replacing a resume or uploading while still uncompleted refreshes every parsed
   // field from the new file so stale values from an earlier resume never linger.
   const fullReplace = Boolean(options?.replaceAll) || !existing.completedAt;
-  let skills = fullReplace ? [] : draft.skills;
+  // A list the new resume yields nothing for keeps what the profile already has: an empty
+  // read never wipes entries the person typed in.
+  let skills = fullReplace && parsed.skills.length > 0 ? [] : draft.skills;
   for (const skill of parsed.skills) skills = addSkill(skills, skill);
 
-  const experiences =
-    fullReplace || parsed.experiences.length > 0 ? parsed.experiences : draft.experiences;
-  const education = fullReplace || parsed.education.length > 0 ? parsed.education : draft.education;
-  const totalExpYears =
-    fullReplace || parsed.experiences.length > 0 ? parsed.totalExpYears : draft.totalExpYears;
+  const experiences = parsed.experiences.length > 0 ? parsed.experiences : draft.experiences;
+  const education = parsed.education.length > 0 ? parsed.education : draft.education;
+  const totalExpYears = parsed.experiences.length > 0 ? parsed.totalExpYears : draft.totalExpYears;
   const parsedRoles = parsed.targetRole ? [parsed.targetRole] : [];
-  const targetRoles = fullReplace
-    ? parsedRoles
-    : draft.targetRoles.length > 0
-      ? draft.targetRoles
-      : parsedRoles;
-  const portfolioUrl = fullReplace
-    ? parsed.portfolio || ""
-    : draft.portfolioUrl || parsed.portfolio || "";
-  const githubUrl = fullReplace ? parsed.github || "" : draft.githubUrl || parsed.github || "";
-  const linkedinUrl = fullReplace
-    ? parsed.linkedin || ""
-    : draft.linkedinUrl || parsed.linkedin || "";
+  // Target roles are the person's own picks; the resume only suggests one when there are none.
+  const targetRoles = draft.targetRoles.length > 0 ? draft.targetRoles : parsedRoles;
+  // A new resume's link replaces the old one; a resume without a link keeps the old one.
+  const pickLink = (fromResume: string, saved: string) =>
+    (fullReplace ? fromResume || saved : saved || fromResume) || "";
+  const portfolioUrl = pickLink(parsed.portfolio, draft.portfolioUrl);
+  const githubUrl = pickLink(parsed.github, draft.githubUrl);
+  const linkedinUrl = pickLink(parsed.linkedin, draft.linkedinUrl);
 
   const data = {
     source,

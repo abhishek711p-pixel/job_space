@@ -664,12 +664,7 @@ export default function StepThrough({ cms = DEFAULT_CMS_CONFIG }: { cms?: CmsCon
           </div>
         </div>
 
-        <div className="bg-ink flex flex-col rounded-2xl p-6" aria-label="Preview">
-          <div className="mb-3.5 flex items-center justify-between gap-2">
-            <span className="text-[12px] font-semibold tracking-[0.12em] text-white/65 uppercase">
-              Preview
-            </span>
-          </div>
+        <div className="bg-ink flex flex-col rounded-2xl p-6" aria-label="Example of this step">
           <div className="flex-1">{step.preview}</div>
           <div className="mt-5">
             <div className="flex items-center justify-between gap-2 text-[13px] font-medium text-white/70">

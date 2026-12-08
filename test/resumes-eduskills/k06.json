@@ -1,0 +1,33 @@
+{
+ "name": "Pranav Kulkarni",
+ "email": "pranav.k.cloud@gmail.com",
+ "phone": "9850123987",
+ "city": "Pune",
+ "linkedin": "",
+ "github": "",
+ "portfolio": "",
+ "targetRole": "Cloud Engineer",
+ "skills": [
+  "AWS",
+  "Terraform",
+  "Kubernetes",
+  "Linux",
+  "Bash"
+ ],
+ "experiences": [
+  {
+   "title": "Cloud Engineer",
+   "company": "Persistent Systems",
+   "start": "2020-07",
+   "end": "",
+   "current": true
+  }
+ ],
+ "education": [
+  {
+   "degree": "B.E. (Computer Engineering)",
+   "institution": "Pune Institute of Computer Technology",
+   "endYear": 2020
+  }
+ ]
+}

@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
 import Link from "@/components/ui/Link";
 import { notFound, redirect } from "next/navigation";
-import { ArrowRight, CalendarPlus, LifeBuoy, Mail } from "lucide-react";
+import { ArrowRight, LifeBuoy, Mail } from "lucide-react";
 import ApplyShell from "@/components/apply/ApplyShell";
 import FlowAside from "@/components/apply/FlowAside";
 import ApplyJobCard from "@/components/apply/ApplyJobCard";
 import ApplySteps from "@/components/apply/ApplySteps";
 import BookingTicket from "@/components/qualify/BookingTicket";
-import { CancelBookingButton, EmailLinkButton } from "@/components/qualify/TicketActions";
-import MockRoundCard from "@/components/qualify/MockRoundCard";
+import {
+  AddToCalendarButton,
+  CancelBookingButton,
+  EmailLinkButton,
+} from "@/components/qualify/TicketActions";
 import BringWithYou from "@/components/qualify/BringWithYou";
 import { requireUser } from "@/lib/auth/session";
 import { jobBackHref, signInHref } from "@/lib/auth/next-path";
@@ -19,7 +22,6 @@ import { prisma } from "@/lib/db";
 import EmailVerify from "@/components/coding/EmailVerify";
 import { formatIstDay, formatIstTime, roundPhase } from "@/lib/qualify/rules";
 import { getPublishedCmsConfig } from "@/lib/services/cms";
-import { env } from "@/lib/env";
 import { emailEnabled } from "@/lib/email";
 
 export const metadata: Metadata = { title: "Your booking | Job Space", robots: { index: false } };
@@ -113,20 +115,19 @@ async function Booked({ params, searchParams }: { params: Params; searchParams: 
         levels={cms.levels}
       />
 
-      <div className="mt-4 grid grid-cols-2 gap-3">
+      <div className="mt-4 grid grid-cols-2 items-start gap-3">
         <Link
           href="/"
           className="border-line text-fg hover:bg-canvas flex h-12 items-center justify-center rounded-2xl border text-[15px] font-semibold"
         >
           Go to home
         </Link>
-        <a
-          href={`/qualify/${booking.passCode}/calendar`}
-          className="bg-fg text-canvas flex h-12 items-center justify-center gap-2 rounded-2xl text-[15px] font-semibold"
-        >
-          <CalendarPlus size={17} aria-hidden />
-          Add to calendar
-        </a>
+        {/* Only ever into the calendar of the account's own email, sent as an invitation.
+            A browser link would open whichever Google account is signed in on this device. */}
+        <AddToCalendarButton
+          passCode={booking.passCode}
+          className="bg-fg text-canvas flex h-12 w-full items-center justify-center gap-2 rounded-2xl text-[15px] font-semibold"
+        />
       </div>
 
       {booking.mode === "CENTRE" && <BringWithYou className="mt-6" />}
@@ -160,11 +161,6 @@ async function Booked({ params, searchParams }: { params: Params; searchParams: 
           </div>
         </section>
       )}
-
-      <MockRoundCard
-        url={env.LINEUPX_MOCK_URL ?? null}
-        hasEmail={Boolean(user.email) && emailEnabled}
-      />
 
       <section className="bg-canvas mt-4 rounded-2xl p-4">
         <p className="text-fg flex items-center gap-2 text-[16px] font-semibold">

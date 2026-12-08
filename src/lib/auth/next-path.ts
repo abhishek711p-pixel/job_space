@@ -54,6 +54,22 @@ export function finishProfileHref(nextPath: string): string {
   return `/profile/career?next=${encodeURIComponent(nextPath)}`;
 }
 
+/** An apply link that remembers the page it was tapped on, as `from`. */
+export function withApplyOrigin(applyHref: string, fromPath: string): string {
+  if (!isApplyPath(applyHref) || !fromPath || isApplyPath(fromPath)) return applyHref;
+  const sep = applyHref.includes("?") ? "&" : "?";
+  return `${applyHref}${sep}from=${encodeURIComponent(fromPath)}`;
+}
+
+/**
+ * Where a signed-out learner who tapped Apply signs in back to: the page the Apply
+ * button was on (`from`), else the job page itself. Never into the apply steps.
+ */
+export function applySignInBack(jobId: string, from: string | string[] | undefined): string {
+  const back = safeNextPath(from, `/jobs/${jobId}`);
+  return isApplyPath(back) ? `/jobs/${jobId}` : back;
+}
+
 export function signInHref(nextPath: string): string {
   if (!nextPath || nextPath === "/") return "/signin";
   return `/signin?next=${encodeURIComponent(nextPath)}`;

@@ -1,0 +1,41 @@
+{
+ "name": "Neha Kulkarni",
+ "email": "neha.kulkarni.qa@gmail.com",
+ "phone": "9822033445",
+ "city": "Pune",
+ "linkedin": "",
+ "github": "",
+ "portfolio": "",
+ "targetRole": "QA Lead",
+ "skills": [
+  "Selenium",
+  "Java",
+  "TestNG",
+  "JIRA",
+  "Postman",
+  "SQL"
+ ],
+ "experiences": [
+  {
+   "title": "QA Lead",
+   "company": "Persistent Systems",
+   "start": "2021-04",
+   "end": "",
+   "current": true
+  },
+  {
+   "title": "Test Engineer",
+   "company": "Infosys Limited",
+   "start": "2017-08",
+   "end": "2021-03",
+   "current": false
+  }
+ ],
+ "education": [
+  {
+   "degree": "BCA",
+   "institution": "Symbiosis Institute of Computer Studies",
+   "endYear": 2017
+  }
+ ]
+}

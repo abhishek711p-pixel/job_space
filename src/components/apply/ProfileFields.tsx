@@ -353,3 +353,44 @@ export function SkillsField({
     </div>
   );
 }
+
+export function lpaText(value: number | null): string {
+  return value == null ? "" : String(value);
+}
+
+export function parseLpa(text: string): number | null {
+  const n = Number(text.replace(/[^\d.]/g, ""));
+  return text.trim() === "" || !Number.isFinite(n) ? null : n;
+}
+
+export function LpaInput({
+  id,
+  value,
+  onChange,
+  invalid,
+}: {
+  id: string;
+  value: string;
+  onChange: (text: string) => void;
+  invalid: boolean;
+}) {
+  return (
+    <div className="relative">
+      <span className="text-subtle pointer-events-none absolute top-1/2 left-4 mt-1 -translate-y-1/2 text-[16px]">
+        ₹
+      </span>
+      <input
+        id={id}
+        inputMode="decimal"
+        className={`${inputClass} pr-14 pl-8`}
+        value={value}
+        onChange={(e) => onChange(e.target.value.replace(/[^\d.]/g, "").slice(0, 6))}
+        placeholder="6.5"
+        aria-invalid={invalid ? true : undefined}
+      />
+      <span className="text-subtle pointer-events-none absolute top-1/2 right-4 mt-1 -translate-y-1/2 text-[15px]">
+        LPA
+      </span>
+    </div>
+  );
+}

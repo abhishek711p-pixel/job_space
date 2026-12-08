@@ -122,8 +122,9 @@ export default function PassportShowcase({ cms = DEFAULT_CMS_CONFIG }: { cms?: C
     >
       <ScrollToHash id="passport" />
       <div className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-10 px-4 md:grid-cols-2 md:px-6">
-        <div className="mx-auto w-full max-w-[420px] text-[var(--fg)]">
-          <PassportPanel passport={blank} sample notIssued levels={cms.levels} />
+        {/* From tablet up the card grows to the text column's height, so both end level. */}
+        <div className="mx-auto w-full max-w-[420px] text-[var(--fg)] md:h-full">
+          <PassportPanel passport={blank} sample notIssued levels={cms.levels} stretch />
         </div>
 
         <div>

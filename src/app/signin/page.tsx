@@ -66,7 +66,7 @@ export default function SignInPage({ searchParams }: { searchParams: SearchParam
   return (
     <>
       <SiteHeader />
-      <div className="px-4 pt-4 md:px-6 md:pt-6">
+      <div className="hidden md:block md:px-6 md:pt-6">
         <Suspense fallback={<BackButton />}>
           <SignInBack searchParams={searchParams} />
         </Suspense>

@@ -1,0 +1,33 @@
+{
+ "name": "Farah Siddiqui",
+ "email": "farah.siddiqui.ux@gmail.com",
+ "phone": "9899221100",
+ "city": "Delhi",
+ "linkedin": "",
+ "github": "",
+ "portfolio": "https://behance.net/farahux",
+ "targetRole": "UX Designer",
+ "skills": [
+  "Figma",
+  "Prototyping",
+  "User Research",
+  "Adobe XD",
+  "Wireframing"
+ ],
+ "experiences": [
+  {
+   "title": "UX Designer",
+   "company": "Urban Company",
+   "start": "2023-07",
+   "end": "",
+   "current": true
+  }
+ ],
+ "education": [
+  {
+   "degree": "Bachelor of Design in Interaction Design",
+   "institution": "National Institute of Fashion Technology",
+   "endYear": 2023
+  }
+ ]
+}

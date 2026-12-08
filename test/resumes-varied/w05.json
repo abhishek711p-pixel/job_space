@@ -1,0 +1,52 @@
+{
+ "name": "Sanjana Pillai",
+ "email": "sanjana.pillai.mkt@gmail.com",
+ "phone": "8089556677",
+ "city": "Kochi",
+ "linkedin": "",
+ "github": "",
+ "portfolio": "",
+ "targetRole": "Marketing Intern",
+ "skills": [
+  "Google Analytics",
+  "Canva",
+  "SEO",
+  "Excel",
+  "Copywriting"
+ ],
+ "experiences": [
+  {
+   "title": "Marketing Intern",
+   "company": "Nykaa",
+   "start": "2023-05",
+   "end": "2023-07",
+   "current": false
+  },
+  {
+   "title": "Content Writer",
+   "company": "YourStory",
+   "start": "2022-01",
+   "end": "2023-12",
+   "current": false
+  },
+  {
+   "title": "Secretary",
+   "company": "Entrepreneurship Cell, CUSAT",
+   "start": "2022-07",
+   "end": "2023-06",
+   "current": false
+  }
+ ],
+ "education": [
+  {
+   "degree": "MBA in Marketing",
+   "institution": "CUSAT",
+   "endYear": 2024
+  },
+  {
+   "degree": "B.Com",
+   "institution": "St. Teresa's College",
+   "endYear": 2021
+  }
+ ]
+}

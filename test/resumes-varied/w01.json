@@ -1,0 +1,47 @@
+{
+ "name": "Ritika Sharan",
+ "email": "ritika.sharan03@gmail.com",
+ "phone": "9845011223",
+ "city": "Bengaluru",
+ "linkedin": "https://linkedin.com/in/ritika-sharan",
+ "github": "",
+ "portfolio": "",
+ "targetRole": "Design Lead",
+ "skills": [
+  "Figma",
+  "Python",
+  "Flask",
+  "HTML",
+  "CSS"
+ ],
+ "experiences": [
+  {
+   "title": "Design Lead",
+   "company": "GDG on Campus BMSCE",
+   "start": "2023-08",
+   "end": "2024-06",
+   "current": false
+  },
+  {
+   "title": "Finalist",
+   "company": "Hack4Bengaluru",
+   "start": "2024-03",
+   "end": "2024-03",
+   "current": false
+  },
+  {
+   "title": "Volunteer",
+   "company": "Unboxing Bengaluru",
+   "start": "",
+   "end": "",
+   "current": false
+  }
+ ],
+ "education": [
+  {
+   "degree": "B.E. in Information Science",
+   "institution": "BMS College of Engineering",
+   "endYear": 2025
+  }
+ ]
+}

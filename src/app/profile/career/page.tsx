@@ -64,7 +64,7 @@ async function Career({ searchParams }: { searchParams: SearchParams }) {
   ) : (
     <Link
       href="/profile"
-      className="text-subtle hover:text-fg mt-4 inline-flex items-center gap-1.5 text-[15px] font-medium"
+      className="text-subtle hover:text-fg mt-4 hidden items-center gap-1.5 text-[15px] font-medium md:inline-flex"
     >
       <ArrowLeft size={16} aria-hidden />
       Back

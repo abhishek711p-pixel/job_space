@@ -1,0 +1,39 @@
+{
+ "name": "Abhinav Kashyap",
+ "email": "abhinav.kashyap@gmail.com",
+ "phone": "7090112244",
+ "city": "Bengaluru",
+ "linkedin": "",
+ "github": "https://github.com/abhinavk",
+ "portfolio": "",
+ "targetRole": "Rift Hackathon Participant",
+ "skills": [
+  "Python",
+  "Canva",
+  "Notion",
+  "Excel"
+ ],
+ "experiences": [
+  {
+   "title": "Rift Hackathon Participant",
+   "company": "Community 55",
+   "start": "2025-02",
+   "end": "2025-02",
+   "current": false
+  },
+  {
+   "title": "Event Volunteer",
+   "company": "CybraneX",
+   "start": "2024-11",
+   "end": "2024-11",
+   "current": false
+  }
+ ],
+ "education": [
+  {
+   "degree": "BBA in Entrepreneurship",
+   "institution": "PW Institute of Innovation",
+   "endYear": 2028
+  }
+ ]
+}

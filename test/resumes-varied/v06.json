@@ -1,0 +1,40 @@
+{
+ "name": "Farhan Qureshi",
+ "email": "farhan.q@protonmail.com",
+ "phone": "9949012121",
+ "city": "Hyderabad",
+ "linkedin": "",
+ "github": "",
+ "portfolio": "",
+ "targetRole": "Senior Analyst",
+ "skills": [
+  "Power BI",
+  "Python",
+  "SQL",
+  "Excel",
+  "Tableau"
+ ],
+ "experiences": [
+  {
+   "title": "Senior Analyst",
+   "company": "Deloitte",
+   "start": "2021-03",
+   "end": "",
+   "current": true
+  },
+  {
+   "title": "Business Analyst",
+   "company": "Genpact",
+   "start": "2018-06",
+   "end": "2021-02",
+   "current": false
+  }
+ ],
+ "education": [
+  {
+   "degree": "B.Sc. Statistics",
+   "institution": "Osmania University",
+   "endYear": 2018
+  }
+ ]
+}

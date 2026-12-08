@@ -1,0 +1,52 @@
+{
+ "name": "Arjun Menon",
+ "email": "arjun.menon.pm@gmail.com",
+ "phone": "9886012345",
+ "city": "Bengaluru",
+ "linkedin": "https://linkedin.com/in/arjunmenonpm",
+ "github": "",
+ "portfolio": "",
+ "targetRole": "Senior Product Manager",
+ "skills": [
+  "Product Strategy",
+  "SQL",
+  "A/B Testing",
+  "Mixpanel",
+  "Roadmapping"
+ ],
+ "experiences": [
+  {
+   "title": "Senior Product Manager",
+   "company": "Swiggy",
+   "start": "2023-04",
+   "end": "",
+   "current": true
+  },
+  {
+   "title": "Product Manager",
+   "company": "Swiggy",
+   "start": "2021-06",
+   "end": "2023-03",
+   "current": false
+  },
+  {
+   "title": "Associate Product Manager",
+   "company": "Flipkart",
+   "start": "2019-07",
+   "end": "2021-05",
+   "current": false
+  }
+ ],
+ "education": [
+  {
+   "degree": "MBA",
+   "institution": "IIM Kozhikode",
+   "endYear": 2019
+  },
+  {
+   "degree": "B.Tech in Mechanical Engineering",
+   "institution": "NIT Calicut",
+   "endYear": 2016
+  }
+ ]
+}

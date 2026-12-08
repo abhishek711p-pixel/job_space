@@ -1,4 +1,5 @@
 import Link from "@/components/ui/Link";
+import ApplyLink from "@/components/jobs/ApplyLink";
 import { BadgeCheck, Clock, Star, Zap } from "lucide-react";
 import AppliedSignal from "@/components/jobs/AppliedSignal";
 import SaveJobButton from "@/components/jobs/SaveJobButton";
@@ -138,12 +139,12 @@ export default function JobCard({ job, variant = "list", levels }: Props) {
             <span className="border-line bg-surface grid shrink-0 place-items-center rounded-xl border">
               <SaveJobButton jobId={job.id} title={job.title} />
             </span>
-            <Link
+            <ApplyLink
               href={`/jobs/${job.id}/apply`}
               className="bg-accent flex-1 rounded-xl py-2.5 text-center text-[15px] font-semibold text-white transition hover:brightness-95"
             >
               Apply
-            </Link>
+            </ApplyLink>
           </div>
         </div>
       )}

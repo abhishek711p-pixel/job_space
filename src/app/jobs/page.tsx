@@ -128,7 +128,7 @@ export default function JobsPage({ searchParams }: { searchParams: SearchParams 
     <>
       <SiteHeader />
       <main className="mx-auto w-full max-w-2xl px-4 pb-28 md:max-w-3xl md:px-6 md:pb-16 lg:max-w-6xl lg:pb-20">
-        <div className="pt-3 md:pt-6">
+        <div className="hidden md:block md:pt-6">
           <BackButton className="h-9" />
         </div>
         <div className="hidden md:block md:pt-4 md:pb-5">

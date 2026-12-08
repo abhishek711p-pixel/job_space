@@ -147,7 +147,7 @@ Software Developer | LeapX Open-Source Program, PW IOI | 3 months
     expect(r.targetRole).toBe("Full Stack Web Developer");
     expect(r.experiences.map((e) => [e.title, e.company])).toEqual([
       ["Developer Intern", "Noerax"],
-      ["Software Developer", "LeapX Open-Source Program"],
+      ["Software Developer", "LeapX Open-Source Program, PW IOI"],
     ]);
     expect(r.skills).toContain("React");
     expect(r.skills).toContain("Figma");
@@ -340,5 +340,304 @@ describe("file checks", () => {
   it("cleans file names", () => {
     expect(cleanFileName("../../etc/My Résumé (final).PDF", "pdf")).toBe("etcMy Rsum (final).pdf");
     expect(cleanFileName("", "docx")).toBe("resume.docx");
+  });
+});
+
+// Patterns behind the Dec 2026 fixes. Each case is one layout family, not one resume.
+describe("roles in many layouts", () => {
+  const roles = (body: string) =>
+    parseResume(`Riya Sen\nriya.sen@gmail.com | 9876543210 | Pune\n${body}`, TODAY).experiences.map(
+      (e) => [e.title, e.company, e.start, e.current ? "now" : e.end],
+    );
+
+  it("reads a single date, a season and a lone year", () => {
+    expect(
+      roles(`EXPERIENCE
+Hack4Pune
+Finalist · March 2024
+Marketing Intern, Nykaa | Summer 2023
+Content Writer, YourStory | 2022`),
+    ).toEqual([
+      ["Finalist", "Hack4Pune", "2024-03", "2024-03"],
+      ["Marketing Intern", "Nykaa", "2023-05", "2023-07"],
+      ["Content Writer", "YourStory", "2022-01", "2022-12"],
+    ]);
+  });
+
+  it("ends a year-only range in December, not January", () => {
+    expect(roles("EXPERIENCE\nAnalyst | Mu Sigma | 2020 – 2022")).toEqual([
+      ["Analyst", "Mu Sigma", "2020-01", "2022-12"],
+    ]);
+  });
+
+  it("never takes a description line for a title or company", () => {
+    expect(
+      roles(`EXPERIENCE
+Unboxing Bengaluru
+Volunteer
+Supported BLR Hubba Across Three Venues With The Events Team
+CybraneX
+Event Volunteer · Nov 2024
+Worked On BLR Hubba Supported By Unboxing Bengaluru`),
+    ).toEqual([
+      ["Volunteer", "Unboxing Bengaluru", "", ""],
+      ["Event Volunteer", "CybraneX", "2024-11", "2024-11"],
+    ]);
+  });
+
+  it("keeps the company when it is on its own line above the title", () => {
+    expect(
+      roles(`WORK EXPERIENCE
+Freshworks | Jan '22 – Present
+Senior Backend Engineer
+• Moved billing events to Kafka.
+Amazon India
+Operations Manager | Apr 2020 – Till Date`),
+    ).toEqual([
+      ["Senior Backend Engineer", "Freshworks", "2022-01", "now"],
+      ["Operations Manager", "Amazon India", "2020-04", "now"],
+    ]);
+  });
+
+  it("gives every title of a promotion the company written once above them", () => {
+    expect(
+      roles(`Experience
+Swiggy
+Senior Product Manager | Apr 2023 – Present
+• Own the search roadmap.
+Product Manager | Jun 2021 – Mar 2023
+• Launched scheduled deliveries.`),
+    ).toEqual([
+      ["Senior Product Manager", "Swiggy", "2023-04", "now"],
+      ["Product Manager", "Swiggy", "2021-06", "2023-03"],
+    ]);
+  });
+
+  it("reads dates above the title, and a timeline with dates in a column", () => {
+    expect(
+      roles(`Experience
+Mar 2021 – Present
+Senior Analyst, Deloitte
+• Built dashboards.
+2020 – 2022 | Junior Data Analyst
+TCS iON`),
+    ).toEqual([
+      ["Senior Analyst", "Deloitte", "2021-03", "now"],
+      ["Junior Data Analyst", "TCS iON", "2020-01", "2022-12"],
+    ]);
+  });
+
+  it("reads labelled role lines, a company ending in Ltd. and a table header", () => {
+    expect(
+      roles(`Work Experience
+Organisation: Mahindra & Mahindra Ltd.
+Designation: HR Business Partner
+Duration: Jan 2021 to Present
+Company | Role | Duration
+Infosys Limited | Test Engineer | Aug 2017 – Mar 2021`),
+    ).toEqual([
+      ["HR Business Partner", "Mahindra & Mahindra Ltd.", "2021-01", "now"],
+      ["Test Engineer", "Infosys Limited", "2017-08", "2021-03"],
+    ]);
+  });
+
+  it("keeps a bracket after a title and a qualifier after a club name", () => {
+    expect(
+      roles(`EXPERIENCE
+Software Engineer (Backend) | PhonePe | Aug 2023 – Ongoing
+Tech Lead, Google Developer Student Club, DTU | Aug 2023 – Jul 2024
+HR Executive | Kalyani Forge (www.kalyaniforge.co.in) | Aug 2021 – Present`),
+    ).toEqual([
+      ["Software Engineer (Backend)", "PhonePe", "2023-08", "now"],
+      ["Tech Lead", "Google Developer Student Club, DTU", "2023-08", "2024-07"],
+      ["HR Executive", "Kalyani Forge", "2021-08", "now"],
+    ]);
+  });
+
+  it("adds positions of responsibility but not hackathon wins or projects", () => {
+    expect(
+      roles(`Experience
+Frontend Developer Intern | Zeta | May 2024 – Aug 2024
+Hackathons
+Winner, HackCBS 7.0 | Nov 2024
+Projects
+CampusCart | React, Node.js | Jan 2024 – Apr 2024
+Positions of Responsibility
+Secretary, Entrepreneurship Cell, CUSAT | Jul 2022 – Jun 2023`),
+    ).toEqual([
+      ["Frontend Developer Intern", "Zeta", "2024-05", "2024-08"],
+      ["Secretary", "Entrepreneurship Cell, CUSAT", "2022-07", "2023-06"],
+    ]);
+  });
+
+  it("reads bullets drawn with a symbol font as bullets", () => {
+    expect(
+      roles(
+        "EXPERIENCE\nSoftware Engineer | Jul 2019 – Aug 2022\nZoho Corporation\n Built Android features\n\u0088 Shipped billing",
+      ),
+    ).toEqual([["Software Engineer", "Zoho Corporation", "2019-07", "2022-08"]]);
+  });
+});
+
+describe("headings, contact and education", () => {
+  it("finds headings written in the person's own words", () => {
+    const r = parseResume(
+      `Meghna Bose\nmeghna@x.com\nWhere I've Worked\nProduct Designer — Razorpay | Feb 2022 – Present\nWhat I Studied\nB.Des in Communication Design, NID Ahmedabad, 2020\nToolbox\nFigma, Framer\nMS Project`,
+      TODAY,
+    );
+    expect(r.experiences.map((e) => e.company)).toEqual(["Razorpay"]);
+    expect(r.education.map((e) => e.institution)).toEqual(["NID Ahmedabad"]);
+    // A skill alone on a line ("MS Project") is not a "Projects" heading.
+    expect(r.skills).toEqual(expect.arrayContaining(["Figma", "Framer"]));
+    expect(r.skills.map((s) => s.toLowerCase())).toContain(
+      canonicalSkill("MS Project").toLowerCase(),
+    );
+  });
+
+  it("reads a mobile number in any grouping", () => {
+    for (const raw of [
+      "98450 11223",
+      "8089 556 677",
+      "9830 778899",
+      "+91-98400-77881",
+      "(+91) 9876543210",
+    ]) {
+      expect(findPhone(`Call ${raw} today`)).toBe(raw.replace(/\D/g, "").slice(-10));
+    }
+    expect(findPhone("Pin 560001, batch 2019 2020 2021")).toBe("");
+  });
+
+  it("tells a college that starts like a degree from the degree", () => {
+    const r = parseResume(
+      `Ritika Sharan\nritika@x.com\nEDUCATION\nB.E. in Information Science, BMS College of Engineering, 2025, CGPA 8.4\nBFA in Applied Art, Sir J.J. Institute of Applied Art, 2017`,
+      TODAY,
+    );
+    expect(r.education.map((e) => [e.degree, e.institution, e.endYear])).toEqual([
+      ["B.E. in Information Science", "BMS College of Engineering", 2025],
+      ["BFA in Applied Art", "Sir J.J. Institute of Applied Art", 2017],
+    ]);
+  });
+
+  it("reads a year written on the line above each degree", () => {
+    const r = parseResume(
+      `Farhan Q\nf@x.com\nEducation\n2018\nB.Sc. Statistics, Osmania University`,
+      TODAY,
+    );
+    expect(r.education.map((e) => [e.degree, e.institution, e.endYear])).toEqual([
+      ["B.Sc. Statistics", "Osmania University", 2018],
+    ]);
+  });
+
+  it("finds a headline that shares a line with contact details", () => {
+    const r = parseResume(
+      `Manish Tiwari\nFinance Analyst · manish@x.com · 9555 667788 · Gurugram\nSkills\nExcel, Financial Modelling`,
+      TODAY,
+    );
+    expect(r.targetRole).toBe("Finance Analyst");
+    expect(r.skills).toContain("Financial Modelling");
+  });
+});
+
+// Education and skills kept apart (Dec 2026): places, colleges, degree lines and titles
+// never become skills, and education is found wherever it sits.
+describe("education and skills kept apart", () => {
+  it("moves education, a city and a headline out of a skills list with no heading after it", () => {
+    const r = parseResume(
+      `SKILLS
+Python
+PyTorch
+SQL
+B.Tech, Majors in CSE
+IIT Patna
+2021 – 2025
+Class XII (Science)
+Mahesh Pre-University College
+2021
+Patna, India
+Aditi Kumari
+AI Researcher
+aditi.kumari@gmail.com | 9631 445566
+EXPERIENCE
+Research Intern | IIT Patna AI Lab | May 2024 – Jul 2024`,
+      TODAY,
+    );
+    expect(r.skills).toEqual(["Python", "PyTorch", "SQL"]);
+    expect(r.education.map((e) => [e.degree, e.institution, e.endYear])).toEqual([
+      ["B.Tech, Majors in CSE", "IIT Patna", 2025],
+      ["Class XII (Science)", "Mahesh Pre-University College", 2021],
+    ]);
+    expect(r.city).toBe("Patna");
+    expect(r.targetRole).toBe("AI Researcher");
+  });
+
+  it("never takes a place, college, degree, title or employer as a skill", () => {
+    const r = parseResume(
+      `Neha Rao\nneha@x.com\nSkills\nPython, Patna, India, Data Analyst, Delhi University, MBA, Excel\nExperience\nAnalyst | Zoho Corporation | Jan 2020 – Present\n• Built Zoho reports.`,
+      TODAY,
+    );
+    expect(r.skills).toEqual(["Python", "Excel"]);
+  });
+
+  it("reads a combined heading, a degree being pursued, and skips certifications", () => {
+    const r = parseResume(
+      `Rohan Mishra\nrohan@x.com\nEducation & Certifications\nB.Tech in Computer Science, BIT Mesra, 2022 – Present (Pursuing), CGPA 8.6\nClass XII (CBSE), DAV Public School, Ranchi, 2022, 91%\nAWS Certified Cloud Practitioner, 2024`,
+      TODAY,
+    );
+    expect(r.education.map((e) => [e.degree, e.institution, e.startYear, e.endYear])).toEqual([
+      ["B.Tech in Computer Science", "BIT Mesra", 2022, null],
+      ["Class XII (CBSE)", "DAV Public School", null, 2022],
+    ]);
+  });
+
+  it("reads labelled education lines and a specialisation on its own line", () => {
+    const labelled = parseResume(
+      `Pranav K\np@x.com\nEducation\nGraduation: B.E. (Computer Engineering)\nCollege: Pune Institute of Computer Technology\nYear of passing: 2020`,
+      TODAY,
+    );
+    expect(labelled.education.map((e) => [e.degree, e.institution, e.endYear])).toEqual([
+      ["B.E. (Computer Engineering)", "Pune Institute of Computer Technology", 2020],
+    ]);
+    const field = parseResume(
+      `Farah S\nf@x.com\nAcademic Background\nBachelor of Design | 2019 – 2023\nSpecialisation: Interaction Design\nNational Institute of Fashion Technology, Delhi`,
+      TODAY,
+    );
+    expect(field.education.map((e) => [e.degree, e.institution, e.endYear])).toEqual([
+      [
+        "Bachelor of Design in Interaction Design",
+        "National Institute of Fashion Technology",
+        2023,
+      ],
+    ]);
+  });
+
+  it("reads soft skills in a list but not in a sentence, and merges React.js with React", () => {
+    const r = parseResume(
+      `Riya Sen\nriya@x.com\nSkills\nReact.js, React, Java, JavaScript\nSoft Skills\nCommunication, Leadership, Teamwork, Problem Solving, Time Management\nExperience\nAnalyst | Zoho | Jan 2020 – Present\n• Worked under the leadership of the CTO on the CRM import pipeline.`,
+      TODAY,
+    );
+    expect(r.skills).toEqual([
+      "React",
+      "Java",
+      "JavaScript",
+      "Communication",
+      "Leadership",
+      "Teamwork",
+      "Problem Solving",
+      "Time Management",
+    ]);
+  });
+});
+
+describe("education entries with part of the details", () => {
+  it("keeps what was found and leaves the rest empty", () => {
+    const r = parseResume(
+      `Asha N\nasha@x.com\nEducation\nCompleted High School (12th), 2023\nMahesh Pre-University College, 93.8%\nIndian Institute of Technology, 8.9 CPI`,
+      TODAY,
+    );
+    expect(r.education.map((e) => [e.degree, e.institution, e.endYear, e.grade])).toEqual([
+      ["Completed High School (12th)", "", 2023, ""],
+      ["", "Mahesh Pre-University College", null, "93.8%"],
+      ["", "Indian Institute of Technology", null, "8.9 CPI"],
+    ]);
   });
 });

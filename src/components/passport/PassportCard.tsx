@@ -38,7 +38,7 @@ function LevelRing({ level, score }: { level: number | string; score: number }) 
   const circumference = 2 * Math.PI * r;
   const filled = (Math.min(100, Math.max(0, score)) / 100) * circumference;
   return (
-    <div className="relative h-20 w-20 shrink-0">
+    <div className="relative h-16 w-16 shrink-0 sm:h-20 sm:w-20">
       <svg viewBox="0 0 80 80" className="h-full w-full -rotate-90" aria-hidden>
         <circle
           cx="40"
@@ -62,7 +62,9 @@ function LevelRing({ level, score }: { level: number | string; score: number }) 
         )}
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-        <span className="block text-[28px] leading-none font-bold text-white">{level}</span>
+        <span className="block text-[24px] leading-none font-bold text-white sm:text-[28px]">
+          {level}
+        </span>
         <span className="mt-1.5 block pl-[0.16em] text-[9px] leading-none font-semibold tracking-[0.16em] text-white/65">
           LEVEL
         </span>
@@ -85,7 +87,7 @@ function ScoreTrack({
   const clamp = Math.min(100, Math.max(0, score));
   return (
     // Inset by the thumb's radius so a 0% or 100% thumb stays inside the panel.
-    <div className="mt-4 px-2.5">
+    <div className="mt-3 px-2.5 sm:mt-4">
       <div className="relative h-2 rounded-full bg-white/12">
         <span
           className="absolute inset-y-0 rounded-l-full bg-white/10"
@@ -187,7 +189,7 @@ export function PassportPhoto({
 
 function PassportHeader({ right }: { right: React.ReactNode }) {
   return (
-    <header className="bg-ink flex items-center justify-between gap-3 px-5 py-4">
+    <header className="bg-ink flex items-center justify-between gap-3 px-5 py-3 sm:py-4">
       <div className="flex items-center gap-3">
         <span className="grid h-9 w-9 place-items-center rounded-full bg-white">
           <BrandLogo size={26} className="text-[#1B2124]" />
@@ -215,6 +217,11 @@ type Props = {
   onMoreSkills?: () => void;
   /** Makes "+N more areas" a button, for the popup with every area score. */
   onMoreAreas?: () => void;
+  /**
+   * From tablet up, grow to the height of the column it sits in (next to taller text),
+   * sharing the extra room evenly between its sections.
+   */
+  stretch?: boolean;
 };
 
 /** The passport card. PassportPanel wraps it with the skills popup. */
@@ -225,6 +232,7 @@ export default function PassportCard({
   levels,
   onMoreSkills,
   onMoreAreas,
+  stretch = false,
 }: Props) {
   const activeLevels = levels && levels.length > 0 ? levels : DEFAULT_CMS_CONFIG.levels;
   const info = findLevelConfig(activeLevels, passport.level);
@@ -235,7 +243,9 @@ export default function PassportCard({
   return (
     <article
       aria-label={`PW Job Passport for ${passport.name}`}
-      className="border-line bg-surface @container relative overflow-hidden rounded-[26px] border shadow-[0_18px_40px_-18px_rgb(0_0_0/0.35)]"
+      className={`border-line bg-surface @container relative overflow-hidden rounded-[26px] border shadow-[0_18px_40px_-18px_rgb(0_0_0/0.35)] ${
+        stretch ? "md:flex md:h-full md:flex-col" : ""
+      }`}
     >
       <PassportHeader
         right={
@@ -254,7 +264,7 @@ export default function PassportCard({
         }
       />
 
-      <div className="flex gap-3 px-4 pt-5 sm:gap-4 sm:px-5">
+      <div className="flex gap-3 px-4 pt-4 sm:gap-4 sm:px-5 sm:pt-5">
         <PassportPhoto
           name={passport.name}
           photoUrl={passport.photoUrl}
@@ -268,7 +278,7 @@ export default function PassportCard({
           <p className="text-subtle font-ocr mt-1 line-clamp-2 text-[13px] leading-snug tracking-[0.01em] break-words sm:text-[14px]">
             {passport.track}
           </p>
-          <p className={`${LABEL} mt-4`}>Job ID</p>
+          <p className={`${LABEL} mt-3 sm:mt-4`}>Passport ID</p>
           <p className="text-accent font-ocr mt-0.5 text-[15px] font-bold tracking-[0.04em] whitespace-nowrap sm:text-[17px]">
             {passport.hunterId}
           </p>
@@ -280,7 +290,7 @@ export default function PassportCard({
               label={
                 sample
                   ? "Sample code, not scannable"
-                  : `Pattern for ${passport.hunterId}, verify by Job ID`
+                  : `Pattern for ${passport.hunterId}, verify by Passport ID`
               }
             />
           </div>
@@ -288,7 +298,8 @@ export default function PassportCard({
         </div>
       </div>
 
-      <div className="bg-ink mx-3 mt-5 flex items-center gap-4 rounded-2xl py-5 pr-3 pl-5">
+      {stretch && <div aria-hidden className="hidden md:block md:flex-1" />}
+      <div className="bg-ink mx-3 mt-4 flex items-center gap-4 rounded-2xl py-3.5 pr-3 pl-4 sm:mt-5 sm:py-5 sm:pl-5">
         <LevelRing
           level={notIssued ? "–" : passport.level}
           score={notIssued ? 0 : passport.score}
@@ -310,16 +321,20 @@ export default function PassportCard({
         </div>
       </div>
 
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-4 px-5 pt-5 @sm:grid-cols-4 @sm:gap-3">
+      {stretch && <div aria-hidden className="hidden md:block md:flex-1" />}
+      <dl className="grid grid-cols-4 gap-x-3 gap-y-3 px-4 pt-4 sm:grid-cols-2 sm:gap-x-4 sm:gap-y-4 sm:px-5 sm:pt-5 @sm:grid-cols-4 @sm:gap-3">
         {areas.map((area) => (
           <div key={area.label} className="flex min-w-0 flex-col">
-            <dt className={`${LABEL} line-clamp-2 min-h-[2.5em] text-[10px] leading-tight`}>
+            <dt
+              title={area.label}
+              className={`${LABEL} truncate text-[10px] leading-tight sm:line-clamp-2 sm:min-h-[2.5em] sm:whitespace-normal`}
+            >
               {area.label}
             </dt>
-            <dd className="text-fg font-ocr mt-1 text-[20px] font-bold">
+            <dd className="text-fg font-ocr mt-0.5 text-[18px] font-bold sm:mt-1 sm:text-[20px]">
               {notIssued ? "–" : area.score}
             </dd>
-            <div className="bg-line mt-2 h-1 rounded-full" aria-hidden>
+            <div className="bg-line mt-1.5 h-1 rounded-full sm:mt-2" aria-hidden>
               <div
                 className="bg-fg h-full rounded-full"
                 style={{ width: `${notIssued ? 0 : area.score}%` }}
@@ -329,7 +344,7 @@ export default function PassportCard({
         ))}
       </dl>
       {moreAreas > 0 && (
-        <div className="flex justify-end px-5 pt-3">
+        <div className="flex justify-end px-5 pt-2 sm:pt-3">
           {onMoreAreas ? (
             <button
               type="button"
@@ -346,7 +361,8 @@ export default function PassportCard({
         </div>
       )}
 
-      <div className="border-line relative mt-5 flex items-center justify-between gap-2 overflow-hidden border-t px-4 py-3.5 sm:gap-3 sm:px-5">
+      {stretch && <div aria-hidden className="hidden md:block md:flex-1" />}
+      <div className="border-line relative mt-3 flex items-center justify-between gap-2 overflow-hidden border-t px-4 py-3 sm:mt-5 sm:gap-3 sm:px-5 sm:py-3.5">
         <span className={`${LABEL} shrink-0`}>Skills</span>
         <SkillChips
           skills={passport.skills}

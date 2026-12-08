@@ -157,7 +157,7 @@ export default function JobDetail({
       <main className="mx-auto max-w-2xl px-4 pt-4 pb-14 md:max-w-3xl md:px-6 lg:max-w-6xl lg:pt-8">
         <BackButton />
 
-        <header className="mt-6 flex gap-4 lg:items-start">
+        <header className="flex gap-4 md:mt-6 lg:items-start">
           <CompanyLogo
             name={job.company.name}
             color={job.company.logoColor}

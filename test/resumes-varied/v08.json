@@ -1,0 +1,40 @@
+{
+ "name": "Vikram Singh Rathore",
+ "email": "vikram.rathore.ops@gmail.com",
+ "phone": "9414066778",
+ "city": "Jaipur",
+ "linkedin": "",
+ "github": "",
+ "portfolio": "",
+ "targetRole": "Operations Manager",
+ "skills": [
+  "Supply Chain",
+  "Excel",
+  "SAP",
+  "Lean Six Sigma",
+  "Team Management"
+ ],
+ "experiences": [
+  {
+   "title": "Operations Manager",
+   "company": "Amazon India",
+   "start": "2020-04",
+   "end": "",
+   "current": true
+  },
+  {
+   "title": "Hub Supervisor",
+   "company": "Delhivery Pvt Ltd",
+   "start": "2017-01",
+   "end": "2020-03",
+   "current": false
+  }
+ ],
+ "education": [
+  {
+   "degree": "MBA in Operations",
+   "institution": "University of Rajasthan",
+   "endYear": 2016
+  }
+ ]
+}

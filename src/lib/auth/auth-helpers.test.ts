@@ -3,7 +3,9 @@ import { formatPhone, formatTypedMobile, normalizeIndianMobile } from "@/lib/aut
 import {
   applyJobOf,
   afterSignInPath,
+  applySignInBack,
   finishProfileHref,
+  withApplyOrigin,
   isApplyPath,
   safeNextPath,
   signInHref,
@@ -151,5 +153,29 @@ describe("afterSignInPath", () => {
   it("never leaves the site", () => {
     expect(afterSignInPath("//evil.example")).toBe("/jobs");
     expect(afterSignInPath("https://evil.example")).toBe("/jobs");
+  });
+});
+
+describe("apply sign-in goes back to the Apply button's page", () => {
+  const job = "cmabc1234567890abcdefghij";
+  it("adds the page the button sits on", () => {
+    expect(withApplyOrigin(`/jobs/${job}/apply`, `/jobs/${job}`)).toBe(
+      `/jobs/${job}/apply?from=${encodeURIComponent(`/jobs/${job}`)}`,
+    );
+    expect(withApplyOrigin(`/jobs/${job}/apply`, "/jobs?level=2")).toBe(
+      `/jobs/${job}/apply?from=${encodeURIComponent("/jobs?level=2")}`,
+    );
+    expect(withApplyOrigin("/applications", `/jobs/${job}`)).toBe("/applications");
+    expect(withApplyOrigin(`/jobs/${job}/apply`, `/jobs/${job}/apply/ready`)).toBe(
+      `/jobs/${job}/apply`,
+    );
+  });
+  it("returns to that page, never into the apply steps", () => {
+    expect(applySignInBack(job, `/jobs/${job}`)).toBe(`/jobs/${job}`);
+    expect(applySignInBack(job, "/jobs?level=2")).toBe("/jobs?level=2");
+    expect(applySignInBack(job, undefined)).toBe(`/jobs/${job}`);
+    expect(applySignInBack(job, "//evil.com")).toBe(`/jobs/${job}`);
+    expect(applySignInBack(job, `/jobs/${job}/apply/ready`)).toBe(`/jobs/${job}`);
+    expect(applySignInBack(job, "/")).toBe("/");
   });
 });

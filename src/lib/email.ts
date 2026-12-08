@@ -2,7 +2,20 @@ import "server-only";
 import type { Transporter } from "nodemailer";
 import { env } from "@/lib/env";
 
-export type Email = { to: string; subject: string; text: string };
+export type Email = {
+  to: string;
+  subject: string;
+  text: string;
+  /** An iCalendar invitation; the recipient's mail service adds it to their calendar. */
+  icalEvent?: { method: "REQUEST" | "CANCEL"; content: string; filename?: string };
+};
+
+/** The bare address of EMAIL_FROM ("Job Space <hello@x.in>" → "hello@x.in"). */
+export function senderAddress(): string | null {
+  const from = env.EMAIL_FROM;
+  if (!from) return null;
+  return from.match(/<([^>]+)>/)?.[1]?.trim() ?? from.trim();
+}
 
 // "logged" means no SMTP server is set, so the email was only printed (development).
 export type EmailOutcome = "sent" | "logged";

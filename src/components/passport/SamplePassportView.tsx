@@ -20,7 +20,7 @@ async function CoverageFacts({
   return (
     <PassportFacts
       rows={[
-        { label: "Job ID", value: hunterId },
+        { label: "Passport ID", value: hunterId },
         { label: "Level", value: `Level ${level} · ${score}%` },
         { label: "Jobs it covers", value: `${covered} of ${total}` },
       ]}
@@ -36,16 +36,20 @@ export default async function SamplePassportView() {
 
   return (
     <>
-      <div className="mt-4 flex items-center gap-3">
-        <h1 className="text-fg text-[32px] font-bold tracking-tight">{copy.sampleHeading}</h1>
-        <span className="bg-accent-soft text-accent rounded-full px-3 py-1 text-[13px] font-semibold">
-          {copy.sampleBadge}
-        </span>
-      </div>
-      <p className="text-subtle mt-1 text-[15px] leading-relaxed">{copy.sampleSubtitle}</p>
-
-      <div className="mt-6">
-        <PassportPanel passport={passport} sample levels={cms.levels} />
+      {/* Phones: the whole passport first, on one screen; the words about it follow. */}
+      <div className="flex flex-col">
+        <div className="order-2 md:order-1">
+          <div className="mt-6 flex items-center gap-3 md:mt-4">
+            <h1 className="text-fg text-[32px] font-bold tracking-tight">{copy.sampleHeading}</h1>
+            <span className="bg-accent-soft text-accent rounded-full px-3 py-1 text-[13px] font-semibold">
+              {copy.sampleBadge}
+            </span>
+          </div>
+          <p className="text-subtle mt-1 text-[15px] leading-relaxed">{copy.sampleSubtitle}</p>
+        </div>
+        <div className="order-1 mt-3 md:order-2 md:mt-6">
+          <PassportPanel passport={passport} sample levels={cms.levels} fitScreen />
+        </div>
       </div>
 
       <LevelsGuide current={passport.level} levels={cms.levels} heading={copy.levelsGuideHeading} />

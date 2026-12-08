@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "@/components/ui/Link";
-import { FileText, Inbox } from "lucide-react";
+import { Inbox } from "lucide-react";
 import Notice from "@/components/ui/Notice";
 import AccountShell from "@/components/account/AccountShell";
 import EmptyState from "@/components/account/EmptyState";
@@ -9,7 +9,7 @@ import StatusPill from "@/components/applications/StatusPill";
 import ApplicationProgress from "@/components/applications/ApplicationProgress";
 import { requireUser } from "@/lib/auth/session";
 import { listMyApplications, passportSlots } from "@/lib/services/applications";
-import { formatIstDate, formatIstShortDate } from "@/lib/qualify/rules";
+import { formatIstShortDate } from "@/lib/qualify/rules";
 import { getPublishedCmsConfig } from "@/lib/services/cms";
 import { workModeLabel } from "@/lib/format";
 
@@ -82,22 +82,21 @@ async function Applications({ searchParams }: { searchParams: SearchParams }) {
             ))}
           </ul>
 
+          {/* Phones: just the job and its status; the whole card opens the job's journey. */}
           <ul className="mt-6 space-y-3 md:hidden">
             {applications.map((a) => (
-              <li key={a.id} className="border-line bg-surface rounded-2xl border p-4">
-                <div className="flex items-start gap-3">
+              <li key={a.id}>
+                <Link
+                  href={`/jobs/${a.job.id}`}
+                  className="border-line bg-surface hover:bg-canvas flex items-start gap-3 rounded-2xl border p-4 transition-colors"
+                >
                   <CompanyLogo
                     name={a.job.companyName}
                     color={a.job.logoColor}
                     logoUrl={a.job.logoUrl}
                   />
                   <div className="min-w-0 flex-1">
-                    <Link
-                      href={`/jobs/${a.job.id}`}
-                      className="text-fg block truncate text-[17px] font-semibold hover:underline"
-                    >
-                      {a.job.title}
-                    </Link>
+                    <p className="text-fg truncate text-[17px] font-semibold">{a.job.title}</p>
                     <p className="text-subtle truncate text-[14px]">
                       {[
                         a.job.companyName,
@@ -110,28 +109,7 @@ async function Applications({ searchParams }: { searchParams: SearchParams }) {
                     </p>
                   </div>
                   <StatusPill status={a.status} />
-                </div>
-                <p className="text-subtle mt-3 text-[14px] leading-relaxed">
-                  {a.statusNote ?? copy.statusHelp[a.status]}
-                </p>
-                <p className="text-subtle border-line mt-3 border-t pt-3 text-[13px]">
-                  Applied {formatIstDate(a.createdAt)} with {a.hunterId} · Level {a.level}
-                  {a.statusAt ? ` · Updated ${formatIstDate(a.statusAt)}` : ""}
-                </p>
-                {a.resumeName && (
-                  <p className="text-subtle mt-1.5 flex min-w-0 items-center gap-1.5 text-[13px]">
-                    <FileText size={14} className="shrink-0" aria-hidden />
-                    <span className="truncate">Resume sent: {a.resumeName}</span>
-                    <a
-                      href={`/profile/resume?application=${encodeURIComponent(a.id)}`}
-                      target="_blank"
-                      rel="noopener"
-                      className="text-accent shrink-0 font-semibold"
-                    >
-                      View
-                    </a>
-                  </p>
-                )}
+                </Link>
               </li>
             ))}
           </ul>

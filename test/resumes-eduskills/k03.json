@@ -1,0 +1,43 @@
+{
+ "name": "Shreya Banerjee",
+ "email": "shreya.banerjee.da@gmail.com",
+ "phone": "9830551122",
+ "city": "Kolkata",
+ "linkedin": "",
+ "github": "",
+ "portfolio": "",
+ "targetRole": "Data Analyst",
+ "skills": [
+  "R",
+  "Python",
+  "Tableau",
+  "Excel",
+  "Statistics"
+ ],
+ "experiences": [
+  {
+   "title": "Data Analyst",
+   "company": "Mu Sigma",
+   "start": "2023-08",
+   "end": "",
+   "current": true
+  }
+ ],
+ "education": [
+  {
+   "degree": "M.Sc. Statistics",
+   "institution": "University of Calcutta",
+   "endYear": 2023
+  },
+  {
+   "degree": "B.Sc. (Hons) Mathematics",
+   "institution": "St. Xavier's College",
+   "endYear": 2021
+  },
+  {
+   "degree": "HSC",
+   "institution": "South Point High School",
+   "endYear": 2018
+  }
+ ]
+}

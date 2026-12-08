@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseResume } from "@/lib/resume/parse";
-import { fieldsToCheck, readCheckParam } from "@/lib/resume/check";
+import { fieldsToCheck, fromScan, readCheckParam } from "@/lib/resume/check";
 import { addRole } from "@/lib/profile/strength";
 import { profileFormSchema } from "@/lib/validators/profile";
 
@@ -93,6 +93,17 @@ describe("fields to check", () => {
     expect(fieldsToCheck(r, { ...draft, linkedinUrl: r.linkedin })).toEqual(["linkedin"]);
     // The person's own value was kept, so there is nothing to point at.
     expect(fieldsToCheck(r, { ...draft, linkedinUrl: "https://linkedin.com/in/x" })).toEqual([]);
+  });
+
+  it("asks to check the name and links of a scanned resume", () => {
+    const r = fromScan(
+      parse(
+        "Neha Rao\nneha@gmail.com\ngithub.com/neharao\nEXPERIENCE\nAnalyst | Zoho | Jan 2020 – Present",
+      ),
+    );
+    expect(r.confidence.name).toBe("medium");
+    expect(r.confidence.github).toBe("medium");
+    expect(r.confidence.linkedin).toBe("none");
   });
 
   it("reads the query parameter safely", () => {

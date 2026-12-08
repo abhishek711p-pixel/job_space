@@ -8,8 +8,8 @@ import ApplyJobCard from "@/components/apply/ApplyJobCard";
 import BuildProfile from "@/components/apply/BuildProfile";
 import ApplySteps from "@/components/apply/ApplySteps";
 import PassportPanel from "@/components/passport/PassportPanel";
-import { requireUser } from "@/lib/auth/session";
-import { signInHref } from "@/lib/auth/next-path";
+import { getSessionUser, requireUser } from "@/lib/auth/session";
+import { applySignInBack, signInHref } from "@/lib/auth/next-path";
 import { passMarkPhrase } from "@/lib/constants";
 import { findLevelConfig } from "@/lib/cms/helpers";
 import { getPublishedCmsConfig } from "@/lib/services/cms";
@@ -29,8 +29,10 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 async function Apply({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   const { id } = await params;
-  const { start, step } = await searchParams;
+  const { start, step, from } = await searchParams;
   const here = `/jobs/${id}/apply`;
+  // Signed out: sign in and come back to the page the Apply button was tapped on.
+  if (!(await getSessionUser())) redirect(signInHref(applySignInBack(id, from)));
   const user = await requireUser(here, { allowUnfinished: true });
   if (!user.name) redirect(signInHref(here));
 
@@ -86,10 +88,9 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
     );
   }
 
-  // A finished profile goes to the Qualify step, where it can still be edited. Only a
-  // profile missing what applying needs (expected CTC, notice period) opens the form.
-  if (!readyToApply) redirect(`${here}/profile`);
-  if (step !== "apply") redirect(`${here}/ready`);
+  // A finished profile always goes to the Qualify step (step 3), never back to the profile
+  // form. A profile missing expected CTC or notice period is asked for just those there.
+  if (!readyToApply || step !== "apply") redirect(`${here}/ready`);
 
   const { passport } = state;
   if (!passport) {
@@ -163,7 +164,7 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
           Apply on {job.companyName}&apos;s site
         </h1>
         <p className="text-subtle mt-2 text-[16px] leading-relaxed">
-          {eligibility} This company takes applications on its own website. Mention your Job ID{" "}
+          {eligibility} This company takes applications on its own website. Mention your Passport ID{" "}
           <span className="text-fg font-semibold">{passport.hunterId}</span> so they can check your
           scores.
         </p>

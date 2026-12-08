@@ -214,7 +214,36 @@ async function ApplicationsTable({ searchParams }: { searchParams: SearchParams 
                     <p className="text-subtle mt-2 text-sm">No resume sent</p>
                   )}
                 </div>
-                <ApplicationStatusForm id={a.id} status={a.status} note={a.statusNote} />
+                <div className="min-w-0">
+                  <ApplicationStatusForm id={a.id} status={a.status} note={a.statusNote} />
+                  {a.events.length > 0 && (
+                    <div className="mt-3">
+                      <p className="text-subtle text-xs font-semibold tracking-wide uppercase">
+                        History · what the candidate sees
+                      </p>
+                      <ol className="mt-1.5 space-y-1 text-sm">
+                        {a.events.map((e) => (
+                          <li key={e.id} className="flex justify-between gap-3">
+                            <span
+                              className={
+                                e.status === "NOT_SELECTED"
+                                  ? "text-danger font-medium"
+                                  : e.status === "SELECTED"
+                                    ? "text-success font-medium"
+                                    : "text-fg"
+                              }
+                            >
+                              {APPLICATION_STATUS_LABELS[e.status]}
+                            </span>
+                            <span className="text-subtle shrink-0">
+                              {formatIstDate(e.createdAt)}
+                            </span>
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  )}
+                </div>
               </li>
             );
           })}
