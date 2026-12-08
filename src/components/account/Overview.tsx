@@ -6,12 +6,8 @@ import PassportPanel from "@/components/passport/PassportPanel";
 import PassportStack, { PassportSummaryBody } from "@/components/passport/PassportStack";
 import { PassportPhoto } from "@/components/passport/PassportCard";
 import type { SessionUser } from "@/lib/auth/session";
-import { APPLICATION_STATUS_TONE, type ApplicationStatusValue } from "@/lib/applications/status";
-import {
-  listMyApplications,
-  listMyRecentUpdates,
-  type ApplicationUpdate,
-} from "@/lib/services/applications";
+import { APPLICATION_STATUS_TONE } from "@/lib/applications/status";
+import { listMyApplications } from "@/lib/services/applications";
 import { getQualifyState } from "@/lib/services/qualify";
 import { getPublishedCmsConfig } from "@/lib/services/cms";
 import { sortedLevels } from "@/lib/cms/helpers";
@@ -41,66 +37,9 @@ function greeting(now: Date) {
   return "Good evening";
 }
 
-const UPDATE_TEXT: Record<ApplicationStatusValue, (company: string) => string> = {
-  APPLIED: (c) => `You applied to ${c}`,
-  IN_REVIEW: (c) => `${c} is reviewing your application`,
-  SHORTLISTED: (c) => `${c} shortlisted you`,
-  INTERVIEW: (c) => `${c} wants to interview you`,
-  SELECTED: (c) => `${c} selected you`,
-  NOT_SELECTED: (c) => `Not selected at ${c}`,
-};
-
-const UPDATE_DOT = {
-  neutral: "bg-subtle/60",
-  progress: "bg-accent",
-  good: "bg-success",
-  bad: "bg-danger",
-} as const;
-
-function LatestUpdates({ updates, now }: { updates: ApplicationUpdate[]; now: Date }) {
-  return (
-    <section aria-labelledby="updates-heading" className={`${raised} overflow-hidden`}>
-      <h2
-        id="updates-heading"
-        className="text-subtle border-line border-b px-5 py-3 text-[12px] font-semibold tracking-[0.08em] uppercase"
-      >
-        Latest updates
-      </h2>
-      <ul className="divide-line divide-y">
-        {updates.map((u) => (
-          <li key={u.id}>
-            <Link
-              href={`/jobs/${u.job.id}`}
-              className="hover:bg-canvas focus-visible:bg-canvas flex items-center gap-3.5 px-5 py-3 transition-colors focus-visible:outline-none"
-            >
-              <span
-                aria-hidden
-                className={`h-2 w-2 shrink-0 rounded-full ${UPDATE_DOT[APPLICATION_STATUS_TONE[u.status]]}`}
-              />
-              <span className="min-w-0 flex-1">
-                <span className="text-fg block truncate text-[14.5px] font-semibold">
-                  {UPDATE_TEXT[u.status](u.job.companyName)}
-                </span>
-                <span className="text-subtle block truncate text-[13px]">{u.job.title}</span>
-              </span>
-              <time
-                dateTime={u.at.toISOString()}
-                className="text-subtle shrink-0 text-[13px] tabular-nums"
-              >
-                {formatIstShortDate(u.at, now)}
-              </time>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
 export default async function Overview({ user }: { user: SessionUser }) {
-  const [applications, updates, state, cms] = await Promise.all([
+  const [applications, state, cms] = await Promise.all([
     listMyApplications(user.id),
-    listMyRecentUpdates(user.id),
     getQualifyState(user.id),
     getPublishedCmsConfig(),
   ]);
@@ -153,8 +92,6 @@ export default async function Overview({ user }: { user: SessionUser }) {
           Find jobs
         </Link>
       </div>
-
-      {updates.length > 0 && <LatestUpdates updates={updates} now={now} />}
 
       <dl className="grid grid-cols-4 gap-3">
         {stats.map((s) => (
