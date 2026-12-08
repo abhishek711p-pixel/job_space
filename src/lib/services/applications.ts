@@ -159,7 +159,7 @@ export async function submitApplication(
   }
 }
 
-type MyApplication = {
+export type MyApplication = {
   id: string;
   status: ApplicationStatusValue;
   statusNote: string | null;
