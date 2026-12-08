@@ -22,8 +22,7 @@ import { createJobSchema, updateJobSchema } from "@/lib/validators/job";
 import { formDataToJobInput, formDataToValues } from "@/lib/admin/job-form";
 import { assertAdmin } from "@/lib/admin/auth";
 
-const CENTRES_REQUIRED =
-  "Pick at least one PW centre for an offline or hybrid qualification round.";
+const CENTRES_REQUIRED = "Pick at least one PW centre for an offline qualification round.";
 
 export type JobFormState = {
   message?: string;

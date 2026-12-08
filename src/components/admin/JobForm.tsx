@@ -12,27 +12,30 @@ import type { JobFormState } from "@/app/admin/actions";
 import { formDataToValues } from "@/lib/admin/job-form";
 import Select from "@/components/ui/Select";
 import {
-  JOB_ROUND_MODES,
   JOB_ROUND_MODE_LABELS,
   JOB_TYPE_LABELS,
   JOB_TYPES,
   WORK_MODE_LABELS,
   WORK_MODES,
-  type JobRoundModeValue,
 } from "@/lib/constants";
 import { jobLevel } from "@/lib/jobs/level";
 import { DEFAULT_CMS_CONFIG } from "@/lib/cms/defaults";
 import { findLevelConfig, passMarkText, sortedLevels } from "@/lib/cms/helpers";
 import type { CmsLevelConfig } from "@/lib/cms/types";
 
-const ROUND_MODE_DESCRIPTIONS: Record<JobRoundModeValue, string> = {
+type ExamModeOption = "ONLINE" | "CENTRE";
+
+const EXAM_MODE_OPTIONS: readonly ExamModeOption[] = ["ONLINE", "CENTRE"];
+
+const ROUND_MODE_DESCRIPTIONS: Record<ExamModeOption, string> = {
   ONLINE: "Taken online from home",
   CENTRE: "Taken in person at a PW centre",
-  BOTH: "Candidate chooses online or a PW centre",
 };
 
-function normalizeRoundMode(raw: string | undefined): JobRoundModeValue {
-  return raw === "ONLINE" || raw === "CENTRE" || raw === "BOTH" ? raw : "ONLINE";
+function normalizeRoundMode(raw: string | undefined, centreIds?: string): ExamModeOption {
+  if (raw === "CENTRE") return "CENTRE";
+  if (raw === "BOTH" && Boolean(centreIds?.trim())) return "CENTRE";
+  return "ONLINE";
 }
 
 const PAY_INPUTS = [
@@ -227,8 +230,8 @@ export default function JobForm({
 
   // Declared before the draft effect below, which restores pay & roundMode from the draft.
   const [pay, setPay] = useState<PayInputs>(() => payFromValues(initialValues));
-  const [roundMode, setRoundMode] = useState<JobRoundModeValue>(() =>
-    normalizeRoundMode(initialValues.roundMode),
+  const [roundMode, setRoundMode] = useState<ExamModeOption>(() =>
+    normalizeRoundMode(initialValues.roundMode, initialValues.centreIds),
   );
 
   // Local-only draft stored in browser localStorage (never saved to the DB).
@@ -239,7 +242,9 @@ export default function JobForm({
       setDraftValues(restored);
       setDraftRestored(true);
       setPay(payFromValues(restored));
-      if (restored.roundMode) setRoundMode(normalizeRoundMode(restored.roundMode));
+      if (restored.roundMode) {
+        setRoundMode(normalizeRoundMode(restored.roundMode, restored.centreIds));
+      }
       setFormVersion((v) => v + 1);
     });
   }, [draftKey]);
@@ -273,8 +278,9 @@ export default function JobForm({
   const [payKey, setPayKey] = useState(state.submittedAt);
   if (payKey !== state.submittedAt) {
     setPayKey(state.submittedAt);
-    setPay(payFromValues(state.values ?? initialValues));
-    setRoundMode(normalizeRoundMode((state.values ?? initialValues).roundMode));
+    const nextValues = state.values ?? initialValues;
+    setPay(payFromValues(nextValues));
+    setRoundMode(normalizeRoundMode(nextValues.roundMode, nextValues.centreIds));
   }
   const level = levelOf(pay, levels);
   const internship = pay.type === "INTERNSHIP";
@@ -297,7 +303,7 @@ export default function JobForm({
     setDraftRestored(false);
     setSaveStatus("idle");
     setPay(payFromValues(initialValues));
-    setRoundMode(normalizeRoundMode(initialValues.roundMode));
+    setRoundMode(normalizeRoundMode(initialValues.roundMode, initialValues.centreIds));
     setFormVersion((v) => v + 1);
   }
 
@@ -626,8 +632,8 @@ export default function JobForm({
         <div className="min-w-0 sm:col-span-2">
           <input type="hidden" name="roundMode" value={roundMode} />
           <p className="text-fg mb-2 text-sm font-medium">Exam mode</p>
-          <div role="radiogroup" aria-label="Exam mode" className="grid gap-2.5 sm:grid-cols-3">
-            {JOB_ROUND_MODES.map((m) => {
+          <div role="radiogroup" aria-label="Exam mode" className="grid gap-2.5 sm:grid-cols-2">
+            {EXAM_MODE_OPTIONS.map((m) => {
               const selected = roundMode === m;
               return (
                 <button
