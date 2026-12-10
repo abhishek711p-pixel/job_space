@@ -4,6 +4,7 @@ import { getSessionUser } from "@/lib/auth/session";
 import { getApplyJob } from "@/lib/services/apply-job";
 import { getBookingByCode } from "@/lib/services/qualify";
 import { getPublishedCmsConfig } from "@/lib/services/cms";
+import { reattemptWait } from "@/lib/qualify/rules";
 
 type FlowAsideKind = "profile" | "book" | "booked" | "result";
 
@@ -96,8 +97,8 @@ export default async function FlowAside({ kind, ...source }: Source & { kind: Fl
       {(kind === "book" || (kind === "result" && !cleared)) && (
         <p className="border-line bg-canvas text-subtle flex gap-2.5 rounded-xl border p-4 text-[13px] leading-relaxed">
           <RotateCcw size={14} className="text-fg mt-0.5 shrink-0" aria-hidden />
-          Not cleared? You see where you fell short and can book again after{" "}
-          {cms.rules.reattemptDays} days.
+          Not cleared? You see where you fell short and can book again{" "}
+          {reattemptWait(cms.rules.reattemptDays)}.
         </p>
       )}
     </div>

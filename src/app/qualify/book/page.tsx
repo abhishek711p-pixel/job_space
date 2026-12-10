@@ -21,6 +21,7 @@ import {
   istDayKey,
   istInstant,
   quickSlotAt,
+  reattemptWait,
   slotsForDay,
   toLevel,
   type RoundModeValue,
@@ -138,12 +139,12 @@ async function Book({ searchParams }: { searchParams: SearchParams }) {
           <h1 className="text-fg mt-3 text-[22px] font-bold">
             {state.passport && state.passport.level >= maxLevel
               ? `You're already at Level ${maxLevel}`
-              : `Your next round opens after ${cms.rules.reattemptDays} days`}
+              : `Your next round opens on ${formatIstDate(state.nextBookableAt ?? now)}`}
           </h1>
           <p className="text-subtle mx-auto mt-2 max-w-sm text-[15px] leading-relaxed">
             {state.passport && state.passport.level >= maxLevel
               ? `Your passport is valid to ${state.passport.validTo}. There's no higher level to take.`
-              : `You can book again from ${formatIstDate(state.nextBookableAt ?? now)}.`}
+              : `Rounds open again ${reattemptWait(cms.rules.reattemptDays)}.`}
           </p>
           <Link
             href="/passport"

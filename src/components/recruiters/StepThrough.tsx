@@ -327,7 +327,13 @@ function buildSteps(cms: CmsConfig): Step[] {
       facts: [
         { label: `Level ${baseOnline.level}`, value: `Pass at ${baseOnline.minScore}%+` },
         { label: `Level ${top.level}`, value: `Pass ${passMarkLabel(top.level, levels)}` },
-        { label: "Reattempt", value: `After ${cms.rules.reattemptDays} days` },
+        {
+          label: "Reattempt",
+          value:
+            cms.rules.reattemptDays > 0
+              ? `${cms.rules.reattemptDays} days after the result`
+              : "Right after the result",
+        },
       ],
       point: "Not cleared? You still see every area score.",
       action: { href: "/#passport", label: "Check passport levels" },

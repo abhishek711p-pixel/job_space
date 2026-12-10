@@ -181,7 +181,7 @@ export default function RulesEditor({
             value={rules.reattemptDays}
             publishedValue={publishedRules.reattemptDays}
             error={err("reattemptDays")}
-            hint="Days learner waits after a score or no-show"
+            hint="Counted from the day the result (or no-show) is declared, that day included. 7 means they can book again on the 8th day."
             onChange={(v) =>
               onChange({ ...rules, reattemptDays: intVal(v, rules.reattemptDays, 0, 365) })
             }

@@ -5,6 +5,7 @@ import type { LucideIcon } from "lucide-react";
 import AccountShell from "@/components/account/AccountShell";
 import { requireUser } from "@/lib/auth/session";
 import { listMyRounds, type MyRound } from "@/lib/services/my-space";
+import { getQualifyState } from "@/lib/services/qualify";
 import { formatIstDate, formatIstTime, roundPhase } from "@/lib/qualify/rules";
 
 export const metadata: Metadata = { title: "Qualification | Job Space", robots: { index: false } };
@@ -104,12 +105,21 @@ const TONE = {
 async function Qualification() {
   const user = await requireUser("/qualification");
   const now = new Date();
-  const rounds = await listMyRounds(user.id);
+  const [rounds, state] = await Promise.all([listMyRounds(user.id), getQualifyState(user.id)]);
   const rows = rounds.flatMap((r) => rowsFor(r, now));
 
   return (
     <>
       <h1 className="text-fg mt-4 text-[28px] font-bold tracking-tight">Qualification</h1>
+      {state.nextBookableAt && !state.upcoming && (
+        <p className="border-line bg-surface text-fg mt-4 flex items-center gap-3 rounded-2xl border px-4 py-3 text-[15px]">
+          <Clock size={18} className="text-accent shrink-0" aria-hidden />
+          <span>
+            You can book your next round from{" "}
+            <span className="font-semibold">{formatIstDate(state.nextBookableAt)}</span>.
+          </span>
+        </p>
+      )}
 
       {rows.length === 0 ? (
         <div className="border-line bg-surface mt-6 rounded-2xl border p-8 text-center">

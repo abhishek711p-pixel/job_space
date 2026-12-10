@@ -9,6 +9,7 @@ import {
   formatIstDate,
   formatIstDay,
   formatIstTime,
+  reattemptWait,
   roundFormatFor,
   type RoundModeValue,
 } from "@/lib/qualify/rules";
@@ -32,7 +33,7 @@ function bookErrorMessage(
     case "TOO_SOON":
       return until
         ? `You can book your next round from ${formatIstDate(until)}.`
-        : `You can book your next round ${cms.rules.reattemptDays} days after the last one.`;
+        : `You can book your next round ${reattemptWait(cms.rules.reattemptDays)}.`;
     case "PROFILE_INCOMPLETE":
       return "Finish your profile before booking.";
     case "ALREADY_BOOKED":

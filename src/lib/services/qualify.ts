@@ -13,7 +13,6 @@ import { getPublishedCmsConfig } from "@/lib/services/cms";
 import { clampCmsLevel } from "@/lib/cms/helpers";
 import type { CmsLevelConfig } from "@/lib/cms/types";
 import {
-  addDays,
   addMonths,
   bookableDays,
   formatIstDate,
@@ -29,6 +28,7 @@ import {
   makeHunterId,
   makePassCode,
   overallScore,
+  reattemptOpensAt,
   roundWindow,
   type RoundModeValue,
 } from "@/lib/qualify/rules";
@@ -100,7 +100,10 @@ export async function getQualifyState(userId: string, now = new Date()): Promise
 
   const lastResult = bookings.find((b) => b.status === "RESULT_DECLARED") ?? null;
   const lastAttempt = bookings.find((b) => b.status !== "BOOKED") ?? null;
-  const reopen = lastAttempt ? addDays(lastAttempt.slotAt, cms.rules.reattemptDays) : null;
+  // Counted from the day results came out (or the no-show was marked), not the round date.
+  const reopen = lastAttempt
+    ? reattemptOpensAt(lastAttempt.resultAt ?? lastAttempt.slotAt, cms.rules.reattemptDays)
+    : null;
 
   return {
     passport,
@@ -252,10 +255,13 @@ export async function createBooking(input: {
         const lastAttempt = await tx.qualificationBooking.findFirst({
           where: { userId: input.userId, status: { in: ["RESULT_DECLARED", "ABSENT"] } },
           orderBy: { slotAt: "desc" },
-          select: { slotAt: true },
+          select: { slotAt: true, resultAt: true },
         });
         if (lastAttempt) {
-          const reopen = addDays(lastAttempt.slotAt, cms.rules.reattemptDays);
+          const reopen = reattemptOpensAt(
+            lastAttempt.resultAt ?? lastAttempt.slotAt,
+            cms.rules.reattemptDays,
+          );
           if (reopen > now) {
             return { ok: false as const, error: "TOO_SOON" as const, until: reopen };
           }

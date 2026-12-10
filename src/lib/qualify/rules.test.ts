@@ -18,6 +18,8 @@ import {
   roundPhase,
   slotsForDay,
   trackCode,
+  reattemptOpensAt,
+  reattemptWait,
 } from "@/lib/qualify/rules";
 import {
   addSkill,
@@ -287,5 +289,31 @@ describe("calendar invitation to the account email", () => {
   it("stays a plain file without an invitation", () => {
     expect(buildIcs(base)).toContain("METHOD:PUBLISH");
     expect(buildIcs(base)).not.toContain("ORGANIZER");
+  });
+});
+
+describe("reattemptOpensAt", () => {
+  it("counts the result day as day 1 and opens at IST midnight after day 7", () => {
+    // Result declared 1 Dec 2026, 6:30 PM IST.
+    const result = new Date("2026-12-01T13:00:00Z");
+    const opens = reattemptOpensAt(result, 7);
+    expect(opens.toISOString()).toBe("2026-12-07T18:30:00.000Z"); // 8 Dec, 00:00 IST
+  });
+
+  it("uses the IST day even late at night", () => {
+    // 1 Dec 2026, 11:50 PM IST is still 1 Dec in India.
+    const result = new Date("2026-12-01T18:20:00Z");
+    expect(reattemptOpensAt(result, 7).toISOString()).toBe("2026-12-07T18:30:00.000Z");
+  });
+
+  it("opens straight away with 0 days", () => {
+    const result = new Date("2026-12-01T13:00:00Z");
+    expect(reattemptOpensAt(result, 0).getTime()).toBeLessThanOrEqual(result.getTime());
+  });
+
+  it("describes the wait", () => {
+    expect(reattemptWait(7)).toBe("after 7 days, counted from the day your result is out");
+    expect(reattemptWait(1)).toBe("after 1 day, counted from the day your result is out");
+    expect(reattemptWait(0)).toBe("as soon as your result is out");
   });
 });

@@ -30,7 +30,7 @@ import {
   type Centre,
   type LatLng,
 } from "@/lib/qualify/centres";
-import { roundFormatFor, type RoundModeValue } from "@/lib/qualify/rules";
+import { reattemptWait, roundFormatFor, type RoundModeValue } from "@/lib/qualify/rules";
 
 export type DayOption = { key: string; weekday: string; day: string; month: string };
 export type SlotOption = { at: string; label: string; open: boolean; reason: string };
@@ -441,7 +441,7 @@ export default function BookingForm({
 
       <p className="text-subtle mt-6 flex items-start gap-2 text-sm leading-relaxed">
         <RotateCcw size={15} className="mt-0.5 shrink-0" aria-hidden />
-        You can book again {rules.reattemptDays} days after a round.
+        If you don&apos;t clear it, you can book again {reattemptWait(rules.reattemptDays)}.
       </p>
 
       {error && (

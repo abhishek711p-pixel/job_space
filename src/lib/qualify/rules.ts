@@ -127,6 +127,24 @@ export function addDays(date: Date, days: number): Date {
 
 const IST_OFFSET_MINUTES = 330;
 
+/**
+ * When the next round can be booked. The day results come out is day 1, so with 7 days
+ * the wait covers that day and the six after it, and booking opens at midnight (IST) on
+ * the day after the 7th. 0 days means straight away.
+ */
+export function reattemptOpensAt(resultAt: Date, days: number): Date {
+  const shift = IST_OFFSET_MINUTES * 60_000;
+  const ist = new Date(resultAt.getTime() + shift);
+  const istMidnight = Date.UTC(ist.getUTCFullYear(), ist.getUTCMonth(), ist.getUTCDate()) - shift;
+  return new Date(istMidnight + days * 86_400_000);
+}
+
+/** "after 7 days, counted from the day your result is out", for any number the admin sets. */
+export function reattemptWait(days: number): string {
+  if (days <= 0) return "as soon as your result is out";
+  return `after ${days} ${days === 1 ? "day" : "days"}, counted from the day your result is out`;
+}
+
 export function istDayKey(date: Date): string {
   return new Date(date.getTime() + IST_OFFSET_MINUTES * 60_000).toISOString().slice(0, 10);
 }

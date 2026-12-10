@@ -59,7 +59,7 @@ export const DEFAULT_CMS_CONFIG: CmsConfig = {
     },
   ],
   rules: {
-    reattemptDays: 14,
+    reattemptDays: 7,
     passportValidMonths: 3,
     applicationsPerPassport: 3,
     areaLabels: ["Aptitude", "Role skills", "Problem solving", "Communication"],
@@ -167,7 +167,7 @@ export const DEFAULT_CMS_CONFIG: CmsConfig = {
         },
         {
           title: "A clear way back",
-          text: "See where you fell short. Retry free after {{reattemptDays}} days.",
+          text: "See where you fell short. Retry free {{reattemptDays}} days after your result.",
         },
       ],
       levelsTitle: "Three levels.",
@@ -229,7 +229,7 @@ export const DEFAULT_CMS_CONFIG: CmsConfig = {
         },
         {
           q: "What if I don't clear the round?",
-          a: "You see each area score. Book again after {{reattemptDays}} days.",
+          a: "You see each area score. Book again {{reattemptDays}} days after your result.",
         },
       ],
       finalCtaHeadline: "Your next job is one search away.",
@@ -307,7 +307,7 @@ export const DEFAULT_CMS_CONFIG: CmsConfig = {
             "Outside help, sharing questions or impersonation voids the attempt and may close your account.",
             "Each round is for one level, set by the job. A PW Job Passport is issued when your overall score reaches that level's pass mark. A learner holds one passport: passing a higher level upgrades it in place, with a fresh {{validMonths}} months and {{applicationsPerPassport}} new applications from that day.",
             "Every passport allows {{applicationsPerPassport}} applications and is valid for {{validMonths}} months, whichever ends first. It covers jobs at its level and below. A job's level is set from its pay.",
-            "You can reattempt {{reattemptDays}} days after an attempt. Reattempts never require a purchase.",
+            "You can reattempt once {{reattemptDays}} days have passed, counted from the day your result is out. Reattempts never require a purchase.",
           ],
         },
         {
