@@ -33,7 +33,7 @@ export async function findOAuthUser(
     }));
   if (!user) return null;
 
-  // The sign-in picture is the fallback photo. It refreshes on each sign-in.
+  // Stored for reference only; avatars show an uploaded photo or the initials. It refreshes on each sign-in.
   if (profile.picture) {
     await prisma.user.update({ where: { id: user.id }, data: { oauthPhotoUrl: profile.picture } });
   }

@@ -339,7 +339,6 @@ const passportSelect = {
       id: true,
       name: true,
       photoVersion: true,
-      oauthPhotoUrl: true,
       profile: { select: { skills: true } },
     },
   },

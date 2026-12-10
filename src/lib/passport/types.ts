@@ -14,7 +14,7 @@ export type PassportView = {
   applicationsTotal: number;
   validTo: string;
   verified: boolean;
-  /** Uploaded photo or sign-in picture. Null shows initials. */
+  /** The photo the learner uploaded. Null shows the initials of their name. */
   photoUrl?: string | null;
 };
 

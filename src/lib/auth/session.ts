@@ -23,7 +23,6 @@ const userSelect = {
   isInternalStudent: true,
   sessionVersion: true,
   photoVersion: true,
-  oauthPhotoUrl: true,
   createdAt: true,
   profile: { select: { completedAt: true } },
 } as const;
@@ -42,7 +41,7 @@ export type SessionUser = {
   isInternalStudent: boolean;
   createdAt: Date;
   profileDone: boolean;
-  /** Uploaded photo, else the sign-in picture, else null (initials are shown). */
+  /** The uploaded photo, else null (the initials of the name are shown). */
   photoUrl: string | null;
 };
 

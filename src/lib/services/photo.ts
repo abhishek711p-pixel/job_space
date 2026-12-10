@@ -28,14 +28,14 @@ export function sniffPhoto(bytes: Uint8Array): PhotoMime | null {
   return null;
 }
 
-/** The address of a learner's photo: their upload first, then their sign-in picture. */
-export function photoUrlFor(user: {
-  id: string;
-  photoVersion: number | null;
-  oauthPhotoUrl: string | null;
-}): string | null {
-  if (user.photoVersion) return `/api/photo/${user.id}?v=${user.photoVersion}`;
-  return user.oauthPhotoUrl;
+/**
+ * The address of a learner's photo: only one they uploaded here. The Google or LinkedIn
+ * sign-in picture is not shown, because it often belongs to a different name (a shared or
+ * work Google account, or Google's own letter avatar), so it would not match the name on
+ * the account. Without an upload, every avatar shows the initials of the learner's name.
+ */
+export function photoUrlFor(user: { id: string; photoVersion: number | null }): string | null {
+  return user.photoVersion ? `/api/photo/${user.id}?v=${user.photoVersion}` : null;
 }
 
 export async function savePhoto(userId: string, bytes: Uint8Array, mime: PhotoMime) {
