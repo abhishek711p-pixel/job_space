@@ -5,6 +5,8 @@ export type PassportView = {
   hunterId: string;
   name: string;
   track: string;
+  /** Where the learner is right now, as they chose at sign-up: Student, Working, Between jobs. */
+  stage: string | null;
   level: LevelValue;
   score: number;
   round: "online" | "centre";

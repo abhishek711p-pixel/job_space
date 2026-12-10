@@ -8,6 +8,7 @@ import type { LevelValue } from "@/lib/constants";
 import type { PassportView } from "@/lib/passport/types";
 import { mergeSkills } from "@/lib/passport/skills";
 import { photoUrlFor } from "@/lib/services/photo";
+import { CAREER_STAGE_LABELS } from "@/lib/validators/account";
 import { getPublishedCmsConfig } from "@/lib/services/cms";
 import { clampCmsLevel } from "@/lib/cms/helpers";
 import type { CmsLevelConfig } from "@/lib/cms/types";
@@ -338,6 +339,7 @@ const passportSelect = {
     select: {
       id: true,
       name: true,
+      careerStage: true,
       photoVersion: true,
       profile: { select: { skills: true } },
     },
@@ -352,6 +354,7 @@ function toPassportView(p: PassportRow, levels: readonly CmsLevelConfig[]): Pass
     hunterId: p.hunterId,
     name: p.user.name ?? "Learner",
     track: p.track,
+    stage: p.user.careerStage ? CAREER_STAGE_LABELS[p.user.careerStage].title : null,
     level: clampCmsLevel(p.level, levels),
     score: p.score,
     round: p.round === "CENTRE" ? "centre" : "online",

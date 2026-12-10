@@ -275,9 +275,11 @@ export default function PassportCard({
           <p className="text-fg font-ocr mt-0.5 line-clamp-2 text-[17px] leading-tight font-bold tracking-[0.01em] break-words sm:text-[20px]">
             {passport.name}
           </p>
-          <p className="text-subtle font-ocr mt-1 line-clamp-2 text-[13px] leading-snug tracking-[0.01em] break-words sm:text-[14px]">
-            {passport.track}
-          </p>
+          {passport.stage && (
+            <p className="text-subtle font-ocr mt-1 line-clamp-2 text-[13px] leading-snug tracking-[0.01em] break-words sm:text-[14px]">
+              {passport.stage}
+            </p>
+          )}
           <p className={`${LABEL} mt-3 sm:mt-4`}>Passport ID</p>
           <p className="text-accent font-ocr mt-0.5 text-[15px] font-bold tracking-[0.04em] whitespace-nowrap sm:text-[17px]">
             {passport.hunterId}

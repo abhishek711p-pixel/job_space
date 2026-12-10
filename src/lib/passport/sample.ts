@@ -30,6 +30,7 @@ export function buildSamplePassport(
     hunterId: "HNT-FE-26-1048",
     name: "XXXX XXXX",
     track: "Frontend engineering",
+    stage: "Student",
     level: 3,
     score: 84,
     round: "centre",
