@@ -6,6 +6,7 @@ import AccountShell from "@/components/account/AccountShell";
 import EmptyState from "@/components/account/EmptyState";
 import PassportPanel from "@/components/passport/PassportPanel";
 import PassportActions from "@/components/passport/PassportActions";
+import { passportSharePath } from "@/lib/passport/share-link";
 import { PassportSummaryBody } from "@/components/passport/PassportSummary";
 import { AddSkillRow, LevelsGuide } from "@/components/passport/PassportDetails";
 import { buildSamplePassport, GUEST_PASSPORT_HREF } from "@/lib/passport/sample";
@@ -68,7 +69,10 @@ async function Passport() {
                   level={levels.find((l) => l.level === passport.level)}
                 />
               </div>
-              <PassportActions name={passport.name} />
+              <PassportActions
+                name={passport.name}
+                sharePath={passportSharePath(passport.hunterId)}
+              />
 
               <Link
                 href="/jobs"

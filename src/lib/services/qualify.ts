@@ -381,6 +381,25 @@ async function getUserPassport(userId: string, now = new Date()): Promise<Passpo
   return rows[0] ? toPassportView(rows[0], cms.levels) : null;
 }
 
+/**
+ * A passport by its Passport ID, for its public share page. No photo: the photo endpoint
+ * is private, so the page shows initials.
+ */
+export async function getSharedPassport(
+  hunterId: string,
+  now = new Date(),
+): Promise<{ passport: PassportView; valid: boolean } | null> {
+  const [cms, row] = await Promise.all([
+    getPublishedCmsConfig(),
+    prisma.passport.findUnique({ where: { hunterId }, select: passportSelect }),
+  ]);
+  if (!row) return null;
+  return {
+    passport: { ...toPassportView(row, cms.levels), photoUrl: null },
+    valid: row.validTo > now,
+  };
+}
+
 type RoundResult = {
   booking: Booking;
   passport: PassportView | null;

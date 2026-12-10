@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, Link2, MoreHorizontal, Share } from "lucide-react";
+import { MoreHorizontal } from "lucide-react";
+import ShareOptions from "@/components/ui/ShareOptions";
 
 type Props = { jobId: string; title: string; companyName: string };
 
 export default function JobCardMenu({ jobId, title, companyName }: Props) {
   const [open, setOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -26,40 +26,6 @@ export default function JobCardMenu({ jobId, title, companyName }: Props) {
     };
   }, [open]);
 
-  const url = () => `${window.location.origin}/jobs/${jobId}`;
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(url());
-      setCopied(true);
-      setTimeout(() => {
-        setCopied(false);
-        setOpen(false);
-      }, 1200);
-    } catch {
-      window.prompt("Copy this link", url());
-      setOpen(false);
-    }
-  }
-
-  async function share() {
-    if (typeof navigator.share === "function") {
-      try {
-        await navigator.share({
-          title,
-          text: `${title} at ${companyName} on Job Space`,
-          url: url(),
-        });
-      } catch {}
-      setOpen(false);
-    } else {
-      await copy();
-    }
-  }
-
-  const item =
-    "text-fg hover:bg-canvas flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[15px]";
-
   return (
     <div ref={rootRef} className="relative z-10">
       <button
@@ -77,14 +43,12 @@ export default function JobCardMenu({ jobId, title, companyName }: Props) {
           role="menu"
           className="border-line bg-surface absolute top-10 right-0 w-44 rounded-xl border p-1 shadow-lg"
         >
-          <button type="button" role="menuitem" onClick={share} className={item}>
-            <Share size={16} aria-hidden />
-            Share job
-          </button>
-          <button type="button" role="menuitem" onClick={copy} className={item}>
-            {copied ? <Check size={16} aria-hidden /> : <Link2 size={16} aria-hidden />}
-            {copied ? "Link copied" : "Copy link"}
-          </button>
+          <ShareOptions
+            href={`/jobs/${jobId}`}
+            title={title}
+            text={`${title} at ${companyName} on Job Space`}
+            onDone={() => setOpen(false)}
+          />
         </div>
       )}
     </div>

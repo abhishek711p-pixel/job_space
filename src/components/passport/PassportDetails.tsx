@@ -40,7 +40,9 @@ export function LevelsGuide({
               </div>
               <p className="text-subtle mt-1 text-[15px]">{lvl.paySummary}</p>
               {!lvl.online && (
-                <p className="text-accent mt-1.5 text-sm font-semibold">{lvl.where} only</p>
+                <p className="text-accent mt-1.5 text-sm font-semibold">
+                  {/only$/i.test(lvl.where.trim()) ? lvl.where : `${lvl.where} only`}
+                </p>
               )}
             </li>
           );
