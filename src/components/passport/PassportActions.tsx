@@ -48,15 +48,12 @@ export default function PassportActions({ name, sharePath }: Props) {
             Anyone with the link sees your passport: level, scores and skills. Not your phone, email
             or resume.
           </p>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            <ShareOptions
-              href={sharePath}
-              title="PW Job Passport"
-              text={`${name}'s PW Job Passport`}
-              look="grid"
-              onDone={() => setOpen(false)}
-            />
-          </div>
+          <ShareOptions
+            href={sharePath}
+            text={`${name}'s PW Job Passport`}
+            onDone={() => setOpen(false)}
+            className="px-1 pb-1"
+          />
         </div>
       )}
     </div>

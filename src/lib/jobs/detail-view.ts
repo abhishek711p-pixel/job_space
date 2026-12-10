@@ -5,7 +5,7 @@ import {
   type WorkModeValue,
   passMarkPhrase,
 } from "@/lib/constants";
-import { jobRoundWhereLabel } from "@/lib/qualify/rules";
+import { jobRoundWhereLabel, reattemptWait } from "@/lib/qualify/rules";
 import { DEFAULT_CMS_CONFIG } from "@/lib/cms/defaults";
 import { clampCmsLevel, findLevelConfig } from "@/lib/cms/helpers";
 import type { CmsConfig, CmsLevelConfig } from "@/lib/cms/types";
@@ -233,7 +233,7 @@ export function buildJobDetailView(
       },
       { title: "Applied", detail: `${company.name} decides. You see the result here` },
     ],
-    pathNote: `Level ${level} pass mark: ${passMarkPhrase(level, levels)}${roundMode === "CENTRE" ? " at a PW centre" : roundMode === "ONLINE" ? " (online)" : ""}. Each passport gives ${cms.rules.applicationsPerPassport} applications over ${cms.rules.passportValidMonths} months. Retake after ${cms.rules.reattemptDays} days.`,
+    pathNote: `Level ${level} pass mark: ${passMarkPhrase(level, levels)}${roundMode === "CENTRE" ? " at a PW centre" : roundMode === "ONLINE" ? " (online)" : ""}. Each passport gives ${cms.rules.applicationsPerPassport} applications over ${cms.rules.passportValidMonths} months. Retake ${reattemptWait(cms.rules.reattemptDays)}.`,
     postedBy: {
       name: job.postedByName ?? "Hiring team",
       role: job.postedByRole ?? `Recruiter · ${company.name}`,

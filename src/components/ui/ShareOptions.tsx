@@ -1,39 +1,27 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Check, Link2, Mail, Share } from "lucide-react";
+import { useState } from "react";
+import { Check, Link2, Mail } from "lucide-react";
 import { LinkedInIcon, WhatsAppIcon } from "@/components/auth/BrandIcons";
 import { copyText, shareLinks } from "@/lib/share";
 
 type Props = {
   /** A path on this site ("/jobs/abc") or a full address. */
   href: string;
-  title: string;
   text: string;
-  /** "menu": rows in a dropdown. "grid": buttons side by side. */
-  look?: "menu" | "grid";
   /** Called after an option is used, to close the menu around it. */
   onDone?: () => void;
+  className?: string;
 };
 
-const LOOK = {
-  menu: "text-fg hover:bg-canvas flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[15px]",
-  grid: "border-line bg-surface text-fg hover:bg-canvas flex h-11 items-center justify-center gap-2 rounded-xl border px-3 text-[15px] font-medium transition-colors",
-} as const;
+const button =
+  "border-line bg-surface text-fg hover:bg-canvas grid h-11 w-11 place-items-center rounded-xl border transition-colors";
 
-/** Copy link, WhatsApp, LinkedIn, Email, and the device's own share sheet where it has one. */
-export default function ShareOptions({ href, title, text, look = "menu", onDone }: Props) {
+/** Copy link, WhatsApp, LinkedIn and Email as one row of icons. */
+export default function ShareOptions({ href, text, onDone, className = "" }: Props) {
   const [copied, setCopied] = useState(false);
-  const [nativeShare, setNativeShare] = useState(false);
-
-  useEffect(() => {
-    // Only known after mount: the server cannot tell whether the browser has a share sheet.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setNativeShare(typeof navigator.share === "function");
-  }, []);
 
   const url = () => new URL(href, window.location.origin).toString();
-  const item = LOOK[look];
 
   async function copy() {
     const ok = await copyText(url());
@@ -56,68 +44,51 @@ export default function ShareOptions({ href, title, text, look = "menu", onDone 
     onDone?.();
   }
 
-  async function more() {
-    try {
-      await navigator.share({ title, text, url: url() });
-      onDone?.();
-    } catch (err) {
-      // Closing the sheet is not a failure; anything else falls back to copying.
-      if ((err as Error)?.name !== "AbortError") await copy();
-    }
-  }
-
   return (
-    <>
+    <div className={`flex items-center gap-2 ${className}`}>
       <button
         type="button"
-        role={look === "menu" ? "menuitem" : undefined}
         onClick={copy}
-        className={item}
+        aria-label={copied ? "Link copied" : "Copy link"}
+        title={copied ? "Link copied" : "Copy link"}
+        className={button}
       >
-        {copied ? <Check size={16} aria-hidden /> : <Link2 size={16} aria-hidden />}
-        {copied ? "Link copied" : "Copy link"}
+        {copied ? (
+          <Check size={18} className="text-success" aria-hidden />
+        ) : (
+          <Link2 size={18} aria-hidden />
+        )}
       </button>
       <button
         type="button"
-        role={look === "menu" ? "menuitem" : undefined}
         onClick={() => open("whatsapp")}
-        className={item}
+        aria-label="Share on WhatsApp"
+        title="WhatsApp"
+        className={button}
       >
-        <WhatsAppIcon size={16} />
-        WhatsApp
+        <WhatsAppIcon size={19} />
       </button>
       <button
         type="button"
-        role={look === "menu" ? "menuitem" : undefined}
         onClick={() => open("linkedin")}
-        className={item}
+        aria-label="Share on LinkedIn"
+        title="LinkedIn"
+        className={button}
       >
-        <LinkedInIcon size={16} />
-        LinkedIn
+        <LinkedInIcon size={18} />
       </button>
       <button
         type="button"
-        role={look === "menu" ? "menuitem" : undefined}
         onClick={() => open("email")}
-        className={item}
+        aria-label="Share by email"
+        title="Email"
+        className={button}
       >
-        <Mail size={16} aria-hidden />
-        Email
+        <Mail size={18} aria-hidden />
       </button>
-      {nativeShare && (
-        <button
-          type="button"
-          role={look === "menu" ? "menuitem" : undefined}
-          onClick={more}
-          className={item}
-        >
-          <Share size={16} aria-hidden />
-          More options
-        </button>
-      )}
       <span role="status" className="sr-only">
         {copied ? "Link copied" : ""}
       </span>
-    </>
+    </div>
   );
 }

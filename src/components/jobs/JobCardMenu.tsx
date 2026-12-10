@@ -31,7 +31,7 @@ export default function JobCardMenu({ jobId, title, companyName }: Props) {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        aria-haspopup="menu"
+        aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={`More options for ${title}`}
         className="text-subtle hover:bg-canvas hover:text-fg grid h-9 w-9 place-items-center rounded-full transition-colors"
@@ -40,12 +40,13 @@ export default function JobCardMenu({ jobId, title, companyName }: Props) {
       </button>
       {open && (
         <div
-          role="menu"
-          className="border-line bg-surface absolute top-10 right-0 w-44 rounded-xl border p-1 shadow-lg"
+          role="dialog"
+          aria-label={`Share ${title}`}
+          className="border-line bg-surface absolute top-10 right-0 rounded-xl border p-2 shadow-lg"
         >
+          <p className="text-subtle px-1 pb-2 text-[12.5px] font-medium">Share this job</p>
           <ShareOptions
             href={`/jobs/${jobId}`}
-            title={title}
             text={`${title} at ${companyName} on Job Space`}
             onDone={() => setOpen(false)}
           />
