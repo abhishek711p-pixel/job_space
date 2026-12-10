@@ -144,6 +144,9 @@ const mockPrisma = {
       return target;
     }),
   },
+  passport: {
+    updateMany: vi.fn(async () => ({ count: 4 })),
+  },
   $transaction: vi.fn(async (fn: (tx: unknown) => Promise<unknown>) => fn(mockPrisma)),
 };
 
@@ -224,6 +227,25 @@ describe("CMS draft, publish, restore workflow & security", () => {
     const live = await getPublishedCmsConfig();
     expect(live.content.hero.headlinePrimary).toBe("Published Live Headline");
     expect(live.levels[0]?.salaryMaxInr).toBe(400_000);
+  });
+
+  it("moves every active passport by the change in applications per passport", async () => {
+    const more = structuredClone(DEFAULT_CMS_CONFIG);
+    more.rules.applicationsPerPassport = DEFAULT_CMS_CONFIG.rules.applicationsPerPassport + 2;
+
+    const res = await publishCmsAction(more, "Two more applications per passport");
+    expect(res.ok).toBe(true);
+    expect(mockPrisma.passport.updateMany).toHaveBeenCalledTimes(1);
+    const call = mockPrisma.passport.updateMany.mock.calls[0] as unknown as [
+      { where: { validTo: { gt: Date } }; data: { applicationsTotal: { increment: number } } },
+    ];
+    expect(call[0].data.applicationsTotal.increment).toBe(2);
+    expect(call[0].where.validTo.gt).toBeInstanceOf(Date);
+    expect(res.message).toContain("Updated applications on 4 active passports");
+
+    // Publishing again with the same number leaves passports alone.
+    await publishCmsAction(more, "No change");
+    expect(mockPrisma.passport.updateMany).toHaveBeenCalledTimes(1);
   });
 
   it("restores previous version cleanly with new sequential revision and restores job levels", async () => {

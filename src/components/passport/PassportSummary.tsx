@@ -47,15 +47,32 @@ export function PassportSummaryBody({
             {passport.applicationsLeft} of {passport.applicationsTotal}
           </span>
         </div>
-        <div className="mt-1.5 flex gap-1" aria-hidden>
-          {Array.from({ length: passport.applicationsTotal }, (_, i) => (
-            <span
-              key={i}
-              className={`h-1.5 flex-1 rounded-full ${i < passport.applicationsLeft ? "bg-accent" : "bg-line"}`}
-            />
-          ))}
-        </div>
+        <AllowanceBar left={passport.applicationsLeft} total={passport.applicationsTotal} />
       </div>
     </>
+  );
+}
+
+/** One segment per application up to 10; a single bar beyond that, so it stays readable. */
+function AllowanceBar({ left, total }: { left: number; total: number }) {
+  if (total <= 10) {
+    return (
+      <div className="mt-1.5 flex gap-1" aria-hidden>
+        {Array.from({ length: total }, (_, i) => (
+          <span
+            key={i}
+            className={`h-1.5 flex-1 rounded-full ${i < left ? "bg-accent" : "bg-line"}`}
+          />
+        ))}
+      </div>
+    );
+  }
+  return (
+    <div className="bg-line mt-1.5 h-1.5 overflow-hidden rounded-full" aria-hidden>
+      <span
+        className="bg-accent block h-full rounded-full"
+        style={{ width: `${Math.min(100, (left / total) * 100)}%` }}
+      />
+    </div>
   );
 }

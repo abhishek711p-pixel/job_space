@@ -26,6 +26,26 @@ function levelsPaySignature(levels: readonly CmsLevelConfig[]): string {
   );
 }
 
+/**
+ * When the admin changes "applications per passport", every passport that is still valid
+ * moves by the same difference (3 to 5 gives each one 2 more; 5 to 3 takes 2 away).
+ * Applications already sent stay counted, so a passport never goes below what it used.
+ */
+async function applyPassportAllowanceChange(
+  tx: Prisma.TransactionClient,
+  before: number,
+  after: number,
+  now: Date,
+): Promise<number> {
+  const delta = after - before;
+  if (delta === 0) return 0;
+  const { count } = await tx.passport.updateMany({
+    where: { validTo: { gt: now } },
+    data: { applicationsTotal: { increment: delta } },
+  });
+  return count;
+}
+
 async function recalculateOpenJobLevels(
   tx: Prisma.TransactionClient,
   levels: readonly CmsLevelConfig[],
@@ -367,7 +387,14 @@ export async function publishCmsConfig(raw: unknown, summaryInput: string, admin
           ? await recalculateOpenJobLevels(tx, checked.data.levels)
           : 0;
 
-      return { version: rev.version, jobsRecalculated };
+      const passportsUpdated = await applyPassportAllowanceChange(
+        tx,
+        prevPublished.rules.applicationsPerPassport,
+        checked.data.rules.applicationsPerPassport,
+        now,
+      );
+
+      return { version: rev.version, jobsRecalculated, passportsUpdated };
     });
 
     refreshAllCmsCaches();
@@ -395,7 +422,13 @@ export async function publishCmsConfig(raw: unknown, summaryInput: string, admin
       "publishedRevisionId" = ${revId}`;
 
   refreshAllCmsCaches();
-  return { ok: true as const, data: checked.data, version: nextVer, jobsRecalculated: 0 };
+  return {
+    ok: true as const,
+    data: checked.data,
+    version: nextVer,
+    jobsRecalculated: 0,
+    passportsUpdated: 0,
+  };
 }
 
 export async function discardCmsDraft(adminEmail: string) {
@@ -513,7 +546,14 @@ export async function restoreCmsRevision(
         ? await recalculateOpenJobLevels(tx, restoredConfig.levels)
         : 0;
 
-    return { version: created.version, jobsRecalculated };
+    const passportsUpdated = await applyPassportAllowanceChange(
+      tx,
+      prevPublished.rules.applicationsPerPassport,
+      restoredConfig.rules.applicationsPerPassport,
+      now,
+    );
+
+    return { version: created.version, jobsRecalculated, passportsUpdated };
   });
 
   refreshAllCmsCaches();

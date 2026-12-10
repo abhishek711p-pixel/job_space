@@ -10,6 +10,13 @@ import {
 } from "@/lib/services/cms";
 import type { CmsWorkspaceView } from "@/lib/cms/types";
 
+/** "Updated 12 active passports." when the applications-per-passport number changed. */
+function passportNote(count: number): string {
+  return count > 0
+    ? ` Updated applications on ${count} active ${count === 1 ? "passport" : "passports"}.`
+    : "";
+}
+
 export type CmsActionResult = {
   ok: boolean;
   message: string;
@@ -47,7 +54,7 @@ export async function publishCmsAction(
       : "";
   return {
     ok: true,
-    message: `Published version v${res.version} live across the website.${jobNote}`,
+    message: `Published version v${res.version} live across the website.${jobNote}${passportNote(res.passportsUpdated)}`,
     workspace,
   };
 }
@@ -86,7 +93,7 @@ export async function restoreCmsRevisionAction(
       : "";
   return {
     ok: true,
-    message: `Restored v${res.restoredFromVersion} and published live as v${res.version}.${jobNote}`,
+    message: `Restored v${res.restoredFromVersion} and published live as v${res.version}.${jobNote}${passportNote(res.passportsUpdated)}`,
     workspace,
   };
 }
