@@ -26,7 +26,8 @@ type Row = {
   tone: "plain" | "good" | "bad";
   title: string;
   detail: string;
-  action: { href: string; label: string };
+  /** Left out on a status row whose round row already links to the result. */
+  action?: { href: string; label: string };
 };
 
 function rowsFor(r: MyRound, now: Date): Row[] {
@@ -43,18 +44,21 @@ function rowsFor(r: MyRound, now: Date): Row[] {
   if (r.status === "CANCELLED")
     return [{ ...round, action: { href: "/qualify/book", label: "Book again" } }];
 
+  // Once the slot is over, the round's button opens its result page. The page says
+  // "yet to be announced" until the admin declares it, then shows the score and passport.
+  const result = { href: `/qualify/${r.passCode}/result`, label: "Result" };
+
   if (r.status === "BOOKED") {
     const ended = roundPhase(r.slotAt, r.durationMin, now) === "ended";
     if (!ended) return [round];
     return [
-      round,
+      { ...round, action: result },
       {
         key: `${r.passCode}-wait`,
         icon: Clock,
         tone: "plain",
         title: "Result not out yet",
-        detail: "Results are usually out within a few days",
-        action: { href: `/qualify/${r.passCode}/result`, label: "View" },
+        detail: "It shows here and on the result page as soon as it's declared",
       },
     ];
   }
@@ -63,19 +67,18 @@ function rowsFor(r: MyRound, now: Date): Row[] {
   const attempt = r.attempt ? `Attempt ${r.attempt} · ` : "";
   if (r.status === "ABSENT") {
     return [
-      round,
+      { ...round, action: result },
       {
         key: `${r.passCode}-absent`,
         icon: CircleAlert,
         tone: "bad",
         title: "Missed · Not marked present",
         detail: `${attempt}${when}`,
-        action: { href: `/qualify/${r.passCode}/result`, label: "View" },
       },
     ];
   }
   return [
-    round,
+    { ...round, action: result },
     r.hasPassport
       ? {
           key: `${r.passCode}-cleared`,
@@ -91,7 +94,6 @@ function rowsFor(r: MyRound, now: Date): Row[] {
           tone: "bad",
           title: `Not cleared${r.scorePercent != null ? ` · ${r.scorePercent}%` : ""}`,
           detail: `${attempt}${when}`,
-          action: { href: `/qualify/${r.passCode}/result`, label: "View result" },
         },
   ];
 }
@@ -155,12 +157,20 @@ async function Qualification() {
                     <p className="text-subtle text-[14px] md:text-[15px]">{row.detail}</p>
                   </div>
                 </div>
-                <Link
-                  href={row.action.href}
-                  className="border-line bg-surface text-fg hover:bg-canvas w-full shrink-0 rounded-xl border px-4 py-2 text-center text-[15px] font-semibold transition-colors sm:w-auto md:w-44"
-                >
-                  {row.action.label}
-                </Link>
+                {row.action ? (
+                  <Link
+                    href={row.action.href}
+                    className={`w-full shrink-0 rounded-xl px-4 py-2 text-center text-[15px] font-semibold transition-colors sm:w-auto md:w-44 ${
+                      row.action.label === "Result"
+                        ? "bg-fg text-canvas hover:opacity-90"
+                        : "border-line bg-surface text-fg hover:bg-canvas border"
+                    }`}
+                  >
+                    {row.action.label}
+                  </Link>
+                ) : (
+                  <span aria-hidden className="hidden shrink-0 sm:block md:w-44" />
+                )}
               </li>
             );
           })}

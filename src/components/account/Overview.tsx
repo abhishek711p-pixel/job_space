@@ -191,6 +191,12 @@ export default async function Overview({ user }: { user: SessionUser }) {
                   Results usually come in 3 to 5 working days. Your passport appears here the moment
                   they&rsquo;re in.
                 </p>
+                <Link
+                  href={`/qualify/${awaitingResult.passCode}/result`}
+                  className="bg-fg text-canvas flex h-10 items-center justify-center rounded-xl text-[14.5px] font-semibold"
+                >
+                  Result
+                </Link>
               </>
             ) : (
               <>

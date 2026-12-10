@@ -148,6 +148,7 @@ async function Passport() {
           icon={Hourglass}
           title={copy.awaitingResultTitle}
           body={`You took the ${formatMap[b.mode].title.toLowerCase()} round on ${formatIstDay(b.slotAt)}${centre ? ` at ${centre.name}` : ""}. Results usually come in 3 to 5 working days. Your passport appears here the moment they're in.`}
+          action={{ href: `/qualify/${b.passCode}/result`, label: "Result" }}
         >
           <p className="text-subtle mt-4 text-sm">Booking pass {b.passCode}</p>
         </EmptyState>
