@@ -114,7 +114,8 @@ export const PW_SKILLS_COURSES: readonly PwSkillsCourse[] = [
     url: "https://pwskills.com/digital-marketing-with-ai/digital-marketing-with-ai-course-856980/",
     about:
       "Live classes and projects in SEO, search ads, social media, content, retention marketing, web analytics and Power BI basics.",
-    image: null,
+    // This course's page has no "about" thumbnail; this is its own preview image from the page data.
+    image: "https://static.pw.live/5eb393ee95fab7468a79d189/ADMIN/7fd3b844-a916-4870-abca-ec79e22cfc19.jpeg",
     duration: "4 Months",
     mode: "Live",
     language: "Hinglish",
