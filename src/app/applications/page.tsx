@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "@/components/ui/Link";
-import { Inbox } from "lucide-react";
+import { ArrowRight, Inbox, RotateCcw } from "lucide-react";
 import Notice from "@/components/ui/Notice";
 import AccountShell from "@/components/account/AccountShell";
 import EmptyState from "@/components/account/EmptyState";
@@ -10,6 +10,7 @@ import ApplicationProgress from "@/components/applications/ApplicationProgress";
 import { requireUser } from "@/lib/auth/session";
 import { listMyApplications, passportSlots } from "@/lib/services/applications";
 import { formatIstShortDate } from "@/lib/qualify/rules";
+import { getQualifyState } from "@/lib/services/qualify";
 import { getPublishedCmsConfig } from "@/lib/services/cms";
 import { workModeLabel } from "@/lib/format";
 
@@ -22,12 +23,16 @@ async function Applications({ searchParams }: { searchParams: SearchParams }) {
   const sp = await searchParams;
   const justApplied = typeof sp.applied === "string" ? sp.applied : null;
 
-  const [applications, slots, cms] = await Promise.all([
+  const [applications, slots, cms, qualify] = await Promise.all([
     listMyApplications(user.id),
     passportSlots(user.id),
     getPublishedCmsConfig(),
+    getQualifyState(user.id),
   ]);
   const left = slots.reduce((sum, s) => sum + Math.max(0, s.applicationsTotal - s.used), 0);
+  // Every application on the passport is used: a new round gives fresh ones.
+  const usedUp = slots.length > 0 && left === 0;
+  const pendingRound = qualify.upcoming ?? qualify.awaitingResult;
   const sent = applications.find((a) => a.job.id === justApplied);
   const copy = cms.content.jobs;
 
@@ -45,6 +50,31 @@ async function Applications({ searchParams }: { searchParams: SearchParams }) {
           <span className="font-semibold">Applied to {sent.job.companyName}.</span>{" "}
           {copy.appliedSentBannerBody}
         </Notice>
+      )}
+
+      {usedUp && (
+        <section className="border-line bg-surface mt-4 flex items-start gap-3 rounded-2xl border p-4">
+          <span className="bg-accent-soft text-accent grid h-10 w-10 shrink-0 place-items-center rounded-xl">
+            <RotateCcw size={19} aria-hidden />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-fg text-[16px] font-semibold">
+              {pendingRound ? "Your new round is booked" : "Take a new round to apply again"}
+            </p>
+            <p className="text-subtle mt-0.5 text-[14px]">
+              {pendingRound
+                ? "Your fresh applications come with its result."
+                : "You've used every application on your passport."}
+            </p>
+            <Link
+              href={pendingRound ? `/qualify/${pendingRound.passCode}` : "/qualify/book"}
+              className="bg-fg text-canvas mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-[15px] font-semibold"
+            >
+              {pendingRound ? "View your round" : "Book a new round"}
+              <ArrowRight size={16} aria-hidden />
+            </Link>
+          </div>
+        </section>
       )}
 
       {applications.length === 0 ? (

@@ -194,11 +194,17 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
         </h1>
         <p className="text-subtle mt-2 text-[16px] leading-relaxed">
           You&apos;ve used all {passport.applicationsTotal} applications on this passport. A new
-          Qualification round gives you a new passport with fresh applications.
+          Qualification round gives you fresh applications.
         </p>
         <Link
-          href="/applications"
+          href={`/qualify/book?job=${job.id}`}
           className="bg-fg text-canvas mt-5 block rounded-2xl py-3.5 text-center text-[16px] font-semibold"
+        >
+          Book a new round
+        </Link>
+        <Link
+          href="/applications"
+          className="border-line text-fg hover:bg-canvas mt-3 block rounded-2xl border py-3.5 text-center text-[16px] font-semibold"
         >
           See your applications
         </Link>

@@ -217,7 +217,8 @@ export async function createBooking(input: {
   // The job poster's level decides the round. With no job, the learner's pick does.
   const targetLevel: LevelValue =
     toLevel(job?.level, cms.levels) ?? toLevel(input.targetLevel, cms.levels) ?? 1;
-  const held = state.passport?.level ?? 0;
+  // A passport with no applications left covers nothing, so its holder can take a new round.
+  const held = state.passport && state.passport.applicationsLeft > 0 ? state.passport.level : 0;
 
   if (state.upcoming || state.awaitingResult) return { ok: false, error: "ALREADY_BOOKED" };
   if (job) {
@@ -611,11 +612,20 @@ export async function declareResult(
     const current = await tx.passport.findFirst({
       where: { userId: booking.userId },
       orderBy: [{ issuedAt: "desc" }, { id: "desc" }],
-      select: { id: true, level: true, validTo: true, _count: { select: { applications: true } } },
+      select: {
+        id: true,
+        level: true,
+        validTo: true,
+        applicationsTotal: true,
+        _count: { select: { applications: true } },
+      },
     });
     if (current) {
       const stillValid = current.validTo > now;
-      if (stillValid && current.level > level) return "kept" as const;
+      // A higher valid passport is kept, unless its applications are used up: then the new
+      // round's result replaces it, with a fresh set of applications.
+      const usedUp = current._count.applications >= current.applicationsTotal;
+      if (stillValid && current.level > level && !usedUp) return "kept" as const;
       await tx.passport.update({
         where: { id: current.id },
         data: {

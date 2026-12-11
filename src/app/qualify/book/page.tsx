@@ -101,7 +101,9 @@ async function Book({ searchParams }: { searchParams: SearchParams }) {
   const quickAt =
     quickTestSlotMinutes !== undefined ? quickSlotAt(now, quickTestSlotMinutes) : null;
 
-  const held = state.passport?.level ?? 0;
+  // A passport with every application used covers nothing: its holder books a new round.
+  const usedUp = Boolean(state.passport && state.passport.applicationsLeft <= 0);
+  const held = state.passport && !usedUp ? state.passport.level : 0;
   const maxLevel = cms.levels[cms.levels.length - 1]?.level ?? 3;
   const jobLevel = job ? toLevel(job.level, cms.levels) : null;
   if (!quickAt && job && jobLevel !== null && held >= jobLevel) {
@@ -137,13 +139,13 @@ async function Book({ searchParams }: { searchParams: SearchParams }) {
             <CalendarClock size={22} aria-hidden />
           </span>
           <h1 className="text-fg mt-3 text-[22px] font-bold">
-            {state.passport && state.passport.level >= maxLevel
+            {held >= maxLevel
               ? `You're already at Level ${maxLevel}`
               : `Your next round opens on ${formatIstDate(state.nextBookableAt ?? now)}`}
           </h1>
           <p className="text-subtle mx-auto mt-2 max-w-sm text-[15px] leading-relaxed">
-            {state.passport && state.passport.level >= maxLevel
-              ? `Your passport is valid to ${state.passport.validTo}. There's no higher level to take.`
+            {held >= maxLevel
+              ? `Your passport is valid to ${state.passport?.validTo}. There's no higher level to take.`
               : `Rounds open again ${reattemptWait(cms.rules.reattemptDays)}.`}
           </p>
           <Link
@@ -220,7 +222,7 @@ async function Book({ searchParams }: { searchParams: SearchParams }) {
         )}
         centres={centres}
         userCity={user.city}
-        hasPassportLevel={state.passport?.level ?? null}
+        hasPassportLevel={held > 0 ? held : null}
         lastScore={state.lastResult?.scorePercent ?? null}
         jobLevel={jobLevel}
         jobRoundMode={job?.roundMode ?? null}
