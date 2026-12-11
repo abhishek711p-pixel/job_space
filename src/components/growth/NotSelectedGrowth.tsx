@@ -210,13 +210,13 @@ export default function NotSelectedGrowth({ view, now }: { view: NotSelectedView
     <>
       <Link
         href="/applications"
-        className="text-subtle hover:text-fg mt-2 inline-flex items-center gap-1.5 text-[14px] font-medium"
+        className="text-subtle hover:text-fg mt-2 hidden items-center gap-1.5 text-[14px] font-medium md:inline-flex"
       >
         <ArrowLeft size={15} aria-hidden />
         Applications
       </Link>
 
-      <div className={`${card} mt-4 flex flex-wrap items-center gap-x-4 gap-y-3 p-4`}>
+      <div className={`${card} mt-2 flex flex-wrap items-center gap-x-4 gap-y-3 p-4 md:mt-4`}>
         <CompanyLogo name={job.companyName} color={job.logoColor} logoUrl={job.logoUrl} size={48} />
         <div className="min-w-0 flex-1 basis-52">
           <Link
