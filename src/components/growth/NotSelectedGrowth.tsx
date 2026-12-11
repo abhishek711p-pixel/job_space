@@ -166,43 +166,48 @@ function CourseCard({ match }: { match: CourseMatch }) {
 function Roadmap({ view }: { view: NotSelectedView }) {
   const gaps = [...view.plan.notOnProfile, ...view.plan.niceToHave];
   const focus = gaps.slice(0, 2);
-  const steps = [
-    {
-      title: "Pick what to build on",
-      body:
-        gaps.length > 0
-          ? `Start with ${focus.join(" and ")}${gaps.length > 2 ? `, then the rest` : ""}.`
-          : "Your profile already lists this job's skills. Go deeper in the ones you use least.",
-    },
-    {
-      title: "Learn it properly",
-      body:
-        view.plan.courses.length > 0
-          ? "One focused course beats several half-finished ones."
-          : "Use a course, docs or a book you trust. Finish one before starting another.",
-      href: view.plan.courses.length > 0 ? "#courses" : undefined,
-      cta: "See courses",
-    },
-    {
-      title: "Build one small project",
-      body:
-        focus.length > 0
-          ? `Make something real with ${focus.join(" and ")}, and put it somewhere you can link to: GitHub, a portfolio or a short write-up.`
-          : `Make something a ${view.job.title} would make, and put it somewhere you can link to: GitHub, a portfolio or a short write-up.`,
-    },
-    {
-      title: "Update your profile",
-      body: "Add the new skills and the project link. Employers see your profile when you apply.",
-      href: PROFILE_HREF,
-      cta: "Update profile",
-    },
-    {
-      title: "Apply again",
-      body: "Look for roles like this one, and apply when the skills are on your profile.",
-      href: `/jobs?search=${encodeURIComponent(view.job.title)}`,
-      cta: "Find similar jobs",
-    },
-  ];
+  const steps: { title: string; body: string; href?: string; cta?: string; external?: boolean }[] =
+    [
+      {
+        title: "Pick what to build on",
+        body:
+          gaps.length > 0
+            ? `Start with ${focus.join(" and ")}${gaps.length > 2 ? `, then the rest` : ""}.`
+            : "Your profile already lists this job's skills. Go deeper in the ones you use least.",
+      },
+      {
+        title: "Learn it properly",
+        body:
+          view.plan.courses.length > 0
+            ? "One focused course beats several half-finished ones."
+            : "Use a course, docs or a book you trust. Finish one before starting another.",
+        href: view.plan.courses[0]?.course.url ?? "https://pwskills.com/",
+        cta:
+          view.plan.courses.length > 0
+            ? "Open the course on PW Skills"
+            : "Browse PW Skills courses",
+        external: true,
+      },
+      {
+        title: "Build one small project",
+        body:
+          focus.length > 0
+            ? `Make something real with ${focus.join(" and ")}, and put it somewhere you can link to: GitHub, a portfolio or a short write-up.`
+            : `Make something a ${view.job.title} would make, and put it somewhere you can link to: GitHub, a portfolio or a short write-up.`,
+      },
+      {
+        title: "Update your profile",
+        body: "Add the new skills and the project link. Employers see your profile when you apply.",
+        href: PROFILE_HREF,
+        cta: "Update profile",
+      },
+      {
+        title: "Apply again",
+        body: "Look for roles like this one, and apply when the skills are on your profile.",
+        href: `/jobs?search=${encodeURIComponent(view.job.title)}`,
+        cta: "Find similar jobs",
+      },
+    ];
   return (
     <ol className="mt-4 space-y-3">
       {steps.map((step, i) => (
@@ -213,15 +218,26 @@ function Roadmap({ view }: { view: NotSelectedView }) {
           <div className="min-w-0 flex-1">
             <p className="text-fg text-[15.5px] font-semibold">{step.title}</p>
             <p className="text-subtle mt-0.5 text-[14px] leading-relaxed">{step.body}</p>
-            {step.href && (
-              <Link
-                href={step.href}
-                className="text-accent mt-1.5 inline-flex items-center gap-1 text-[14px] font-semibold"
-              >
-                {step.cta}
-                <ArrowRight size={14} aria-hidden />
-              </Link>
-            )}
+            {step.href &&
+              (step.external ? (
+                <a
+                  href={step.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-accent mt-1.5 inline-flex items-center gap-1 text-[14px] font-semibold"
+                >
+                  {step.cta}
+                  <ArrowUpRight size={14} aria-hidden />
+                </a>
+              ) : (
+                <Link
+                  href={step.href}
+                  className="text-accent mt-1.5 inline-flex items-center gap-1 text-[14px] font-semibold"
+                >
+                  {step.cta}
+                  <ArrowRight size={14} aria-hidden />
+                </Link>
+              ))}
           </div>
         </li>
       ))}
