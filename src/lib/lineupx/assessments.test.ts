@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import {
-  areaScoresFrom,
+  sectionScoresFrom,
   attemptInWindow,
   istIso,
   readResultBody,
@@ -8,8 +8,6 @@ import {
   requestTestLink,
   type Attempt,
 } from "./assessments";
-
-const AREAS = ["Aptitude", "Role skills", "Problem solving", "Communication"] as const;
 
 describe("readState", () => {
   it("reads the four states LineupX sends", () => {
@@ -99,27 +97,60 @@ describe("attemptInWindow", () => {
   });
 });
 
-describe("areaScoresFrom", () => {
-  it("uses sections named like our areas", () => {
+describe("sectionScoresFrom", () => {
+  it("keeps every section under its own name, with its own score", () => {
     const a = attempt({
+      percent: 77.5,
       sections: [
-        { name: "Communication", percent: 40 },
-        { name: "aptitude", percent: 80.4 },
-        { name: "Problem-solving", percent: 70 },
-        { name: "ROLE SKILLS", percent: 60 },
+        { name: "SQL", percent: 80.4 },
+        { name: "React", percent: 60 },
+        { name: "DSA", percent: 70 },
+        { name: "Next.js", percent: 100 },
       ],
     });
-    expect(areaScoresFrom(a, AREAS)).toEqual([80, 60, 70, 40]);
+    expect(sectionScoresFrom(a)).toEqual({
+      areas: [
+        { label: "SQL", score: 80 },
+        { label: "React", score: 60 },
+        { label: "DSA", score: 70 },
+        { label: "Next.js", score: 100 },
+      ],
+      overall: 78,
+    });
   });
 
-  it("falls back to the overall percentage for every area", () => {
-    expect(areaScoresFrom(attempt({ percent: 62.5, sections: [] }), AREAS)).toEqual([
-      63, 63, 63, 63,
-    ]);
+  it("leaves out sections without a score and repeats", () => {
+    const a = attempt({
+      percent: 50,
+      sections: [
+        { name: "SQL", percent: 50 },
+        { name: "sql", percent: 90 },
+        { name: "Essay", percent: null },
+      ],
+    });
+    expect(sectionScoresFrom(a)?.areas).toEqual([{ label: "SQL", score: 50 }]);
   });
 
-  it("gives nothing without a percentage", () => {
-    expect(areaScoresFrom(attempt({ percent: null }), AREAS)).toBeNull();
+  it("averages the sections when the test has no overall percentage", () => {
+    const a = attempt({
+      percent: null,
+      sections: [
+        { name: "SQL", percent: 40 },
+        { name: "DSA", percent: 81 },
+      ],
+    });
+    expect(sectionScoresFrom(a)?.overall).toBe(61);
+  });
+
+  it("gives only the overall score when the test has no sections", () => {
+    expect(sectionScoresFrom(attempt({ percent: 62.5, sections: [] }))).toEqual({
+      areas: [],
+      overall: 63,
+    });
+  });
+
+  it("gives nothing without any percentage", () => {
+    expect(sectionScoresFrom(attempt({ percent: null, sections: [] }))).toBeNull();
   });
 });
 

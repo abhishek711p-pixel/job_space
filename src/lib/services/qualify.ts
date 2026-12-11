@@ -536,7 +536,12 @@ type DeclareResult =
 
 export async function declareResult(
   bookingId: string,
-  outcome: { absent: true } | { areas: number[] },
+  outcome:
+    | { absent: true }
+    /** Scored by hand in admin, one number per area named in CMS Rules. */
+    | { areas: number[] }
+    /** Scored by the test itself: its own section names and its overall percentage. */
+    | { sections: { areas: { label: string; score: number }[]; overall: number } },
   now = new Date(),
 ): Promise<DeclareResult> {
   const [cms, booking] = await Promise.all([
@@ -572,11 +577,15 @@ export async function declareResult(
     };
   }
 
-  const areas = cms.rules.areaLabels.map((label, i) => ({
-    label,
-    score: Math.min(100, Math.max(0, Math.round(outcome.areas[i] ?? 0))),
-  }));
-  const score = overallScore(areas.map((a) => a.score));
+  const clamp = (n: number) => Math.min(100, Math.max(0, Math.round(n)));
+  const areas =
+    "sections" in outcome
+      ? outcome.sections.areas.map((a) => ({ label: a.label.slice(0, 40), score: clamp(a.score) }))
+      : cms.rules.areaLabels.map((label, i) => ({ label, score: clamp(outcome.areas[i] ?? 0) }));
+  const score =
+    "sections" in outcome
+      ? clamp(outcome.sections.overall)
+      : overallScore(areas.map((a) => a.score));
   const target = toLevel(booking.targetLevel, cms.levels) ?? 1;
   const level = levelForAttempt(score, target, cms.levels);
   // The passport names the job's category (Tech, Sales and ops, ...), not one job's title,

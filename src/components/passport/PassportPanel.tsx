@@ -117,8 +117,7 @@ export default function PassportPanel({
           ) : (
             <>
               <p className="text-subtle mt-1 text-[14px]">
-                The first four are the same for every passport. The rest come from the{" "}
-                {passport.track} job.
+                One score for each section of the round.
               </p>
               <ul className="mt-4 space-y-3">
                 {passport.areas.map((area) => (

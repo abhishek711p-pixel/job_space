@@ -324,27 +324,29 @@ export default function PassportCard({
       </div>
 
       {stretch && <div aria-hidden className="hidden md:block md:flex-1" />}
-      <dl className="grid grid-cols-4 gap-x-3 gap-y-3 px-4 pt-4 sm:grid-cols-2 sm:gap-x-4 sm:gap-y-4 sm:px-5 sm:pt-5 @sm:grid-cols-4 @sm:gap-3">
-        {areas.map((area) => (
-          <div key={area.label} className="flex min-w-0 flex-col">
-            <dt
-              title={area.label}
-              className={`${LABEL} truncate text-[10px] leading-tight sm:line-clamp-2 sm:min-h-[2.5em] sm:whitespace-normal`}
-            >
-              {area.label}
-            </dt>
-            <dd className="text-fg font-ocr mt-0.5 text-[18px] font-bold sm:mt-1 sm:text-[20px]">
-              {notIssued ? "–" : area.score}
-            </dd>
-            <div className="bg-line mt-1.5 h-1 rounded-full sm:mt-2" aria-hidden>
-              <div
-                className="bg-fg h-full rounded-full"
-                style={{ width: `${notIssued ? 0 : area.score}%` }}
-              />
+      {areas.length > 0 && (
+        <dl className="grid grid-cols-4 gap-x-3 gap-y-3 px-4 pt-4 sm:grid-cols-2 sm:gap-x-4 sm:gap-y-4 sm:px-5 sm:pt-5 @sm:grid-cols-4 @sm:gap-3">
+          {areas.map((area) => (
+            <div key={area.label} className="flex min-w-0 flex-col">
+              <dt
+                title={area.label}
+                className={`${LABEL} truncate text-[10px] leading-tight sm:line-clamp-2 sm:min-h-[2.5em] sm:whitespace-normal`}
+              >
+                {area.label}
+              </dt>
+              <dd className="text-fg font-ocr mt-0.5 text-[18px] font-bold sm:mt-1 sm:text-[20px]">
+                {notIssued ? "–" : area.score}
+              </dd>
+              <div className="bg-line mt-1.5 h-1 rounded-full sm:mt-2" aria-hidden>
+                <div
+                  className="bg-fg h-full rounded-full"
+                  style={{ width: `${notIssued ? 0 : area.score}%` }}
+                />
+              </div>
             </div>
-          </div>
-        ))}
-      </dl>
+          ))}
+        </dl>
+      )}
       {moreAreas > 0 && (
         <div className="flex justify-end px-5 pt-2 sm:pt-3">
           {onMoreAreas ? (

@@ -7,7 +7,7 @@ import { declareResult } from "@/lib/services/qualify";
 import { getPublishedCmsConfig } from "@/lib/services/cms";
 import { roundFormatFor, roundWindow, type RoundModeValue } from "@/lib/qualify/rules";
 import {
-  areaScoresFrom,
+  sectionScoresFrom,
   attemptInWindow,
   fetchResult,
   requestTestLink,
@@ -173,13 +173,12 @@ async function checkBookingResult(bookingId: string, now = new Date()): Promise<
       );
       return "waiting";
     }
-    const cms = await getPublishedCmsConfig();
-    const areas = areaScoresFrom(attempt, cms.rules.areaLabels);
-    if (!areas) {
+    const scores = sectionScoresFrom(attempt);
+    if (!scores) {
       await note("No percentage returned. Declare by hand.");
       return "left_for_admin";
     }
-    const done = await declareResult(booking.id, { areas }, now);
+    const done = await declareResult(booking.id, { sections: scores }, now);
     await prisma.qualificationBooking.update({
       where: { id: booking.id },
       data: {

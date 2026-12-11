@@ -102,15 +102,39 @@ export function attemptInWindow(
 
 const key = (s: string) => s.toLowerCase().replace(/[^a-z]/g, "");
 
-// Sections named like our areas give the area scores; otherwise each area gets the overall %.
-export function areaScoresFrom(attempt: Attempt, labels: readonly string[]): number[] | null {
-  const byName = new Map(attempt.sections.map((s) => [key(s.name), s.percent]));
-  const fromSections = labels.map((l) => byName.get(key(l)) ?? null);
-  if (fromSections.every((v): v is number => v !== null)) {
-    return fromSections.map((v) => Math.round(v));
+export type SectionScores = {
+  /** Each section of the test the learner took, by its own name, with its own score. */
+  areas: { label: string; score: number }[];
+  /** The test's overall percentage. */
+  overall: number;
+};
+
+const clamp = (n: number) => Math.min(100, Math.max(0, Math.round(n)));
+
+/**
+ * The scores to put on the passport: every section of the test as LineupX names it (SQL,
+ * React, DSA...) with that section's own percentage, and the overall percentage. Sections
+ * without a percentage are left out. Null when the test gives no percentage at all.
+ */
+export function sectionScoresFrom(attempt: Attempt): SectionScores | null {
+  const seen = new Set<string>();
+  const areas: SectionScores["areas"] = [];
+  for (const s of attempt.sections) {
+    if (s.percent === null) continue;
+    const label = s.name.replace(/\s+/g, " ").trim().slice(0, 40);
+    const k = key(label) || label.toLowerCase();
+    if (!label || seen.has(k)) continue;
+    seen.add(k);
+    areas.push({ label, score: clamp(s.percent) });
   }
-  if (attempt.percent === null) return null;
-  return labels.map(() => Math.round(attempt.percent!));
+  const overall =
+    attempt.percent !== null
+      ? clamp(attempt.percent)
+      : areas.length > 0
+        ? clamp(areas.reduce((sum, a) => sum + a.score, 0) / areas.length)
+        : null;
+  if (overall === null) return null;
+  return { areas, overall };
 }
 
 function headers(cfg: LineupxConfig): Record<string, string> {
