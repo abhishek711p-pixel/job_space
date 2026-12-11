@@ -9,13 +9,9 @@ import type { CourseMatch } from "@/lib/growth/plan";
 const card = "border-line bg-surface rounded-2xl border";
 const PROFILE_HREF = "/profile/career";
 
-function Chip({ tone, children }: { tone: "have" | "gap" | "nice"; children: React.ReactNode }) {
+function Chip({ tone, children }: { tone: "have" | "gap"; children: React.ReactNode }) {
   const cls =
-    tone === "have"
-      ? "bg-success-soft text-success"
-      : tone === "gap"
-        ? "border-line text-fg border border-dashed"
-        : "bg-canvas text-subtle";
+    tone === "have" ? "bg-success-soft text-success" : "border-line text-fg border border-dashed";
   return (
     <li
       className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13.5px] font-medium ${cls}`}
@@ -33,8 +29,7 @@ function SkillCompare({ view }: { view: NotSelectedView }) {
   if (!plan.comparable) {
     return (
       <p className="text-subtle mt-3 text-[15px]">
-        This job didn&rsquo;t list specific skills, so there is nothing to compare against your
-        profile.
+        No skills were listed for this job, so there is nothing to compare against your profile.
       </p>
     );
   }
@@ -90,19 +85,6 @@ function SkillCompare({ view }: { view: NotSelectedView }) {
           )}
         </div>
       </div>
-
-      {plan.niceToHave.length > 0 && (
-        <div className="mt-5">
-          <h3 className="text-fg text-[14px] font-semibold">Good to have</h3>
-          <ul className="mt-2 flex flex-wrap gap-2">
-            {plan.niceToHave.map((s) => (
-              <Chip key={s} tone="nice">
-                {s}
-              </Chip>
-            ))}
-          </ul>
-        </div>
-      )}
 
       <p className="text-subtle mt-5 text-[13px] leading-relaxed">
         Compared from the skills this job listed and what is on your Job Space profile. A skill
@@ -164,7 +146,7 @@ function CourseCard({ match }: { match: CourseMatch }) {
 }
 
 function Roadmap({ view }: { view: NotSelectedView }) {
-  const gaps = [...view.plan.notOnProfile, ...view.plan.niceToHave];
+  const gaps = view.plan.notOnProfile;
   const focus = gaps.slice(0, 2);
   const steps: { title: string; body: string; href?: string; cta?: string; external?: boolean }[] =
     [
@@ -189,15 +171,15 @@ function Roadmap({ view }: { view: NotSelectedView }) {
         external: true,
       },
       {
-        title: "Build one small project",
+        title: "Show it in practice",
         body:
           focus.length > 0
-            ? `Make something real with ${focus.join(" and ")}, and put it somewhere you can link to: GitHub, a portfolio or a short write-up.`
-            : `Make something a ${view.job.title} would make, and put it somewhere you can link to: GitHub, a portfolio or a short write-up.`,
+            ? `Get something you can point to for ${focus.join(" and ")}: a small project, a portfolio piece, a short write-up or a certificate.`
+            : `Do a small piece of work a ${view.job.title} would do, and keep it somewhere you can link to.`,
       },
       {
         title: "Update your profile",
-        body: "Add the new skills and the project link. Employers see your profile when you apply.",
+        body: "Add the new skills and a link to your work. Employers see your profile when you apply.",
         href: PROFILE_HREF,
         cta: "Update profile",
       },

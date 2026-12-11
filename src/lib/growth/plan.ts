@@ -1,24 +1,21 @@
-import { canonicalSkill, findSkills } from "@/lib/resume/skills";
+import { canonicalSkill } from "@/lib/resume/skills";
 import { PW_SKILLS_COURSES, type PwSkillsCourse } from "@/lib/growth/pwskills-courses";
 
-/** What the job asked for, as the employer wrote it. */
+/** The job, as the admin entered it. `skills` is the admin's Skills box, word for word. */
 export type JobAsk = {
   title: string;
   category: string | null;
   skills: string[];
-  tools: string[];
-  mustHaves: string[];
-  goodToHaves: string[];
 };
 
-/** What the learner has on Job Space: profile skills plus their passport's. */
+/** The skills on the learner's Job Space profile. */
 export type LearnerHas = {
   skills: string[];
 };
 
 export type CourseMatch = {
   course: PwSkillsCourse;
-  /** Skills the job asked for that this course covers. */
+  /** Job skills this course teaches, as the admin wrote them. */
   covers: string[];
 };
 
@@ -27,36 +24,34 @@ export type GrowthPlan = {
   matched: string[];
   /** Job skills that are not on the profile. Not a reason for the decision, just a gap on paper. */
   notOnProfile: string[];
-  /** "Good to have" skills from the job that are not on the profile. */
-  niceToHave: string[];
   courses: CourseMatch[];
-  /** False when the job lists no skills we can read, so there is nothing to compare. */
+  /** False when the admin entered no skills for the job, so there is nothing to compare. */
   comparable: boolean;
 };
 
-const key = (s: string) => canonicalSkill(s).toLowerCase();
+/**
+ * Comparison key for a skill. Known spellings ("reactjs", "ms excel") become one name first;
+ * then case, spaces and punctuation are ignored, so "Power-BI" and "power bi" match.
+ * "+" and "#" stay, so C, C++ and C# stay apart.
+ */
+export function skillKey(raw: string): string {
+  return canonicalSkill(raw)
+    .toLowerCase()
+    .replace(/[^a-z0-9+#]+/g, "");
+}
 
-function unique(list: string[]): string[] {
+/** The admin's skills for a job, trimmed, without blanks or repeats, in the admin's spelling. */
+export function jobSkills(job: Pick<JobAsk, "skills">): string[] {
   const seen = new Set<string>();
   const out: string[] = [];
-  for (const raw of list) {
-    const name = canonicalSkill(raw);
-    const k = name.toLowerCase();
-    if (!name || seen.has(k)) continue;
+  for (const raw of job.skills) {
+    const name = raw.trim().replace(/\s+/g, " ");
+    const k = skillKey(name);
+    if (!k || seen.has(k)) continue;
     seen.add(k);
     out.push(name);
   }
   return out;
-}
-
-/** Skills a job asks for: its skill and tool lists, plus known skills named in its must-haves. */
-export function jobSkills(job: JobAsk): { core: string[]; nice: string[] } {
-  const core = unique([...job.skills, ...job.tools, ...findSkills(job.mustHaves.join("\n"))]);
-  const coreKeys = new Set(core.map((s) => s.toLowerCase()));
-  const nice = unique(findSkills(job.goodToHaves.join("\n"))).filter(
-    (s) => !coreKeys.has(s.toLowerCase()),
-  );
-  return { core, nice };
 }
 
 function roleFit(course: PwSkillsCourse, job: JobAsk): boolean {
@@ -65,9 +60,9 @@ function roleFit(course: PwSkillsCourse, job: JobAsk): boolean {
 }
 
 /**
- * Compares a job with a learner's profile and picks PW Skills courses that teach what the
- * job asked for. A course is only offered when it covers at least one of the job's skills;
- * when nothing fits, the list is empty rather than padded.
+ * Compares the skills the admin entered for a job with the skills on one learner's profile,
+ * and picks PW Skills courses that teach the job's skills, the ones the learner is missing
+ * first. When no course fits, the list is empty rather than padded.
  */
 export function buildGrowthPlan(
   job: JobAsk,
@@ -75,33 +70,35 @@ export function buildGrowthPlan(
   catalog: readonly PwSkillsCourse[] = PW_SKILLS_COURSES,
   limit = 3,
 ): GrowthPlan {
-  const { core, nice } = jobSkills(job);
-  const has = new Set(learner.skills.map(key));
-  const matched = core.filter((s) => has.has(s.toLowerCase()));
-  const notOnProfile = core.filter((s) => !has.has(s.toLowerCase()));
-  const niceToHave = nice.filter((s) => !has.has(s.toLowerCase()));
+  const asked = jobSkills(job);
+  const has = new Set(learner.skills.map(skillKey).filter(Boolean));
+  const matched = asked.filter((s) => has.has(skillKey(s)));
+  const notOnProfile = asked.filter((s) => !has.has(skillKey(s)));
 
-  const gapKeys = new Set([...notOnProfile, ...niceToHave].map((s) => s.toLowerCase()));
-  const jobKeys = new Set([...core, ...nice].map((s) => s.toLowerCase()));
+  const gapKeys = new Set(notOnProfile.map(skillKey));
+  const askedByKey = new Map(asked.map((s) => [skillKey(s), s]));
 
   const scored = catalog
     .map((course) => {
-      const courseKeys = course.skills.map((s) => s.toLowerCase());
-      const gaps = courseKeys.filter((k) => gapKeys.has(k));
-      const all = courseKeys.filter((k) => jobKeys.has(k));
+      const courseKeys = [...new Set(course.skills.map(skillKey))];
+      const gaps = courseKeys.filter((k) => gapKeys.has(k)).length;
+      const all = courseKeys.filter((k) => askedByKey.has(k)).length;
       const fit = roleFit(course, job);
       // Skills the learner is missing count most, then the job's other skills, then the role.
-      const score = gaps.length * 3 + all.length + (fit ? 2 : 0);
-      const covers = course.skills.filter((s) => jobKeys.has(s.toLowerCase()));
-      return { course, covers, score, gaps: gaps.length, all: all.length, fit };
+      const score = gaps * 3 + all + (fit ? 2 : 0);
+      const covers = courseKeys.flatMap((k) => askedByKey.get(k) ?? []);
+      return { course, covers, score, gaps, all, fit };
     })
-    // Offer a course only when it clearly helps with this job. A course made for this kind
-    // of role needs one of its skills; any other course needs to teach two skills the
-    // learner lacks, or one they lack plus another the job asks for. One shared tool, like
-    // Git, is not enough. When the job lists no skills we can read, a role match is enough.
+    // Offer a course only when it clearly helps this learner with this job. While the
+    // learner is missing some of the job's skills, every course must teach at least one of
+    // them: a course made for this kind of role needs one, any other course needs two (or one
+    // plus another skill the job asks for), so one shared tool like Git is not enough. When
+    // the learner has every skill, courses for this role that go deeper into them are offered.
+    // When the admin entered no skills, a role match is enough.
     .filter((c) => {
-      if (core.length + nice.length === 0) return c.fit;
-      if (c.fit) return c.all > 0;
+      if (asked.length === 0) return c.fit;
+      if (gapKeys.size === 0) return c.fit && c.all > 0;
+      if (c.fit) return c.gaps > 0;
       return c.gaps >= 2 || (c.gaps >= 1 && c.all >= 2);
     })
     .sort((a, b) => b.score - a.score || b.gaps - a.gaps);
@@ -109,8 +106,7 @@ export function buildGrowthPlan(
   return {
     matched,
     notOnProfile,
-    niceToHave,
     courses: scored.slice(0, limit).map(({ course, covers }) => ({ course, covers })),
-    comparable: core.length + nice.length > 0,
+    comparable: asked.length > 0,
   };
 }

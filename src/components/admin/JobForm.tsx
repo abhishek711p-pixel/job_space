@@ -610,7 +610,7 @@ export default function JobForm({
         <Field
           label="Skills"
           name="skills"
-          hint="Press Enter or comma to add up to 20 skills."
+          hint="Press Enter or comma to add up to 20 skills. Learners see them as you write them: a learner who is not selected sees each one checked against their profile, with PW Skills courses for the ones they miss."
           error={error("skills")}
           wide
         >

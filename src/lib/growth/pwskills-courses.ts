@@ -115,7 +115,8 @@ export const PW_SKILLS_COURSES: readonly PwSkillsCourse[] = [
     about:
       "Live classes and projects in SEO, search ads, social media, content, retention marketing, web analytics and Power BI basics.",
     // This course's page has no "about" thumbnail; this is its own preview image from the page data.
-    image: "https://static.pw.live/5eb393ee95fab7468a79d189/ADMIN/7fd3b844-a916-4870-abca-ec79e22cfc19.jpeg",
+    image:
+      "https://static.pw.live/5eb393ee95fab7468a79d189/ADMIN/7fd3b844-a916-4870-abca-ec79e22cfc19.jpeg",
     duration: "4 Months",
     mode: "Live",
     language: "Hinglish",

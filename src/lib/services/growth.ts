@@ -1,7 +1,6 @@
 import "server-only";
 import { prisma } from "@/lib/db";
 import { buildGrowthPlan, type GrowthPlan } from "@/lib/growth/plan";
-import { mergeSkills } from "@/lib/passport/skills";
 
 export type NotSelectedView = {
   applicationId: string;
@@ -49,9 +48,6 @@ export async function getNotSelectedView(
           id: true,
           title: true,
           skills: true,
-          tools: true,
-          mustHaves: true,
-          goodToHaves: true,
           category: { select: { name: true } },
           company: { select: { name: true, logoColor: true, logoUrl: true } },
         },
@@ -61,11 +57,6 @@ export async function getNotSelectedView(
           profile: {
             select: { skills: true, education: true, resumeFileId: true },
           },
-          passports: {
-            orderBy: { issuedAt: "desc" },
-            take: 1,
-            select: { skills: true },
-          },
         },
       },
     },
@@ -73,7 +64,8 @@ export async function getNotSelectedView(
   if (!app || app.status !== "NOT_SELECTED") return null;
 
   const profile = app.user.profile;
-  const skills = mergeSkills(app.user.passports[0]?.skills ?? [], profile?.skills ?? [], 80);
+  // Only what the learner put on their profile, since the page says "on your profile".
+  const skills = profile?.skills ?? [];
   const education = Array.isArray(profile?.education) ? profile.education : [];
   const event = app.events[0];
 
@@ -100,9 +92,6 @@ export async function getNotSelectedView(
         title: app.job.title,
         category: app.job.category?.name ?? null,
         skills: app.job.skills,
-        tools: app.job.tools,
-        mustHaves: app.job.mustHaves,
-        goodToHaves: app.job.goodToHaves,
       },
       { skills },
     ),
