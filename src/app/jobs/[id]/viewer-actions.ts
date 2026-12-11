@@ -13,6 +13,7 @@ export type JobViewer = {
   profileDone: boolean;
   passportFits: boolean;
   applied: {
+    id: string;
     status: ApplicationStatusValue;
     appliedAt: string;
     /** The admin's note to the candidate with the latest status, if any. */
@@ -60,6 +61,7 @@ export async function getJobViewerAction(jobId: string): Promise<JobViewer> {
     passportFits: Boolean(passport && job && jobEligibility(job.level, passport.level).eligible),
     applied: application
       ? {
+          id: application.id,
           status: application.status,
           appliedAt: application.createdAt.toISOString(),
           note: application.statusNote,

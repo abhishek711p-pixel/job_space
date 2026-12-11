@@ -341,6 +341,7 @@ export async function applicationJourneyFor(userId: string, jobId: string) {
   return prisma.application.findUnique({
     where: { userId_jobId: { userId, jobId } },
     select: {
+      id: true,
       status: true,
       statusNote: true,
       createdAt: true,

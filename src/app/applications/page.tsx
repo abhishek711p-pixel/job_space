@@ -61,7 +61,7 @@ async function Applications({ searchParams }: { searchParams: SearchParams }) {
             {applications.map((a) => (
               <li key={a.id}>
                 <Link
-                  href={`/jobs/${a.job.id}`}
+                  href={a.status === "NOT_SELECTED" ? `/applications/${a.id}` : `/jobs/${a.job.id}`}
                   className="hover:bg-canvas focus-visible:bg-canvas flex items-center gap-4 px-6 py-5 transition-colors focus-visible:outline-none"
                 >
                   <CompanyLogo
@@ -87,7 +87,7 @@ async function Applications({ searchParams }: { searchParams: SearchParams }) {
             {applications.map((a) => (
               <li key={a.id}>
                 <Link
-                  href={`/jobs/${a.job.id}`}
+                  href={a.status === "NOT_SELECTED" ? `/applications/${a.id}` : `/jobs/${a.job.id}`}
                   className="border-line bg-surface hover:bg-canvas flex items-start gap-3 rounded-2xl border p-4 transition-colors"
                 >
                   <CompanyLogo

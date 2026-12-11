@@ -12,6 +12,7 @@ import {
 import { formatIstDate } from "@/lib/qualify/rules";
 
 type Props = {
+  applicationId: string;
   status: ApplicationStatusValue;
   appliedAt: string;
   note: string | null;
@@ -54,7 +55,13 @@ function Marker({ step, index }: { step: JourneyStep; index: number }) {
  * Shortlisted, Interview and Selected, or a red Not selected where the journey stopped.
  * Each status is set by an admin, and every step shows the day it was reached.
  */
-export default function ApplicationJourney({ status, appliedAt, note, events }: Props) {
+export default function ApplicationJourney({
+  applicationId,
+  status,
+  appliedAt,
+  note,
+  events,
+}: Props) {
   const steps = applicationJourney(status, events, appliedAt);
   const rejected = status === "NOT_SELECTED";
   const selected = status === "SELECTED";
@@ -132,9 +139,18 @@ export default function ApplicationJourney({ status, appliedAt, note, events }: 
         })}
       </ol>
 
+      {rejected && (
+        <Link
+          href={`/applications/${applicationId}`}
+          className="bg-fg text-canvas mt-6 flex h-12 items-center justify-center gap-2 rounded-xl text-[16px] font-semibold transition-opacity hover:opacity-90"
+        >
+          What to work on next
+          <ArrowRight size={17} aria-hidden />
+        </Link>
+      )}
       <Link
         href="/applications"
-        className="border-line text-fg hover:bg-canvas mt-6 flex h-12 items-center justify-center gap-2 rounded-xl border text-[16px] font-semibold transition-colors"
+        className={`border-line text-fg hover:bg-canvas flex h-12 ${rejected ? "mt-3" : "mt-6"} items-center justify-center gap-2 rounded-xl border text-[16px] font-semibold transition-colors`}
       >
         See all your applications
         <ArrowRight size={17} aria-hidden />

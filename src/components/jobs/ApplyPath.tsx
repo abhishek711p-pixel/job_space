@@ -25,6 +25,7 @@ export default function ApplyPath({
   if (applied) {
     return (
       <ApplicationJourney
+        applicationId={applied.id}
         status={applied.status}
         appliedAt={applied.appliedAt}
         note={applied.note}
