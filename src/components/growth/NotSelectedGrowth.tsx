@@ -3,7 +3,6 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Check, MessageSquareText, X } from
 import CompanyLogo from "@/components/jobs/CompanyLogo";
 import type { NotSelectedView } from "@/lib/services/growth";
 import { formatIstShortDate } from "@/lib/qualify/rules";
-import { PW_SKILLS_CHECKED_ON } from "@/lib/growth/pwskills-courses";
 import type { CourseMatch } from "@/lib/growth/plan";
 
 const card = "border-line bg-surface rounded-2xl border";
@@ -22,80 +21,56 @@ function Chip({ tone, children }: { tone: "have" | "gap"; children: React.ReactN
   );
 }
 
+function SkillList({
+  title,
+  skills,
+  tone,
+}: {
+  title: string;
+  skills: string[];
+  tone: "have" | "gap";
+}) {
+  if (skills.length === 0) return null;
+  return (
+    <div>
+      <h3 className="text-fg text-[14px] font-semibold">{title}</h3>
+      <ul className="mt-2 flex flex-wrap gap-2">
+        {skills.map((s) => (
+          <Chip key={s} tone={tone}>
+            {s}
+          </Chip>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function SkillCompare({ view }: { view: NotSelectedView }) {
-  const { plan, profile } = view;
+  const { plan } = view;
   const listed = plan.matched.length + plan.notOnProfile.length;
 
   if (!plan.comparable) {
-    return (
-      <p className="text-subtle mt-3 text-[15px]">
-        No skills were listed for this job, so there is nothing to compare against your profile.
-      </p>
-    );
+    return <p className="text-subtle text-[15px]">No skills were listed for this job.</p>;
   }
 
   return (
     <>
-      {listed > 0 && (
-        <div className="mt-4">
-          <div className="flex items-baseline justify-between gap-3 text-[14px]">
-            <span className="text-subtle">On your profile</span>
-            <span className="text-fg font-semibold tabular-nums">
-              {plan.matched.length} of {listed} listed skills
-            </span>
-          </div>
-          <div className="bg-canvas mt-2 h-2 overflow-hidden rounded-full" aria-hidden>
-            <span
-              className="bg-success block h-full rounded-full"
-              style={{ width: `${(plan.matched.length / listed) * 100}%` }}
-            />
-          </div>
-        </div>
-      )}
-
-      <div className="mt-5 grid gap-5 md:grid-cols-2">
-        <div>
-          <h3 className="text-fg text-[14px] font-semibold">Already on your profile</h3>
-          {plan.matched.length > 0 ? (
-            <ul className="mt-2 flex flex-wrap gap-2">
-              {plan.matched.map((s) => (
-                <Chip key={s} tone="have">
-                  {s}
-                </Chip>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-subtle mt-1.5 text-[14px]">
-              None of this job&rsquo;s listed skills yet.
-            </p>
-          )}
-        </div>
-        <div>
-          <h3 className="text-fg text-[14px] font-semibold">Not on your profile yet</h3>
-          {plan.notOnProfile.length > 0 ? (
-            <ul className="mt-2 flex flex-wrap gap-2">
-              {plan.notOnProfile.map((s) => (
-                <Chip key={s} tone="gap">
-                  {s}
-                </Chip>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-subtle mt-1.5 text-[14px]">You list every skill this job named.</p>
-          )}
-        </div>
+      <div className="flex items-baseline justify-between gap-3 text-[14px]">
+        <span className="text-subtle">Skills this job asked for</span>
+        <span className="text-fg font-semibold tabular-nums">
+          {plan.matched.length} of {listed} on your profile
+        </span>
       </div>
-
-      <p className="text-subtle mt-5 text-[13px] leading-relaxed">
-        Compared from the skills this job listed and what is on your Job Space profile. A skill
-        missing here may only be missing from your profile, and none of this is the company&rsquo;s
-        reason.
-        {!profile.hasSkills &&
-          " Your profile has no skills yet, so everything shows as missing."}{" "}
-        <Link href={PROFILE_HREF} className="text-fg font-medium underline underline-offset-4">
-          Add skills you have
-        </Link>
-      </p>
+      <div className="bg-canvas mt-2 h-2 overflow-hidden rounded-full" aria-hidden>
+        <span
+          className="bg-success block h-full rounded-full"
+          style={{ width: `${(plan.matched.length / listed) * 100}%` }}
+        />
+      </div>
+      <div className="mt-5 grid gap-5 md:grid-cols-2">
+        <SkillList title="On your profile" skills={plan.matched} tone="have" />
+        <SkillList title="Not on your profile" skills={plan.notOnProfile} tone="gap" />
+      </div>
     </>
   );
 }
@@ -105,7 +80,7 @@ function CourseCard({ match }: { match: CourseMatch }) {
   const facts = [course.duration, course.mode, course.language].filter(Boolean).join(" · ");
   return (
     <li className={`${card} flex flex-col overflow-hidden`}>
-      <div className="bg-canvas aspect-[16/7] overflow-hidden">
+      <div className="bg-canvas aspect-video overflow-hidden">
         {course.image ? (
           // A PW Skills course image: external, small, not worth the image optimiser.
           // eslint-disable-next-line @next/next/no-img-element
@@ -268,27 +243,18 @@ export default function NotSelectedGrowth({ view, now }: { view: NotSelectedView
       <h1 className="text-fg mt-8 text-[28px] leading-tight font-bold tracking-tight md:text-[34px]">
         This one didn&rsquo;t work out. The next one can.
       </h1>
-      <p className="text-subtle mt-2 max-w-2xl text-[16px] leading-relaxed">
-        The right role often takes more than one try. Here is what this job asked for next to your
-        profile, and a short plan for the next application.
-      </p>
 
-      <section className={`${card} mt-6 flex gap-3 p-4`} aria-label="Feedback">
-        <MessageSquareText size={20} className="text-subtle mt-0.5 shrink-0" aria-hidden />
-        {view.feedback ? (
+      {view.feedback && (
+        <section className={`${card} mt-6 flex gap-3 p-4`} aria-label="Feedback">
+          <MessageSquareText size={20} className="text-subtle mt-0.5 shrink-0" aria-hidden />
           <div className="min-w-0">
             <p className="text-subtle text-[13px] font-semibold">From {job.companyName}</p>
             <p className="text-fg mt-1 text-[15px] leading-relaxed [overflow-wrap:anywhere]">
               {view.feedback}
             </p>
           </div>
-        ) : (
-          <p className="text-fg text-[15px] leading-relaxed">
-            {job.companyName} didn&rsquo;t share a reason for this decision. We won&rsquo;t guess
-            one.
-          </p>
-        )}
-      </section>
+        </section>
+      )}
 
       <section className="mt-10" aria-labelledby="compare">
         <h2 id="compare" className="text-fg text-[20px] font-bold tracking-tight">
@@ -297,16 +263,14 @@ export default function NotSelectedGrowth({ view, now }: { view: NotSelectedView
         <div className={`${card} mt-3 p-5`}>
           <SkillCompare view={view} />
         </div>
-        {(!view.profile.hasResume || !view.profile.hasEducation) && (
-          <p className="text-subtle mt-3 text-[14px]">
-            Your profile is missing {!view.profile.hasResume ? "a resume" : ""}
-            {!view.profile.hasResume && !view.profile.hasEducation ? " and " : ""}
-            {!view.profile.hasEducation ? "education" : ""}.{" "}
-            <Link href={PROFILE_HREF} className="text-fg font-medium underline underline-offset-4">
-              Complete it
-            </Link>{" "}
-            so employers, and this comparison, see the full picture.
-          </p>
+        {(!view.profile.hasSkills || !view.profile.hasResume || !view.profile.hasEducation) && (
+          <Link
+            href={PROFILE_HREF}
+            className="text-accent mt-3 inline-flex items-center gap-1 text-[14px] font-semibold"
+          >
+            Complete your profile
+            <ArrowRight size={14} aria-hidden />
+          </Link>
         )}
       </section>
 
@@ -318,17 +282,11 @@ export default function NotSelectedGrowth({ view, now }: { view: NotSelectedView
           PW Skills courses that teach what this job asked for.
         </p>
         {plan.courses.length > 0 ? (
-          <>
-            <ul className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {plan.courses.map((m) => (
-                <CourseCard key={m.course.id} match={m} />
-              ))}
-            </ul>
-            <p className="text-subtle mt-3 text-[12.5px]">
-              Course details from pwskills.com, checked on {PW_SKILLS_CHECKED_ON}. Prices, plans and
-              batch dates are on each course page.
-            </p>
-          </>
+          <ul className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {plan.courses.map((m) => (
+              <CourseCard key={m.course.id} match={m} />
+            ))}
+          </ul>
         ) : (
           <p className={`${card} text-fg mt-4 p-4 text-[15px] leading-relaxed`}>
             No PW Skills course matches this job&rsquo;s skills closely enough to recommend.{" "}
@@ -352,17 +310,17 @@ export default function NotSelectedGrowth({ view, now }: { view: NotSelectedView
         <Roadmap view={view} />
       </section>
 
-      <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+      <div className="mt-8 mb-2 grid gap-3 sm:grid-cols-2">
         <Link
           href="/jobs"
-          className="bg-fg text-canvas flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl text-[16px] font-semibold"
+          className="bg-fg text-canvas flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 text-[16px] font-semibold"
         >
           Explore more jobs
           <ArrowRight size={18} aria-hidden />
         </Link>
         <Link
           href={PROFILE_HREF}
-          className="border-line bg-surface text-fg flex h-12 flex-1 items-center justify-center rounded-2xl border text-[16px] font-semibold"
+          className="border-line bg-surface text-fg flex min-h-12 items-center justify-center rounded-xl border px-5 text-[16px] font-semibold"
         >
           Update my profile
         </Link>
