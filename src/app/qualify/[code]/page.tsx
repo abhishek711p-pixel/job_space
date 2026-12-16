@@ -1,3 +1,4 @@
+import { jobBookingPath } from "@/lib/jobs/paths";
 import type { Metadata } from "next";
 import Link from "@/components/ui/Link";
 import { notFound, redirect } from "next/navigation";
@@ -69,7 +70,7 @@ async function Booked({ params, searchParams }: { params: Params; searchParams: 
   );
 
   if (booking.status === "RESULT_DECLARED" || booking.status === "ABSENT") {
-    redirect(`/qualify/${booking.passCode}/result${job ? `?job=${job.id}` : ""}`);
+    redirect(`/qualify/${booking.passCode}/result${job ? `?job=${job.slug || job.id}` : ""}`);
   }
   if (booking.status === "CANCELLED") {
     return (
@@ -80,7 +81,7 @@ async function Booked({ params, searchParams }: { params: Params; searchParams: 
           This slot is free again. Book a new time whenever you&apos;re ready.
         </p>
         <Link
-          href={`/qualify/book${job ? `?job=${job.id}` : ""}`}
+          href={jobBookingPath(job)}
           className="bg-fg text-canvas mt-6 block rounded-2xl py-3.5 text-center text-[16px] font-semibold"
         >
           Book a round
@@ -89,7 +90,7 @@ async function Booked({ params, searchParams }: { params: Params; searchParams: 
     );
   }
 
-  const jobQuery = job ? `?job=${job.id}` : "";
+  const jobQuery = job ? `?job=${job.slug || job.id}` : "";
   if (phase === "ended") redirect(`/qualify/${booking.passCode}/result${jobQuery}`);
 
   return (

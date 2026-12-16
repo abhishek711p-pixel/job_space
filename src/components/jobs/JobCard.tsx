@@ -1,3 +1,4 @@
+import { jobPath } from "@/lib/jobs/paths";
 import Link from "@/components/ui/Link";
 import ApplyLink from "@/components/jobs/ApplyLink";
 import { BadgeCheck, Clock, Star, Zap } from "lucide-react";
@@ -43,7 +44,7 @@ export default function JobCard({ job, variant = "list", levels }: Props) {
           <CompanyLogo name={job.companyName} color={job.logoColor} logoUrl={job.logoUrl} />
           <div className="min-w-0 flex-1">
             <h3 className="text-fg truncate text-[17px] font-semibold">
-              <Link href={`/jobs/${job.id}`} className="after:absolute after:inset-0">
+              <Link href={jobPath(job)} className="after:absolute after:inset-0">
                 {job.title}
               </Link>
             </h3>
@@ -72,7 +73,7 @@ export default function JobCard({ job, variant = "list", levels }: Props) {
               <SaveJobButton jobId={job.id} title={job.title} />
             </span>
             {isList && (
-              <JobCardMenu jobId={job.id} title={job.title} companyName={job.companyName} />
+              <JobCardMenu href={jobPath(job)} title={job.title} companyName={job.companyName} />
             )}
           </div>
         </div>
@@ -140,7 +141,7 @@ export default function JobCard({ job, variant = "list", levels }: Props) {
               <SaveJobButton jobId={job.id} title={job.title} />
             </span>
             <ApplyLink
-              href={`/jobs/${job.id}/apply`}
+              href={`${jobPath(job)}/apply`}
               className="bg-accent flex-1 rounded-xl py-2.5 text-center text-[15px] font-semibold text-white transition hover:brightness-95"
             >
               Apply

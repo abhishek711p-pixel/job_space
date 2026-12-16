@@ -1,3 +1,4 @@
+import { jobPath } from "@/lib/jobs/paths";
 import Link from "@/components/ui/Link";
 import { Search } from "lucide-react";
 import CompanyLogo from "@/components/jobs/CompanyLogo";
@@ -141,9 +142,7 @@ export default async function Overview({ user }: { user: SessionUser }) {
                 {applications.slice(0, 3).map((a) => (
                   <li key={a.id}>
                     <Link
-                      href={
-                        a.status === "NOT_SELECTED" ? `/applications/${a.id}` : `/jobs/${a.job.id}`
-                      }
+                      href={a.status === "NOT_SELECTED" ? `/applications/${a.id}` : jobPath(a.job)}
                       className="hover:bg-canvas focus-visible:bg-canvas grid grid-cols-[40px_minmax(0,1fr)_minmax(0,190px)] items-center gap-4 px-[18px] py-4 transition-colors focus-visible:outline-none"
                     >
                       <CompanyLogo

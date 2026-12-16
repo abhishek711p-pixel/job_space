@@ -3,6 +3,7 @@ import type { Prisma } from "@/generated/prisma/client";
 
 export const JOB_CARD_SELECT = {
   id: true,
+  slug: true,
   title: true,
   city: true,
   workMode: true,

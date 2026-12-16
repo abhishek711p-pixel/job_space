@@ -1,3 +1,4 @@
+import { jobPath } from "@/lib/jobs/paths";
 import Link from "@/components/ui/Link";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, MessageSquareText, X } from "lucide-react";
 import CompanyLogo from "@/components/jobs/CompanyLogo";
@@ -220,7 +221,7 @@ export default function NotSelectedGrowth({ view, now }: { view: NotSelectedView
         <CompanyLogo name={job.companyName} color={job.logoColor} logoUrl={job.logoUrl} size={48} />
         <div className="min-w-0 flex-1 basis-52">
           <Link
-            href={`/jobs/${job.id}`}
+            href={jobPath(job)}
             className="text-fg block truncate text-[17px] font-semibold hover:underline"
           >
             {job.title}

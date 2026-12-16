@@ -57,6 +57,7 @@ export async function getAdminStats() {
       take: DASHBOARD_PREVIEW_LIMIT + 1,
       select: {
         id: true,
+        slug: true,
         title: true,
         status: true,
         updatedAt: true,
@@ -119,6 +120,7 @@ export async function getAdminStats() {
 
 export type AdminJobRow = {
   id: string;
+  slug: string;
   title: string;
   city: string;
   workMode: WorkModeValue;
@@ -139,6 +141,7 @@ export type AdminJobRow = {
 
 type RawAdminJobRow = {
   id: string;
+  slug: string;
   title: string;
   city: string;
   workMode: WorkModeValue;
@@ -279,7 +282,7 @@ export async function listAdminJobs(filters: AdminJobFilters) {
   const [rawRows, countRows] = await Promise.all([
     prismaRead.$queryRaw<RawAdminJobRow[]>`
       SELECT
-        j."id", j."title", j."city", j."workMode", j."type",
+        j."id", j."slug", j."title", j."city", j."workMode", j."type",
         j."salaryMin", j."salaryMax", j."stipendMin", j."stipendMax",
         j."openings", j."applicantsCount", j."status", j."level",
         j."updatedAt", j."createdAt",
@@ -303,6 +306,7 @@ export async function listAdminJobs(filters: AdminJobFilters) {
 
   const jobs: AdminJobRow[] = ordered.map((r) => ({
     id: r.id,
+    slug: r.slug,
     title: r.title,
     city: r.city,
     workMode: r.workMode,

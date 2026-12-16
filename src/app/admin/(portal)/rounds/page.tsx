@@ -45,6 +45,12 @@ export default function AdminRoundsPage({ searchParams }: { searchParams: Search
       <p className="text-subtle mt-1 text-[15px]">
         Rounds with a test ID get results automatically. Enter the rest here.
       </p>
+      <Link
+        href="/admin/rounds/slots"
+        className="bg-fg text-canvas mt-4 inline-flex rounded-xl px-4 py-2 text-sm font-semibold"
+      >
+        Manage slots and registrations
+      </Link>
       <Suspense
         fallback={
           <div className="border-line bg-surface mt-6 h-64 animate-pulse rounded-2xl border" />

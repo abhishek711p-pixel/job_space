@@ -1,3 +1,4 @@
+import { jobPath } from "@/lib/jobs/paths";
 import Link from "@/components/ui/Link";
 import InfoTip from "@/components/ui/InfoTip";
 import {
@@ -146,7 +147,7 @@ export default function JobDetail({
 }) {
   const { job, postedDaysAgo, similar } = detail;
   const view = buildJobDetailView(job, postedDaysAgo, cms);
-  const applyHref = `/jobs/${job.id}/apply`;
+  const applyHref = `${jobPath(job)}/apply`;
   const applyLabel = cms.content.jobs.detailApplyCta;
   const appliedLabel = cms.content.jobs.detailAppliedLabel;
   const supportEmail = cms.content.footer.supportEmail;
@@ -543,7 +544,7 @@ export default function JobDetail({
                 return (
                   <li key={s.id}>
                     <Link
-                      href={`/jobs/${s.id}`}
+                      href={jobPath(s)}
                       className="hover:bg-canvas flex gap-4 p-5 transition-colors"
                     >
                       <CompanyLogo

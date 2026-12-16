@@ -174,7 +174,7 @@ async function DashboardContent() {
                   </div>
                   <StatusBadge status={job.status} />
                   <Link
-                    href={`/admin/jobs/${job.id}/edit`}
+                    href={`/admin/jobs/${job.slug || job.id}/edit`}
                     className="border-line text-fg hover:bg-canvas shrink-0 rounded-lg border px-2.5 py-1 text-xs font-medium"
                   >
                     Edit

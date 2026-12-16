@@ -170,6 +170,7 @@ export type MyApplication = {
   resumeName: string | null;
   job: {
     id: string;
+    slug: string;
     title: string;
     companyName: string;
     logoColor: string;
@@ -197,6 +198,7 @@ export async function listMyApplications(userId: string): Promise<MyApplication[
       job: {
         select: {
           id: true,
+          slug: true,
           title: true,
           city: true,
           workMode: true,
@@ -223,6 +225,7 @@ export async function listMyApplications(userId: string): Promise<MyApplication[
       resumeName: r.resumeFile?.name ?? null,
       job: {
         id: r.job.id,
+        slug: r.job.slug,
         title: r.job.title,
         companyName: r.job.company.name,
         logoColor: r.job.company.logoColor,

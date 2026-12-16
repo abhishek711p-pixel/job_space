@@ -109,7 +109,7 @@ async function listJobs(query: JobQuery) {
 export function getJobById(id: string, includeUnpublished = false) {
   const db = includeUnpublished ? prisma : prismaRead;
   return db.job.findFirst({
-    where: includeUnpublished ? { id } : { id, ...PUBLIC_JOB_WHERE },
+    where: includeUnpublished ? { OR: [{ id }, { slug: id }] } : { id, ...PUBLIC_JOB_WHERE },
     include: jobInclude,
   });
 }

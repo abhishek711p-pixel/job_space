@@ -34,6 +34,7 @@ export const config = {
     "/applications/:path*",
     "/qualification",
     "/profile/:path*",
+    "/jobs/:id/book",
     "/jobs/:id/apply",
     "/jobs/:id/apply/:path*",
     "/qualify/:path*",

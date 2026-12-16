@@ -1,5 +1,6 @@
+import { jobPath, withQuery } from "@/lib/jobs/paths";
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
 import ApplyShell from "@/components/apply/ApplyShell";
 import FlowAside from "@/components/apply/FlowAside";
 import ApplyJobCard from "@/components/apply/ApplyJobCard";
@@ -23,6 +24,10 @@ const FROM = ["resume", "linkedin", "manual", "edit"] as const;
 
 async function Profile({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   const { id } = await params;
+  const job = await getApplyJob(id);
+  if (!job) notFound();
+  if (job.slug && id !== job.slug)
+    permanentRedirect(withQuery(`${jobPath(job)}/apply/profile`, await searchParams));
   const sp = await searchParams;
   const raw = sp.from;
   if (raw === "edit" || raw === "manual") redirect(`/jobs/${id}/apply/profile`);
@@ -34,24 +39,19 @@ async function Profile({ params, searchParams }: { params: Params; searchParams:
   const user = await requireUser(here, { allowUnfinished: true });
   if (!user.name) redirect(signInHref(here));
 
-  const [job, state, options] = await Promise.all([
-    getApplyJob(id),
-    getProfileState(user),
-    getProfileOptions(),
-  ]);
-  if (!job) notFound();
+  const [state, options] = await Promise.all([getProfileState(user), getProfileOptions()]);
   const from = rawFrom ?? (state.completedAt ? "edit" : "manual");
 
   return (
     <>
       <div className="pt-4">
-        <ApplySteps current={2} jobId={job.id} />
+        <ApplySteps current={2} jobId={job.slug || job.id} />
       </div>
       <ApplyJobCard job={job} />
       <ProfileForm
         forApply
-        doneHref={`/jobs/${job.id}/apply/ready`}
-        uploadHref={`/jobs/${job.id}/apply?start=1`}
+        doneHref={`${jobPath(job)}/apply/ready`}
+        uploadHref={`${jobPath(job)}/apply?start=1`}
         companyName={job.companyName}
         jobSkills={job.skills.slice(0, 6)}
         roleOptions={options.roles}

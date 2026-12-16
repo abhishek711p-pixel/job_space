@@ -17,7 +17,7 @@ export async function getJobDetail(id: string) {
   cacheLife("hours");
 
   const job = await prismaRead.job.findFirst({
-    where: { id, ...PUBLIC_JOB_WHERE },
+    where: { OR: [{ id }, { slug: id }], ...PUBLIC_JOB_WHERE },
     include: {
       company: {
         select: {
@@ -58,6 +58,7 @@ export async function getJobDetail(id: string) {
     postedDaysAgo: daysSince(job.publishedAt, now),
     similar: similar.map((s) => ({
       id: s.id,
+      slug: s.slug,
       title: s.title,
       companyName: s.company.name,
       logoColor: s.company.logoColor,

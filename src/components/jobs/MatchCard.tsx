@@ -1,3 +1,4 @@
+import { jobPath } from "@/lib/jobs/paths";
 import Link from "@/components/ui/Link";
 import InfoTip from "@/components/ui/InfoTip";
 import { BadgeCheck, Check, CircleArrowRight } from "lucide-react";
@@ -23,7 +24,7 @@ export default function MatchCard({ item }: { item: RecommendedJob }) {
         <CompanyLogo name={job.companyName} color={job.logoColor} logoUrl={job.logoUrl} />
         <div className="min-w-0 flex-1">
           <h3 className="text-fg truncate text-[17px] font-semibold">
-            <Link href={`/jobs/${job.id}`} className="after:absolute after:inset-0">
+            <Link href={jobPath(job)} className="after:absolute after:inset-0">
               {job.title}
             </Link>
           </h3>

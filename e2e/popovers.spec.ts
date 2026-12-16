@@ -62,3 +62,24 @@ test("page never scrolls sideways", async ({ page }) => {
     expect(overflow, `${path} is wider than the screen`).toBeLessThanOrEqual(0);
   }
 });
+
+test("test-slot location menu stays within the viewport", async ({ page }) => {
+  const email = process.env.E2E_ADMIN_EMAIL;
+  const password = process.env.E2E_ADMIN_PASSWORD;
+  test.skip(!email || !password, "Set E2E_ADMIN_EMAIL and E2E_ADMIN_PASSWORD for a test admin.");
+
+  await page.goto("/admin/login?next=%2Fadmin%2Frounds%2Fslots");
+  await page.getByLabel("Email").fill(email!);
+  await page.getByLabel("Password").fill(password!);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Test slots and registrations" })).toBeVisible();
+
+  await page.getByRole("button", { name: /Test location/ }).click();
+  await expect(page.getByRole("listbox")).toBeVisible();
+  expect(await hiddenCorners(page)).toBe(0);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    ),
+  ).toBeLessThanOrEqual(0);
+});

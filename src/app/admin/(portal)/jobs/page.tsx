@@ -157,7 +157,7 @@ async function JobsTable({ searchParams }: { searchParams: SearchParams }) {
                 </p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <Link
-                    href={`/admin/jobs/${job.id}/edit`}
+                    href={`/admin/jobs/${job.slug || job.id}/edit`}
                     className="border-line text-fg rounded-lg border px-3 py-1.5 text-sm font-medium"
                   >
                     Edit
@@ -250,7 +250,7 @@ async function JobsTable({ searchParams }: { searchParams: SearchParams }) {
                     <td className="px-4 py-3">
                       <div className="flex justify-end gap-2">
                         <Link
-                          href={`/admin/jobs/${job.id}/edit`}
+                          href={`/admin/jobs/${job.slug || job.id}/edit`}
                           className="border-line text-fg hover:bg-canvas rounded-lg border px-3 py-1.5 text-sm font-medium"
                         >
                           Edit

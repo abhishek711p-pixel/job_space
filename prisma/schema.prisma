@@ -80,6 +80,8 @@ model Category {
 }
 
 model Job {
+  slug String @unique @default("")
+
   id                  String                   @id @default(cuid())
   title               String
   summary             String
@@ -370,6 +372,7 @@ model QualificationBooking {
 
   @@index([userId, slotAt(sort: Desc)])
   @@index([status, slotAt])
+  @@index([mode, slotAt])
   @@index([centreId, slotAt])
   @@index([createdAt(sort: Desc), id(sort: Desc)], map: "QualificationBooking_created_idx")
 }
@@ -536,4 +539,13 @@ model CmsRevision {
   activeFor      CmsConfigState? @relation("ActivePublishedRevision")
 
   @@index([version(sort: Desc)])
+}
+
+// Empty day is the recurring schedule. A dated row adds times on that IST date.
+model QualificationSchedule {
+  scope String
+  day   String
+  times String[]
+
+  @@id([scope, day])
 }

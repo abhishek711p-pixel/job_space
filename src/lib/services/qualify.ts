@@ -2,6 +2,8 @@ import "server-only";
 import { cache } from "react";
 import { randomInt } from "node:crypto";
 import { Prisma } from "@/generated/prisma/client";
+import { lockSchedule, schedulesFor } from "@/lib/services/qualification-schedule";
+import { ONLINE_SCOPE, timesForSchedule } from "@/lib/qualify/schedule";
 import { prisma } from "@/lib/db";
 import { quickTestSlotMinutes } from "@/lib/env";
 import type { LevelValue } from "@/lib/constants";
@@ -20,6 +22,7 @@ import {
   isQuickSlot,
   quickSlotAt,
   istInstant,
+  istDayKey,
   levelForAttempt,
   modesForJob,
   modesForLevel,
@@ -277,8 +280,15 @@ export async function createBooking(input: {
           ...(input.mode === "CENTRE" ? { centreId } : {}),
         },
       });
-      if (!quick && !isBookableSlot(input.mode, slotAt, now, taken, cms.rules)) {
-        return { ok: false as const, error: "SLOT_GONE" as const };
+      if (!quick) {
+        const scope = centreId ?? ONLINE_SCOPE;
+        const day = istDayKey(slotAt);
+        await lockSchedule(tx, scope);
+        const schedule = await schedulesFor([scope], [day], tx);
+        const times = timesForSchedule(schedule, scope, day, cms.rules);
+        if (!isBookableSlot(input.mode, slotAt, now, taken, cms.rules, times)) {
+          return { ok: false as const, error: "SLOT_GONE" as const };
+        }
       }
 
       let passCode = makePassCode(randomInt);

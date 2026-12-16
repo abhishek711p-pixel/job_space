@@ -11,6 +11,7 @@ export type NotSelectedView = {
   feedback: string | null;
   job: {
     id: string;
+    slug: string;
     title: string;
     companyName: string;
     logoColor: string;
@@ -46,6 +47,7 @@ export async function getNotSelectedView(
       job: {
         select: {
           id: true,
+          slug: true,
           title: true,
           skills: true,
           category: { select: { name: true } },
@@ -76,6 +78,7 @@ export async function getNotSelectedView(
     feedback: (event?.note ?? app.statusNote)?.trim() || null,
     job: {
       id: app.job.id,
+      slug: app.job.slug,
       title: app.job.title,
       companyName: app.job.company.name,
       logoColor: app.job.company.logoColor,

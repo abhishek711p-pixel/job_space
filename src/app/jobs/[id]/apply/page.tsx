@@ -1,6 +1,7 @@
+import { jobPath, jobBookingPath, withQuery } from "@/lib/jobs/paths";
 import type { Metadata } from "next";
 import Link from "@/components/ui/Link";
-import { notFound, redirect } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { CircleAlert, ExternalLink, Inbox } from "lucide-react";
 import ApplyShell from "@/components/apply/ApplyShell";
 import FlowAside from "@/components/apply/FlowAside";
@@ -29,6 +30,10 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 async function Apply({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   const { id } = await params;
+  const job = await getApplyJob(id);
+  if (!job) notFound();
+  if (job.slug && id !== job.slug)
+    permanentRedirect(withQuery(`${jobPath(job)}/apply`, await searchParams));
   const { start, step, from } = await searchParams;
   const here = `/jobs/${id}/apply`;
   // Signed out: sign in and come back to the page the Apply button was tapped on.
@@ -36,14 +41,12 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
   const user = await requireUser(here, { allowUnfinished: true });
   if (!user.name) redirect(signInHref(here));
 
-  const [cms, job, { done: profileDone, ready: readyToApply }, state, applied] = await Promise.all([
+  const [cms, { done: profileDone, ready: readyToApply }, state, applied] = await Promise.all([
     getPublishedCmsConfig(),
-    getApplyJob(id),
     applyProfileStatus(user.id),
     getQualifyState(user.id),
-    getApplicationForJob(user.id, id),
+    getApplicationForJob(user.id, job.id),
   ]);
-  if (!job) notFound();
 
   if (applied) {
     return (
@@ -80,7 +83,7 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
     return (
       <>
         <div className="pt-4">
-          <ApplySteps current={2} jobId={job.id} />
+          <ApplySteps current={2} jobId={job.slug || job.id} />
         </div>
         <ApplyJobCard job={job} />
         <BuildProfile profileHref={`${here}/profile`} />
@@ -96,7 +99,7 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
   if (!passport) {
     const booking = state.upcoming ?? state.awaitingResult;
     redirect(
-      booking ? `/qualify/${booking.passCode}?job=${job.id}` : `/qualify/book?job=${job.id}`,
+      booking ? `/qualify/${booking.passCode}?job=${job.slug || job.id}` : jobBookingPath(job),
     );
   }
 
@@ -109,7 +112,7 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
     return (
       <>
         <div className="pt-4">
-          <ApplySteps current={4} jobId={job.id} />
+          <ApplySteps current={4} jobId={job.slug || job.id} />
         </div>
         <ApplyJobCard job={job} />
         <span className="bg-accent-soft text-accent mt-7 grid h-12 w-12 place-items-center rounded-2xl">
@@ -128,7 +131,7 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
 
         {pending ? (
           <Link
-            href={`/qualify/${pending.passCode}?job=${job.id}`}
+            href={`/qualify/${pending.passCode}?job=${job.slug || job.id}`}
             className="bg-fg text-canvas mt-6 block rounded-2xl py-3.5 text-center text-[16px] font-semibold"
           >
             View your booked round
@@ -139,7 +142,7 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
           </p>
         ) : (
           <Link
-            href={`/qualify/book?job=${job.id}`}
+            href={jobBookingPath(job)}
             className="bg-fg text-canvas mt-6 block rounded-2xl py-3.5 text-center text-[16px] font-semibold"
           >
             Book a round to reach Level {fit.need}
@@ -197,7 +200,7 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
           Qualification round gives you fresh applications.
         </p>
         <Link
-          href={`/qualify/book?job=${job.id}`}
+          href={jobBookingPath(job)}
           className="bg-fg text-canvas mt-5 block rounded-2xl py-3.5 text-center text-[16px] font-semibold"
         >
           Book a new round
@@ -214,7 +217,7 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
   return (
     <>
       <div className="pt-4">
-        <ApplySteps current={4} jobId={job.id} />
+        <ApplySteps current={4} jobId={job.slug || job.id} />
       </div>
       <ApplyJobCard job={job} />
       {sendStep}

@@ -1,3 +1,4 @@
+import { jobPath } from "@/lib/jobs/paths";
 import Link from "@/components/ui/Link";
 import CompanyLogo from "@/components/jobs/CompanyLogo";
 import type { ApplyJob } from "@/lib/services/apply-job";
@@ -11,7 +12,7 @@ export default function ApplyJobCard({
 }) {
   return (
     <Link
-      href={`/jobs/${job.id}`}
+      href={jobPath(job)}
       className={`border-line bg-surface hover:bg-canvas flex items-center gap-3.5 rounded-2xl border p-3.5 transition-colors ${
         placement === "step" ? "mt-5 lg:hidden" : "shadow-sm"
       }`}

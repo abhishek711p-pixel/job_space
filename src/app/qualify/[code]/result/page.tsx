@@ -1,26 +1,23 @@
+import { jobBookingPath, jobPath } from "@/lib/jobs/paths";
+import { Suspense, type ReactNode } from "react";
 import type { Metadata } from "next";
+import SiteHeader from "@/components/layout/SiteHeader";
 import Link from "@/components/ui/Link";
 import { notFound, redirect } from "next/navigation";
 import {
+  ArrowLeft,
   ArrowRight,
   BadgeCheck,
   CalendarClock,
   CircleAlert,
-  Home,
   Hourglass,
   UserX,
 } from "lucide-react";
-import ApplyShell from "@/components/apply/ApplyShell";
-import FlowAside from "@/components/apply/FlowAside";
-import ApplyJobCard from "@/components/apply/ApplyJobCard";
-import ApplySteps from "@/components/apply/ApplySteps";
 import PassportPanel from "@/components/passport/PassportPanel";
 import AreaScores from "@/components/qualify/AreaScores";
 import ResultWatcher from "@/components/qualify/ResultWatcher";
 import { requireUser } from "@/lib/auth/session";
-import { jobBackHref, signInHref } from "@/lib/auth/next-path";
-import { passMarkLabel } from "@/lib/constants";
-import { buildSamplePassport } from "@/lib/passport/sample";
+import { signInHref } from "@/lib/auth/next-path";
 import { getPublishedCmsConfig } from "@/lib/services/cms";
 import { clampCmsLevel, findLevelConfig } from "@/lib/cms/helpers";
 import { getApplyJob } from "@/lib/services/apply-job";
@@ -42,29 +39,88 @@ type Params = Promise<{ code: string }>;
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 const primary =
-  "bg-fg text-canvas flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl px-4 text-[16px] font-semibold whitespace-nowrap";
+  "bg-fg text-canvas flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl px-4 text-[16px] font-semibold";
 const secondary =
-  "border-line bg-surface text-fg flex h-12 flex-1 items-center justify-center rounded-2xl border px-4 text-[16px] font-semibold whitespace-nowrap min-[400px]:flex-none";
+  "border-line bg-surface text-fg flex h-12 flex-1 items-center justify-center rounded-2xl border px-4 text-[16px] font-semibold sm:flex-none";
 
-function Actions({ children }: { children: React.ReactNode }) {
+function Actions({ children }: { children: ReactNode }) {
+  return <div className="mt-6 grid gap-2.5 sm:flex sm:flex-wrap">{children}</div>;
+}
+
+function ResultSummary({
+  tone,
+  icon,
+  title,
+  details,
+  score,
+  passMark,
+  children,
+}: {
+  tone: "good" | "bad" | "wait";
+  icon: ReactNode;
+  title: string;
+  details: string;
+  score?: number | null;
+  passMark: number;
+  children: ReactNode;
+}) {
+  const toneClass = {
+    good: "bg-success-soft text-success",
+    bad: "bg-danger-soft text-danger",
+    wait: "bg-accent-soft text-accent",
+  }[tone];
+
   return (
-    <div className="border-line bg-surface/95 fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur lg:static lg:mt-8 lg:rounded-2xl lg:border lg:pb-0">
-      <div className="mx-auto grid max-w-2xl gap-2 px-4 py-3 min-[400px]:flex min-[400px]:gap-3 lg:max-w-none lg:px-5 lg:py-4">
-        {children}
+    <header className="border-line bg-surface mt-4 grid gap-5 rounded-2xl border p-5 sm:p-7">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${toneClass}`}>
+          {icon}
+        </span>
+        <div>
+          <p className="text-fg text-sm font-semibold">Qualification result</p>
+          <p className="text-subtle mt-0.5 text-[13px]">{details}</p>
+        </div>
       </div>
-    </div>
+      <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
+        <div>
+          <h1 className="text-fg text-[28px] leading-tight font-bold tracking-tight sm:text-[32px]">
+            {title}
+          </h1>
+          <p className="text-subtle mt-2 text-[15px] leading-relaxed sm:text-base">{children}</p>
+        </div>
+        {score != null && (
+          <div className="bg-canvas border-line rounded-xl border px-4 py-3 sm:min-w-32">
+            <p className="text-subtle text-[13px] font-medium">Overall score</p>
+            <p
+              className={`text-[30px] leading-tight font-bold tabular-nums ${tone === "good" ? "text-success" : "text-danger"}`}
+            >
+              {score}%
+            </p>
+            <p className="text-subtle mt-1 text-[13px]">Pass mark {passMark}%</p>
+          </div>
+        )}
+      </div>
+    </header>
   );
 }
 
-function Badge({ tone, children }: { tone: "good" | "bad" | "wait"; children: React.ReactNode }) {
-  const cls =
-    tone === "good"
-      ? "bg-success-soft text-success"
-      : tone === "bad"
-        ? "bg-danger-soft text-danger"
-        : "bg-accent-soft text-accent";
+function ScoreBreakdown({ areas, passMark }: React.ComponentProps<typeof AreaScores>) {
+  if (areas.length === 0) return null;
   return (
-    <span className={`mt-7 grid h-12 w-12 place-items-center rounded-2xl ${cls}`}>{children}</span>
+    <section
+      aria-labelledby="areas-heading"
+      className="border-line bg-surface mt-5 rounded-2xl border p-5 sm:p-7"
+    >
+      <h2 id="areas-heading" className="text-fg text-[19px] font-bold">
+        Section scores
+      </h2>
+      <p className="text-subtle mt-1 text-[13px]">
+        The marker shows the {passMark}% pass mark for the round.
+      </p>
+      <div className="mt-5">
+        <AreaScores areas={areas} passMark={passMark} />
+      </div>
+    </section>
   );
 }
 
@@ -77,7 +133,7 @@ function BookAgain({ at, jobId }: { at: Date | null; jobId: string | null }) {
     );
   }
   return (
-    <Link href={`/qualify/book${jobId ? `?job=${jobId}` : ""}`} className={primary}>
+    <Link href={jobBookingPath(jobId ? { id: jobId } : null)} className={primary}>
       Book your next round
     </Link>
   );
@@ -109,29 +165,20 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
   const centre = booking.centre;
   const where = centre ? ` at ${centre.name}` : " online";
   const roundDay = formatIstDay(booking.slotAt);
-  const samplePassport = buildSamplePassport(cms.rules);
+  const details = `${roundDay} · ${centre ? centre.name : "Online"} · Level ${target} round`;
 
-  const header = (
-    <>
-      <div className="pt-4">
-        <ApplySteps current={4} jobId={job?.id} />
-      </div>
-      {job && <ApplyJobCard job={job} />}
-    </>
-  );
-
-  if (kind === "cleared" && passport) {
+  if (kind === "cleared") {
     const level = clampCmsLevel(booking.level ?? 1, cms.levels);
     const levelDef = findLevelConfig(cms.levels, level);
-    const applied = job ? await getApplicationForJob(user.id, job.id) : null;
+    const applied = job && passport ? await getApplicationForJob(user.id, job.id) : null;
     const next = (
       <>
         {job && applied ? (
           <Link href="/applications" className={primary}>
             View application
           </Link>
-        ) : job ? (
-          <Link href={`/jobs/${job.id}/apply?step=apply`} className={primary}>
+        ) : job && passport ? (
+          <Link href={`${jobPath(job)}/apply?step=apply`} className={primary}>
             Continue to apply
             <ArrowRight size={18} aria-hidden />
           </Link>
@@ -140,95 +187,78 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
             Find jobs for your level
           </Link>
         )}
-        <Link href="/passport" className={secondary}>
-          View passport
-        </Link>
+        {passport && (
+          <Link href="/passport" className={secondary}>
+            View passport
+          </Link>
+        )}
       </>
     );
     return (
       <>
-        {header}
-        <Badge tone="good">
-          <BadgeCheck size={24} aria-hidden />
-        </Badge>
-        <h1 className="text-fg mt-4 text-[28px] leading-tight font-bold tracking-tight">
-          You cleared the round
-        </h1>
-        <p className="text-subtle mt-2 text-[16px] leading-relaxed">
-          You scored <span className="text-fg font-semibold">{booking.scorePercent}%</span> and
-          earned{" "}
-          <span className="text-fg font-semibold">
-            Level {level} · {levelDef.name}
-          </span>
-          . Your PW Job Passport is ready, valid till {passport.validTo}, with{" "}
-          {passport.applicationsLeft} applications.
-        </p>
-        <div className="mt-5 hidden max-w-lg gap-3 lg:flex">{next}</div>
-
-        <section
-          aria-labelledby="areas-heading"
-          className="border-line bg-surface mt-6 rounded-2xl border p-5"
+        <ResultSummary
+          tone="good"
+          icon={<BadgeCheck size={22} aria-hidden />}
+          title="You cleared the round"
+          details={details}
+          score={booking.scorePercent}
+          passMark={PASS_MARK}
         >
-          <h2 id="areas-heading" className="text-fg text-[17px] font-semibold">
-            Your scores
-          </h2>
-          <div className="mt-4">
-            <AreaScores areas={areas} passMark={PASS_MARK} />
-          </div>
-        </section>
+          You earned{" "}
+          <strong className="text-fg">
+            Level {level} · {levelDef.name}
+          </strong>
+          .
+          {passport && (
+            <>
+              {" "}
+              Your PW Job Passport is valid until {passport.validTo}, with{" "}
+              {passport.applicationsLeft} applications left.
+            </>
+          )}
+        </ResultSummary>
+        <ScoreBreakdown areas={areas} passMark={PASS_MARK} />
 
-        <section className="mt-8" aria-labelledby="passport-heading">
-          <h2 id="passport-heading" className="text-fg text-[19px] font-bold">
-            Your PW Job Passport
-          </h2>
-          <p className="text-subtle mt-1 text-[15px]">
-            Employers see this when you apply. Passport ID {passport.hunterId}.
-          </p>
-          <div className="mx-auto mt-5 max-w-md pb-4">
-            <PassportPanel passport={passport} levels={cms.levels} />
-          </div>
-        </section>
+        {passport && (
+          <section className="mt-8" aria-labelledby="passport-heading">
+            <h2 id="passport-heading" className="text-fg text-[19px] font-bold">
+              Your PW Job Passport
+            </h2>
+            <p className="text-subtle mt-1 text-[15px]">
+              Employers see this when you apply. Passport ID {passport.hunterId}.
+            </p>
+            <div className="mx-auto mt-5 max-w-md pb-4">
+              <PassportPanel passport={passport} levels={cms.levels} />
+            </div>
+          </section>
+        )}
 
         <Actions>{next}</Actions>
       </>
     );
   }
 
-  if (kind === "not_cleared" || (kind === "cleared" && !passport)) {
+  if (kind === "not_cleared") {
     const weak = weakAreas(areas, PASS_MARK);
     return (
       <>
-        {header}
-        <Badge tone="bad">
-          <CircleAlert size={24} aria-hidden />
-        </Badge>
-        <h1 className="text-fg mt-4 text-[28px] leading-tight font-bold tracking-tight">
-          You didn&apos;t clear this time
-        </h1>
-        <p className="text-subtle mt-2 text-[16px] leading-relaxed">
-          You scored <span className="text-fg font-semibold">{booking.scorePercent ?? 0}%</span> in
-          the round on {roundDay}. A Level {target} round needs {passMarkLabel(target, cms.levels)}.
-          {weak.length > 0 && (
-            <>
-              {" "}
-              Work on <span className="text-fg font-semibold">{joinLabels(weak)}</span> before your
-              next try.
-            </>
-          )}
-        </p>
-
-        <section
-          aria-labelledby="areas-heading"
-          className="border-line bg-surface mt-6 rounded-2xl border p-5"
+        <ResultSummary
+          tone="bad"
+          icon={<CircleAlert size={22} aria-hidden />}
+          title="You didn’t clear this time"
+          details={details}
+          score={booking.scorePercent}
+          passMark={PASS_MARK}
         >
-          <h2 id="areas-heading" className="text-fg text-[17px] font-semibold">
-            Where you stand
-          </h2>
-          <p className="text-subtle mt-1 text-[13px]">The line on each bar is the pass mark.</p>
-          <div className="mt-4">
-            <AreaScores areas={areas} passMark={PASS_MARK} />
-          </div>
-        </section>
+          {weak.length > 0 ? (
+            <>
+              Focus on <strong className="text-fg">{joinLabels(weak)}</strong> before your next try.
+            </>
+          ) : (
+            "Check when you can book your next round below."
+          )}
+        </ResultSummary>
+        <ScoreBreakdown areas={areas} passMark={PASS_MARK} />
 
         <p className="border-line bg-canvas text-fg mt-4 flex gap-2.5 rounded-xl border p-4 text-[15px] leading-relaxed">
           <CalendarClock size={18} className="text-accent mt-0.5 shrink-0" aria-hidden />
@@ -238,7 +268,7 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
         </p>
 
         <Actions>
-          <BookAgain at={nextBookableAt} jobId={job?.id ?? null} />
+          <BookAgain at={nextBookableAt} jobId={job?.slug || job?.id || null} />
           <Link href="/jobs" className={secondary}>
             Browse jobs
           </Link>
@@ -250,17 +280,15 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
   if (kind === "absent") {
     return (
       <>
-        {header}
-        <Badge tone="bad">
-          <UserX size={24} aria-hidden />
-        </Badge>
-        <h1 className="text-fg mt-4 text-[28px] leading-tight font-bold tracking-tight">
-          You missed the round
-        </h1>
-        <p className="text-subtle mt-2 text-[16px] leading-relaxed">
-          You weren&apos;t marked present for the round on {roundDay}
-          {where}. It counts as an attempt, so no passport was issued.
-        </p>
+        <ResultSummary
+          tone="bad"
+          icon={<UserX size={22} aria-hidden />}
+          title="You missed the round"
+          details={details}
+          passMark={PASS_MARK}
+        >
+          You weren&apos;t marked present. This counts as an attempt.
+        </ResultSummary>
         <p className="border-line bg-canvas text-fg mt-5 flex gap-2.5 rounded-xl border p-4 text-[15px] leading-relaxed">
           <CalendarClock size={18} className="text-accent mt-0.5 shrink-0" aria-hidden />
           {nextBookableAt
@@ -268,7 +296,7 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
             : "You can book your next round now."}
         </p>
         <Actions>
-          <BookAgain at={nextBookableAt} jobId={job?.id ?? null} />
+          <BookAgain at={nextBookableAt} jobId={job?.slug || job?.id || null} />
           <Link href="/jobs" className={secondary}>
             Browse jobs
           </Link>
@@ -280,21 +308,18 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
   const taken = roundPhase(booking.slotAt, booking.durationMin, new Date()) === "ended";
   return (
     <>
-      {header}
       {taken && <ResultWatcher />}
-      <Badge tone="wait">
-        <Hourglass size={22} aria-hidden />
-      </Badge>
-      <h1 className="text-fg mt-4 text-[28px] leading-tight font-bold tracking-tight">
-        Your results are yet to be announced
-      </h1>
-      <p className="text-subtle mt-2 text-[16px] leading-relaxed">
+      <ResultSummary
+        tone="wait"
+        icon={<Hourglass size={20} aria-hidden />}
+        title="Your result is pending"
+        details={details}
+        passMark={PASS_MARK}
+      >
         {taken
-          ? `You took the round on ${roundDay}${where}.`
-          : `Your round is on ${roundDay}, ${formatIstTime(booking.slotAt)} IST${where}.`}{" "}
-        Results come 3 to 5 working days after the round. This page shows your result as soon as
-        it&apos;s out.
-      </p>
+          ? "Results usually come out in 3 to 5 working days. Check back here for your result."
+          : `Your round is scheduled for ${formatIstTime(booking.slotAt)} IST${where}. Results usually come out 3 to 5 working days after the round.`}
+      </ResultSummary>
 
       <div className="border-line bg-surface mt-5 flex items-center justify-between gap-3 rounded-2xl border px-4 py-3.5">
         <span className="min-w-0">
@@ -306,31 +331,12 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
           </span>
         </span>
         <Link
-          href={`/qualify/${booking.passCode}${job ? `?job=${job.id}` : ""}`}
+          href={`/qualify/${booking.passCode}${job ? `?job=${job.slug || job.id}` : ""}`}
           className="text-accent shrink-0 text-[15px] font-semibold"
         >
           Booking pass
         </Link>
       </div>
-
-      <section className="mt-8" aria-labelledby="preview-heading">
-        <h2 id="preview-heading" className="text-fg text-[19px] font-bold">
-          How your passport will look
-        </h2>
-        <p className="text-subtle mt-1 text-[15px]">
-          A sample. Yours shows your own level, area scores and skills.
-        </p>
-        <div className="mx-auto mt-5 max-w-md pb-4">
-          <PassportPanel passport={samplePassport} sample levels={cms.levels} />
-        </div>
-      </section>
-
-      <Actions>
-        <Link href="/" className={primary}>
-          <Home size={18} aria-hidden />
-          Go to home
-        </Link>
-      </Actions>
     </>
   );
 }
@@ -343,11 +349,26 @@ export default function ResultPage({
   searchParams: SearchParams;
 }) {
   return (
-    <ApplyShell
-      aside={<FlowAside kind="result" params={params} searchParams={searchParams} />}
-      backTo={searchParams.then(jobBackHref)}
-    >
-      <Result params={params} searchParams={searchParams} />
-    </ApplyShell>
+    <>
+      <SiteHeader />
+      <main className="mx-auto w-full max-w-3xl px-4 pt-4 pb-24 sm:px-6 sm:pt-8 sm:pb-16">
+        <Link
+          href="/qualification"
+          className="text-subtle hover:text-fg inline-flex min-h-10 items-center gap-2 text-[14px] font-semibold"
+        >
+          <ArrowLeft size={16} aria-hidden />
+          Qualification
+        </Link>
+        <Suspense
+          fallback={
+            <div role="status" className="text-subtle mt-4 text-sm">
+              Loading your result…
+            </div>
+          }
+        >
+          <Result params={params} searchParams={searchParams} />
+        </Suspense>
+      </main>
+    </>
   );
 }

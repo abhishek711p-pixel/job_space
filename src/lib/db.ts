@@ -20,11 +20,15 @@ function hasCmsModels(client: PrismaClient | undefined): client is PrismaClient 
     cmsConfigState?: { findUnique?: unknown };
     cmsRevision?: { findMany?: unknown };
     applicationStatusEvent?: { findMany?: unknown };
+    qualificationSchedule?: { findMany?: unknown };
+    job?: { fields?: { slug?: unknown } };
   };
   return (
     typeof candidate.cmsConfigState?.findUnique === "function" &&
     typeof candidate.cmsRevision?.findMany === "function" &&
-    typeof candidate.applicationStatusEvent?.findMany === "function"
+    typeof candidate.applicationStatusEvent?.findMany === "function" &&
+    typeof candidate.qualificationSchedule?.findMany === "function" &&
+    candidate.job?.fields?.slug != null
   );
 }
 

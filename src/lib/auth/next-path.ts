@@ -24,14 +24,14 @@ export function isApplyPath(path: string): boolean {
   return /^\/jobs\/[^/?#]+\/apply(?:[/?#]|$)/.test(path);
 }
 
-const JOB_ID = /^[a-z0-9]{20,32}$/;
+const JOB_ID = /^[a-z0-9][a-z0-9-]{0,79}$/;
 
 /**
  * The job a path belongs to when it is part of applying: the apply steps
  * (/jobs/X/apply...) or a round booked for a job (/qualify/...?job=X). Null otherwise.
  */
 export function applyJobOf(path: string): string | null {
-  const step = path.match(/^\/jobs\/([^/?#]+)\/apply(?:[/?#]|$)/);
+  const step = path.match(/^\/jobs\/([^/?#]+)\/(?:apply|book)(?:[/?#]|$)/);
   if (step) return JOB_ID.test(step[1]) ? step[1] : null;
   if (/^\/qualify(?:[/?#]|$)/.test(path)) {
     const job = new URLSearchParams(path.split("?")[1]?.split("#")[0] ?? "").get("job");
@@ -84,5 +84,5 @@ export function compactNextQuery(nextPath: string, defaultPath: string): string 
 /** Back target for qualify pages: the job they were opened for (?job=), else home. */
 export function jobBackHref(sp: Record<string, string | string[] | undefined>): string {
   const job = sp.job;
-  return typeof job === "string" && /^[a-z0-9]{20,32}$/.test(job) ? `/jobs/${job}` : "/";
+  return typeof job === "string" && /^[a-z0-9][a-z0-9-]{0,79}$/.test(job) ? `/jobs/${job}` : "/";
 }

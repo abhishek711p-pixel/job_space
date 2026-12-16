@@ -168,7 +168,7 @@ export function bookableDays(now: Date, count = BOOKING_DAYS): string[] {
   );
 }
 
-function isSunday(dayKey: string): boolean {
+export function isSunday(dayKey: string): boolean {
   return istInstant(dayKey, "12:00").getUTCDay() === 0;
 }
 
@@ -185,14 +185,15 @@ export function slotsForDay(
   now: Date,
   taken: Record<string, number> = {},
   rules: CmsRulesConfig = DEFAULT_CMS_CONFIG.rules,
+  scheduledTimes?: readonly string[],
 ): Slot[] {
   const closedDay = mode === "CENTRE" && isSunday(dayKey);
   const cfg = mode === "ONLINE" ? rules.onlineRound : rules.centreRound;
   const leadMin = rules.bookingLeadMinutes ?? BOOKING_LEAD_MINUTES;
-  return cfg.slots.map((time) => {
+  return (scheduledTimes ?? cfg.slots).map((time) => {
     const at = istInstant(dayKey, time);
     let reason: Slot["reason"] = "";
-    if (closedDay) reason = "closed";
+    if (closedDay && !scheduledTimes) reason = "closed";
     else if (at.getTime() - now.getTime() < leadMin * 60_000) reason = "soon";
     else if ((taken[at.toISOString()] ?? 0) >= cfg.seatsPerSlot) reason = "full";
     return { time, at, open: reason === "", reason };
@@ -205,12 +206,18 @@ export function isBookableSlot(
   now: Date,
   seatsTaken: number,
   rules: CmsRulesConfig = DEFAULT_CMS_CONFIG.rules,
+  scheduledTimes?: readonly string[],
 ): boolean {
   const day = istDayKey(at);
   if (!bookableDays(now, rules.bookingWindowDays).includes(day)) return false;
-  const slot = slotsForDay(mode, day, now, { [at.toISOString()]: seatsTaken }, rules).find(
-    (s) => s.at.getTime() === at.getTime(),
-  );
+  const slot = slotsForDay(
+    mode,
+    day,
+    now,
+    { [at.toISOString()]: seatsTaken },
+    rules,
+    scheduledTimes,
+  ).find((s) => s.at.getTime() === at.getTime());
   return Boolean(slot?.open);
 }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { jobPath } from "@/lib/jobs/paths";
 import { useEffect, useState } from "react";
 import { Bookmark } from "lucide-react";
 import EmptyState from "@/components/account/EmptyState";
@@ -29,7 +30,7 @@ function SavedRow({ job, levels }: { job: JobCardData; levels?: readonly CmsLeve
       <CompanyLogo name={job.companyName} color={job.logoColor} logoUrl={job.logoUrl} size={40} />
       <div className="min-w-0 flex-1">
         <h3 className="text-fg truncate text-[15px] leading-6 font-semibold">
-          <Link href={`/jobs/${job.id}`} className="after:absolute after:inset-0">
+          <Link href={jobPath(job)} className="after:absolute after:inset-0">
             {job.title}
           </Link>
         </h3>

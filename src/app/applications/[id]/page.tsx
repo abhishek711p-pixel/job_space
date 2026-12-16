@@ -1,3 +1,5 @@
+import { jobPath } from "@/lib/jobs/paths";
+import { getApplyJob } from "@/lib/services/apply-job";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import AccountShell from "@/components/account/AccountShell";
@@ -23,7 +25,10 @@ async function NotSelected({ params }: { params: Params }) {
       where: { id, userId: user.id },
       select: { jobId: true },
     });
-    if (own) redirect(`/jobs/${own.jobId}`);
+    if (own) {
+      const job = await getApplyJob(own.jobId);
+      redirect(jobPath(job ?? { id: own.jobId }));
+    }
     notFound();
   }
   return <NotSelectedGrowth view={view} now={new Date()} />;

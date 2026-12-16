@@ -4,9 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { MoreHorizontal } from "lucide-react";
 import ShareOptions from "@/components/ui/ShareOptions";
 
-type Props = { jobId: string; title: string; companyName: string };
+type Props = { href: string; title: string; companyName: string };
 
-export default function JobCardMenu({ jobId, title, companyName }: Props) {
+export default function JobCardMenu({ href, title, companyName }: Props) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -46,7 +46,7 @@ export default function JobCardMenu({ jobId, title, companyName }: Props) {
         >
           <p className="text-subtle px-1 pb-2 text-[12.5px] font-medium">Share this job</p>
           <ShareOptions
-            href={`/jobs/${jobId}`}
+            href={href}
             text={`${title} at ${companyName} on Job Space`}
             onDone={() => setOpen(false)}
           />

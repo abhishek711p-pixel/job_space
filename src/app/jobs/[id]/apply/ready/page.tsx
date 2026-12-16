@@ -1,6 +1,7 @@
+import { jobPath, jobBookingPath, withQuery } from "@/lib/jobs/paths";
 import type { Metadata } from "next";
 import Link from "@/components/ui/Link";
-import { notFound, redirect } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { ArrowRight, Check, Minus, Pencil } from "lucide-react";
 import ApplyShell from "@/components/apply/ApplyShell";
 import FlowAside from "@/components/apply/FlowAside";
@@ -18,21 +19,24 @@ import { getPublishedCmsConfig } from "@/lib/services/cms";
 
 export const metadata: Metadata = { title: "Profile ready | Job Space", robots: { index: false } };
 
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 type Params = Promise<{ id: string }>;
 
-async function Ready({ params }: { params: Params }) {
+async function Ready({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   const { id } = await params;
+  const job = await getApplyJob(id);
+  if (!job) notFound();
+  if (job.slug && id !== job.slug)
+    permanentRedirect(withQuery(`${jobPath(job)}/apply/ready`, await searchParams));
   const here = `/jobs/${id}/apply/ready`;
   const user = await requireUser(here, { allowUnfinished: true });
   if (!user.name) redirect(signInHref(here));
 
-  const [cms, job, profile, state] = await Promise.all([
+  const [cms, profile, state] = await Promise.all([
     getPublishedCmsConfig(),
-    getApplyJob(id),
     getProfileState(user),
     getQualifyState(user.id),
   ]);
-  if (!job) notFound();
   // No profile yet: the resume upload builds it. A finished profile stays here, on step 3,
   // even when it lacks expected CTC or notice period; those are asked for below.
   if (!profile.completedAt) redirect(`/jobs/${id}/apply`);
@@ -62,7 +66,7 @@ async function Ready({ params }: { params: Params }) {
   return (
     <>
       <div className="pt-4">
-        <ApplySteps current={3} jobId={job.id} />
+        <ApplySteps current={3} jobId={job.slug || job.id} />
       </div>
       <ApplyJobCard job={job} />
 
@@ -154,7 +158,7 @@ async function Ready({ params }: { params: Params }) {
             {centreList ? `${centreList} is centre only.` : ""}
           </p>
           <Link
-            href={`/qualify/book?job=${id}`}
+            href={jobBookingPath(job)}
             className="bg-accent mt-5 flex items-center justify-center gap-2 rounded-xl py-3.5 text-[16px] font-semibold text-white"
           >
             Book the round
@@ -166,13 +170,19 @@ async function Ready({ params }: { params: Params }) {
   );
 }
 
-export default function ReadyPage({ params }: { params: Params }) {
+export default function ReadyPage({
+  params,
+  searchParams,
+}: {
+  params: Params;
+  searchParams: SearchParams;
+}) {
   return (
     <ApplyShell
       aside={<FlowAside kind="book" params={params} />}
       backTo={params.then(({ id }) => `/jobs/${id}`)}
     >
-      <Ready params={params} />
+      <Ready params={params} searchParams={searchParams} />
     </ApplyShell>
   );
 }

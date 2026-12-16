@@ -1,12 +1,14 @@
+import { jobPath, withQuery } from "@/lib/jobs/paths";
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import SiteHeader from "@/components/layout/SiteHeader";
 import Footer from "@/components/layout/Footer";
 import JobDetail from "@/components/jobs/JobDetail";
 import { getPublishedCmsConfig } from "@/lib/services/cms";
 import { getJobDetail } from "@/lib/services/job-detail";
 
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 type Params = Promise<{ id: string }>;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
@@ -20,26 +22,40 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     title,
     description: job.summary,
     openGraph: { title, description: job.summary, type: "website" },
-    alternates: { canonical: `/jobs/${job.id}` },
+    alternates: { canonical: jobPath(job) },
   };
 }
 
-export default function JobPage({ params }: { params: Params }) {
+export default function JobPage({
+  params,
+  searchParams,
+}: {
+  params: Params;
+  searchParams: SearchParams;
+}) {
   return (
     <>
       <SiteHeader />
       <Suspense fallback={<JobDetailSkeleton />}>
-        <JobDetailLoader params={params} />
+        <JobDetailLoader params={params} searchParams={searchParams} />
       </Suspense>
       <Footer reserveBottomBar />
     </>
   );
 }
 
-async function JobDetailLoader({ params }: { params: Params }) {
+async function JobDetailLoader({
+  params,
+  searchParams,
+}: {
+  params: Params;
+  searchParams: SearchParams;
+}) {
   const { id } = await params;
   const [detail, cms] = await Promise.all([getJobDetail(id), getPublishedCmsConfig()]);
   if (!detail) notFound();
+  if (detail.job.slug && id !== detail.job.slug)
+    permanentRedirect(withQuery(jobPath(detail.job), await searchParams));
   return <JobDetail detail={detail} cms={cms} />;
 }
 

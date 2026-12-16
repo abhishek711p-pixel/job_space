@@ -1,5 +1,6 @@
 "use client";
 
+import { jobPath } from "@/lib/jobs/paths";
 import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowRight, ArrowUp, CornerDownLeft, Loader2, SearchX } from "lucide-react";
 import Link from "@/components/ui/Link";
@@ -217,7 +218,7 @@ export function TopJobResults({ id, state, params, activeIndex, onRetry, onHover
               return (
                 <li key={job.id} id={`${id}-${i}`} role="option" aria-selected={active}>
                   <Link
-                    href={`/jobs/${job.id}`}
+                    href={jobPath(job)}
                     onMouseEnter={() => onHover(i)}
                     className={`group flex items-center gap-3 rounded-xl px-2.5 py-2 transition-colors ${
                       active ? "bg-canvas" : "hover:bg-canvas"

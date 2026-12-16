@@ -22,6 +22,7 @@ const DAY = 24 * 60 * 60 * 1000;
 
 export type JobCardData = {
   id: string;
+  slug?: string;
   title: string;
   companyName: string;
   logoColor: string;
@@ -68,6 +69,7 @@ export function daysSince(date: Date | null, now: number): number {
 export function toJobCard(job: JobCardSource, now = Date.now()): JobCardData {
   return {
     id: job.id,
+    ...(job.slug ? { slug: job.slug } : {}),
     title: job.title,
     companyName: job.company.name,
     logoColor: job.company.logoColor,

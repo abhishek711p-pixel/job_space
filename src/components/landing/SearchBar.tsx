@@ -1,5 +1,6 @@
 "use client";
 
+import { jobPath } from "@/lib/jobs/paths";
 import Form from "next/form";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
@@ -133,7 +134,7 @@ export default function SearchBar({ initialCount, cities, variant = "compact" }:
       setActiveIndex((i) => (i <= 0 ? topJobs.length - 1 : i - 1));
     } else if (e.key === "Enter" && activeIndex >= 0 && topJobs[activeIndex]) {
       e.preventDefault();
-      router.push(`/jobs/${topJobs[activeIndex].id}`);
+      router.push(jobPath(topJobs[activeIndex]));
     }
   };
 

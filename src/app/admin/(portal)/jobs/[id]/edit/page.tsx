@@ -1,7 +1,7 @@
 import Link from "@/components/ui/Link";
 import { requireAdmin } from "@/lib/admin/auth";
 import { Suspense } from "react";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { connection } from "next/server";
 import { ArrowLeft } from "lucide-react";
 import JobForm from "@/components/admin/JobForm";
@@ -42,14 +42,15 @@ async function EditJobForm({ params }: { params: Params }) {
   await connection();
   await requireAdmin("/admin/jobs");
   const { id } = await params;
-  const [job, categories, centres, picked, cms] = await Promise.all([
+  const [job, categories, centres, cms] = await Promise.all([
     getJobById(id, true),
     getCategoryOptions(),
     activeCentres(),
-    jobCentreIds(id),
     getPublishedCmsConfig(),
   ]);
   if (!job) notFound();
+  if (job.slug && id !== job.slug) permanentRedirect(`/admin/jobs/${job.slug}/edit`);
+  const picked = await jobCentreIds(job.id);
 
   return (
     <JobForm

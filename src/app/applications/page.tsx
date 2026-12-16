@@ -1,3 +1,4 @@
+import { jobPath } from "@/lib/jobs/paths";
 import type { Metadata } from "next";
 import Link from "@/components/ui/Link";
 import { ArrowRight, Inbox, RotateCcw } from "lucide-react";
@@ -91,7 +92,7 @@ async function Applications({ searchParams }: { searchParams: SearchParams }) {
             {applications.map((a) => (
               <li key={a.id}>
                 <Link
-                  href={a.status === "NOT_SELECTED" ? `/applications/${a.id}` : `/jobs/${a.job.id}`}
+                  href={a.status === "NOT_SELECTED" ? `/applications/${a.id}` : jobPath(a.job)}
                   className="hover:bg-canvas focus-visible:bg-canvas flex items-center gap-4 px-6 py-5 transition-colors focus-visible:outline-none"
                 >
                   <CompanyLogo
@@ -117,7 +118,7 @@ async function Applications({ searchParams }: { searchParams: SearchParams }) {
             {applications.map((a) => (
               <li key={a.id}>
                 <Link
-                  href={a.status === "NOT_SELECTED" ? `/applications/${a.id}` : `/jobs/${a.job.id}`}
+                  href={a.status === "NOT_SELECTED" ? `/applications/${a.id}` : jobPath(a.job)}
                   className="border-line bg-surface hover:bg-canvas flex items-start gap-3 rounded-2xl border p-4 transition-colors"
                 >
                   <CompanyLogo

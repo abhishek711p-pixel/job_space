@@ -7,6 +7,7 @@ import { formatLpa, formatStipend } from "@/lib/format";
 
 export type ApplyJob = {
   id: string;
+  slug: string;
   title: string;
   companyName: string;
   logoColor: string;
@@ -25,9 +26,10 @@ export async function getApplyJob(id: string): Promise<ApplyJob | null> {
   cacheLife("hours");
 
   const job = await prismaRead.job.findFirst({
-    where: { id, ...PUBLIC_JOB_WHERE },
+    where: { OR: [{ id }, { slug: id }], ...PUBLIC_JOB_WHERE },
     select: {
       id: true,
+      slug: true,
       title: true,
       type: true,
       salaryMin: true,
@@ -47,6 +49,7 @@ export async function getApplyJob(id: string): Promise<ApplyJob | null> {
   const stipend = formatStipend(job.stipendMin, job.stipendMax);
   return {
     id: job.id,
+    slug: job.slug,
     title: job.title,
     companyName: job.company.name,
     logoColor: job.company.logoColor,

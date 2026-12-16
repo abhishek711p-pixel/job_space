@@ -1,3 +1,4 @@
+import { jobPath } from "@/lib/jobs/paths";
 import Link from "@/components/ui/Link";
 import FaqList from "@/components/recruiters/FaqList";
 import PassportSectionLink from "@/components/recruiters/PassportSectionLink";
@@ -119,7 +120,7 @@ export function JobsPreview({
                   }`}
                 >
                   <Link
-                    href={`/jobs/${job.id}`}
+                    href={jobPath(job)}
                     className="hover:bg-canvas flex items-center gap-3 px-4 py-3 transition-colors"
                   >
                     <CompanyLogo
@@ -167,7 +168,7 @@ export function JobsPreview({
             </span>
           </p>
           <Link
-            href={`/jobs/${first.id}`}
+            href={jobPath(first)}
             className="border-line text-fg hover:bg-canvas block rounded-xl border py-2.5 text-center text-[14px] font-semibold transition-colors"
           >
             View job
