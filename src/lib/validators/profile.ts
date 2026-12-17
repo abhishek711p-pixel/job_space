@@ -55,9 +55,6 @@ export const educationSchema = z
 
 export type EducationEntry = z.infer<typeof educationSchema>;
 
-const lpa = (message: string) =>
-  z.number({ error: message }).min(0.5, "Enter at least 0.5 LPA").max(200, "Enter 200 LPA or less");
-
 /** How many target roles a learner can pick. */
 export const MAX_TARGET_ROLES = 5;
 
@@ -75,8 +72,6 @@ export const profileFormSchema = z.object({
     .min(1, "Add at least one skill")
     .max(30, "Up to 30 skills"),
   totalExpYears: z.number().int().min(0).max(40).nullable(),
-  expectedCtcLpa: lpa("Add your expected CTC").nullable(),
-  currentCtcLpa: lpa("Enter a number").nullable(),
   noticePeriod: z.enum(NOTICE_PERIODS, { error: "Choose your notice period" }).nullable(),
   workModes: z.array(z.enum(WORK_MODES)).max(3),
   portfolioUrl: z
@@ -108,14 +103,6 @@ export const profileFormSchema = z.object({
 export type ProfileForm = z.infer<typeof profileFormSchema>;
 
 export type ProfileDraft = ProfileForm;
-
-export function lpaToRupees(value: number): number {
-  return Math.round(value * 100000);
-}
-
-export function rupeesToLpa(value: number | null | undefined): number | null {
-  return value == null ? null : Math.round(value / 1000) / 100;
-}
 
 export function readExperiences(value: unknown): ExperienceEntry[] {
   if (!Array.isArray(value)) return [];

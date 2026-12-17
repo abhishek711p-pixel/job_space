@@ -10,7 +10,6 @@ import { applyParsedResume, savePreferences, saveProfile } from "@/lib/services/
 import { fromScan, type CheckField } from "@/lib/resume/check";
 import { submitApplication } from "@/lib/services/applications";
 
-import { z } from "zod";
 import { profileFormSchema, type ProfileDraft } from "@/lib/validators/profile";
 
 export type ResumeFound = {
@@ -112,15 +111,11 @@ export async function saveProfileAction(input: ProfileDraft): Promise<SaveProfil
     }
     return { ok: false, error: "Check the highlighted fields.", fieldErrors };
   }
-  // Expected CTC and notice period are part of every profile, so applying never asks again.
-  if (parsed.data.expectedCtcLpa == null || parsed.data.noticePeriod == null) {
+  if (parsed.data.noticePeriod == null) {
     return {
       ok: false,
       error: "Check the highlighted fields.",
-      fieldErrors: {
-        ...(parsed.data.expectedCtcLpa == null ? { expectedCtcLpa: "Add your expected CTC" } : {}),
-        ...(parsed.data.noticePeriod == null ? { noticePeriod: "Choose your notice period" } : {}),
-      },
+      fieldErrors: { noticePeriod: "Choose your notice period" },
     };
   }
 
@@ -148,33 +143,20 @@ export async function saveProfileAction(input: ProfileDraft): Promise<SaveProfil
   return { ok: true };
 }
 
-// A field left out was not asked (the profile has it); a field sent as null was left empty.
-const preferencesSchema = z.object({
-  expectedCtcLpa: profileFormSchema.shape.expectedCtcLpa.unwrap().optional(),
-  noticePeriod: profileFormSchema.shape.noticePeriod.unwrap().optional(),
-});
-
-/** The Qualify step's short form: only the answers a finished profile is missing. */
+/** Adds the notice period to a completed profile that is missing it. */
 export async function savePreferencesAction(input: {
-  expectedCtcLpa?: number | null;
   noticePeriod?: string | null;
 }): Promise<SaveProfileResult> {
   const user = await getSessionUser();
   if (!user) return { ok: false, error: "Your session ended. Sign in again." };
 
-  const parsed = preferencesSchema.safeParse(input);
+  const parsed = profileFormSchema.shape.noticePeriod.unwrap().safeParse(input.noticePeriod);
   if (!parsed.success) {
-    const fieldErrors: Record<string, string> = {};
-    for (const issue of parsed.error.issues) {
-      const key = issue.path.join(".");
-      fieldErrors[key] ??=
-        key === "expectedCtcLpa" && input.expectedCtcLpa == null
-          ? "Add your expected CTC"
-          : key === "noticePeriod"
-            ? "Choose your notice period"
-            : issue.message;
-    }
-    return { ok: false, error: "Check the highlighted fields.", fieldErrors };
+    return {
+      ok: false,
+      error: "Check the highlighted fields.",
+      fieldErrors: { noticePeriod: "Choose your notice period" },
+    };
   }
   if (!(await savePreferences(user.id, parsed.data))) {
     return { ok: false, error: "Finish your profile first." };

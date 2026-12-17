@@ -56,7 +56,7 @@ const LOOK_FOR = [
   "Roles you've had and what you did in them",
   "Your degree and college",
   "Skills that match the job",
-  "Expected CTC and notice period",
+  "Notice period",
 ];
 
 type Props = {

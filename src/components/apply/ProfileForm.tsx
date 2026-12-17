@@ -21,11 +21,8 @@ import {
   FieldError,
   fieldLabel,
   inputClass,
-  LpaInput,
-  lpaText,
   MonthField,
   MultiChipGroup,
-  parseLpa,
   RolesField,
   SkillsField,
   yearOptions,
@@ -150,8 +147,6 @@ export default function ProfileForm({
   const [draft, setDraft] = useState<ProfileDraft>(initial);
   const [toCheck, setToCheck] = useState<ReadonlySet<string>>(() => new Set(check));
 
-  const [expectedText, setExpectedText] = useState(lpaText(initial.expectedCtcLpa));
-  const [currentText, setCurrentText] = useState(lpaText(initial.currentCtcLpa));
   const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState("");
   const [pending, startTransition] = useTransition();
@@ -546,38 +541,6 @@ export default function ProfileForm({
               triggerClassName={`${dropdownTrigger} ${draft.totalExpYears == null ? "text-subtle" : ""}`}
               menuClassName="w-full"
             />
-          </div>
-          <div className="grid gap-5 sm:grid-cols-2">
-            <div data-has-error={errors.expectedCtcLpa ? "" : undefined}>
-              <label htmlFor="pf-expected" className={fieldLabel}>
-                Expected CTC
-              </label>
-              <LpaInput
-                id="pf-expected"
-                value={expectedText}
-                onChange={(text) => {
-                  setExpectedText(text);
-                  set("expectedCtcLpa", parseLpa(text));
-                }}
-                invalid={Boolean(errors.expectedCtcLpa)}
-              />
-              <FieldError message={errors.expectedCtcLpa} />
-            </div>
-            <div>
-              <label htmlFor="pf-current" className={fieldLabel}>
-                Current CTC <span className="text-subtle font-normal">(optional)</span>
-              </label>
-              <LpaInput
-                id="pf-current"
-                value={currentText}
-                onChange={(text) => {
-                  setCurrentText(text);
-                  set("currentCtcLpa", parseLpa(text));
-                }}
-                invalid={Boolean(errors.currentCtcLpa)}
-              />
-              <FieldError message={errors.currentCtcLpa} />
-            </div>
           </div>
           <div data-has-error={errors.noticePeriod ? "" : undefined}>
             <ChipGroup<NoticePeriodValue>

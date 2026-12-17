@@ -32,8 +32,8 @@ export function profileStrength(draft: ProfileDraft, hasResume: boolean) {
     {
       key: "looking",
       label: "Job preferences",
-      done: Boolean(draft.expectedCtcLpa && draft.noticePeriod && draft.workModes.length > 0),
-      hint: "Expected CTC, notice period and work mode",
+      done: Boolean(draft.noticePeriod && draft.workModes.length > 0),
+      hint: "Notice period and work mode",
     },
     {
       key: "proof",
@@ -62,7 +62,6 @@ export function missingToSave(draft: ProfileDraft, hasResume: boolean): string[]
   if (!hasExperienceAnswer(draft)) missing.push("experience (a role, or tick Fresher)");
   if (draft.skills.length === 0) missing.push("a skill");
   // Asked with the first resume so that applying never needs another form.
-  if (!draft.expectedCtcLpa) missing.push("expected CTC");
   if (!draft.noticePeriod) missing.push("notice period");
   if (!hasResume) missing.push("your resume");
   return missing;

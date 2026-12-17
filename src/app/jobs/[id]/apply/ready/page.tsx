@@ -38,14 +38,10 @@ async function Ready({ params, searchParams }: { params: Params; searchParams: S
     getQualifyState(user.id),
   ]);
   // No profile yet: the resume upload builds it. A finished profile stays here, on step 3,
-  // even when it lacks expected CTC or notice period; those are asked for below.
+  // even when it lacks a notice period, which is asked for below.
   if (!profile.completedAt) redirect(`/jobs/${id}/apply`);
-  const missing = {
-    expectedCtc: profile.draft.expectedCtcLpa == null,
-    noticePeriod: !profile.draft.noticePeriod,
-  };
-  const needsPreferences = missing.expectedCtc || missing.noticePeriod;
 
+  const needsPreferences = !profile.draft.noticePeriod;
   const booking = state.upcoming ?? state.awaitingResult;
   if (booking) redirect(`/qualify/${booking.passCode}?job=${id}`);
 
@@ -131,11 +127,7 @@ async function Ready({ params, searchParams }: { params: Params; searchParams: S
       </section>
 
       {needsPreferences ? (
-        <MissingPreferences
-          askExpectedCtc={missing.expectedCtc}
-          askNoticePeriod={missing.noticePeriod}
-          companyName={job.companyName}
-        />
+        <MissingPreferences companyName={job.companyName} />
       ) : state.passport ? (
         <a
           href={`/jobs/${id}/apply?step=apply`}

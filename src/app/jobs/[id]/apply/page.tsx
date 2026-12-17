@@ -92,7 +92,7 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
   }
 
   // A finished profile always goes to the Qualify step (step 3), never back to the profile
-  // form. A profile missing expected CTC or notice period is asked for just those there.
+  // form. A profile missing a notice period is asked for it there.
   if (!readyToApply || step !== "apply") redirect(`${here}/ready`);
 
   const { passport } = state;

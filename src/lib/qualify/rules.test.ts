@@ -142,8 +142,6 @@ const empty: ProfileDraft = {
   education: [],
   skills: [],
   totalExpYears: null,
-  expectedCtcLpa: null,
-  currentCtcLpa: null,
   noticePeriod: null,
   workModes: [],
   portfolioUrl: "",
@@ -164,26 +162,22 @@ describe("profile strength", () => {
         { degree: "B.Tech", institution: "VIT", startYear: 2019, endYear: 2023, grade: "" },
       ],
       skills: ["React", "CSS", "HTML"],
-      expectedCtcLpa: 6,
       noticePeriod: "IMMEDIATE",
       workModes: ["REMOTE"],
     };
     expect(profileStrength(full, true).percent).toBe(100);
     expect(profileStrength(full, true).items).toHaveLength(6);
     expect(profileStrength(full, false).done).toBe(5);
-    expect(profileStrength({ ...full, expectedCtcLpa: null }, true).done).toBe(5);
   });
 
   it("says what's missing to save", () => {
     const draft = { ...empty, name: "Aarav", email: "a@b.co", city: "Pune", skills: ["React"] };
-    // Expected CTC and notice period are asked with the first resume, on every profile.
     expect(missingSentence(missingToSave(draft, true))).toBe(
-      "Add experience (a role, or tick Fresher), expected CTC and notice period to save",
+      "Add experience (a role, or tick Fresher) and notice period to save",
     );
     const fresher = {
       ...draft,
       totalExpYears: 0,
-      expectedCtcLpa: 4,
       noticePeriod: "IMMEDIATE" as const,
     };
     expect(missingToSave(fresher, true)).toEqual([]);

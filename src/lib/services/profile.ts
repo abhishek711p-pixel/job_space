@@ -7,10 +7,8 @@ import type { ParsedResume } from "@/lib/resume/parse";
 import { setCurrentResume } from "@/lib/services/resume";
 import { addSkill } from "@/lib/profile/strength";
 import {
-  lpaToRupees,
   readEducation,
   readExperiences,
-  rupeesToLpa,
   type ProfileDraft,
   type ProfileForm,
 } from "@/lib/validators/profile";
@@ -35,8 +33,6 @@ const profileSelect = {
   education: true,
   skills: true,
   totalExpYears: true,
-  expectedCtc: true,
-  currentCtc: true,
   noticePeriod: true,
   workModes: true,
   portfolioUrl: true,
@@ -67,8 +63,6 @@ export async function getProfileState(user: SessionUser): Promise<ProfileState> 
       education: readEducation(profile?.education),
       skills: profile?.skills ?? [],
       totalExpYears: profile?.totalExpYears ?? null,
-      expectedCtcLpa: rupeesToLpa(profile?.expectedCtc),
-      currentCtcLpa: rupeesToLpa(profile?.currentCtc),
       noticePeriod: profile?.noticePeriod ?? null,
       workModes: profile?.workModes ?? [],
       portfolioUrl: profile?.portfolioUrl ?? "",
@@ -83,20 +77,13 @@ export async function getProfileState(user: SessionUser): Promise<ProfileState> 
   };
 }
 
-/**
- * Saves only the two answers applying needs (expected CTC, notice period) on a finished
- * profile that lacks them, so the Qualify step can ask for just those instead of the form.
- */
 export async function savePreferences(
   userId: string,
-  prefs: { expectedCtcLpa?: number; noticePeriod?: NonNullable<ProfileForm["noticePeriod"]> },
+  noticePeriod: NonNullable<ProfileForm["noticePeriod"]>,
 ): Promise<boolean> {
   const { count } = await prisma.learnerProfile.updateMany({
     where: { userId, completedAt: { not: null } },
-    data: {
-      ...(prefs.expectedCtcLpa != null ? { expectedCtc: lpaToRupees(prefs.expectedCtcLpa) } : {}),
-      ...(prefs.noticePeriod ? { noticePeriod: prefs.noticePeriod } : {}),
-    },
+    data: { noticePeriod },
   });
   return count > 0;
 }
@@ -110,10 +97,10 @@ export async function applyProfileStatus(
 ): Promise<{ done: boolean; ready: boolean }> {
   const profile = await prisma.learnerProfile.findUnique({
     where: { userId },
-    select: { completedAt: true, expectedCtc: true, noticePeriod: true },
+    select: { completedAt: true, noticePeriod: true },
   });
   const done = Boolean(profile?.completedAt);
-  return { done, ready: done && profile?.expectedCtc != null && Boolean(profile?.noticePeriod) };
+  return { done, ready: done && Boolean(profile?.noticePeriod) };
 }
 
 export async function isLearnerProfileComplete(userId: string): Promise<boolean> {
@@ -216,8 +203,6 @@ export async function saveProfile(
     education: form.education as unknown as Prisma.InputJsonValue,
     skills: form.skills,
     totalExpYears: form.totalExpYears,
-    expectedCtc: form.expectedCtcLpa == null ? null : lpaToRupees(form.expectedCtcLpa),
-    currentCtc: form.currentCtcLpa == null ? null : lpaToRupees(form.currentCtcLpa),
     noticePeriod: form.noticePeriod,
     workModes: form.workModes,
     portfolioUrl: form.portfolioUrl || null,
