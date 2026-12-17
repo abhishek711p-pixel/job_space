@@ -50,7 +50,7 @@ async function Booked({ params, searchParams }: { params: Params; searchParams: 
   const earlyMin = cms.rules.linkOpensEarlyMinutes;
   const phase = roundPhase(booking.slotAt, booking.durationMin, new Date(), earlyMin);
   const opensAt = new Date(booking.slotAt.getTime() - earlyMin * 60_000);
-  const onLineupx = booking.status === "BOOKED" && lineupxRound(booking.mode) !== null;
+  const onLineupx = booking.status === "BOOKED" && (await lineupxRound(booking.mode)) !== null;
   const account = onLineupx
     ? await prisma.user.findUnique({
         where: { id: user.id },

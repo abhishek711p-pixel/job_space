@@ -10,7 +10,10 @@ import {
   sectionScoresFrom,
   attemptInWindow,
   fetchResult,
+  listAssessments,
+  pickAssessmentIdForMode,
   requestTestLink,
+  type AssessmentSummary,
 } from "@/lib/lineupx/assessments";
 import type { LineupxConfig } from "@/lib/lineupx/client";
 import { releaseLease, takeLease } from "@/lib/lease";
@@ -22,12 +25,58 @@ const TEST_IDS: Record<RoundModeValue, string | undefined> = {
   CENTRE: env.LINEUPX_CENTRE_TEST_ID,
 };
 
-export function lineupxRound(
+const DISCOVERY_TTL_MS = 5 * 60_000;
+let cachedDiscovery: {
+  key: string;
+  expiresAt: number;
+  assessments: AssessmentSummary[];
+} | null = null;
+let inflightDiscovery: { key: string; promise: Promise<AssessmentSummary[] | null> } | null = null;
+
+async function discoverAssessments(cfg: LineupxConfig): Promise<AssessmentSummary[] | null> {
+  const key = `${cfg.baseUrl.replace(/\/$/, "")}|${cfg.agencyId}`;
+  const nowMs = Date.now();
+  if (cachedDiscovery && cachedDiscovery.key === key && cachedDiscovery.expiresAt > nowMs) {
+    return cachedDiscovery.assessments;
+  }
+  if (inflightDiscovery && inflightDiscovery.key === key) {
+    return inflightDiscovery.promise;
+  }
+  const promise = (async () => {
+    const answer = await listAssessments(cfg, { limit: 100 });
+    if (answer.kind !== "ok") {
+      console.warn(`[lineupx] assessment discovery (${answer.kind}): ${answer.message}`);
+      return null;
+    }
+    cachedDiscovery = {
+      key,
+      expiresAt: Date.now() + DISCOVERY_TTL_MS,
+      assessments: answer.assessments,
+    };
+    return answer.assessments;
+  })();
+  inflightDiscovery = { key, promise };
+  try {
+    return await promise;
+  } finally {
+    if (inflightDiscovery?.promise === promise) {
+      inflightDiscovery = null;
+    }
+  }
+}
+
+export async function lineupxRound(
   mode: RoundModeValue,
-): { cfg: LineupxConfig; assessmentId: string } | null {
+): Promise<{ cfg: LineupxConfig; assessmentId: string } | null> {
   const cfg = lineupxConfig();
-  const assessmentId = TEST_IDS[mode];
-  return cfg && assessmentId ? { cfg, assessmentId } : null;
+  if (!cfg) return null;
+  const configured = TEST_IDS[mode];
+  if (configured) return { cfg, assessmentId: configured };
+
+  const assessments = await discoverAssessments(cfg);
+  if (!assessments) return null;
+  const discovered = pickAssessmentIdForMode(assessments, mode);
+  return discovered ? { cfg, assessmentId: discovered } : null;
 }
 
 function returnUrl(passCode: string): string | undefined {
@@ -61,7 +110,7 @@ export async function getTestLink(
     },
   });
   if (!booking) return { kind: "error", message: "This booking can't be started." };
-  const round = lineupxRound(booking.mode);
+  const round = await lineupxRound(booking.mode);
   if (!round) return { kind: "off" };
 
   const email = booking.user.email?.toLowerCase() ?? null;
@@ -131,7 +180,7 @@ async function checkBookingResult(bookingId: string, now = new Date()): Promise<
     },
   });
   if (!booking || booking.status !== "BOOKED") return "skipped";
-  const round = lineupxRound(booking.mode);
+  const round = await lineupxRound(booking.mode);
   if (!round) return "skipped";
 
   const { opensAt, endsAt } = roundWindow(booking.slotAt, booking.durationMin);
@@ -214,7 +263,7 @@ export async function checkOwnResultSoon(userId: string, passCode: string, now =
     where: { passCode, userId, status: "BOOKED", slotAt: { lte: now } },
     select: { id: true, mode: true, resultCheckedAt: true },
   });
-  if (!booking || !lineupxRound(booking.mode)) return;
+  if (!booking || !(await lineupxRound(booking.mode))) return;
   if (booking.resultCheckedAt && now.getTime() - booking.resultCheckedAt.getTime() < 60_000) return;
   if (!(await hitRateLimit(`resultcheck:${booking.id}`, LIMITS.resultCheckPerBooking)).ok) return;
   await checkBookingResult(booking.id, now);
@@ -232,7 +281,10 @@ const minutesAgo = (now: Date, m: number) => new Date(now.getTime() - m * 60_000
 
 export async function runResultChecks({ maxMs = 240_000 } = {}): Promise<ResultRun> {
   const run: ResultRun = { status: "done", checked: 0, declared: 0, absent: 0 };
-  const modes = (Object.keys(TEST_IDS) as RoundModeValue[]).filter((m) => lineupxRound(m));
+  const resolvedModes = await Promise.all(
+    (Object.keys(TEST_IDS) as RoundModeValue[]).map(async (m) => ((await lineupxRound(m)) ? m : null)),
+  );
+  const modes = resolvedModes.filter((m): m is RoundModeValue => m !== null);
   if (modes.length === 0) return { ...run, status: "off" };
   if (!(await takeLease(LEASE, 6 * 60))) return { ...run, status: "busy" };
 
