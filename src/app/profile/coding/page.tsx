@@ -113,7 +113,7 @@ async function Coding() {
                         rel="noopener noreferrer"
                         className="text-fg inline-flex items-center gap-1 text-[15px] font-semibold hover:underline"
                       >
-                        {CODING_SITE_LABELS[site]} · {p.handle}
+                        {CODING_SITE_LABELS[site]} {p.handle}
                         <ExternalLink size={13} aria-hidden />
                       </a>
                       <p className="text-subtle text-[13px]">

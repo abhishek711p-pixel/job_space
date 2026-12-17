@@ -61,7 +61,7 @@ function bookingEmail(
   const format = roundFormatFor(cms.rules, cms.levels)[booking.mode];
   const lines = [
     `Your Qualification round is booked: ${when}.`,
-    `${format.title} · ${booking.questions} questions · ${booking.durationMin} min.`,
+    `${format.title} ${booking.questions} questions ${booking.durationMin} min.`,
     `Booking pass: ${booking.passCode}`,
     "",
     centre

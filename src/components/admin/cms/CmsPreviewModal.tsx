@@ -164,7 +164,7 @@ export default function CmsPreviewModal({
                   <div key={lvl.level} className="border-line bg-canvas rounded-2xl border p-4">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-fg font-bold">
-                        Level {lvl.level} · {lvl.name}
+                        Level {lvl.level} {lvl.name}
                       </span>
                       <span className="bg-accent-soft text-accent rounded-full px-2.5 py-0.5 text-xs font-semibold">
                         Pass {passMarkText(lvl)}
@@ -172,11 +172,11 @@ export default function CmsPreviewModal({
                     </div>
                     <p className="text-subtle mt-1.5 text-sm">{lvl.paySummary}</p>
                     <p className="text-subtle mt-1 text-xs">
-                      {lvl.where} · {lvl.roundMinutes} min
+                      {lvl.where} {lvl.roundMinutes} min
                     </p>
                     <ul className="text-fg mt-3 space-y-1 text-xs">
                       {lvl.perks.map((pk) => (
-                        <li key={pk}>· {pk}</li>
+                        <li key={pk}> {pk}</li>
                       ))}
                     </ul>
                   </div>
@@ -187,21 +187,21 @@ export default function CmsPreviewModal({
                 <div>
                   <p className="text-subtle text-xs">Cooldown / Validity / Apps</p>
                   <p className="text-fg mt-1 font-semibold">
-                    {draft.rules.reattemptDays}d wait · {draft.rules.passportValidMonths}m valid ·{" "}
+                    {draft.rules.reattemptDays}d wait {draft.rules.passportValidMonths}m valid {" "}
                     {draft.rules.applicationsPerPassport} apps
                   </p>
                 </div>
                 <div>
                   <p className="text-subtle text-xs">Online Round</p>
                   <p className="text-fg mt-1 font-semibold">
-                    {formatMap.ONLINE.minutes} min · {formatMap.ONLINE.questions} Qs ·{" "}
+                    {formatMap.ONLINE.minutes} min {formatMap.ONLINE.questions} Qs {" "}
                     {draft.rules.onlineRound.slots.length} slots
                   </p>
                 </div>
                 <div>
                   <p className="text-subtle text-xs">PW Centre Round</p>
                   <p className="text-fg mt-1 font-semibold">
-                    {formatMap.CENTRE.minutes} min · {formatMap.CENTRE.questions} Qs ·{" "}
+                    {formatMap.CENTRE.minutes} min {formatMap.CENTRE.questions} Qs {" "}
                     {draft.rules.centreRound.slots.length} slots
                   </p>
                 </div>
@@ -242,7 +242,7 @@ export default function CmsPreviewModal({
                   {draft.content.footer.taglineSuffix}
                 </p>
                 <p className="text-subtle mt-3 text-xs">
-                  © 2026 {draft.content.footer.copyrightOwner} · {draft.content.footer.supportEmail}
+                  © 2026 {draft.content.footer.copyrightOwner} {draft.content.footer.supportEmail}
                 </p>
               </div>
             </div>

@@ -42,10 +42,10 @@ function SalaryCheck({ cms }: { cms: CmsConfig }) {
         className="accent-accent mt-4 w-full"
       />
       <p className="mt-5 text-[17px] font-semibold" aria-live="polite">
-        Level {level} · {online ? "qualify online" : "qualify at a PW centre"}
+        Level {level} {online ? "qualify online" : "qualify at a PW centre"}
       </p>
       <p className="text-ink-fg/55 mt-1 text-[14px]">
-        {cms.rules.applicationsPerPassport} applications · {cms.rules.passportValidMonths} months
+        {cms.rules.applicationsPerPassport} applications {cms.rules.passportValidMonths} months
       </p>
       <ol className="mt-auto grid grid-cols-3 gap-2 pt-6" aria-hidden>
         {levels.map((lvl) => (

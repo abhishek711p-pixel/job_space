@@ -104,7 +104,7 @@ export function JobsPreview({
           <div className="border-line flex items-baseline justify-between gap-3 px-4 pt-3.5 pb-1 md:border-b md:py-2.5">
             <p className="text-fg text-[15px] font-semibold md:text-[13px]">
               {total.toLocaleString("en-IN")} jobs{" "}
-              <span className="text-subtle font-normal">· newest first</span>
+              <span className="text-subtle font-normal"> newest first</span>
             </p>
             <p className="text-subtle shrink-0 text-[13px]">Type above to filter</p>
           </div>
@@ -133,7 +133,7 @@ export function JobsPreview({
                         {job.title}
                       </span>
                       <span className="text-subtle block truncate text-[13px]">
-                        {job.companyName} · {view.meta}
+                        {job.companyName} {view.meta}
                       </span>
                     </span>
                     <span className="shrink-0 text-right">
@@ -304,14 +304,14 @@ export function HiringCard({ cms = DEFAULT_CMS_CONFIG }: { cms?: CmsConfig }) {
     onlineLevels.length > 0
       ? [
           `Level ${onlineLevels.map((l) => l.level).join(" & ")}`,
-          `${onlineLevels[0]!.minScore}%+ pass · Online`,
+          `${onlineLevels[0]!.minScore}%+ pass Online`,
         ]
       : ["Online rounds", "Available on request"];
   const centreSummary =
     centreLevels.length > 0
       ? [
           `Level ${centreLevels.map((l) => l.level).join(" & ")}`,
-          `${passMarkLabel(centreLevels[0]!.level, levels)} · PW centre`,
+          `${passMarkLabel(centreLevels[0]!.level, levels)} PW centre`,
         ]
       : [
           `Top Level ${levels[levels.length - 1]?.level ?? 3}`,
@@ -375,7 +375,7 @@ const SAMPLE_SHORTLIST = [
     level: 3,
     score: 88,
     skills: "4 of 4 skills",
-    highlights: "JavaScript 90 · Problem solving 86 · Resume PDF",
+    highlights: "JavaScript 90 Problem solving 86 Resume PDF",
     stage: "Interview",
     tone: "bg-accent text-white",
   },
@@ -386,7 +386,7 @@ const SAMPLE_SHORTLIST = [
     level: 2,
     score: 76,
     skills: "3 of 4 skills",
-    highlights: "JS 79 · Role skills 75 · Resume PDF",
+    highlights: "JS 79 Role skills 75 Resume PDF",
     stage: "Shortlisted",
     tone: "bg-success/25 text-white",
   },
@@ -397,7 +397,7 @@ const SAMPLE_SHORTLIST = [
     level: 2,
     score: 64,
     skills: "3 of 4 skills",
-    highlights: "Communication 72 · Aptitude 66 · Resume PDF",
+    highlights: "Communication 72 Aptitude 66 Resume PDF",
     stage: "In review",
     tone: "bg-white/10 text-white/85",
   },
@@ -423,11 +423,9 @@ function HiringMockPanel({ cms }: { cms: CmsConfig }) {
 
         <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2 border-b border-white/10 pb-3">
           <div>
-            <p className="text-ink-fg text-[16px] font-bold">
-              Frontend Engineer · Level {l2.level}
-            </p>
+            <p className="text-ink-fg text-[16px] font-bold">Frontend Engineer Level {l2.level}</p>
             <p className="text-ink-fg/65 text-[13px]">
-              Pass mark {passMarkLabel(l2.level, cms.levels)} · {l2.salaryLabel}
+              Pass mark {passMarkLabel(l2.level, cms.levels)} {l2.salaryLabel}
             </p>
           </div>
           <span className="text-ink-fg/70 text-[12px] font-medium">3 verified applicants</span>
@@ -444,7 +442,7 @@ function HiringMockPanel({ cms }: { cms: CmsConfig }) {
                   <div className="min-w-0">
                     <p className="text-ink-fg truncate text-[15px] font-semibold">{c.name}</p>
                     <p className="text-ink-fg/60 truncate font-mono text-[12px]">
-                      {c.hunterId} · Level {c.level} · {c.score}%
+                      {c.hunterId} Level {c.level} {c.score}%
                     </p>
                   </div>
                 </div>

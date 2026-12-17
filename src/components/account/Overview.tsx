@@ -148,7 +148,7 @@ export default async function Overview({ user }: { user: SessionUser }) {
                           {a.job.title}
                         </p>
                         <p className="text-subtle truncate text-[12px] leading-[18px]">
-                          {a.job.companyName} · {formatIstShortDate(a.createdAt, now)}
+                          {a.job.companyName} {formatIstShortDate(a.createdAt, now)}
                         </p>
                       </div>
                       <ApplicationProgress status={a.status} />

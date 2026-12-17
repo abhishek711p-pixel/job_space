@@ -73,9 +73,7 @@ export default function ResumeCard({
             Resume
           </span>
           <span className="text-subtle block truncate text-sm">
-            {hasResume
-              ? `${name ?? "Uploaded"}${uploaded ? ` · ${uploaded}` : ""}`
-              : "Not uploaded"}
+            {hasResume ? `${name ?? "Uploaded"}${uploaded ? ` ${uploaded}` : ""}` : "Not uploaded"}
           </span>
         </span>
         {!hasResume && (

@@ -112,12 +112,12 @@ async function Rounds({ searchParams }: { searchParams: SearchParams }) {
                   <div className="min-w-0">
                     <p className="text-fg text-[16px] font-semibold">
                       {b.user.name ?? "No name"}{" "}
-                      <span className="text-subtle font-normal">· {formatPhone(b.user.phone)}</span>
+                      <span className="text-subtle font-normal"> {formatPhone(b.user.phone)}</span>
                     </p>
                     <p className="text-subtle text-sm">
-                      {formatIstDay(b.slotAt)}, {formatIstTime(b.slotAt)} ·{" "}
+                      {formatIstDay(b.slotAt)}, {formatIstTime(b.slotAt)} {" "}
                       {centre ? centre.name : formatMap[b.mode].title}
-                      {b.job ? ` · for ${b.job.title} at ${b.job.company.name}` : ""}
+                      {b.job ? ` for ${b.job.title} at ${b.job.company.name}` : ""}
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
@@ -148,7 +148,7 @@ async function Rounds({ searchParams }: { searchParams: SearchParams }) {
                             : `Failed (needed ${passMarkLabel(toLevel(b.targetLevel, cms.levels) ?? 1, cms.levels)})`
                           : STATUS_LABEL[b.status]}
                       </span>
-                      {b.scorePercent !== null && ` · ${b.scorePercent}%`}
+                      {b.scorePercent !== null && ` ${b.scorePercent}%`}
                       {areas.length > 0 && (
                         <span className="text-subtle">
                           {" "}
@@ -158,7 +158,7 @@ async function Rounds({ searchParams }: { searchParams: SearchParams }) {
                       {b.passport && (
                         <span className="text-subtle">
                           {" "}
-                          · {b.passport.hunterId}, valid to {formatIstDate(b.passport.validTo)}
+                           {b.passport.hunterId}, valid to {formatIstDate(b.passport.validTo)}
                         </span>
                       )}
                     </p>
@@ -167,7 +167,7 @@ async function Rounds({ searchParams }: { searchParams: SearchParams }) {
                     <p className="text-subtle mt-2 text-sm">
                       Sync note: {b.resultNote ?? ""}
                       {b.violations && !b.resultNote?.includes("violations")
-                        ? ` · ${b.violations} proctoring violations`
+                        ? ` ${b.violations} proctoring violations`
                         : ""}
                     </p>
                   )}
@@ -184,7 +184,7 @@ async function Rounds({ searchParams }: { searchParams: SearchParams }) {
           className="text-subtle mt-6 flex items-center justify-between gap-3 text-sm"
         >
           <span>
-            {total} {total === 1 ? "booking" : "bookings"} · page {page} of {pages}
+            {total} {total === 1 ? "booking" : "bookings"} page {page} of {pages}
           </span>
           <span className="flex gap-2">
             {page > 1 && (

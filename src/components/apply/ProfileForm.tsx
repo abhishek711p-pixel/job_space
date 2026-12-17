@@ -499,7 +499,7 @@ export default function ProfileForm({
                   entry.grade,
                 ]
                   .filter(Boolean)
-                  .join(" · ")}
+                  .join(" ")}
                 needsCheck={Object.keys(errors).some((k) => k.startsWith(`education.${index}.`))}
                 onEdit={() => setEditing({ kind: "education", index, entry, errors: {} })}
                 onDelete={() =>

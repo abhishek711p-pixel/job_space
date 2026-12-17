@@ -254,7 +254,7 @@ export default function BookingForm({
                   ? `Up to Level ${maxOnlineLevel}`
                   : "Online"
             }
-            meta={`${formatMap.ONLINE.questions} questions · ${formatMap.ONLINE.minutes} min · ${formatMap.ONLINE.areas} areas`}
+            meta={`${formatMap.ONLINE.questions} questions ${formatMap.ONLINE.minutes} min ${formatMap.ONLINE.areas} areas`}
             selected={mode === "ONLINE"}
             onSelect={() => pickMode("ONLINE")}
           />
@@ -264,7 +264,7 @@ export default function BookingForm({
             icon={Building2}
             title={formatMap.CENTRE.title}
             level={jobRoundMode !== null ? `Level ${level}` : `Up to Level ${maxLevel}`}
-            meta={`${formatMap.CENTRE.questions} questions · ${formatMap.CENTRE.minutes} min · ${formatMap.CENTRE.areas} areas`}
+            meta={`${formatMap.CENTRE.questions} questions ${formatMap.CENTRE.minutes} min ${formatMap.CENTRE.areas} areas`}
             selected={mode === "CENTRE"}
             disabled={noCentres}
             disabledNote="This job's round is online only. No PW centre was picked for it."
@@ -320,7 +320,7 @@ export default function BookingForm({
             }}
             options={sorted.map((c) => ({
               value: c.id,
-              label: `${c.name} · ${c.km !== null ? formatKm(c.km) : c.city}`,
+              label: `${c.name} ${c.km !== null ? formatKm(c.km) : c.city}`,
             }))}
             icon={MapPin}
             triggerClassName="ui-input mt-3 h-13 w-full justify-between text-[16px]"
@@ -336,7 +336,7 @@ export default function BookingForm({
                 </span>
                 <span className="text-subtle mt-1 block text-[13px]">
                   {CENTRE_BRAND_LABELS[centre.brand]}
-                  {centre.km !== null ? ` · ${formatKm(centre.km)} away` : ""}
+                  {centre.km !== null ? ` ${formatKm(centre.km)} away` : ""}
                 </span>
               </span>
               <a
@@ -459,7 +459,7 @@ export default function BookingForm({
             {chosen && chosenDay ? (
               <>
                 <span className="text-fg block font-semibold">
-                  {chosenDay.weekday} {chosenDay.day} {chosenDay.month} · {chosen.label}
+                  {chosenDay.weekday} {chosenDay.day} {chosenDay.month} {chosen.label}
                 </span>
                 <span className="text-subtle block truncate">
                   {mode === "CENTRE" ? centre?.name : "Online from home"}

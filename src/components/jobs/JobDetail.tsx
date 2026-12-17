@@ -192,7 +192,7 @@ export default function JobDetail({
                   {chip}
                 </span>
               ))}
-              <p className="text-subtle text-sm">{view.headerMeta.join(" · ")}</p>
+              <p className="text-subtle text-sm">{view.headerMeta.join(" ")}</p>
             </div>
           </div>
           <div className="ml-auto hidden shrink-0 lg:block">
@@ -562,7 +562,7 @@ export default function JobDetail({
                             workModeLabel(s.workMode),
                             jobTypeLabel(s.type),
                             experienceLabel(s.fresher, s.expMin, s.expMax),
-                          ].join(" · ")}
+                          ].join(" ")}
                         </p>
                         <p className="mt-3 flex items-baseline gap-3">
                           {pay && <span className="text-fg text-[16px] font-bold">{pay}</span>}

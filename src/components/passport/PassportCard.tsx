@@ -380,7 +380,7 @@ export default function PassportCard({
         {notIssued ? (
           <>
             <span>
-              {passport.applicationsTotal} applications · {passport.validTo}
+              {passport.applicationsTotal} applications {passport.validTo}
             </span>
             <span>Not issued</span>
           </>

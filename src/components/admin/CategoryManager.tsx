@@ -316,7 +316,7 @@ export default function CategoryManager({
                     </span>
                   </div>
                   <p className="text-subtle mt-3 text-sm">
-                    {cat.publishedJobs.toLocaleString("en-IN")} live ·{" "}
+                    {cat.publishedJobs.toLocaleString("en-IN")} live {" "}
                     {cat.totalJobs.toLocaleString("en-IN")} total jobs
                   </p>
                   <div className="mt-3 flex gap-2">

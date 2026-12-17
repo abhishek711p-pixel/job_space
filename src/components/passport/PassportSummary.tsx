@@ -17,10 +17,10 @@ export function PassportSummaryBody({
           <span className="bg-accent/20 text-fg flex h-[26px] items-center gap-1.5 rounded-full px-2.5 text-[12.5px] font-semibold">
             <span aria-hidden className="bg-accent h-2 w-2 rounded-full" />
             Level {passport.level}
-            {level ? ` · ${level.name}` : ""}
+            {level ? ` ${level.name}` : ""}
           </span>
           <span className="text-subtle text-[12px]">
-            {passport.score}% · {passport.round === "centre" ? "PW centre" : "Online"} round
+            {passport.score}% {passport.round === "centre" ? "PW centre" : "Online"} round
           </span>
         </div>
         <p className="text-subtle mt-2 text-[12px]">Valid to {passport.validTo}</p>

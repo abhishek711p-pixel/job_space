@@ -117,7 +117,7 @@ async function DashboardContent() {
                 className="border-line hover:bg-canvas block rounded-xl border p-3 transition-colors"
               >
                 <p className="text-subtle text-sm">
-                  Level {lvl.level} · {lvl.name}
+                  Level {lvl.level} {lvl.name}
                 </p>
                 <p className="text-fg mt-1 text-2xl font-bold tracking-tight tabular-nums">
                   {(passports[lvl.level] ?? 0).toLocaleString("en-IN")}
@@ -169,7 +169,7 @@ async function DashboardContent() {
                   <div className="min-w-0 flex-1">
                     <p className="text-fg truncate text-[15px] font-medium">{job.title}</p>
                     <p className="text-subtle truncate text-xs">
-                      {job.company.name} · {job.category.name}
+                      {job.company.name} {job.category.name}
                     </p>
                   </div>
                   <StatusBadge status={job.status} />
@@ -256,7 +256,7 @@ async function DashboardContent() {
                         </p>
                         <p className="text-subtle truncate text-xs">
                           {u.phone ? formatPhone(u.phone) : (u.email ?? "No contact")}
-                          {u.city ? ` · ${u.city}` : ""}
+                          {u.city ? ` ${u.city}` : ""}
                         </p>
                       </div>
                       <div className="shrink-0 text-right">
@@ -323,12 +323,12 @@ async function DashboardContent() {
                 <div className="min-w-0 flex-1">
                   <p className="text-fg truncate text-[15px] font-medium">
                     {b.user.name ?? "No name"}{" "}
-                    <span className="text-subtle font-normal">· {formatPhone(b.user.phone)}</span>
+                    <span className="text-subtle font-normal"> {formatPhone(b.user.phone)}</span>
                   </p>
                   <p className="text-subtle truncate text-xs">
-                    {formatIstDay(b.slotAt)}, {formatIstTime(b.slotAt)} ·{" "}
+                    {formatIstDay(b.slotAt)}, {formatIstTime(b.slotAt)} {" "}
                     {b.centre ? b.centre.name : formatMap[b.mode].title}
-                    {b.job ? ` · for ${b.job.title} at ${b.job.company.name}` : ""}
+                    {b.job ? ` for ${b.job.title} at ${b.job.company.name}` : ""}
                   </p>
                 </div>
                 <span className="bg-canvas text-fg rounded-lg px-2.5 py-1 font-mono text-xs font-semibold">

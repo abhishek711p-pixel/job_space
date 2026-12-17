@@ -164,7 +164,7 @@ export default function CentrePicker({
                 <span className="min-w-0">
                   <span className="text-fg block text-[14px] font-medium">{c.name}</span>
                   <span className="text-subtle block text-[13px]">
-                    {CENTRE_BRAND_LABELS[c.brand]} · {c.city}, {c.state}
+                    {CENTRE_BRAND_LABELS[c.brand]} {c.city}, {c.state}
                   </span>
                 </span>
               </label>

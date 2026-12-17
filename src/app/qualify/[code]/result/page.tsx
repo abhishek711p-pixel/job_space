@@ -165,7 +165,7 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
   const centre = booking.centre;
   const where = centre ? ` at ${centre.name}` : " online";
   const roundDay = formatIstDay(booking.slotAt);
-  const details = `${roundDay} · ${centre ? centre.name : "Online"} · Level ${target} round`;
+  const details = `${roundDay} ${centre ? centre.name : "Online"} Level ${target} round`;
 
   if (kind === "cleared") {
     const level = clampCmsLevel(booking.level ?? 1, cms.levels);
@@ -206,7 +206,7 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
         >
           You earned{" "}
           <strong className="text-fg">
-            Level {level} · {levelDef.name}
+            Level {level} {levelDef.name}
           </strong>
           .
           {passport && (

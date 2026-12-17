@@ -53,7 +53,7 @@ async function Passport() {
           <div className="contents lg:col-start-1 lg:row-start-1 lg:block">
             <div className="order-2 md:order-1">
               <p className="text-accent mt-6 text-sm font-bold tracking-[0.16em] uppercase md:mt-5">
-                Level {passport.level} · {passport.score}%
+                Level {passport.level} {passport.score}%
               </p>
               <h1 className="text-fg mt-1 text-[30px] leading-tight font-bold tracking-tight">
                 You&apos;re qualified{first ? `, ${first}` : ""}
@@ -165,7 +165,7 @@ async function Passport() {
         <EmptyState
           icon={CalendarCheck}
           title={copy.upcomingBookingTitle}
-          body={`${formatIstDay(b.slotAt)}, ${formatIstTime(b.slotAt)} IST · ${formatMap[b.mode].title}. Your passport appears here once results are declared.`}
+          body={`${formatIstDay(b.slotAt)}, ${formatIstTime(b.slotAt)} IST ${formatMap[b.mode].title}. Your passport appears here once results are declared.`}
           action={{ href: `/qualify/${b.passCode}`, label: "View booking pass" }}
         />
         <LevelsGuide levels={levels} heading={copy.levelsGuideHeading} />

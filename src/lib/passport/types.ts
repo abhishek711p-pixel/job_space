@@ -22,7 +22,7 @@ export type PassportView = {
 
 /** Where each level's pass mark sits on the score track: Level 1 and 2 at 40, Level 3 above 60. */
 export const PASS_MARKS = [
-  { at: 40, label: "40", levels: "L1 · L2" },
+  { at: 40, label: "40", levels: "L1 L2" },
   { at: 61, label: "60+", levels: "L3" },
 ] as const;
 
@@ -43,7 +43,7 @@ export function passMarksFromLevels(levels: readonly CmsLevelConfig[]): ScoreTra
       return {
         at: score,
         label: hasMoreThan ? `${score - 1}+` : `${score}`,
-        levels: group.map((g) => `L${g.level}`).join(" · "),
+        levels: group.map((g) => `L${g.level}`).join(" "),
       };
     });
 }

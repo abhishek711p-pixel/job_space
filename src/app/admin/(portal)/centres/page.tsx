@@ -163,12 +163,12 @@ async function CentreList({ searchParams }: { searchParams: SearchParams }) {
                   )}
                 </p>
                 <p className="text-subtle text-sm">
-                  {CENTRE_BRAND_LABELS[c.brand]} · {c.city}, {c.state}
+                  {CENTRE_BRAND_LABELS[c.brand]} {c.city}, {c.state}
                   {c.pincode ? ` ${c.pincode}` : ""}
                 </p>
                 <p className="text-subtle truncate text-sm">{c.address}</p>
                 <p className="text-subtle mt-1 text-xs">
-                  {c._count.jobs} {c._count.jobs === 1 ? "job" : "jobs"} · {c._count.bookings}{" "}
+                  {c._count.jobs} {c._count.jobs === 1 ? "job" : "jobs"} {c._count.bookings}{" "}
                   {c._count.bookings === 1 ? "booking" : "bookings"}
                 </p>
               </div>

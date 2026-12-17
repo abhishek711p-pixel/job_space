@@ -146,7 +146,7 @@ export default function LevelsEditor({
             <div key={lvl.level} className="border-line bg-canvas rounded-xl border p-3.5">
               <div className="flex items-baseline justify-between gap-2">
                 <p className="text-fg text-sm font-semibold">
-                  Level {lvl.level} · {lvl.name}
+                  Level {lvl.level} {lvl.name}
                 </p>
                 <span className="text-accent shrink-0 text-xs font-semibold">
                   Pass {passMarkText(lvl)}
@@ -167,7 +167,7 @@ export default function LevelsEditor({
                 </div>
               </dl>
               <p className="border-line text-subtle mt-2.5 border-t pt-2 text-xs">
-                {lvl.roundMinutes} min · {lvl.online ? "Online or PW centre" : "PW centre only"}
+                {lvl.roundMinutes} min {lvl.online ? "Online or PW centre" : "PW centre only"}
               </p>
             </div>
           ))}
@@ -237,7 +237,7 @@ export default function LevelsEditor({
                   )}
                 </div>
                 <p className="text-subtle mt-1 text-xs">
-                  Pass {passMarkText(lvl)} · {lvl.roundMinutes} min ·{" "}
+                  Pass {passMarkText(lvl)} {lvl.roundMinutes} min {" "}
                   {lvl.online ? "Online or PW centre" : "PW centre only"}
                 </p>
               </div>

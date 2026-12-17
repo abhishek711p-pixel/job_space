@@ -34,7 +34,7 @@ const levelSchema = z.object({
   roundMinutes: z.number().int().min(15, "Min 15 min").max(240, "Max 240 min"),
   online: z.boolean(),
   where: CLEAN_TEXT(60),
-  paySummary: CLEAN_TEXT(120),
+  paySummary: CLEAN_TEXT(120).transform((text) => text.replace(/\s*\u00b7\s*/g, " ")),
   rolesSummary: CLEAN_TEXT(100),
   salaryLabel: CLEAN_TEXT(60),
   stipendLabel: CLEAN_TEXT(60),

@@ -42,12 +42,12 @@ describe("buildJobCardView", () => {
       stipendMax: 25000,
     });
     expect(view.pay).toEqual({ primary: "₹20–25k", unit: "/mo", secondary: "₹2.4–3 LPA" });
-    expect(view.meta).toBe("Noida · On-site · Fresher · Internship");
+    expect(view.meta).toBe("Noida On-site Fresher Internship");
   });
 
   it("leaves Full-time out of the list meta line only", () => {
-    expect(buildJobCardView(base, { showFullTime: false }).meta).toBe("Noida · On-site · 0–2 yrs");
-    expect(buildJobCardView(base).meta).toBe("Noida · On-site · 0–2 yrs · Full-time");
+    expect(buildJobCardView(base, { showFullTime: false }).meta).toBe("Noida On-site 0–2 yrs");
+    expect(buildJobCardView(base).meta).toBe("Noida On-site 0–2 yrs Full-time");
   });
 
   it("prefers New today, then reply time", () => {

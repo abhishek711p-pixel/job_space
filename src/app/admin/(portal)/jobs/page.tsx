@@ -21,7 +21,7 @@ import {
   listAdminJobs,
 } from "@/lib/services/admin-jobs";
 
-export const metadata: Metadata = { title: "Jobs · Admin · Job Space" };
+export const metadata: Metadata = { title: "Jobs Admin Job Space" };
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -141,19 +141,19 @@ async function JobsTable({ searchParams }: { searchParams: SearchParams }) {
                   <div className="min-w-0">
                     <p className="text-fg truncate text-[16px] font-semibold">{job.title}</p>
                     <p className="text-subtle truncate text-sm">
-                      {job.company.name} · {job.workMode === "REMOTE" ? "Remote" : job.city}
+                      {job.company.name} {job.workMode === "REMOTE" ? "Remote" : job.city}
                     </p>
                   </div>
                   <StatusBadge status={job.status} />
                 </div>
                 <p className="text-subtle mt-1.5 text-xs">
-                  {job.category.name} · Level {job.level}
+                  {job.category.name} Level {job.level}
                 </p>
                 <p className="text-fg mt-2 text-sm">
                   {job.type === "INTERNSHIP"
                     ? (formatStipend(job.stipendMin, job.stipendMax) ?? "Unpaid") + " /mo"
                     : (formatLpa(job.salaryMin, job.salaryMax) ?? "Salary not set")}
-                  {job.openings ? ` · ${job.openings} openings` : ""}
+                  {job.openings ? ` ${job.openings} openings` : ""}
                 </p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <Link
@@ -217,7 +217,7 @@ async function JobsTable({ searchParams }: { searchParams: SearchParams }) {
                         <div className="min-w-0">
                           <p className="text-fg truncate font-medium">{job.title}</p>
                           <p className="text-subtle truncate text-sm">
-                            {job.company.name} · Level {job.level}
+                            {job.company.name} Level {job.level}
                           </p>
                         </div>
                       </div>
@@ -226,7 +226,7 @@ async function JobsTable({ searchParams }: { searchParams: SearchParams }) {
                     <td className="text-fg px-4 py-3">
                       {job.workMode === "REMOTE"
                         ? "Remote"
-                        : `${job.city} · ${workModeLabel(job.workMode)}`}
+                        : `${job.city} ${workModeLabel(job.workMode)}`}
                     </td>
                     <td className="text-fg px-4 py-3">
                       {job.type === "INTERNSHIP"

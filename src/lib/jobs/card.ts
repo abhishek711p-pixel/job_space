@@ -157,8 +157,7 @@ export function buildJobCardView(
   const activeLevels = levels && levels.length > 0 ? levels : DEFAULT_CMS_CONFIG.levels;
   const level = levelOf(job.level, activeLevels);
   const levelInfo = findLevelConfig(activeLevels, level);
-  const place =
-    job.workMode === "REMOTE" ? "Remote" : `${job.city} · ${workModeLabel(job.workMode)}`;
+  const place = job.workMode === "REMOTE" ? "Remote" : `${job.city} ${workModeLabel(job.workMode)}`;
   const meta = [place, experienceLabel(job.fresher, job.expMin, job.expMax)];
   if (showFullTime || job.type !== "FULL_TIME") meta.push(jobTypeLabel(job.type));
 
@@ -173,7 +172,7 @@ export function buildJobCardView(
   return {
     pay: payOf(job),
     noPayLabel: job.type === "INTERNSHIP" ? "Unpaid" : "Salary not disclosed",
-    meta: meta.join(" · "),
+    meta: meta.join(" "),
     signal: signalOf(job),
     applicantsLabel:
       job.applicants > 0

@@ -88,10 +88,10 @@ function VerifyBox({ defaultHunterId }: { defaultHunterId: string }) {
                   {result.sample && " (sample)"}
                 </p>
                 <p className="text-ink-fg/75">
-                  {result.name} · {result.track}
+                  {result.name} {result.track}
                 </p>
                 <p className="text-ink-fg/75">
-                  Level {result.level} · {result.score}% ·{" "}
+                  Level {result.level} {result.score}% {" "}
                   {result.valid
                     ? result.sample
                       ? `Valid for ${result.validTo}`

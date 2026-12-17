@@ -19,7 +19,7 @@ import {
   type LearnerFilter,
 } from "@/lib/services/admin-learners";
 
-export const metadata: Metadata = { title: "Learners · Admin · Job Space" };
+export const metadata: Metadata = { title: "Learners Admin Job Space" };
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -190,7 +190,7 @@ async function LearnersTable({ searchParams }: { searchParams: SearchParams }) {
                     </p>
                     <p className="text-subtle truncate text-sm">
                       {u.phone ? formatPhone(u.phone) : (u.email ?? "No contact")}
-                      {u.city ? ` · ${u.city}` : ""}
+                      {u.city ? ` ${u.city}` : ""}
                     </p>
                   </div>
 
@@ -202,7 +202,7 @@ async function LearnersTable({ searchParams }: { searchParams: SearchParams }) {
                     />
                     {passport && (
                       <span className="text-subtle truncate text-sm">
-                        {passport.hunterId} · {valid ? "to" : "ended"}{" "}
+                        {passport.hunterId} {valid ? "to" : "ended"}{" "}
                         {formatIstDate(passport.validTo)}
                       </span>
                     )}
@@ -220,12 +220,12 @@ async function LearnersTable({ searchParams }: { searchParams: SearchParams }) {
                       <>
                         <AttemptResult attempt={last} levels={cms.levels} />
                         <span className="text-subtle truncate">
-                          Level {last.targetLevel} · {formatMap[last.mode].title}
-                          {last.scorePercent !== null ? ` · ${last.scorePercent}%` : ""} ·{" "}
+                          Level {last.targetLevel} {formatMap[last.mode].title}
+                          {last.scorePercent !== null ? ` ${last.scorePercent}%` : ""} {" "}
                           {formatIstDay(last.slotAt)}
                         </span>
                         <span className="text-subtle">
-                          · {u._count.bookings} {u._count.bookings === 1 ? "test" : "tests"} taken
+                           {u._count.bookings} {u._count.bookings === 1 ? "test" : "tests"} taken
                         </span>
                       </>
                     ) : (

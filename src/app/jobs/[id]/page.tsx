@@ -14,10 +14,10 @@ type Params = Promise<{ id: string }>;
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { id } = await params;
   const detail = await getJobDetail(id);
-  if (!detail) return { title: "Job not found · Job Space" };
+  if (!detail) return { title: "Job not found Job Space" };
 
   const { job } = detail;
-  const title = `${job.title} at ${job.company.name} · Job Space`;
+  const title = `${job.title} at ${job.company.name} Job Space`;
   return {
     title,
     description: job.summary,

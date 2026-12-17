@@ -68,8 +68,8 @@ describe("buildJobDetailView", () => {
     expect(byLabel.CTC.value).toBe("₹2.4–3 LPA");
     expect(byLabel.CTC.note).toBe("Fixed ₹2.2–2.7 LPA");
     expect(byLabel.Experience.note).toBeUndefined();
-    expect(byLabel.Location.note).toBe("Hybrid · 3 days a week");
-    expect(byLabel["Passport level"].note).toBe("Online or PW centre · 60 min");
+    expect(byLabel.Location.note).toBe("Hybrid 3 days a week");
+    expect(byLabel["Passport level"].note).toBe("Online or PW centre 60 min");
   });
 
   it("derives must-haves from skills when the admin left them empty", () => {
@@ -97,7 +97,7 @@ describe("buildJobDetailView", () => {
 
   it("uses the PW centre round for level 3", () => {
     const l3 = buildJobDetailView({ ...base, level: 3 }, 2);
-    expect(l3.path[2].detail).toBe("90 min · at a PW centre");
+    expect(l3.path[2].detail).toBe("90 min at a PW centre");
     expect(l3.headerMeta[0]).toBe("Posted 2d ago");
   });
 

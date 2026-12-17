@@ -147,7 +147,7 @@ export function buildJobDetailView(
       note: isRemote
         ? undefined
         : job.officeDaysPerWeek
-          ? `${workModeLabel(job.workMode)} · ${job.officeDaysPerWeek} ${job.officeDaysPerWeek === 1 ? "day" : "days"} a week`
+          ? `${workModeLabel(job.workMode)} ${job.officeDaysPerWeek} ${job.officeDaysPerWeek === 1 ? "day" : "days"} a week`
           : workModeLabel(job.workMode),
     },
     {
@@ -158,7 +158,7 @@ export function buildJobDetailView(
     {
       label: "Passport level",
       value: `Level ${level}`,
-      note: `${whereLabel} · ${roundMinutes} min`,
+      note: `${whereLabel} ${roundMinutes} min`,
       info: {
         field: "passport" as const,
         context: {
@@ -222,9 +222,9 @@ export function buildJobDetailView(
         title: "Qualification round",
         detail:
           roundMode === "ONLINE"
-            ? `${cms.rules.onlineRound.minutes} min · online, from home`
+            ? `${cms.rules.onlineRound.minutes} min online, from home`
             : roundMode === "CENTRE"
-              ? `${cms.rules.centreRound.minutes} min · at a PW centre`
+              ? `${cms.rules.centreRound.minutes} min at a PW centre`
               : `${cms.rules.onlineRound.minutes} min online or at a PW centre`,
       },
       {
@@ -236,7 +236,7 @@ export function buildJobDetailView(
     pathNote: `Level ${level} pass mark: ${passMarkPhrase(level, levels)}${roundMode === "CENTRE" ? " at a PW centre" : roundMode === "ONLINE" ? " (online)" : ""}. Each passport gives ${cms.rules.applicationsPerPassport} applications over ${cms.rules.passportValidMonths} months. Retake ${reattemptWait(cms.rules.reattemptDays)}.`,
     postedBy: {
       name: job.postedByName ?? "Hiring team",
-      role: job.postedByRole ?? `Recruiter · ${company.name}`,
+      role: job.postedByRole ?? `Recruiter ${company.name}`,
       reply: job.replyTimeDays
         ? `Usually replies within ${job.replyTimeDays} ${job.replyTimeDays === 1 ? "day" : "days"}`
         : null,

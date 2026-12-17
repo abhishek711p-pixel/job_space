@@ -1115,10 +1115,10 @@ function LevelBox({
       >
         <div className="flex flex-wrap items-center gap-2.5">
           <span className="border-line bg-surface text-fg rounded-lg border px-2 py-0.5 text-xs font-semibold">
-            Level {level.level} · {levelDef.name}
+            Level {level.level} {levelDef.name}
           </span>
           <span className="text-subtle text-xs">
-            Pass mark: {passMarkText(levelDef)} · Choose how candidates take this round below
+            Pass mark: {passMarkText(levelDef)} Choose how candidates take this round below
           </span>
         </div>
       </div>
@@ -1131,7 +1131,7 @@ function LevelBox({
       const prev = i > 0 ? ordered[i - 1]?.salaryMaxInr : null;
       return prev != null ? `L${l.level} > ${formatLpaShort(prev)}` : `L${l.level}`;
     })
-    .join(" · ");
+    .join(" ");
 
   const stipendRules = ordered
     .map((l, i) => {
@@ -1141,13 +1141,13 @@ function LevelBox({
       const prev = i > 0 ? ordered[i - 1]?.stipendMaxInr : null;
       return prev != null ? `L${l.level} > ₹${prev.toLocaleString("en-IN")}/mo` : `L${l.level}`;
     })
-    .join(" · ");
+    .join(" ");
 
   return (
     <div className="border-line bg-canvas rounded-xl border px-4 py-3.5" aria-live="polite">
       <div className="flex flex-wrap items-center gap-2.5">
         <span className="border-line bg-surface text-fg rounded-lg border px-2.5 py-1 text-xs font-semibold">
-          Level {level.level} · {levelDef.name}
+          Level {level.level} {levelDef.name}
         </span>
         <span className="text-fg text-sm">{reasonText}</span>
       </div>

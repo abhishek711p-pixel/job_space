@@ -64,7 +64,7 @@ export default function JobCard({ job, variant = "list", levels }: Props) {
                 </span>
               )}
               {isList && (
-                <span className="text-subtle hidden shrink-0 md:inline">· {view.postedLabel}</span>
+                <span className="text-subtle hidden shrink-0 md:inline"> {view.postedLabel}</span>
               )}
             </p>
           </div>

@@ -7,7 +7,7 @@ import { resolveCmsSection } from "@/lib/cms/registry";
 import { getAdminCmsWorkspace } from "@/lib/services/cms";
 
 export const metadata: Metadata = {
-  title: "Content Management · Admin · Job Space",
+  title: "Content Management Admin Job Space",
 };
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;

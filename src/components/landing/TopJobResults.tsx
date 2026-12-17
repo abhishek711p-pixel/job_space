@@ -235,7 +235,7 @@ export function TopJobResults({ id, state, params, activeIndex, onRetry, onHover
                         <Highlight text={job.title} query={query} />
                       </span>
                       <span className="text-subtle block truncate text-[13px] leading-snug">
-                        {job.companyName} · {view.meta}
+                        {job.companyName} {view.meta}
                       </span>
                     </span>
                     <span className="text-fg shrink-0 text-[13px] font-semibold tabular-nums">

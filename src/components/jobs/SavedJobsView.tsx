@@ -35,7 +35,7 @@ function SavedRow({ job, levels }: { job: JobCardData; levels?: readonly CmsLeve
           </Link>
         </h3>
         <p className="text-subtle truncate text-[12.5px] leading-[18px]">
-          {job.companyName} · {view.meta}
+          {job.companyName} {view.meta}
         </p>
       </div>
       <div className="shrink-0 text-right">

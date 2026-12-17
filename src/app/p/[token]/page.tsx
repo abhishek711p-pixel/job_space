@@ -30,7 +30,7 @@ async function SharedPassport({ params }: { params: Params }) {
   return (
     <>
       <p className="text-accent mt-6 text-sm font-bold tracking-[0.16em] uppercase md:mt-2">
-        Level {passport.level} · {passport.score}%
+        Level {passport.level} {passport.score}%
       </p>
       <h1 className="text-fg mt-1 text-[28px] leading-tight font-bold tracking-tight">
         {passport.name}&rsquo;s PW Job Passport

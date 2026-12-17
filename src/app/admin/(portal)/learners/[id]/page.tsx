@@ -22,7 +22,7 @@ import { getLearnerForAdmin } from "@/lib/services/admin-learners";
 import StatusPill from "@/components/applications/StatusPill";
 import { AttemptResult, PassportBadge } from "@/components/admin/LearnerBadges";
 
-export const metadata: Metadata = { title: "Learner · Admin · Job Space" };
+export const metadata: Metadata = { title: "Learner Admin Job Space" };
 
 type Params = Promise<{ id: string }>;
 
@@ -80,8 +80,8 @@ async function Learner({ params }: { params: Params }) {
           </h1>
           <p className="text-subtle mt-1 text-[15px]">
             {formatPhone(learner.phone)}
-            {learner.email ? ` · ${learner.email}` : ""}
-            {learner.city ? ` · ${learner.city}` : ""}
+            {learner.email ? ` ${learner.email}` : ""}
+            {learner.city ? ` ${learner.city}` : ""}
           </p>
         </div>
         <PassportBadge level={passport?.level ?? null} valid={valid} levels={cms.levels} />
@@ -97,7 +97,7 @@ async function Learner({ params }: { params: Params }) {
                 the {cms.rules.passportValidMonths} months.
               </p>
               <dl className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
-                <Fact label="Level" value={`Level ${level} · ${levelDef.name}`} />
+                <Fact label="Level" value={`Level ${level} ${levelDef.name}`} />
                 <Fact
                   label="Passport ID"
                   value={<span className="font-mono">{passport.hunterId}</span>}
@@ -183,16 +183,16 @@ async function Learner({ params }: { params: Params }) {
                 <li key={b.id} className="flex flex-wrap items-start gap-x-4 gap-y-2 py-3.5">
                   <div className="min-w-0 flex-1">
                     <p className="text-fg text-[15px] font-semibold">
-                      Level {target} round · {b.centre ? b.centre.name : formatMap[b.mode].title}
+                      Level {target} round {b.centre ? b.centre.name : formatMap[b.mode].title}
                     </p>
                     <p className="text-subtle text-sm">
-                      {formatIstDay(b.slotAt)}, {formatIstTime(b.slotAt)} · pass mark{" "}
+                      {formatIstDay(b.slotAt)}, {formatIstTime(b.slotAt)} pass mark{" "}
                       {passMarkLabel(target, cms.levels)}
-                      {b.job ? ` · for ${b.job.title} at ${b.job.company.name}` : ""}
+                      {b.job ? ` for ${b.job.title} at ${b.job.company.name}` : ""}
                     </p>
                     {areas.length > 0 && (
                       <p className="text-subtle mt-1 text-sm">
-                        {areas.map((a) => `${a.label} ${a.score}%`).join(" · ")}
+                        {areas.map((a) => `${a.label} ${a.score}%`).join(" ")}
                       </p>
                     )}
                   </div>
@@ -230,7 +230,7 @@ async function Learner({ params }: { params: Params }) {
                 <div className="min-w-0 flex-1">
                   <p className="text-fg truncate text-[15px] font-medium">{a.job.title}</p>
                   <p className="text-subtle truncate text-sm">
-                    {a.job.company.name} · applied with Level {a.level} on{" "}
+                    {a.job.company.name} applied with Level {a.level} on{" "}
                     {formatIstDate(a.createdAt)}
                   </p>
                 </div>

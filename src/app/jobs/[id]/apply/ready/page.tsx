@@ -147,7 +147,7 @@ async function Ready({ params, searchParams }: { params: Params; searchParams: S
       ) : (
         <section className="bg-ink mt-4 rounded-2xl p-5 text-white">
           <p className="text-sm font-semibold tracking-wide text-white/60 uppercase">
-            Next · step 3 of 4
+            Next step 3 of 4
           </p>
           <p className="mt-2 text-[22px] leading-tight font-bold">Take your Qualification round</p>
           <p className="mt-2 text-[15px] leading-relaxed text-white/75">

@@ -104,7 +104,7 @@ async function Applications({ searchParams }: { searchParams: SearchParams }) {
                   <div className="min-w-0 flex-1">
                     <p className="text-fg truncate text-[17px] font-semibold">{a.job.title}</p>
                     <p className="text-subtle mt-0.5 truncate text-[14px]">
-                      {a.job.companyName} · {formatIstShortDate(a.createdAt)}
+                      {a.job.companyName} {formatIstShortDate(a.createdAt)}
                     </p>
                   </div>
                   <ApplicationProgress status={a.status} className="w-44 shrink-0 lg:w-52" />
@@ -136,7 +136,7 @@ async function Applications({ searchParams }: { searchParams: SearchParams }) {
                         a.job.pay,
                       ]
                         .filter(Boolean)
-                        .join(" · ")}
+                        .join(" ")}
                     </p>
                   </div>
                   <StatusPill status={a.status} />

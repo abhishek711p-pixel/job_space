@@ -27,14 +27,14 @@ export default function BookingTicket({
       <div className="p-5">
         <p className="text-subtle flex items-center gap-2 text-sm font-semibold">
           <Icon size={15} aria-hidden />
-          Qualification round · {format.title}
+          Qualification round {format.title}
         </p>
         <p className="text-fg mt-3 text-[26px] leading-tight font-bold">
           {formatIstDay(booking.slotAt)}
         </p>
         <p className="text-fg flex items-center gap-2 text-[18px] font-semibold">
           <Clock3 size={17} aria-hidden />
-          {formatIstTime(booking.slotAt)} IST · {booking.durationMin} min
+          {formatIstTime(booking.slotAt)} IST {booking.durationMin} min
         </p>
         {centre ? (
           <p className="text-subtle mt-3 flex items-start gap-2 text-[15px] leading-snug">
@@ -50,7 +50,7 @@ export default function BookingTicket({
           </p>
         )}
         <p className="text-subtle mt-3 text-sm">
-          {booking.questions} questions · {format.areas} areas · Level {booking.targetLevel} round
+          {booking.questions} questions {format.areas} areas Level {booking.targetLevel} round
         </p>
       </div>
 

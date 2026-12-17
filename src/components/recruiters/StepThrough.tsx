@@ -95,9 +95,7 @@ function buildSteps(cms: CmsConfig): Step[] {
           <div className="flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-[12px] text-white/75">
             <Search size={14} className="text-accent shrink-0" aria-hidden />
             <span className="font-medium text-white">Frontend</span>
-            <span className="text-white/30">·</span>
             <span>Bengaluru</span>
-            <span className="text-white/30">·</span>
             <span>Hybrid</span>
             <span className="ml-auto rounded-md bg-white/10 px-2 py-0.5 text-[11px] font-semibold text-white/80">
               1 to 3 yrs
@@ -108,7 +106,7 @@ function buildSteps(cms: CmsConfig): Step[] {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-[18px] font-bold text-white">Frontend Engineer</p>
-                <p className="text-[13px] text-white/60">Northstar Labs · Bengaluru · Hybrid</p>
+                <p className="text-[13px] text-white/60">Northstar Labs Bengaluru Hybrid</p>
               </div>
               <p className="text-accent shrink-0 text-[16px] font-bold">₹8-10 LPA</p>
             </div>
@@ -164,7 +162,7 @@ function buildSteps(cms: CmsConfig): Step[] {
       us: "Fills in your roles, education and skills.",
       facts: [
         { label: "Formats", value: "PDF or DOCX" },
-        { label: "Limit", value: "2 MB · 6 pages" },
+        { label: "Limit", value: "2 MB 6 pages" },
         { label: "Privacy", value: "Private file" },
       ],
       point: "Check and edit everything before it saves.",
@@ -178,7 +176,7 @@ function buildSteps(cms: CmsConfig): Step[] {
               </span>
               <div className="min-w-0">
                 <p className="truncate text-[15px] font-bold text-white">aarav-shah-resume.pdf</p>
-                <p className="text-[12px] text-white/60">PDF · 420 KB · Read in seconds</p>
+                <p className="text-[12px] text-white/60">PDF 420 KB Read in seconds</p>
               </div>
             </div>
             <span className="bg-success/20 shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-white">
@@ -189,9 +187,9 @@ function buildSteps(cms: CmsConfig): Step[] {
           <dl className="divide-y divide-white/10 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 text-[13px]">
             {[
               ["Name", "XXXX XXXX"],
-              ["Experience", "2 yrs · Frontend Engineer"],
+              ["Experience", "2 yrs Frontend Engineer"],
               ["Education", "B.Tech, 2024"],
-              ["Preferences", "Hybrid / Remote · Immediate"],
+              ["Preferences", "Hybrid / Remote Immediate"],
             ].map(([k, v]) => (
               <div key={k} className="flex justify-between gap-3 py-2">
                 <dt className="text-white/55">{k}</dt>
@@ -234,15 +232,15 @@ function buildSteps(cms: CmsConfig): Step[] {
       facts: [
         {
           label: `Online (L1-L${maxOnline})`,
-          value: `${format.ONLINE.minutes} min · ${format.ONLINE.questions} Qs`,
+          value: `${format.ONLINE.minutes} min ${format.ONLINE.questions} Qs`,
         },
         {
           label: `Centre (L1-L${top.level})`,
-          value: `${format.CENTRE.minutes} min · ${format.CENTRE.questions} Qs`,
+          value: `${format.CENTRE.minutes} min ${format.CENTRE.questions} Qs`,
         },
         {
           label: "Window",
-          value: `${cms.rules.bookingWindowDays} days · ${Math.round(cms.rules.bookingLeadMinutes / 60)}h lead`,
+          value: `${cms.rules.bookingWindowDays} days ${Math.round(cms.rules.bookingLeadMinutes / 60)}h lead`,
         },
       ],
       point: `Your test link opens ${earlyMin} min before your slot.`,
@@ -256,7 +254,7 @@ function buildSteps(cms: CmsConfig): Step[] {
                 <Laptop size={15} className="text-accent shrink-0" aria-hidden />
               </div>
               <p className="mt-0.5 text-[12px] text-white/75">
-                L1 to L{maxOnline} · {format.ONLINE.minutes} min · {format.ONLINE.questions} Qs
+                L1 to L{maxOnline} {format.ONLINE.minutes} min {format.ONLINE.questions} Qs
               </p>
             </div>
             <div className="rounded-xl border border-white/10 bg-white/[0.04] p-2.5">
@@ -267,7 +265,7 @@ function buildSteps(cms: CmsConfig): Step[] {
                 <Building2 size={15} className="shrink-0 text-white/55" aria-hidden />
               </div>
               <p className="mt-0.5 text-[12px] text-white/60">
-                L1 to L{top.level} · {format.CENTRE.minutes} min · {format.CENTRE.questions} Qs
+                L1 to L{top.level} {format.CENTRE.minutes} min {format.CENTRE.questions} Qs
               </p>
             </div>
           </div>
@@ -279,7 +277,7 @@ function buildSteps(cms: CmsConfig): Step[] {
               </span>
               <div>
                 <p className="text-[15px] font-bold text-white">Qualification round pass</p>
-                <p className="text-[12px] text-white/60">Target: Level 2 · {format.ONLINE.title}</p>
+                <p className="text-[12px] text-white/60">Target: Level 2 {format.ONLINE.title}</p>
               </div>
             </div>
             <span className="bg-success/20 shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-white">
@@ -289,8 +287,8 @@ function buildSteps(cms: CmsConfig): Step[] {
 
           <dl className="grid grid-cols-2 gap-2 text-[13px]">
             {[
-              ["Slot (IST)", "Sat · 11:00 AM"],
-              ["Format", `${format.ONLINE.minutes} min · ${format.ONLINE.questions} questions`],
+              ["Slot (IST)", "Sat 11:00 AM"],
+              ["Format", `${format.ONLINE.minutes} min ${format.ONLINE.questions} questions`],
               ["Pass code", "QR-7K2M-9XPA"],
               ["Link opens", `10:50 AM (${earlyMin} min early)`],
             ].map(([k, v]) => (
@@ -342,10 +340,10 @@ function buildSteps(cms: CmsConfig): Step[] {
           <div className="flex items-center justify-between gap-2">
             <div>
               <p className="text-[16px] font-bold text-white">
-                PW centre round · {format.CENTRE.minutes} min
+                PW centre round {format.CENTRE.minutes} min
               </p>
               <p className="text-[12px] text-white/60">
-                {format.CENTRE.questions} questions · Proctored round
+                {format.CENTRE.questions} questions Proctored round
               </p>
             </div>
             <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-white/80">
@@ -394,7 +392,7 @@ function buildSteps(cms: CmsConfig): Step[] {
 
           <div className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.05] px-3.5 py-2 text-[13px]">
             <span className="text-white/70">Pass mark: {passMarkLabel(top.level, levels)}</span>
-            <span className="font-bold text-white">Overall 84% · Level {top.level} cleared</span>
+            <span className="font-bold text-white">Overall 84% Level {top.level} cleared</span>
           </div>
         </div>
       ),
@@ -424,7 +422,7 @@ function buildSteps(cms: CmsConfig): Step[] {
                 </p>
               </div>
               <span className="bg-accent rounded-full px-2.5 py-1 text-[12px] font-bold text-white">
-                Level {sample.level} · {sample.score}%
+                Level {sample.level} {sample.score}%
               </span>
             </div>
             <div className="mt-3 flex flex-wrap gap-2 text-[12px] text-white/75">
@@ -440,9 +438,7 @@ function buildSteps(cms: CmsConfig): Step[] {
 
           <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3.5">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-[14px] font-semibold text-white">
-                Frontend Engineer · Level 2 job
-              </p>
+              <p className="text-[14px] font-semibold text-white">Frontend Engineer Level 2 job</p>
               <span className="bg-success/20 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12px] font-semibold text-white">
                 <Check size={12} aria-hidden />
                 Eligible

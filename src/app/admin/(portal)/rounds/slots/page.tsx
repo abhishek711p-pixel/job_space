@@ -120,7 +120,7 @@ async function Slots({ searchParams }: { searchParams: Query }) {
               { value: ONLINE_SCOPE, label: "Online from home" },
               ...centres.map((centre) => ({
                 value: centre.id,
-                label: `${centre.name} · ${centre.city}${centre.active ? "" : " (inactive)"}`,
+                label: `${centre.name} ${centre.city}${centre.active ? "" : " (inactive)"}`,
               })),
             ]}
           />
@@ -186,7 +186,7 @@ async function Slots({ searchParams }: { searchParams: Query }) {
                     aria-current={slot === selected ? "true" : undefined}
                   >
                     {value.count} registered
-                    {value.cancelled > 0 && ` · ${value.cancelled} cancelled`}
+                    {value.cancelled > 0 && ` ${value.cancelled} cancelled`}
                     <span className="sr-only"> for {formatIstTime(new Date(slot))}</span>
                   </Link>
                 </li>
@@ -213,11 +213,11 @@ async function Slots({ searchParams }: { searchParams: Query }) {
                     <p className="text-subtle break-all">
                       {[booking.user.email, booking.user.phone && formatPhone(booking.user.phone)]
                         .filter(Boolean)
-                        .join(" · ") || "No contact details"}
+                        .join(" ") || "No contact details"}
                     </p>
                   </div>
                   <p className="text-subtle sm:text-right">
-                    {statuses[booking.status]} · {booking.passCode} · Booked{" "}
+                    {statuses[booking.status]} {booking.passCode} Booked{" "}
                     {formatIstDate(booking.createdAt)}
                   </p>
                 </li>

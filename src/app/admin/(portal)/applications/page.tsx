@@ -17,7 +17,7 @@ import { formatIstDate, formatIstDay, formatIstTime, roundFormatFor } from "@/li
 import { recentBookingsForAdmin } from "@/lib/services/qualify";
 import { getPublishedCmsConfig } from "@/lib/services/cms";
 
-export const metadata: Metadata = { title: "Applications · Admin · Job Space" };
+export const metadata: Metadata = { title: "Applications Admin Job Space" };
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -103,7 +103,7 @@ async function ApplicationsTable({ searchParams }: { searchParams: SearchParams 
               href={hrefWith({ job: j.id, status })}
               className={`rounded-lg px-2.5 py-1 ${j.id === jobId ? "bg-canvas text-fg font-semibold" : "text-subtle hover:text-fg"}`}
             >
-              {j.title} · {j.company.name}
+              {j.title} {j.company.name}
             </Link>
           ))}
         </div>
@@ -138,11 +138,11 @@ async function ApplicationsTable({ searchParams }: { searchParams: SearchParams 
                 <div className="min-w-0 flex-1">
                   <p className="text-fg truncate text-[15px] font-medium">
                     {b.user.name ?? "No name"}{" "}
-                    <span className="text-subtle font-normal">· {formatPhone(b.user.phone)}</span>
+                    <span className="text-subtle font-normal"> {formatPhone(b.user.phone)}</span>
                   </p>
                   <p className="text-subtle truncate text-sm">
-                    {b.job ? `${b.job.title} at ${b.job.company.name} · ` : ""}
-                    {formatIstDay(b.slotAt)}, {formatIstTime(b.slotAt)} ·{" "}
+                    {b.job ? `${b.job.title} at ${b.job.company.name} ` : ""}
+                    {formatIstDay(b.slotAt)}, {formatIstTime(b.slotAt)} {" "}
                     {b.centre ? b.centre.name : formatMap[b.mode].title}
                   </p>
                 </div>
@@ -177,10 +177,10 @@ async function ApplicationsTable({ searchParams }: { searchParams: SearchParams 
                   <p className="text-subtle mt-0.5 text-sm">
                     {[a.user.phone && formatPhone(a.user.phone), a.user.email, a.user.city]
                       .filter(Boolean)
-                      .join(" · ")}
+                      .join(" ")}
                   </p>
                   <p className="text-fg mt-2 text-sm">
-                    <span className="font-mono">{a.hunterId}</span> · Level {a.level} · {a.score}% ·
+                    <span className="font-mono">{a.hunterId}</span> Level {a.level} {a.score}% 
                     applied to <span className="font-semibold">{a.job.title}</span> at{" "}
                     {a.job.company.name} (Level {a.job.level} job) on {formatIstDate(a.createdAt)}
                   </p>
@@ -194,7 +194,7 @@ async function ApplicationsTable({ searchParams }: { searchParams: SearchParams 
                         profile.codingScore != null ? `Coding score ${profile.codingScore}` : null,
                       ]
                         .filter(Boolean)
-                        .join(" · ")}
+                        .join(" ")}
                     </p>
                   )}
                   {a.note && (
@@ -219,7 +219,7 @@ async function ApplicationsTable({ searchParams }: { searchParams: SearchParams 
                   {a.events.length > 0 && (
                     <div className="mt-3">
                       <p className="text-subtle text-xs font-semibold tracking-wide uppercase">
-                        History · what the candidate sees
+                        History what the candidate sees
                       </p>
                       <ol className="mt-1.5 space-y-1 text-sm">
                         {a.events.map((e) => (

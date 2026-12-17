@@ -37,8 +37,8 @@ function rowsFor(r: MyRound, now: Date): Row[] {
     key: `${r.passCode}-round`,
     icon: r.status === "CANCELLED" ? CalendarX : CalendarDays,
     tone: "plain",
-    title: `Qualification round · ${where}${r.status === "CANCELLED" ? " · Cancelled" : ""}`,
-    detail: `${day(r.slotAt)} · ${formatIstTime(r.slotAt)} · ${place}`,
+    title: `Qualification round ${where}${r.status === "CANCELLED" ? " Cancelled" : ""}`,
+    detail: `${day(r.slotAt)} ${formatIstTime(r.slotAt)} ${place}`,
     action: { href: `/qualify/${r.passCode}`, label: "View" },
   };
   if (r.status === "CANCELLED")
@@ -64,7 +64,7 @@ function rowsFor(r: MyRound, now: Date): Row[] {
   }
 
   const when = formatIstDate(r.resultAt ?? r.slotAt);
-  const attempt = r.attempt ? `Attempt ${r.attempt} · ` : "";
+  const attempt = r.attempt ? `Attempt ${r.attempt} ` : "";
   if (r.status === "ABSENT") {
     return [
       { ...round, action: result },
@@ -72,7 +72,7 @@ function rowsFor(r: MyRound, now: Date): Row[] {
         key: `${r.passCode}-absent`,
         icon: CircleAlert,
         tone: "bad",
-        title: "Missed · Not marked present",
+        title: "Missed Not marked present",
         detail: `${attempt}${when}`,
       },
     ];
@@ -84,15 +84,15 @@ function rowsFor(r: MyRound, now: Date): Row[] {
           key: `${r.passCode}-cleared`,
           icon: BadgeCheck,
           tone: "good",
-          title: `Cleared · PW Job Passport issued`,
-          detail: `${attempt}${when}${r.level ? ` · Level ${r.level}` : ""}${r.scorePercent != null ? ` · ${r.scorePercent}%` : ""}`,
+          title: `Cleared PW Job Passport issued`,
+          detail: `${attempt}${when}${r.level ? ` Level ${r.level}` : ""}${r.scorePercent != null ? ` ${r.scorePercent}%` : ""}`,
           action: { href: "/passport", label: "View passport" },
         }
       : {
           key: `${r.passCode}-not`,
           icon: CircleAlert,
           tone: "bad",
-          title: `Not cleared${r.scorePercent != null ? ` · ${r.scorePercent}%` : ""}`,
+          title: `Not cleared${r.scorePercent != null ? ` ${r.scorePercent}%` : ""}`,
           detail: `${attempt}${when}`,
         },
   ];

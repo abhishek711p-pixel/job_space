@@ -206,11 +206,11 @@ export default function VersionHistoryPanel({
                   </ul>
                   <p className="text-fg mt-3 font-semibold">Rules snapshot</p>
                   <p className="text-subtle mt-0.5">
-                    Reattempt: {rev.data.rules.reattemptDays}d · Validity:{" "}
-                    {rev.data.rules.passportValidMonths}m · Apps/passport:{" "}
-                    {rev.data.rules.applicationsPerPassport} · Online:{" "}
+                    Reattempt: {rev.data.rules.reattemptDays}d Validity:{" "}
+                    {rev.data.rules.passportValidMonths}m Apps/passport:{" "}
+                    {rev.data.rules.applicationsPerPassport} Online:{" "}
                     {rev.data.rules.onlineRound.minutes}m / {rev.data.rules.onlineRound.questions}Q
-                    · Centre: {rev.data.rules.centreRound.minutes}m /{" "}
+                     Centre: {rev.data.rules.centreRound.minutes}m /{" "}
                     {rev.data.rules.centreRound.questions}Q
                   </p>
                 </div>

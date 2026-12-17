@@ -8,7 +8,7 @@ import SectionBoundary from "@/components/feedback/SectionBoundary";
 import AdminShell from "@/components/admin/AdminNav";
 
 export const metadata: Metadata = {
-  title: "Admin · Job Space",
+  title: "Admin Job Space",
   robots: { index: false, follow: false },
 };
 

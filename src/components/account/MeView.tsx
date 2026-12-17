@@ -68,7 +68,7 @@ export default function MeView({ name, photoUrl, profileComplete }: Props) {
               {name}
             </span>
             <span className="text-subtle block text-[16px]">
-              {profileComplete ? "Profile complete · Edit" : "Finish your profile"}
+              {profileComplete ? "Profile complete Edit" : "Finish your profile"}
             </span>
           </span>
           <ChevronRight size={20} className="text-subtle shrink-0" aria-hidden />

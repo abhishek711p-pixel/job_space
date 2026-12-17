@@ -78,7 +78,7 @@ function SkillCompare({ view }: { view: NotSelectedView }) {
 
 function CourseCard({ match }: { match: CourseMatch }) {
   const { course, covers } = match;
-  const facts = [course.duration, course.mode, course.language].filter(Boolean).join(" · ");
+  const facts = [course.duration, course.mode, course.language].filter(Boolean).join(" ");
   return (
     <li className={`${card} flex flex-col overflow-hidden`}>
       <div className="bg-canvas aspect-video overflow-hidden">
@@ -228,11 +228,11 @@ export default function NotSelectedGrowth({ view, now }: { view: NotSelectedView
           </Link>
           <p className="text-subtle truncate text-[14px]">
             {job.companyName}
-            {job.category ? ` · ${job.category}` : ""}
+            {job.category ? ` ${job.category}` : ""}
           </p>
           <p className="text-subtle mt-0.5 text-[13px]">
             Applied {formatIstShortDate(view.appliedAt, now)}
-            {view.decidedAt ? ` · Decided ${formatIstShortDate(view.decidedAt, now)}` : ""}
+            {view.decidedAt ? ` Decided ${formatIstShortDate(view.decidedAt, now)}` : ""}
           </p>
         </div>
         <span className="bg-danger-soft text-danger inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[13px] font-semibold max-sm:ml-16">

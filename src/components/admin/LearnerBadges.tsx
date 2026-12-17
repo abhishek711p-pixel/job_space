@@ -36,7 +36,7 @@ export function PassportBadge({
       title={valid ? (info?.name ?? `Level ${l}`) : "Expired"}
     >
       Level {l}
-      {!valid && <span className="no-underline"> · expired</span>}
+      {!valid && <span className="no-underline"> expired</span>}
     </span>
   );
 }

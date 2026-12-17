@@ -6,7 +6,7 @@ import LoginForm from "./LoginForm";
 import { getAdmin, isAdminLoginConfigured, safeAdminNext } from "@/lib/admin/auth";
 
 export const metadata: Metadata = {
-  title: "Admin sign in · Job Space",
+  title: "Admin sign in Job Space",
   robots: { index: false, follow: false },
 };
 

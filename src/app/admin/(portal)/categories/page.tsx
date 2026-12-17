@@ -11,7 +11,7 @@ import {
 } from "@/lib/services/admin-categories";
 
 export const metadata: Metadata = {
-  title: "Categories · Admin · Job Space",
+  title: "Categories Admin Job Space",
 };
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;

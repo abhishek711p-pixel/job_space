@@ -22,7 +22,7 @@ export default function ApplyJobCard({
         <span className="text-subtle block text-[13px]">Applying to</span>
         <span className="text-fg block truncate text-[16px] font-semibold">{job.title}</span>
         <span className="text-subtle block truncate text-sm">
-          {[job.companyName, job.pay].filter(Boolean).join(" · ")}
+          {[job.companyName, job.pay].filter(Boolean).join(" ")}
         </span>
       </span>
     </Link>
