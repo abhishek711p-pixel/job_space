@@ -21,7 +21,7 @@ import { getBookingByCode } from "@/lib/services/qualify";
 import { lineupxRound } from "@/lib/services/lineupx-rounds";
 import { prisma } from "@/lib/db";
 import EmailVerify from "@/components/coding/EmailVerify";
-import { formatIstDay, formatIstTime, roundPhase } from "@/lib/qualify/rules";
+import { roundPhase } from "@/lib/qualify/rules";
 import { getPublishedCmsConfig } from "@/lib/services/cms";
 import { emailEnabled } from "@/lib/email";
 
@@ -49,7 +49,6 @@ async function Booked({ params, searchParams }: { params: Params; searchParams: 
   const centre = booking.centre;
   const earlyMin = cms.rules.linkOpensEarlyMinutes;
   const phase = roundPhase(booking.slotAt, booking.durationMin, new Date(), earlyMin);
-  const opensAt = new Date(booking.slotAt.getTime() - earlyMin * 60_000);
   const onLineupx = booking.status === "BOOKED" && (await lineupxRound(booking.mode)) !== null;
   const account = onLineupx
     ? await prisma.user.findUnique({
@@ -139,8 +138,7 @@ async function Booked({ params, searchParams }: { params: Params; searchParams: 
           <p className="text-subtle mt-1 text-[15px] leading-relaxed">
             {booking.mode === "CENTRE"
               ? "At the centre, sign in on the computer you're given and open this page."
-              : "Open it on a laptop or desktop."}{" "}
-            It works from {formatIstTime(opensAt)} on {formatIstDay(booking.slotAt)}.
+              : "Open it on a laptop or desktop."}
           </p>
           {needsEmail && (
             <div className="mt-4">
