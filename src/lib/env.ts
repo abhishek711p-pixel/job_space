@@ -45,7 +45,7 @@ const envSchema = z.object({
     .string()
     .optional()
     .transform((v) => v || undefined),
-  LINEUPX_AGENCY_ID: z.string().default("67ff9ec979997e26a6ab2d83"),
+  LINEUPX_AGENCY_ID: z.string().default("6a4df1ca6f7c2e57a6999e4f"),
   LINEUPX_ONLINE_TEST_ID: z
     .string()
     .regex(/^[a-f0-9]{24}$/i, "A LineupX test id is 24 hex characters")

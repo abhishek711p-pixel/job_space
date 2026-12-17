@@ -11,9 +11,10 @@ import {
   attemptInWindow,
   fetchResult,
   listAssessments,
-  pickAssessmentIdForMode,
+  pickAssessmentIdForJob,
   requestTestLink,
   type AssessmentSummary,
+  type JobAssessmentHint,
 } from "@/lib/lineupx/assessments";
 import type { LineupxConfig } from "@/lib/lineupx/client";
 import { releaseLease, takeLease } from "@/lib/lease";
@@ -67,6 +68,7 @@ async function discoverAssessments(cfg: LineupxConfig): Promise<AssessmentSummar
 
 export async function lineupxRound(
   mode: RoundModeValue,
+  job?: JobAssessmentHint | null,
 ): Promise<{ cfg: LineupxConfig; assessmentId: string } | null> {
   const cfg = lineupxConfig();
   if (!cfg) return null;
@@ -75,7 +77,7 @@ export async function lineupxRound(
 
   const assessments = await discoverAssessments(cfg);
   if (!assessments) return null;
-  const discovered = pickAssessmentIdForMode(assessments, mode);
+  const discovered = pickAssessmentIdForJob(assessments, mode, job);
   return discovered ? { cfg, assessmentId: discovered } : null;
 }
 
@@ -106,11 +108,19 @@ export async function getTestLink(
       durationMin: true,
       testUrl: true,
       testUrlUntil: true,
-      user: { select: { email: true, emailVerifiedAt: true } },
+      user: { select: { name: true, email: true, emailVerifiedAt: true } },
+      job: { select: { title: true, skills: true, category: { select: { name: true } } } },
     },
   });
   if (!booking) return { kind: "error", message: "This booking can't be started." };
-  const round = await lineupxRound(booking.mode);
+  const jobHint: JobAssessmentHint | null = booking.job
+    ? {
+        title: booking.job.title,
+        category: booking.job.category?.name ?? null,
+        skills: booking.job.skills,
+      }
+    : null;
+  const round = await lineupxRound(booking.mode, jobHint);
   if (!round) return { kind: "off" };
 
   const email = booking.user.email?.toLowerCase() ?? null;
@@ -129,10 +139,12 @@ export async function getTestLink(
   const slotEnd = roundWindow(booking.slotAt, booking.durationMin).endsAt;
   const answer = await requestTestLink(round.cfg, {
     email,
+    name: booking.user.name ?? undefined,
     assessmentId: round.assessmentId,
     slotStart: booking.slotAt,
     slotEnd,
     returnUrl: returnUrl(booking.passCode),
+    createIfMissing: true,
   });
 
   if (answer.kind === "ok") {
@@ -177,10 +189,18 @@ async function checkBookingResult(bookingId: string, now = new Date()): Promise<
       slotAt: true,
       durationMin: true,
       user: { select: { email: true, emailVerifiedAt: true } },
+      job: { select: { title: true, skills: true, category: { select: { name: true } } } },
     },
   });
   if (!booking || booking.status !== "BOOKED") return "skipped";
-  const round = await lineupxRound(booking.mode);
+  const jobHint: JobAssessmentHint | null = booking.job
+    ? {
+        title: booking.job.title,
+        category: booking.job.category?.name ?? null,
+        skills: booking.job.skills,
+      }
+    : null;
+  const round = await lineupxRound(booking.mode, jobHint);
   if (!round) return "skipped";
 
   const { opensAt, endsAt } = roundWindow(booking.slotAt, booking.durationMin);

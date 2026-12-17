@@ -33,6 +33,10 @@ export type AssessmentSummary = {
   assessmentId: string;
   name: string;
   type: string;
+  difficulty: string;
+  domains: string[];
+  skills: string[];
+  sections: string[];
   durationMinutes: number | null;
   ready: boolean;
   expired: boolean;
@@ -206,10 +210,12 @@ export async function requestTestLink(
   cfg: LineupxConfig,
   input: {
     email: string;
+    name?: string;
     assessmentId: string;
     slotStart: Date;
     slotEnd: Date;
     returnUrl?: string;
+    createIfMissing?: boolean;
   },
 ): Promise<TestLinkAnswer> {
   const body: Obj = {
@@ -218,6 +224,8 @@ export async function requestTestLink(
     slot_start: istIso(input.slotStart),
     slot_end: istIso(input.slotEnd),
   };
+  if (input.name?.trim()) body.name = input.name.trim();
+  if (input.createIfMissing) body.create_if_missing = true;
   if (input.returnUrl?.startsWith("https://")) body.return_url = input.returnUrl;
   let res: Response;
   try {
@@ -268,6 +276,11 @@ export async function fetchResult(
 
 const OBJECT_ID_RE = /^[a-f0-9]{24}$/i;
 
+function strArray(v: unknown): string[] {
+  if (!Array.isArray(v)) return [];
+  return v.map((x) => str(x).trim()).filter((x) => x !== "");
+}
+
 function readAssessmentSummary(o: Obj): AssessmentSummary | null {
   const assessmentId = str(o.assessment_id).trim();
   if (!OBJECT_ID_RE.test(assessmentId)) return null;
@@ -275,6 +288,10 @@ function readAssessmentSummary(o: Obj): AssessmentSummary | null {
     assessmentId,
     name: str(o.name).trim(),
     type: str(o.type).trim(),
+    difficulty: str(o.difficulty).trim(),
+    domains: strArray(o.domains),
+    skills: strArray(o.skills),
+    sections: strArray(o.sections),
     durationMinutes: num(o.duration_minutes),
     ready: o.ready === true,
     expired: o.expired === true,
@@ -327,6 +344,98 @@ export function pickAssessmentIdForMode(
   }
 
   return eligible[0].assessmentId;
+}
+
+export type JobAssessmentHint = {
+  title?: string | null;
+  category?: string | null;
+  skills?: string[] | null;
+};
+
+const normToken = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9+#.]+/g, " ")
+    .trim();
+
+const splitTokens = (s: string) =>
+  normToken(s)
+    .split(/\s+/)
+    .filter((w) => w.length >= 2);
+
+/**
+ * Matches a job's required skills, category, and role title against the institute's
+ * LineupX assessment library (skills, sections, domains, and name). Falls back to
+ * pickAssessmentIdForMode when no job-specific match scores above zero.
+ */
+export function pickAssessmentIdForJob(
+  assessments: AssessmentSummary[],
+  mode: "ONLINE" | "CENTRE",
+  job?: JobAssessmentHint | null,
+): string | null {
+  const eligible = assessments.filter((a) => a.ready && !a.expired);
+  if (eligible.length === 0) return null;
+
+  const jobSkills = (job?.skills ?? []).map(normToken).filter(Boolean);
+  const jobCategory = job?.category ? normToken(job.category) : "";
+  const jobTitleTokens = job?.title ? splitTokens(job.title) : [];
+
+  if (jobSkills.length === 0 && !jobCategory && jobTitleTokens.length === 0) {
+    return pickAssessmentIdForMode(eligible, mode);
+  }
+
+  let bestId: string | null = null;
+  let bestScore = 0;
+
+  for (const a of eligible) {
+    const metaItems = [...a.skills, ...a.sections, ...a.domains].map(normToken).filter(Boolean);
+    const metaSet = new Set(metaItems);
+    const haystack = normToken([a.name, ...a.domains, ...a.skills, ...a.sections].join(" "));
+    const haystackTokens = new Set(splitTokens(haystack));
+
+    let score = 0;
+    for (const skill of jobSkills) {
+      if (metaSet.has(skill)) {
+        score += 4;
+      } else if (haystack.includes(skill)) {
+        score += 2;
+      } else {
+        for (const tok of splitTokens(skill)) {
+          if (haystackTokens.has(tok)) score += 1;
+        }
+      }
+    }
+    if (jobCategory) {
+      if (a.domains.some((d) => normToken(d) === jobCategory)) {
+        score += 3;
+      } else if (haystack.includes(jobCategory)) {
+        score += 2;
+      }
+    }
+    for (const tok of jobTitleTokens) {
+      if (haystackTokens.has(tok)) score += 1;
+    }
+
+    if (score > 0) {
+      const modeBonus =
+        mode === "CENTRE"
+          ? CENTRE_NAME_RE.test(a.name)
+            ? 0.5
+            : 0
+          : ONLINE_NAME_RE.test(a.name)
+            ? 0.5
+            : !CENTRE_NAME_RE.test(a.name)
+              ? 0.25
+              : 0;
+      const total = score + modeBonus;
+      if (total > bestScore) {
+        bestScore = total;
+        bestId = a.assessmentId;
+      }
+    }
+  }
+
+  return bestId ?? pickAssessmentIdForMode(eligible, mode);
 }
 
 export async function listAssessments(
