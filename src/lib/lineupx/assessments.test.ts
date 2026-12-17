@@ -4,6 +4,7 @@ import {
   attemptInWindow,
   istIso,
   listAssessments,
+  pickAssessmentIdForJob,
   pickAssessmentIdForMode,
   readAssessmentListBody,
   readResultBody,
@@ -204,6 +205,10 @@ describe("readAssessmentListBody & pickAssessmentIdForMode", () => {
     assessmentId: "64b000000000000000000001",
     name: "Qualifier",
     type: "Technical",
+    difficulty: "",
+    domains: [],
+    skills: [],
+    sections: [],
     durationMinutes: 60,
     ready: true,
     expired: false,
@@ -287,5 +292,71 @@ describe("readAssessmentListBody & pickAssessmentIdForMode", () => {
     if (res.kind === "ok") {
       expect(res.assessments[0].assessmentId).toBe("64b000000000000000000055");
     }
+  });
+
+  it("matches jobs to assessments by skills, sections, domains, and title", () => {
+    const fsd = mk({
+      assessmentId: "64b0000000000000000000a1",
+      name: "Full Stack Developer Test",
+      domains: ["Software Engineering"],
+      skills: ["React", "Node.js", "SQL"],
+      sections: ["React", "DSA"],
+    });
+    const da = mk({
+      assessmentId: "64b0000000000000000000a2",
+      name: "Data Analyst Qualifier",
+      domains: ["Data Analytics"],
+      skills: ["SQL", "Python", "Power BI"],
+      sections: ["SQL", "Excel"],
+    });
+    const dm = mk({
+      assessmentId: "64b0000000000000000000a3",
+      name: "Digital Marketing with AI",
+      domains: ["Marketing"],
+      skills: ["SEO", "Meta Ads"],
+    });
+
+    expect(
+      pickAssessmentIdForJob([fsd, da, dm], "ONLINE", {
+        title: "Junior Data Analyst",
+        category: "Data Analytics",
+        skills: ["Python", "Power BI", "SQL"],
+      }),
+    ).toBe(da.assessmentId);
+
+    expect(
+      pickAssessmentIdForJob([fsd, da, dm], "ONLINE", {
+        title: "Frontend Engineer",
+        skills: ["React", "Node.js"],
+      }),
+    ).toBe(fsd.assessmentId);
+
+    expect(
+      pickAssessmentIdForJob([fsd, da, dm], "ONLINE", {
+        title: "Performance Marketer",
+        skills: ["SEO"],
+      }),
+    ).toBe(dm.assessmentId);
+  });
+
+  it("sends create_if_missing and name when requested on requestTestLink", async () => {
+    const cfg = { baseUrl: "https://lx.test", key: "k", agencyId: "6a4df1ca6f7c2e57a6999e4f" };
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(JSON.stringify({ data: { test_url: "https://x.test/public" } }), {
+        status: 200,
+      }),
+    );
+    const res = await requestTestLink(cfg, {
+      email: "public.user@example.com",
+      name: "Public User",
+      assessmentId: "64b0000000000000000000a1",
+      slotStart: new Date("2026-12-20T04:30:00Z"),
+      slotEnd: new Date("2026-12-20T05:30:00Z"),
+      createIfMissing: true,
+    });
+    expect(res.kind).toBe("ok");
+    const sentBody = JSON.parse(String(fetchSpy.mock.calls[0]?.[1]?.body));
+    expect(sentBody.create_if_missing).toBe(true);
+    expect(sentBody.name).toBe("Public User");
   });
 });
