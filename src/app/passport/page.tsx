@@ -50,8 +50,8 @@ async function Passport() {
         {/* Phones: the whole passport first, on one screen; the rest follows below.
             Desktop: the details on the left, the passport on the right. */}
         <div className="flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_392px] lg:items-start lg:gap-x-12">
-          <div className="contents lg:col-start-1 lg:row-start-1 lg:block">
-            <div className="order-2 md:order-1">
+          <div className="contents">
+            <div className="order-2 md:order-1 lg:col-start-1 lg:row-start-1">
               <p className="text-accent mt-6 text-sm font-bold tracking-[0.16em] uppercase md:mt-5">
                 Level {passport.level} {passport.score}%
               </p>
@@ -62,7 +62,7 @@ async function Passport() {
                 Valid to {passport.validTo}. Employers see your level, area scores and skills.
               </p>
             </div>
-            <div className="order-3">
+            <div className="order-3 lg:col-start-1 lg:row-start-2">
               <div className="border-line bg-surface mt-6 hidden flex-col gap-3.5 rounded-2xl border px-[18px] py-4 lg:flex">
                 <PassportSummaryBody
                   passport={passport}
@@ -127,7 +127,7 @@ async function Passport() {
               />
             </div>
           </div>
-          <div className="order-1 mt-3 md:order-2 md:mt-6 lg:sticky lg:top-10 lg:col-start-2 lg:row-start-1 lg:mt-5">
+          <div className="order-1 mt-3 md:order-2 md:mt-6 lg:sticky lg:top-10 lg:col-start-2 lg:row-start-2">
             <PassportPanel passport={passport} levels={levels} fitScreen />
           </div>
         </div>
