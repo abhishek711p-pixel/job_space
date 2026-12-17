@@ -14,7 +14,7 @@ import { getApplyJob } from "@/lib/services/apply-job";
 import { getProfileState } from "@/lib/services/profile";
 import { getQualifyState } from "@/lib/services/qualify";
 import { skillFit } from "@/lib/profile/strength";
-import { roundFormatFor } from "@/lib/qualify/rules";
+import { formatIstDate, roundFormatFor } from "@/lib/qualify/rules";
 import { getPublishedCmsConfig } from "@/lib/services/cms";
 
 export const metadata: Metadata = { title: "Profile ready | Job Space", robots: { index: false } };
@@ -157,13 +157,19 @@ async function Ready({ params, searchParams }: { params: Params; searchParams: S
               : `All levels are taken at a PW centre (${formatMap.CENTRE.minutes} min).`}{" "}
             {centreList ? `${centreList} is centre only.` : ""}
           </p>
-          <Link
-            href={jobBookingPath(job)}
-            className="bg-accent mt-5 flex items-center justify-center gap-2 rounded-xl py-3.5 text-[16px] font-semibold text-white"
-          >
-            Book the round
-            <ArrowRight size={18} aria-hidden />
-          </Link>
+          {state.nextBookableAt ? (
+            <p className="mt-5 text-[15px]">
+              You can book your next round from {formatIstDate(state.nextBookableAt)}.
+            </p>
+          ) : (
+            <Link
+              href={jobBookingPath(job)}
+              className="bg-accent mt-5 flex items-center justify-center gap-2 rounded-xl py-3.5 text-[16px] font-semibold text-white"
+            >
+              Book the round
+              <ArrowRight size={18} aria-hidden />
+            </Link>
+          )}
         </section>
       )}
     </>

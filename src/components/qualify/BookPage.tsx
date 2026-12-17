@@ -24,7 +24,6 @@ import {
   istDayKey,
   istInstant,
   quickSlotAt,
-  reattemptWait,
   slotsForDay,
   toLevel,
   type RoundModeValue,
@@ -150,7 +149,7 @@ async function Book({
       </>
     );
   }
-  if (!quickAt && ((jobLevel === null && held >= maxLevel) || state.nextBookableAt)) {
+  if (state.nextBookableAt || (!quickAt && jobLevel === null && held >= maxLevel)) {
     return (
       <>
         {header}
@@ -159,14 +158,14 @@ async function Book({
             <CalendarClock size={22} aria-hidden />
           </span>
           <h1 className="text-fg mt-3 text-[22px] font-bold">
-            {held >= maxLevel
+            {!state.nextBookableAt
               ? `You're already at Level ${maxLevel}`
               : `Your next round opens on ${formatIstDate(state.nextBookableAt ?? now)}`}
           </h1>
           <p className="text-subtle mx-auto mt-2 max-w-sm text-[15px] leading-relaxed">
-            {held >= maxLevel
+            {!state.nextBookableAt
               ? `Your passport is valid to ${state.passport?.validTo}. There's no higher level to take.`
-              : `Rounds open again ${reattemptWait(cms.rules.reattemptDays)}.`}
+              : "The waiting period starts on the day your result is declared."}
           </p>
           <Link
             href="/passport"

@@ -11,7 +11,7 @@ import type { PassportView } from "@/lib/passport/types";
 import { mergeSkills } from "@/lib/passport/skills";
 import { photoUrlFor } from "@/lib/services/photo";
 import { CAREER_STAGE_LABELS } from "@/lib/validators/account";
-import { getPublishedCmsConfig } from "@/lib/services/cms";
+import { getPublishedCmsConfig, readPublishedCmsConfig } from "@/lib/services/cms";
 import { clampCmsLevel } from "@/lib/cms/helpers";
 import type { CmsLevelConfig } from "@/lib/cms/types";
 import {
@@ -80,9 +80,26 @@ type QualifyState = {
   nextBookableAt: Date | null;
 };
 
+async function nextReattemptAt(
+  db: Prisma.TransactionClient,
+  userId: string,
+  days: number,
+  now: Date,
+) {
+  if (days === 0) return null;
+  const [row] = await db.$queryRaw<{ resultAt: Date | null }[]>`
+    SELECT MAX(COALESCE("resultAt", "slotAt")) AS "resultAt"
+    FROM "QualificationBooking"
+    WHERE "userId" = ${userId} AND "status" IN ('RESULT_DECLARED', 'ABSENT')
+  `;
+  if (!row?.resultAt) return null;
+  const opens = reattemptOpensAt(row.resultAt, days);
+  return opens > now ? opens : null;
+}
+
 export async function getQualifyState(userId: string, now = new Date()): Promise<QualifyState> {
   const [cms, bookings, passport] = await Promise.all([
-    getPublishedCmsConfig(),
+    readPublishedCmsConfig(),
     prisma.qualificationBooking.findMany({
       where: { userId, status: { not: "CANCELLED" } },
       orderBy: { slotAt: "desc" },
@@ -102,18 +119,14 @@ export async function getQualifyState(userId: string, now = new Date()): Promise
   }
 
   const lastResult = bookings.find((b) => b.status === "RESULT_DECLARED") ?? null;
-  const lastAttempt = bookings.find((b) => b.status !== "BOOKED") ?? null;
-  // Counted from the day results came out (or the no-show was marked), not the round date.
-  const reopen = lastAttempt
-    ? reattemptOpensAt(lastAttempt.resultAt ?? lastAttempt.slotAt, cms.rules.reattemptDays)
-    : null;
+  const nextBookableAt = await nextReattemptAt(prisma, userId, cms.rules.reattemptDays, now);
 
   return {
     passport,
     upcoming,
     awaitingResult,
     lastResult,
-    nextBookableAt: reopen && reopen > now ? reopen : null,
+    nextBookableAt,
   };
 }
 
@@ -195,8 +208,7 @@ export async function createBooking(input: {
   });
   if (!profile?.completedAt) return { ok: false, error: "PROFILE_INCOMPLETE" };
 
-  // Test mode (never in production): the 14 day gap and the Level 3 stop are skipped
-  // for every round, so the same account can be booked again and again.
+  // Development can offer a quick slot and let users test levels they already hold.
   const testing = quickTestSlotMinutes !== undefined;
   const quick =
     quickTestSlotMinutes !== undefined &&
@@ -232,7 +244,7 @@ export async function createBooking(input: {
     return { ok: false, error: "CENTRE_ONLY" };
   }
   if (!testing && held >= targetLevel) return { ok: false, error: "ALREADY_COVERED" };
-  if (!testing && state.nextBookableAt) {
+  if (state.nextBookableAt) {
     return { ok: false, error: "TOO_SOON", until: state.nextBookableAt };
   }
 
@@ -255,22 +267,14 @@ export async function createBooking(input: {
       });
       if (active > 0) return { ok: false as const, error: "ALREADY_BOOKED" as const };
 
-      if (!testing) {
-        const lastAttempt = await tx.qualificationBooking.findFirst({
-          where: { userId: input.userId, status: { in: ["RESULT_DECLARED", "ABSENT"] } },
-          orderBy: { slotAt: "desc" },
-          select: { slotAt: true, resultAt: true },
-        });
-        if (lastAttempt) {
-          const reopen = reattemptOpensAt(
-            lastAttempt.resultAt ?? lastAttempt.slotAt,
-            cms.rules.reattemptDays,
-          );
-          if (reopen > now) {
-            return { ok: false as const, error: "TOO_SOON" as const, until: reopen };
-          }
-        }
-      }
+      const currentRules = (await readPublishedCmsConfig(tx)).rules;
+      const until = await nextReattemptAt(
+        tx,
+        input.userId,
+        currentRules.reattemptDays,
+        input.now ?? new Date(),
+      );
+      if (until) return { ok: false as const, error: "TOO_SOON" as const, until };
 
       const taken = await tx.qualificationBooking.count({
         where: {

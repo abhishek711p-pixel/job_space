@@ -199,12 +199,19 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
           You&apos;ve used all {passport.applicationsTotal} applications on this passport. A new
           Qualification round gives you fresh applications.
         </p>
-        <Link
-          href={jobBookingPath(job)}
-          className="bg-fg text-canvas mt-5 block rounded-2xl py-3.5 text-center text-[16px] font-semibold"
-        >
-          Book a new round
-        </Link>
+        {state.nextBookableAt ? (
+          <p className="mt-5 text-[15px]">
+            You can book your next round from {formatIstDate(state.nextBookableAt)}.
+          </p>
+        ) : (
+          <Link
+            href={jobBookingPath(job)}
+            className="bg-fg text-canvas mt-5 block rounded-2xl py-3.5 text-center text-[16px] font-semibold"
+          >
+            Book a new round
+          </Link>
+        )}
+
         <Link
           href="/applications"
           className="border-line text-fg hover:bg-canvas mt-3 block rounded-2xl border py-3.5 text-center text-[16px] font-semibold"

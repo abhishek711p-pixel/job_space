@@ -95,9 +95,14 @@ export async function getPublishedCmsConfig(): Promise<CmsConfig> {
   "use cache";
   cacheTag(CMS_CACHE_TAG);
   cacheLife("hours");
+  return readPublishedCmsConfig(prismaRead);
+}
 
+export async function readPublishedCmsConfig(
+  db: Prisma.TransactionClient = prisma,
+): Promise<CmsConfig> {
   try {
-    const candidate = prismaRead as unknown as {
+    const candidate = db as unknown as {
       cmsConfigState?: {
         findUnique: (
           args: unknown,
@@ -116,7 +121,7 @@ export async function getPublishedCmsConfig(): Promise<CmsConfig> {
       return DEFAULT_CMS_CONFIG;
     }
 
-    const rows = await prismaRead.$queryRaw<{ data: unknown }[]>`
+    const rows = await db.$queryRaw<{ data: unknown }[]>`
       SELECT r."data"
       FROM "CmsConfigState" s
       INNER JOIN "CmsRevision" r ON s."publishedRevisionId" = r."id"

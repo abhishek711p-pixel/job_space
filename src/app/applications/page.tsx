@@ -10,7 +10,7 @@ import StatusPill from "@/components/applications/StatusPill";
 import ApplicationProgress from "@/components/applications/ApplicationProgress";
 import { requireUser } from "@/lib/auth/session";
 import { listMyApplications, passportSlots } from "@/lib/services/applications";
-import { formatIstShortDate } from "@/lib/qualify/rules";
+import { formatIstDate, formatIstShortDate } from "@/lib/qualify/rules";
 import { getQualifyState } from "@/lib/services/qualify";
 import { getPublishedCmsConfig } from "@/lib/services/cms";
 import { workModeLabel } from "@/lib/format";
@@ -34,6 +34,7 @@ async function Applications({ searchParams }: { searchParams: SearchParams }) {
   // Every application on the passport is used: a new round gives fresh ones.
   const usedUp = slots.length > 0 && left === 0;
   const pendingRound = qualify.upcoming ?? qualify.awaitingResult;
+  const cooldown = !pendingRound ? qualify.nextBookableAt : null;
   const sent = applications.find((a) => a.job.id === justApplied);
   const copy = cms.content.jobs;
 
@@ -60,20 +61,28 @@ async function Applications({ searchParams }: { searchParams: SearchParams }) {
           </span>
           <div className="min-w-0 flex-1">
             <p className="text-fg text-[16px] font-semibold">
-              {pendingRound ? "Your new round is booked" : "Take a new round to apply again"}
+              {pendingRound
+                ? "Your new round is booked"
+                : cooldown
+                  ? "Your next round is locked"
+                  : "Take a new round to apply again"}
             </p>
             <p className="text-subtle mt-0.5 text-[14px]">
               {pendingRound
                 ? "Your fresh applications come with its result."
-                : "You've used every application on your passport."}
+                : cooldown
+                  ? `You've used every application on your passport. You can book your next round from ${formatIstDate(cooldown)}.`
+                  : "You've used every application on your passport."}
             </p>
-            <Link
-              href={pendingRound ? `/qualify/${pendingRound.passCode}` : "/qualify/book"}
-              className="bg-fg text-canvas mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-[15px] font-semibold"
-            >
-              {pendingRound ? "View your round" : "Book a new round"}
-              <ArrowRight size={16} aria-hidden />
-            </Link>
+            {!cooldown && (
+              <Link
+                href={pendingRound ? `/qualify/${pendingRound.passCode}` : "/qualify/book"}
+                className="bg-fg text-canvas mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-[15px] font-semibold"
+              >
+                {pendingRound ? "View your round" : "Book a new round"}
+                <ArrowRight size={16} aria-hidden />
+              </Link>
+            )}
           </div>
         </section>
       )}
