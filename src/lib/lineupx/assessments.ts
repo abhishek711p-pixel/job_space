@@ -29,6 +29,25 @@ type ResultAnswer =
   | { kind: "auth"; message: string }
   | { kind: "bad"; code: string; message: string };
 
+export type AssessmentSummary = {
+  assessmentId: string;
+  name: string;
+  type: string;
+  durationMinutes: number | null;
+  ready: boolean;
+  expired: boolean;
+  expiresOn: Date | null;
+  unlimitedAttempts: boolean;
+  maxAttempts: number | null;
+  createdAt: Date | null;
+};
+
+type ListAssessmentsAnswer =
+  | { kind: "ok"; assessments: AssessmentSummary[]; hasMore: boolean }
+  | { kind: "retry"; afterSeconds: number; message: string }
+  | { kind: "auth"; message: string }
+  | { kind: "bad"; code: string; message: string };
+
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => Boolean(v) && typeof v === "object" && !Array.isArray(v);
 const str = (v: unknown) => (typeof v === "string" ? v : "");
@@ -245,4 +264,96 @@ export async function fetchResult(
   }
   if (res.status !== 200) return errorAnswer(res);
   return { kind: "ok", ...readResultBody(await res.json().catch(() => null)) };
+}
+
+const OBJECT_ID_RE = /^[a-f0-9]{24}$/i;
+
+function readAssessmentSummary(o: Obj): AssessmentSummary | null {
+  const assessmentId = str(o.assessment_id).trim();
+  if (!OBJECT_ID_RE.test(assessmentId)) return null;
+  return {
+    assessmentId,
+    name: str(o.name).trim(),
+    type: str(o.type).trim(),
+    durationMinutes: num(o.duration_minutes),
+    ready: o.ready === true,
+    expired: o.expired === true,
+    expiresOn: date(o.expires_on),
+    unlimitedAttempts: o.unlimited_attempts === true,
+    maxAttempts: num(o.max_attempts),
+    createdAt: date(o.created_at),
+  };
+}
+
+export function readAssessmentListBody(body: unknown): {
+  assessments: AssessmentSummary[];
+  hasMore: boolean;
+} {
+  const data = isObj(body) && isObj(body.data) ? body.data : {};
+  const rawList = Array.isArray(data.assessments) ? data.assessments : [];
+  const assessments = rawList
+    .filter(isObj)
+    .map(readAssessmentSummary)
+    .filter((a): a is AssessmentSummary => a !== null);
+  const pagination = isObj(data.pagination) ? data.pagination : {};
+  return {
+    assessments,
+    hasMore: pagination.has_more === true,
+  };
+}
+
+const CENTRE_NAME_RE = /\b(centre|center|offline|campus|in[- ]?person)\b/i;
+const ONLINE_NAME_RE = /\bonline\b/i;
+
+/**
+ * Picks the best active, ready assessment for a round mode when explicit
+ * LINEUPX_ONLINE_TEST_ID / LINEUPX_CENTRE_TEST_ID env overrides are not set.
+ */
+export function pickAssessmentIdForMode(
+  assessments: AssessmentSummary[],
+  mode: "ONLINE" | "CENTRE",
+): string | null {
+  const eligible = assessments.filter((a) => a.ready && !a.expired);
+  if (eligible.length === 0) return null;
+
+  if (mode === "CENTRE") {
+    const centre = eligible.find((a) => CENTRE_NAME_RE.test(a.name));
+    if (centre) return centre.assessmentId;
+  } else {
+    const online = eligible.find((a) => ONLINE_NAME_RE.test(a.name));
+    if (online) return online.assessmentId;
+    const nonCentre = eligible.find((a) => !CENTRE_NAME_RE.test(a.name));
+    if (nonCentre) return nonCentre.assessmentId;
+  }
+
+  return eligible[0].assessmentId;
+}
+
+export async function listAssessments(
+  cfg: LineupxConfig,
+  opts?: { search?: string; limit?: number; page?: number },
+): Promise<ListAssessmentsAnswer> {
+  const qs = new URLSearchParams();
+  if (opts?.search?.trim()) qs.set("search", opts.search.trim());
+  if (opts?.limit) qs.set("limit", String(opts.limit));
+  if (opts?.page) qs.set("page", String(opts.page));
+  const suffix = qs.toString() ? `?${qs}` : "";
+
+  let res: Response;
+  try {
+    res = await fetch(`${base(cfg)}/Integration/Assessments/List${suffix}`, {
+      headers: headers(cfg),
+      signal: AbortSignal.timeout(cfg.timeoutMs ?? 15_000),
+      cache: "no-store",
+    });
+  } catch (err) {
+    return { kind: "retry", afterSeconds: 30, message: `Network: ${(err as Error).message}` };
+  }
+  if (res.status !== 200) {
+    const err = await errorAnswer(res);
+    return err.kind === "no_account"
+      ? { kind: "bad", code: err.code, message: err.message }
+      : err;
+  }
+  return { kind: "ok", ...readAssessmentListBody(await res.json().catch(() => null)) };
 }

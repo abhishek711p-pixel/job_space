@@ -3,9 +3,13 @@ import {
   sectionScoresFrom,
   attemptInWindow,
   istIso,
+  listAssessments,
+  pickAssessmentIdForMode,
+  readAssessmentListBody,
   readResultBody,
   readState,
   requestTestLink,
+  type AssessmentSummary,
   type Attempt,
 } from "./assessments";
 
@@ -192,5 +196,96 @@ describe("requestTestLink refusals", () => {
     });
     const ok = await requestTestLink(cfg, input);
     expect(ok.kind === "ok" && ok.url).toBe("https://x.test/t");
+  });
+});
+
+describe("readAssessmentListBody & pickAssessmentIdForMode", () => {
+  const mk = (over: Partial<AssessmentSummary>): AssessmentSummary => ({
+    assessmentId: "64b000000000000000000001",
+    name: "Qualifier",
+    type: "Technical",
+    durationMinutes: 60,
+    ready: true,
+    expired: false,
+    expiresOn: null,
+    unlimitedAttempts: false,
+    maxAttempts: 2,
+    createdAt: null,
+    ...over,
+  });
+
+  it("parses valid assessments and drops malformed ids", () => {
+    const parsed = readAssessmentListBody({
+      data: {
+        assessments: [
+          {
+            assessment_id: "64b000000000000000000011",
+            name: "Online Qualifier",
+            type: "Coding",
+            duration_minutes: 90,
+            ready: true,
+            expired: false,
+            unlimited_attempts: false,
+            max_attempts: 2,
+            created_at: "2026-12-10T10:00:00Z",
+          },
+          { assessment_id: "not-an-objectid", name: "Bad", ready: true },
+        ],
+        pagination: { has_more: true },
+      },
+    });
+    expect(parsed.hasMore).toBe(true);
+    expect(parsed.assessments).toHaveLength(1);
+    expect(parsed.assessments[0].assessmentId).toBe("64b000000000000000000011");
+    expect(parsed.assessments[0].durationMinutes).toBe(90);
+  });
+
+  it("matches mode-specific names and falls back to the newest ready test", () => {
+    const online = mk({ assessmentId: "64b000000000000000000011", name: "PW Online Test" });
+    const centre = mk({ assessmentId: "64b000000000000000000022", name: "PW Centre Test" });
+    const expired = mk({
+      assessmentId: "64b000000000000000000033",
+      name: "PW Online Expired",
+      expired: true,
+    });
+    expect(pickAssessmentIdForMode([expired, centre, online], "ONLINE")).toBe(online.assessmentId);
+    expect(pickAssessmentIdForMode([expired, online, centre], "CENTRE")).toBe(centre.assessmentId);
+
+    const single = mk({ assessmentId: "64b000000000000000000044", name: "General Qualifier" });
+    expect(pickAssessmentIdForMode([single], "ONLINE")).toBe(single.assessmentId);
+    expect(pickAssessmentIdForMode([single], "CENTRE")).toBe(single.assessmentId);
+    expect(pickAssessmentIdForMode([expired], "ONLINE")).toBeNull();
+  });
+
+  it("calls GET /Integration/Assessments/List and handles 200 and 401", async () => {
+    const cfg = { baseUrl: "https://lx.test", key: "k", agencyId: "a" };
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(JSON.stringify({ message: "bad key" }), { status: 401 }),
+    );
+    expect((await listAssessments(cfg)).kind).toBe("auth");
+
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          data: {
+            assessments: [
+              {
+                assessment_id: "64b000000000000000000055",
+                name: "Online Qualifier",
+                ready: true,
+                expired: false,
+              },
+            ],
+            pagination: { has_more: false },
+          },
+        }),
+        { status: 200 },
+      ),
+    );
+    const res = await listAssessments(cfg, { limit: 100 });
+    expect(res.kind).toBe("ok");
+    if (res.kind === "ok") {
+      expect(res.assessments[0].assessmentId).toBe("64b000000000000000000055");
+    }
   });
 });

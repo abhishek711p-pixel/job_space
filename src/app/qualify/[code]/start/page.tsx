@@ -39,7 +39,7 @@ async function Start({ params }: { params: Params }) {
   if (!booking) notFound();
   if (booking.status === "RESULT_DECLARED" || booking.status === "ABSENT")
     redirect(`/qualify/${booking.passCode}/result`);
-  const onLineupx = lineupxRound(booking.mode) !== null;
+  const onLineupx = (await lineupxRound(booking.mode)) !== null;
   if ((booking.mode !== "ONLINE" && !onLineupx) || booking.status !== "BOOKED")
     redirect(`/qualify/${booking.passCode}`);
 
