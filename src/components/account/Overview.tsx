@@ -1,6 +1,5 @@
 import { jobPath } from "@/lib/jobs/paths";
 import Link from "@/components/ui/Link";
-import { Search } from "lucide-react";
 import CompanyLogo from "@/components/jobs/CompanyLogo";
 import ApplicationProgress from "@/components/applications/ApplicationProgress";
 import PassportPanel from "@/components/passport/PassportPanel";
@@ -85,13 +84,6 @@ export default async function Overview({ user }: { user: SessionUser }) {
             </p>
           </div>
         </div>
-        <Link
-          href="/for-you"
-          className={`${panel} text-fg hover:bg-canvas flex h-10 shrink-0 items-center gap-2 px-4 text-[14.5px] font-semibold transition-colors`}
-        >
-          <Search size={16} strokeWidth={2} aria-hidden />
-          Find jobs
-        </Link>
       </div>
 
       <dl className="grid grid-cols-4 gap-3">
