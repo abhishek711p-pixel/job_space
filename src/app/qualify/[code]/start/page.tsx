@@ -11,7 +11,7 @@ import { signInHref } from "@/lib/auth/next-path";
 import { appOrigin } from "@/lib/app-url";
 import { env } from "@/lib/env";
 import { getBookingByCode } from "@/lib/services/qualify";
-import { getTestLink, lineupxRound, type TestLinkView } from "@/lib/services/lineupx-rounds";
+import { checkOwnResultSoon, getTestLink, lineupxRound, type TestLinkView } from "@/lib/services/lineupx-rounds";
 import { prisma } from "@/lib/db";
 import EmailVerify from "@/components/coding/EmailVerify";
 import { formatIstDay, formatIstTime, roundPhase, roundWindow } from "@/lib/qualify/rules";
@@ -32,11 +32,13 @@ async function Start({ params }: { params: Params }) {
   const user = await requireUser(here);
   if (!user.name) redirect(signInHref(here));
 
+  await checkOwnResultSoon(user.id, code).catch(() => undefined);
   const [booking, cms] = await Promise.all([
     getBookingByCode(user.id, code),
     getPublishedCmsConfig(),
   ]);
   if (!booking) notFound();
+  if (booking.status === "BOOKED" && (booking.scorePercent !== null || booking.resultNote?.startsWith("Submitted:"))) redirect(`/qualify/${booking.passCode}/result`);
   if (booking.status === "RESULT_DECLARED" || booking.status === "ABSENT")
     redirect(`/qualify/${booking.passCode}/result`);
   const onLineupx = (await lineupxRound(booking.mode)) !== null;
@@ -198,6 +200,7 @@ function TestLinkBlock({ link }: { link: TestLinkView }) {
       </>
     );
   }
+  if (link.kind === "submitted") return <p className="text-success mt-6">Test completed. Your result is awaiting publication.</p>;
   if (link.kind === "verify_email") {
     return (
       <div className="mt-6">

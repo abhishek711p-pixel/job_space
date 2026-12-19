@@ -50,6 +50,7 @@ const bookingSelect = {
   questions: true,
   status: true,
   scorePercent: true,
+  resultNote: true,
   areaScores: true,
   level: true,
   resultAt: true,
@@ -338,7 +339,7 @@ export const getBookingByCode = cache(async function getBookingByCode(
 
 export async function cancelBooking(userId: string, passCode: string, now = new Date()) {
   const booking = await getBookingByCode(userId, passCode);
-  if (!booking || booking.status !== "BOOKED" || booking.slotAt <= now) return false;
+  if (!booking || booking.status !== "BOOKED" || booking.slotAt <= now || booking.scorePercent !== null || booking.resultNote?.startsWith("Submitted:")) return false;
   await prisma.qualificationBooking.update({
     where: { id: booking.id },
     data: { status: "CANCELLED" },

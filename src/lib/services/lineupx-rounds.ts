@@ -3,7 +3,7 @@ import { prisma } from "@/lib/db";
 import { env } from "@/lib/env";
 import { hitRateLimit, LIMITS } from "@/lib/rate-limit";
 import { lineupxConfig } from "@/lib/services/coding";
-import { declareResult } from "@/lib/services/qualify";
+
 import { getPublishedCmsConfig } from "@/lib/services/cms";
 import { roundFormatFor, roundWindow, type RoundModeValue } from "@/lib/qualify/rules";
 import {
@@ -87,6 +87,7 @@ function returnUrl(passCode: string): string | undefined {
 }
 
 export type TestLinkView =
+  | { kind: "submitted" }
   | { kind: "off" }
   | { kind: "ok"; url: string }
   | { kind: "verify_email"; email: string | null }
@@ -106,6 +107,8 @@ export async function getTestLink(
       mode: true,
       slotAt: true,
       durationMin: true,
+      scorePercent: true,
+      resultNote: true,
       testUrl: true,
       testUrlUntil: true,
       user: { select: { name: true, email: true, emailVerifiedAt: true } },
@@ -113,6 +116,7 @@ export async function getTestLink(
     },
   });
   if (!booking) return { kind: "error", message: "This booking can't be started." };
+  if (booking.scorePercent !== null || booking.resultNote?.startsWith("Submitted:")) return { kind: "submitted" };
   const jobHint: JobAssessmentHint | null = booking.job
     ? {
         title: booking.job.title,
@@ -179,12 +183,13 @@ const CHECK_FOR_DAYS = 3;
 type CheckOutcome =
   "declared" | "absent" | "waiting" | "left_for_admin" | "skipped" | "retry" | "auth";
 
-async function checkBookingResult(bookingId: string, now = new Date()): Promise<CheckOutcome> {
+export async function checkBookingResult(bookingId: string, now = new Date()): Promise<CheckOutcome> {
   const booking = await prisma.qualificationBooking.findUnique({
     where: { id: bookingId },
     select: {
       id: true,
       status: true,
+      scorePercent: true,
       mode: true,
       slotAt: true,
       durationMin: true,
@@ -192,7 +197,7 @@ async function checkBookingResult(bookingId: string, now = new Date()): Promise<
       job: { select: { title: true, skills: true, category: { select: { name: true } } } },
     },
   });
-  if (!booking || booking.status !== "BOOKED") return "skipped";
+  if (!booking || booking.status !== "BOOKED" || booking.scorePercent !== null) return "skipped";
   const jobHint: JobAssessmentHint | null = booking.job
     ? {
         title: booking.job.title,
@@ -203,11 +208,12 @@ async function checkBookingResult(bookingId: string, now = new Date()): Promise<
   const round = await lineupxRound(booking.mode, jobHint);
   if (!round) return "skipped";
 
-  const { opensAt, endsAt } = roundWindow(booking.slotAt, booking.durationMin);
-  if (now < booking.slotAt) return "skipped";
+  const cms = await getPublishedCmsConfig();
+  const { opensAt, endsAt } = roundWindow(booking.slotAt, booking.durationMin, cms.rules.linkOpensEarlyMinutes);
+  if (now < opensAt) return "skipped";
   const note = (resultNote: string) =>
-    prisma.qualificationBooking.update({
-      where: { id: booking.id },
+    prisma.qualificationBooking.updateMany({
+      where: { id: booking.id, status: "BOOKED", scorePercent: null },
       data: { resultCheckedAt: now, resultNote },
     });
 
@@ -238,27 +244,21 @@ async function checkBookingResult(bookingId: string, now = new Date()): Promise<
   if (attempt) {
     if (answer.state !== "completed") {
       await note(
-        answer.state === "evaluating" ? "Attempt is being evaluated" : "Attempt not finished yet",
+        attempt.submittedAt || answer.state === "evaluating" ? "Submitted: evaluation pending" : "Attempt not finished yet",
       );
       return "waiting";
     }
     const scores = sectionScoresFrom(attempt);
     if (!scores) {
-      await note("No percentage returned. Declare by hand.");
+      await note("Submitted: no percentage returned. Declare by hand.");
       return "left_for_admin";
     }
-    const done = await declareResult(booking.id, { sections: scores }, now);
-    await prisma.qualificationBooking.update({
-      where: { id: booking.id },
-      data: {
-        resultCheckedAt: now,
-        violations: attempt.violations,
-        resultNote: `Auto-scored: ${attempt.percent === null ? "?" : Math.round(attempt.percent)}%${
-          attempt.violations ? `, ${attempt.violations} proctoring violations` : ""
-        }`,
-      },
+    await prisma.qualificationBooking.updateMany({
+      where: { id: booking.id, status: "BOOKED", scorePercent: null },
+      data: { scorePercent: scores.overall, areaScores: scores.areas, resultCheckedAt: now, violations: attempt.violations, resultNote: "Submitted: result ready for admin publication" },
     });
-    return done.ok ? "declared" : "skipped";
+    return "left_for_admin";
+
   }
 
   if (answer.state === "in_progress" || answer.state === "evaluating") {
@@ -273,17 +273,16 @@ async function checkBookingResult(bookingId: string, now = new Date()): Promise<
     await note("No attempt yet");
     return "waiting";
   }
-  const done = await declareResult(booking.id, { absent: true }, now);
-  await note("No attempt in the slot: marked absent");
-  return done.ok ? "absent" : "skipped";
+  await note("No matching attempt in slot. Review attendance manually.");
+  return "left_for_admin";
 }
 
 export async function checkOwnResultSoon(userId: string, passCode: string, now = new Date()) {
   const booking = await prisma.qualificationBooking.findFirst({
-    where: { passCode, userId, status: "BOOKED", slotAt: { lte: now } },
+    where: { passCode, userId, status: "BOOKED", scorePercent: null },
     select: { id: true, mode: true, resultCheckedAt: true },
   });
-  if (!booking || !(await lineupxRound(booking.mode))) return;
+  if (!booking) return;
   if (booking.resultCheckedAt && now.getTime() - booking.resultCheckedAt.getTime() < 60_000) return;
   if (!(await hitRateLimit(`resultcheck:${booking.id}`, LIMITS.resultCheckPerBooking)).ok) return;
   await checkBookingResult(booking.id, now);
@@ -319,6 +318,7 @@ export async function runResultChecks({ maxMs = 240_000 } = {}): Promise<ResultR
       const due = await prisma.qualificationBooking.findMany({
         where: {
           status: "BOOKED",
+          scorePercent: null,
           id: { notIn: [...seen] },
           OR: modes.map((mode) => ({
             mode,

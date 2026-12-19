@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import AdminRoundsFilter from "@/components/admin/AdminRoundsFilter";
 import ExpandableAdminRow from "@/components/admin/ExpandableAdminRow";
+import LineupxResultControls from "@/components/admin/LineupxResultControls";
 import ResultForm from "@/components/admin/ResultForm";
 import { formatPhone } from "@/lib/auth/phone";
 import {
@@ -109,9 +110,9 @@ async function Rounds({ searchParams }: { searchParams: SearchParams }) {
               {rows.map((b) => {
                 const areas = readAreaScores(b.areaScores);
                 const target = toLevel(b.targetLevel, cms.levels) ?? 1;
-                const result = b.status === "RESULT_DECLARED" ? b.level ? `Passed Level ${b.level}` : `Failed (needed ${passMarkLabel(target, cms.levels)})` : b.status === "BOOKED" && b.slotAt <= now ? "Awaiting result" : STATUS_LABEL[b.status];
+                const result = b.status === "RESULT_DECLARED" ? b.level ? `Passed Level ${b.level}` : `Failed (needed ${passMarkLabel(target, cms.levels)})` : b.status === "BOOKED" && b.scorePercent !== null ? "Completed · ready to publish" : b.status === "BOOKED" && b.resultNote?.startsWith("Submitted:") ? "Submitted · evaluating" : b.status === "BOOKED" && b.slotAt <= now ? "Awaiting result" : STATUS_LABEL[b.status];
                 return (
-                  <ExpandableAdminRow key={b.id} id={b.id} columns={6} actionLabel={b.status === "BOOKED" ? "Enter result" : "View details"} cells={
+                  <ExpandableAdminRow key={b.id} id={b.id} columns={6} actionLabel={b.status === "BOOKED" && b.scorePercent !== null ? "Review result" : b.status === "BOOKED" ? "Enter result" : "View details"} cells={
                     <>
                       <td className="px-4 py-3"><p className="text-fg font-semibold">{b.user.name ?? "No name"}</p><p className="text-subtle mt-0.5 text-xs">{formatPhone(b.user.phone)}</p></td>
                       <td className="px-4 py-3"><p className="text-fg font-medium">{formatIstDay(b.slotAt)}, {formatIstTime(b.slotAt)}</p><p className="text-subtle mt-0.5 text-xs">Level {b.targetLevel} · {b.centre ? b.centre.name : formatMap[b.mode].title}</p></td>
@@ -120,7 +121,8 @@ async function Rounds({ searchParams }: { searchParams: SearchParams }) {
                       <td className="px-4 py-3"><span className="bg-canvas text-fg inline-flex rounded-md px-2 py-1 text-xs font-medium">{result}</span>{b.scorePercent !== null && <p className="text-subtle mt-1 text-xs">{b.scorePercent}%</p>}</td>
                     </>
                   }>
-                    {b.status === "BOOKED" ? (
+                    {b.status === "BOOKED" && <LineupxResultControls bookingId={b.id} ready={b.scorePercent !== null} />}
+                    {b.status === "BOOKED" && b.scorePercent === null ? (
                       <ResultForm bookingId={b.id} early={b.slotAt > now} target={target} levels={cms.levels} areaLabels={cms.rules.areaLabels} />
                     ) : (
                       <div className="space-y-2 text-sm">

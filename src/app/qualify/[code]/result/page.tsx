@@ -312,18 +312,19 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
     );
   }
 
+  const submitted = booking.scorePercent !== null || booking.resultNote?.startsWith("Submitted:");
   const taken = roundPhase(booking.slotAt, booking.durationMin, new Date()) === "ended";
   return (
     <>
-      {taken && <ResultWatcher />}
+      {(taken || submitted) && <ResultWatcher />}
       <ResultSummary
         tone="wait"
         icon={<Hourglass size={20} aria-hidden />}
-        title="Your result is pending"
+        title={submitted ? "Your test is complete" : "Your result is pending"}
         details={details}
         passMark={PASS_MARK}
       >
-        {taken
+        {submitted ? "Your test has been submitted. Your result will appear here once the administrator publishes it." : taken
           ? "Results usually come out in 3 to 5 working days. Check back here for your result."
           : `Your round is scheduled for ${formatIstTime(booking.slotAt)} IST${where}. Results usually come out 3 to 5 working days after the round.`}
       </ResultSummary>
@@ -337,12 +338,12 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
             {booking.passCode}
           </span>
         </span>
-        <Link
+        {!submitted && <Link
           href={`/qualify/${booking.passCode}${job ? `?job=${job.slug || job.id}` : ""}`}
           className="text-accent shrink-0 text-[15px] font-semibold"
         >
           Booking pass
-        </Link>
+        </Link>}
       </div>
     </>
   );

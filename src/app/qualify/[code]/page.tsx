@@ -4,8 +4,6 @@ import Link from "@/components/ui/Link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowRight, LifeBuoy, Mail } from "lucide-react";
 import ApplyShell from "@/components/apply/ApplyShell";
-import FlowAside from "@/components/apply/FlowAside";
-import ApplyJobCard from "@/components/apply/ApplyJobCard";
 import ApplySteps from "@/components/apply/ApplySteps";
 import BookingTicket from "@/components/qualify/BookingTicket";
 import {
@@ -18,7 +16,7 @@ import { requireUser } from "@/lib/auth/session";
 import { jobBackHref, signInHref } from "@/lib/auth/next-path";
 import { getApplyJob } from "@/lib/services/apply-job";
 import { getBookingByCode } from "@/lib/services/qualify";
-import { lineupxRound } from "@/lib/services/lineupx-rounds";
+import { checkOwnResultSoon, lineupxRound } from "@/lib/services/lineupx-rounds";
 import { prisma } from "@/lib/db";
 import EmailVerify from "@/components/coding/EmailVerify";
 import { roundPhase } from "@/lib/qualify/rules";
@@ -37,11 +35,13 @@ async function Booked({ params, searchParams }: { params: Params; searchParams: 
   const user = await requireUser(here);
   if (!user.name) redirect(signInHref(here));
 
+  await checkOwnResultSoon(user.id, code).catch(() => undefined);
   const [booking, cms] = await Promise.all([
     getBookingByCode(user.id, code),
     getPublishedCmsConfig(),
   ]);
   if (!booking) notFound();
+  if (booking.status === "BOOKED" && (booking.scorePercent !== null || booking.resultNote?.startsWith("Submitted:"))) redirect(`/qualify/${booking.passCode}/result`);
 
   const jobId = typeof rawJob === "string" ? rawJob : booking.jobId;
   const job = jobId ? await getApplyJob(jobId) : null;
@@ -64,7 +64,6 @@ async function Booked({ params, searchParams }: { params: Params; searchParams: 
       <div className="pt-4">
         <ApplySteps current={3} jobId={job?.id} />
       </div>
-      {job && <ApplyJobCard job={job} />}
     </>
   );
 
@@ -216,10 +215,7 @@ export default function BookedPage({
   searchParams: SearchParams;
 }) {
   return (
-    <ApplyShell
-      aside={<FlowAside kind="booked" params={params} searchParams={searchParams} />}
-      backTo={searchParams.then(jobBackHref)}
-    >
+    <ApplyShell backTo={searchParams.then(jobBackHref)}>
       <Booked params={params} searchParams={searchParams} />
     </ApplyShell>
   );

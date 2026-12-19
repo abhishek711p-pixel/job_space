@@ -1,6 +1,9 @@
 "use server";
 
 import { revalidatePath, updateTag } from "next/cache";
+import { prisma } from "@/lib/db";
+import { checkBookingResult } from "@/lib/services/lineupx-rounds";
+import { readAreaScores } from "@/lib/services/qualify";
 import { assertAdmin } from "@/lib/admin/auth";
 import { ADMIN_DASHBOARD_CACHE_TAG } from "@/lib/services/admin-jobs";
 import { declareResult } from "@/lib/services/qualify";
@@ -59,4 +62,25 @@ export async function declareResultAction(
             ? `Saved: ${result.score}%. Passed Level ${result.level}. The learner already holds a higher passport, so it stays.`
             : `Saved: ${result.score}%. Passed Level ${result.level}. Passport issued for ${months} months with ${apps} applications.`;
   return { ok: true, message: outcomeText };
+}
+
+export async function publishLineupxResultAction(_prev: ResultFormState, formData: FormData): Promise<ResultFormState> {
+  await assertAdmin();
+  const id = String(formData.get("bookingId") ?? "");
+  const booking = await prisma.qualificationBooking.findFirst({ where: { id, status: "BOOKED", scorePercent: { not: null } }, select: { scorePercent: true, areaScores: true, passCode: true } });
+  if (!booking || booking.scorePercent === null) return { message: "No imported result is ready to publish." };
+  const result = await declareResult(id, { sections: { overall: booking.scorePercent, areas: readAreaScores(booking.areaScores) } });
+  if (!result.ok) return { message: "Result is no longer pending." };
+  updateTag(ADMIN_DASHBOARD_CACHE_TAG);
+  revalidatePath("/admin/rounds");
+  revalidatePath("/admin/learners");
+  revalidatePath(`/qualify/${booking.passCode}/result`);
+  return { ok: true, message: "Result published." };
+}
+
+export async function syncLineupxResultAction(_prev: ResultFormState, formData: FormData): Promise<ResultFormState> {
+  await assertAdmin();
+  const outcome = await checkBookingResult(String(formData.get("bookingId") ?? ""));
+  revalidatePath("/admin/rounds");
+  return { message: outcome === "left_for_admin" ? "Sync completed. Review the imported result or sync note." : `Sync status: ${outcome}.` };
 }
