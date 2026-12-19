@@ -143,7 +143,7 @@ async function LearnersTable({ searchParams }: { searchParams: SearchParams }) {
             <tbody className="divide-line divide-y">
               {result.rows.map((u) => {
                 const passport = u.passports[0] ?? null;
-                const valid = passport ? passport.validTo > now : false;
+                const valid = passport ? passport.validTo > now && passport.booking.level !== null : false;
                 const last = u.bookings[0] ?? null;
                 return (
                   <tr key={u.id} className="hover:bg-canvas/50">

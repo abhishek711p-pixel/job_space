@@ -79,7 +79,7 @@ export async function getAdminStats() {
         passports: {
           orderBy: [{ issuedAt: "desc" }, { id: "desc" }],
           take: 1,
-          select: { level: true, validTo: true },
+          select: { level: true, validTo: true, booking: { select: { level: true } } },
         },
       },
     }),

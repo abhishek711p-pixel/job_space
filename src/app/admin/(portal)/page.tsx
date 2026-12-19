@@ -235,7 +235,7 @@ async function DashboardContent() {
             <ul className="divide-line mt-1 divide-y">
               {stats.recentUsers.map((u) => {
                 const p = u.passports[0];
-                const hasValidPassport = p ? p.validTo > now : false;
+                const hasValidPassport = p ? p.validTo > now && p.booking.level !== null : false;
                 return (
                   <li key={u.id} className="py-3">
                     <Link

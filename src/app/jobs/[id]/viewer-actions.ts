@@ -48,7 +48,7 @@ export async function getJobViewerAction(jobId: string): Promise<JobViewer> {
     }),
     applicationJourneyFor(user.id, jobId),
     prisma.passport.findFirst({
-      where: { userId: user.id, validTo: { gt: now } },
+      where: { userId: user.id, validTo: { gt: now }, booking: { level: { not: null } } },
       orderBy: [{ validTo: "desc" }],
       select: { level: true },
     }),

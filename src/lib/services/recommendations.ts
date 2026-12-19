@@ -45,7 +45,7 @@ async function loadSignals(user: SessionUser): Promise<MatchSignals> {
       },
     }),
     prisma.passport.findFirst({
-      where: { userId: user.id, validTo: { gt: now } },
+      where: { userId: user.id, validTo: { gt: now }, booking: { level: { not: null } } },
       orderBy: [{ level: "desc" }, { validTo: "desc" }],
       select: { level: true, skills: true },
     }),

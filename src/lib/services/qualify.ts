@@ -348,6 +348,7 @@ export async function cancelBooking(userId: string, passCode: string, now = new 
 
 const passportSelect = {
   hunterId: true,
+  booking: { select: { level: true } },
   track: true,
   level: true,
   score: true,
@@ -384,7 +385,7 @@ function toPassportView(p: PassportRow, levels: readonly CmsLevelConfig[]): Pass
     applicationsLeft: Math.max(0, p.applicationsTotal - p._count.applications),
     applicationsTotal: p.applicationsTotal,
     validTo: formatIstDate(p.validTo),
-    verified: true,
+    verified: p.booking.level !== null,
     photoUrl: photoUrlFor(p.user),
   };
 }
@@ -393,7 +394,7 @@ async function getUserPassport(userId: string, now = new Date()): Promise<Passpo
   const [cms, rows] = await Promise.all([
     getPublishedCmsConfig(),
     prisma.passport.findMany({
-      where: { userId, validTo: { gt: now } },
+      where: { userId, validTo: { gt: now }, booking: { level: { not: null } } },
       orderBy: [{ level: "desc" }, { issuedAt: "desc" }],
       take: 1,
       select: passportSelect,
@@ -417,7 +418,7 @@ export async function getSharedPassport(
   if (!row) return null;
   return {
     passport: { ...toPassportView(row, cms.levels), photoUrl: null },
-    valid: row.validTo > now,
+    valid: row.validTo > now && row.booking.level !== null,
   };
 }
 
@@ -441,7 +442,7 @@ export async function getRoundResult(
         getPublishedCmsConfig(),
         booking.level !== null
           ? prisma.passport.findFirst({
-              where: { userId: booking.userId },
+              where: { userId: booking.userId, booking: { level: { not: null } } },
               orderBy: [{ issuedAt: "desc" }, { id: "desc" }],
               select: passportSelect,
             })
@@ -639,12 +640,13 @@ export async function declareResult(
         id: true,
         level: true,
         validTo: true,
+        booking: { select: { level: true } },
         applicationsTotal: true,
         _count: { select: { applications: true } },
       },
     });
     if (current) {
-      const stillValid = current.validTo > now;
+      const stillValid = current.validTo > now && current.booking.level !== null;
       // A higher valid passport is kept, unless its applications are used up: then the new
       // round's result replaces it, with a fresh set of applications.
       const usedUp = current._count.applications >= current.applicationsTotal;

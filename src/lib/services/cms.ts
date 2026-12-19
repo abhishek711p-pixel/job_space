@@ -5,6 +5,8 @@ import type { Prisma } from "@/generated/prisma/client";
 import { DEFAULT_CMS_CONFIG } from "@/lib/cms/defaults";
 import { mergeWithDefaultCms, validateCmsConfig } from "@/lib/cms/schema";
 import type { CmsConfig, CmsLevelConfig, CmsRevisionView, CmsWorkspaceView } from "@/lib/cms/types";
+import { randomInt } from "node:crypto";
+import { addMonths, makeHunterId } from "@/lib/qualify/rules";
 import { jobLevel } from "@/lib/jobs/level";
 import { JOBS_CACHE_TAG } from "@/lib/services/job-scope";
 
@@ -77,6 +79,34 @@ async function recalculateOpenJobLevels(
     }
   }
   return updated;
+}
+
+// Regrade stored attempts without changing scores, result dates or submitted applications.
+async function regradeQualificationResults(tx: Prisma.TransactionClient, config: CmsConfig, now: Date) {
+  const criteria = JSON.stringify(config.levels.map(({ level, minScore }) => ({ level, minScore })));
+  await tx.$executeRaw`
+    UPDATE "QualificationBooking" b
+    SET "level" = CASE WHEN b."scorePercent" >= c."minScore" THEN b."targetLevel" ELSE NULL END,
+        "updatedAt" = NOW()
+    FROM jsonb_to_recordset(${criteria}::jsonb) AS c("level" int, "minScore" int)
+    WHERE b."status" = 'RESULT_DECLARED' AND b."targetLevel" = c."level"
+      AND b."level" IS DISTINCT FROM CASE WHEN b."scorePercent" >= c."minScore" THEN b."targetLevel" ELSE NULL END`;
+  // Previously failed users may now qualify. Preserve an existing passport and its usage.
+  const candidates = await tx.qualificationBooking.findMany({
+    where: { status: "RESULT_DECLARED", level: { not: null }, resultAt: { not: null }, user: { passports: { none: {} } } },
+    orderBy: [{ resultAt: "desc" }, { id: "desc" }],
+    distinct: ["userId"],
+    select: { id: true, userId: true, level: true, scorePercent: true, resultAt: true, mode: true, areaScores: true, job: { select: { category: { select: { name: true } } } }, user: { select: { profile: { select: { skills: true } } } } },
+  });
+  for (const b of candidates) {
+    if (!b.resultAt || b.level === null || b.scorePercent === null) continue;
+    const validTo = addMonths(b.resultAt, config.rules.passportValidMonths);
+    if (validTo <= now) continue;
+    const track = b.job?.category.name ?? "General";
+    let hunterId = makeHunterId(track, b.resultAt, randomInt);
+    while (await tx.passport.findUnique({ where: { hunterId }, select: { id: true } })) hunterId = makeHunterId(track, b.resultAt, randomInt);
+    await tx.passport.create({ data: { hunterId, userId: b.userId, bookingId: b.id, track, level: b.level, score: b.scorePercent, round: b.mode, areaScores: (b.areaScores ?? []) as Prisma.InputJsonValue, skills: b.user.profile?.skills ?? [], applicationsTotal: config.rules.applicationsPerPassport, issuedAt: b.resultAt, validTo } });
+  }
 }
 
 function refreshAllCmsCaches(): void {
@@ -399,6 +429,7 @@ export async function publishCmsConfig(raw: unknown, summaryInput: string, admin
         now,
       );
 
+      await regradeQualificationResults(tx, checked.data, now);
       return { version: rev.version, jobsRecalculated, passportsUpdated };
     });
 
@@ -558,6 +589,7 @@ export async function restoreCmsRevision(
       now,
     );
 
+    await regradeQualificationResults(tx, restoredConfig, now);
     return { version: created.version, jobsRecalculated, passportsUpdated };
   });
 

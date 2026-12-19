@@ -62,7 +62,7 @@ async function Learner({ params }: { params: Params }) {
 
   const now = new Date();
   const passport = learner.passports[0] ?? null;
-  const valid = passport ? passport.validTo > now : false;
+  const valid = passport ? passport.validTo > now && passport.booking.level !== null : false;
   const level = toLevel(passport?.level, cms.levels);
   const levelDef = level ? findLevelConfig(cms.levels, level) : null;
   const profile = learner.profile;

@@ -13,7 +13,7 @@ import {
 
 export async function passportSlots(userId: string, now = new Date()): Promise<PassportSlot[]> {
   const rows = await prisma.passport.findMany({
-    where: { userId, validTo: { gt: now } },
+    where: { userId, validTo: { gt: now }, booking: { level: { not: null } } },
     orderBy: [{ level: "desc" }, { validTo: "asc" }],
     select: {
       id: true,
@@ -90,7 +90,7 @@ export async function submitApplication(
       if (existing) return { ok: false, reason: "already" } as const;
 
       const passports = await tx.passport.findMany({
-        where: { userId, validTo: { gt: now } },
+        where: { userId, validTo: { gt: now }, booking: { level: { not: null } } },
         orderBy: [{ level: "desc" }, { validTo: "asc" }],
         select: {
           id: true,

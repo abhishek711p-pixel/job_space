@@ -27,7 +27,7 @@ export function isLearnerFilter(value: unknown): value is LearnerFilter {
 const tookPart: Prisma.UserWhereInput = { bookings: { some: { status: { not: "CANCELLED" } } } };
 
 function filterWhere(filter: LearnerFilter, now: Date): Prisma.UserWhereInput {
-  const valid = { validTo: { gt: now } };
+  const valid = { validTo: { gt: now }, booking: { level: { not: null } } };
   if (filter === "registered") {
     return {};
   }
@@ -64,6 +64,7 @@ function searchWhere(q: string): Prisma.UserWhereInput {
 const passportSummary = {
   id: true,
   hunterId: true,
+  booking: { select: { level: true } },
   level: true,
   score: true,
   round: true,

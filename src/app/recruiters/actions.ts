@@ -68,6 +68,7 @@ export async function verifyHunterIdAction(raw: string): Promise<VerifyResult> {
       level: true,
       score: true,
       validTo: true,
+      booking: { select: { level: true } },
       user: { select: { name: true } },
     },
   });
@@ -82,6 +83,6 @@ export async function verifyHunterIdAction(raw: string): Promise<VerifyResult> {
     level: passport.level,
     score: passport.score,
     validTo: istDate(passport.validTo),
-    valid: passport.validTo.getTime() > Date.now(),
+    valid: passport.validTo.getTime() > Date.now() && passport.booking.level !== null,
   };
 }
