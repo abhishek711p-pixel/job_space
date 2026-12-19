@@ -21,9 +21,9 @@ export default function AdminDashboardPage() {
     <>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-fg text-2xl font-bold tracking-tight md:text-3xl">Dashboard</h1>
+          <h1 className="text-fg text-2xl font-semibold tracking-tight md:text-[28px]">Dashboard</h1>
           <p className="text-subtle mt-1 text-[15px]">
-            Overview, quick metrics, and recent activity across Job Space.
+            Monitor recruitment, qualification rounds and candidate activity.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -67,15 +67,15 @@ async function DashboardContent() {
   };
 
   const cards = [
+    { label: "Registered users", value: learners.registered, href: "/admin/learners?filter=registered" },
     { label: "Published jobs", value: stats.published, href: "/admin/jobs?status=PUBLISHED" },
-    { label: "Total applicants", value: stats.applicants, href: "/admin/applications" },
-    { label: "Categories", value: stats.totalCategories, href: "/admin/categories" },
+    { label: "Applications", value: stats.applicants, href: "/admin/applications" },
     { label: "Rounds booked", value: rounds.open, href: "/admin/rounds" },
     { label: "Awaiting result", value: rounds.awaiting, href: "/admin/rounds?tab=awaiting" },
     {
-      label: "Closed / drafts",
-      value: stats.closed + stats.drafts,
-      href: "/admin/jobs?status=CLOSED",
+      label: "Draft jobs",
+      value: stats.drafts,
+      href: "/admin/jobs?status=DRAFT",
     },
   ];
 
@@ -83,15 +83,15 @@ async function DashboardContent() {
 
   return (
     <div className="mt-6 space-y-6">
-      <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+      <ul className="border-line bg-surface grid grid-cols-2 overflow-hidden rounded-lg border md:grid-cols-3 xl:grid-cols-6">
         {cards.map((c) => (
           <li key={c.label}>
             <Link
               href={c.href}
-              className="border-line bg-surface hover:border-fg/30 block h-full rounded-2xl border p-4 transition-colors"
+              className="border-line hover:bg-canvas block h-full border-b border-r p-5 transition-colors"
             >
               <p className="text-subtle text-sm">{c.label}</p>
-              <p className="text-fg mt-2 text-2xl font-bold tracking-tight tabular-nums">
+              <p className="text-fg mt-2 text-3xl font-semibold tracking-tight tabular-nums">
                 {c.value.toLocaleString("en-IN")}
               </p>
             </Link>
@@ -99,27 +99,27 @@ async function DashboardContent() {
         ))}
       </ul>
 
-      <section className="border-line bg-surface rounded-2xl border p-4 md:p-5">
+      <section className="border-line bg-surface rounded-lg border p-4 md:p-5">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-fg text-[17px] font-semibold">Valid passports</h2>
           <Link
-            href="/admin/learners"
+            href="/admin/learners?filter=all"
             className="text-accent text-sm font-medium underline underline-offset-4"
           >
-            Round learners ({learners.all.toLocaleString("en-IN")})
+            View learners ({learners.all.toLocaleString("en-IN")})
           </Link>
         </div>
-        <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-4">
+        <ul className="mt-4 divide-line divide-y">
           {levels.map((lvl) => (
             <li key={lvl.level}>
               <Link
                 href={`/admin/learners?filter=level${lvl.level}`}
-                className="border-line hover:bg-canvas block rounded-xl border p-3 transition-colors"
+                className="hover:bg-canvas flex items-center justify-between gap-3 px-2 py-3 transition-colors"
               >
                 <p className="text-subtle text-sm">
                   Level {lvl.level} {lvl.name}
                 </p>
-                <p className="text-fg mt-1 text-2xl font-bold tracking-tight tabular-nums">
+                <p className="text-fg text-lg font-semibold tracking-tight tabular-nums">
                   {(passports[lvl.level] ?? 0).toLocaleString("en-IN")}
                 </p>
               </Link>
@@ -128,10 +128,10 @@ async function DashboardContent() {
           <li>
             <Link
               href="/admin/learners?filter=none"
-              className="border-line hover:bg-canvas block rounded-xl border p-3 transition-colors"
+              className="hover:bg-canvas flex items-center justify-between gap-3 px-2 py-3 transition-colors"
             >
               <p className="text-subtle text-sm">Tested, no passport</p>
-              <p className="text-fg mt-1 text-2xl font-bold tracking-tight tabular-nums">
+              <p className="text-fg text-lg font-semibold tracking-tight tabular-nums">
                 {learners.none.toLocaleString("en-IN")}
               </p>
             </Link>
@@ -142,15 +142,7 @@ async function DashboardContent() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start">
         <DashboardPreviewCard
           title="Latest Jobs"
-          subtitle="Most recently updated listings"
-          headerAction={
-            <Link
-              href="/admin/jobs/new"
-              className="text-accent text-xs font-semibold hover:underline"
-            >
-              + Add Job
-            </Link>
-          }
+          subtitle="Recently updated"
           hasMore={stats.hasMoreJobs}
           viewMoreHref="/admin/jobs"
         >
@@ -346,17 +338,17 @@ async function DashboardContent() {
 function DashboardSkeleton() {
   return (
     <div className="mt-6 animate-pulse space-y-6" aria-busy="true" aria-label="Loading dashboard">
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+      <div className="border-line bg-surface grid grid-cols-2 overflow-hidden rounded-lg border md:grid-cols-3 xl:grid-cols-6">
         {[0, 1, 2, 3, 4, 5].map((i) => (
-          <div key={i} className="bg-line h-24 rounded-2xl" />
+          <div key={i} className="bg-line h-24 rounded-lg" />
         ))}
       </div>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="bg-line h-64 rounded-2xl" />
+          <div key={i} className="bg-line h-64 rounded-lg" />
         ))}
       </div>
-      <div className="bg-line h-48 rounded-2xl" />
+      <div className="bg-line h-48 rounded-lg" />
     </div>
   );
 }

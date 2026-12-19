@@ -63,7 +63,7 @@ export default function VersionHistoryPanel({
 
   if (revisions.length === 0) {
     return (
-      <section className="border-line bg-surface rounded-2xl border p-8 text-center">
+      <section className="border-line bg-surface rounded-lg border p-8 text-center">
         <History size={24} className="text-subtle mx-auto" aria-hidden />
         <h2 className="text-fg mt-3 text-lg font-bold">No published revisions yet</h2>
         <p className="text-subtle mt-1 text-sm">
@@ -75,7 +75,7 @@ export default function VersionHistoryPanel({
   }
 
   return (
-    <section className="border-line bg-surface rounded-2xl border p-4 md:p-6">
+    <section className="border-line bg-surface rounded-lg border p-4 md:p-6">
       <div className="border-line border-b pb-4">
         <h2 className="text-fg text-lg font-bold tracking-tight">Published Revision History</h2>
         <p className="text-subtle mt-1 text-sm">

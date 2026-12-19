@@ -57,7 +57,7 @@ function CategoriesSkeleton() {
     <div className="animate-pulse space-y-4" aria-busy="true" aria-label="Loading categories">
       <div className="bg-line h-10 w-64 rounded-xl" />
       <div className="bg-line h-11 rounded-xl" />
-      <div className="bg-line h-72 rounded-2xl" />
+      <div className="bg-line h-72 rounded-lg" />
     </div>
   );
 }

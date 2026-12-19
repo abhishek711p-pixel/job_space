@@ -24,7 +24,7 @@ async function CmsLoader({ searchParams }: { searchParams: SearchParams }) {
 
 export default function AdminCmsPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <Suspense fallback={<div className="bg-line h-96 animate-pulse rounded-2xl" />}>
+    <Suspense fallback={<div className="bg-line h-96 animate-pulse rounded-lg" />}>
       <CmsLoader searchParams={searchParams} />
     </Suspense>
   );

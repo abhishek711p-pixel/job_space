@@ -13,7 +13,6 @@ import {
   LayoutDashboard,
   MapPin,
   Menu,
-  Plus,
   SlidersHorizontal,
   Users,
   X,
@@ -26,18 +25,17 @@ const CONTENT_HREF = "/admin/cms";
 const links = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/jobs", label: "Jobs", icon: Briefcase },
-  { href: "/admin/jobs/new", label: "Add job", icon: Plus },
-  { href: "/admin/categories", label: "Categories", icon: FolderKanban },
   { href: "/admin/applications", label: "Applications", icon: Inbox },
   { href: "/admin/rounds", label: "Rounds", icon: ClipboardCheck },
-  { href: "/admin/learners", label: "Learners", icon: Users },
+  { href: "/admin/learners", label: "Users & learners", icon: Users },
+  { href: "/admin/categories", label: "Categories", icon: FolderKanban },
   { href: "/admin/centres", label: "Centres", icon: MapPin },
   { href: CONTENT_HREF, label: "Content", icon: SlidersHorizontal },
 ];
 
 type ContentToggleState = { route: string; open: boolean } | null;
 
-// The most specific link that matches wins, so /admin/jobs/new lights "Add job" only.
+// The most specific section stays active on detail and create pages.
 function activeHref(pathname: string): string | undefined {
   return links
     .map((l) => l.href)
@@ -65,13 +63,13 @@ function ContentRowButton({
       title={collapsed ? "Content" : undefined}
       aria-expanded={showSubmenu}
       aria-controls={submenuId}
-      className={`flex min-h-10 w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium whitespace-nowrap transition-colors ${
+      className={`flex min-h-10 w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium whitespace-nowrap transition-colors ${
         collapsed ? "justify-center px-0" : "justify-between"
       } ${
         isOnContent
           ? showSubmenu
             ? "bg-fg/10 text-fg font-semibold"
-            : "bg-fg text-canvas font-semibold"
+            : "bg-accent-soft text-fg font-semibold"
           : "text-subtle hover:bg-canvas hover:text-fg"
       }`}
     >
@@ -139,7 +137,7 @@ function ContentNavGroup({
         <nav
           id={submenuId}
           aria-label="Content sections"
-          className="border-line bg-fg/[0.04] mt-1.5 ml-2.5 rounded-2xl border p-2"
+          className="border-line bg-fg/[0.04] mt-1.5 ml-2.5 rounded-lg border p-2"
         >
           <ul className="space-y-0.5">
             {CMS_CATEGORIES.map(({ id, label, icon: Icon }) => {
@@ -152,7 +150,7 @@ function ContentNavGroup({
                     onClick={onNavigate}
                     className={`flex min-h-10 items-center gap-2 rounded-xl px-2.5 py-2 text-[13px] leading-snug font-medium transition-colors ${
                       isSectionActive
-                        ? "bg-fg text-canvas font-semibold"
+                        ? "bg-accent-soft text-fg font-semibold"
                         : "text-subtle hover:bg-fg/[0.08] hover:text-fg"
                     }`}
                   >
@@ -193,6 +191,8 @@ function SidebarLinks({
     <div className="flex h-full flex-col justify-between gap-4">
       <ul className="space-y-1">
         {links.map(({ href, label, icon: Icon }) => {
+          const group = href === "/admin" ? "Workspace" : href === "/admin/jobs" ? "Recruitment" : href === "/admin/rounds" ? "Qualification" : href === "/admin/categories" ? "Settings" : null;
+          const heading = group && !collapsed;
           if (href === CONTENT_HREF) {
             return (
               <Suspense
@@ -223,16 +223,17 @@ function SidebarLinks({
           const isActive = href === active;
           return (
             <li key={href}>
+              {heading && <div className="text-subtle px-3 pt-4 pb-1 text-[11px] font-semibold uppercase tracking-wider">{group}</div>}
               <Link
                 href={href}
                 title={collapsed ? label : undefined}
                 aria-current={isActive ? "page" : undefined}
                 onClick={handleOtherLinkClick}
-                className={`flex min-h-10 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium whitespace-nowrap transition-colors ${
+                className={`flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors ${
                   collapsed ? "justify-center px-0" : ""
                 } ${
                   isActive
-                    ? "bg-fg text-canvas font-semibold"
+                    ? "bg-accent-soft text-fg font-semibold"
                     : "text-subtle hover:bg-canvas hover:text-fg"
                 }`}
               >
@@ -249,7 +250,7 @@ function SidebarLinks({
           href="/"
           title={collapsed ? "View live site" : undefined}
           onClick={handleOtherLinkClick}
-          className={`text-subtle hover:bg-canvas hover:text-fg flex min-h-10 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium whitespace-nowrap transition-colors ${
+          className={`text-subtle hover:bg-canvas hover:text-fg flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors ${
             collapsed ? "justify-center px-0" : ""
           }`}
         >
@@ -293,7 +294,7 @@ export default function AdminShell({
 
   return (
     <div className="bg-canvas min-h-dvh">
-      <header className="border-line bg-surface/95 fixed inset-x-0 top-0 z-40 h-16 border-b backdrop-blur">
+      <header className="border-line bg-surface fixed inset-x-0 top-0 z-40 h-16 border-b">
         <div className="flex h-full w-full items-center gap-2 px-3 sm:gap-3 sm:px-5">
           <button
             type="button"
@@ -349,7 +350,7 @@ export default function AdminShell({
           id="admin-sidebar"
           aria-label="Admin sidebar"
           className={`border-line bg-surface sticky top-16 hidden h-[calc(100dvh-4rem)] shrink-0 overflow-y-auto border-r p-3 transition-[width] duration-200 lg:block ${
-            desktopCollapsed ? "w-[72px]" : "w-60"
+            desktopCollapsed ? "w-[72px]" : "w-56"
           }`}
         >
           <SidebarLinks
@@ -361,8 +362,8 @@ export default function AdminShell({
           />
         </aside>
 
-        <main className="min-w-0 flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-6">
-          <div className="mx-auto w-full max-w-[1360px]">{children}</div>
+        <main className="min-w-0 flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-8">
+          <div className="mx-auto w-full max-w-[1440px]">{children}</div>
         </main>
       </div>
     </div>

@@ -31,7 +31,7 @@ export default function AdminCentresPage({ searchParams }: { searchParams: Searc
     <>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-fg text-2xl font-bold tracking-tight md:text-3xl">Test centres</h1>
+          <h1 className="text-fg text-2xl font-semibold tracking-tight md:text-[28px]">Test centres</h1>
           <p className="text-subtle mt-1 text-[15px]">
             PW centres where offline rounds happen. Pick them on each job.
           </p>
@@ -143,14 +143,14 @@ async function CentreList({ searchParams }: { searchParams: SearchParams }) {
       </p>
 
       {rows.length === 0 ? (
-        <div className="border-line bg-surface rounded-2xl border p-8 text-center">
+        <div className="border-line bg-surface rounded-lg border p-8 text-center">
           <p className="text-fg text-[17px] font-semibold">No centres here</p>
           <p className="text-subtle mt-1 text-[15px]">
             Add one, import a CSV, or try another filter.
           </p>
         </div>
       ) : (
-        <ul className="border-line bg-surface divide-line divide-y overflow-hidden rounded-2xl border">
+        <ul className="border-line bg-surface divide-line divide-y overflow-hidden rounded-lg border">
           {rows.map((c) => (
             <li key={c.id} className="flex flex-col gap-3 p-4 md:flex-row md:items-center">
               <div className="min-w-0 flex-1">
@@ -237,7 +237,7 @@ function ListSkeleton() {
   return (
     <div className="mt-6 animate-pulse space-y-3" aria-busy="true" aria-label="Loading centres">
       <div className="bg-line h-10 w-72 rounded-full" />
-      <div className="border-line bg-surface h-72 rounded-2xl border" />
+      <div className="border-line bg-surface h-72 rounded-lg border" />
     </div>
   );
 }

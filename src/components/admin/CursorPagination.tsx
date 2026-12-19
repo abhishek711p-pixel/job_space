@@ -19,7 +19,7 @@ export default function CursorPagination({
   return (
     <nav
       aria-label="Pagination"
-      className="border-line bg-surface flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-sm"
+      className="border-line bg-surface flex flex-wrap items-center justify-between gap-3 rounded-lg border px-4 py-3 text-sm"
     >
       <p className="text-subtle text-xs sm:text-sm">{summary}</p>
       <div className="flex items-center gap-2">

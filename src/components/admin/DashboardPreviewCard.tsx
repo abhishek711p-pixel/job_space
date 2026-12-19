@@ -21,7 +21,7 @@ export default function DashboardPreviewCard({
   children: React.ReactNode;
 }) {
   return (
-    <section className={`border-line bg-surface flex flex-col rounded-2xl border ${className}`}>
+    <section className={`border-line bg-surface flex flex-col rounded-lg border ${className}`}>
       <div className="flex flex-wrap items-start justify-between gap-3 px-4 pt-4 pb-2 md:px-5 md:pt-5">
         <div className="min-w-0">
           <h2 className="text-fg text-[17px] font-semibold">{title}</h2>

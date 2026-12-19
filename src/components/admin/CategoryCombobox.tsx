@@ -110,7 +110,7 @@ export default function CategoryCombobox({
         <ul
           id={listId}
           role="listbox"
-          className="border-line bg-surface absolute z-50 mt-2 max-h-72 w-full overflow-y-auto overscroll-contain rounded-2xl border p-1.5 shadow-[0_12px_32px_-8px_rgb(0_0_0/0.18)]"
+          className="border-line bg-surface absolute z-50 mt-2 max-h-72 w-full overflow-y-auto overscroll-contain rounded-lg border p-1.5 shadow-[0_12px_32px_-8px_rgb(0_0_0/0.18)]"
         >
           {options.map((option, index) => {
             const selected = option.kind === "existing" && option.category.slug === exact?.slug;

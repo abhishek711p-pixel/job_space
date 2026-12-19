@@ -78,8 +78,8 @@ export async function endAdminSession(): Promise<void> {
 
 export function safeAdminNext(raw: unknown): string {
   const value = typeof raw === "string" ? raw : "";
-  if (!value.startsWith("/admin") || value.startsWith("//") || value.startsWith("/admin/login")) {
-    return "/admin";
-  }
-  return value;
+  if (!value.startsWith("/admin") || value.includes("\\")) return "/admin";
+  const path = new URL(value, "https://admin.invalid");
+  if (path.origin !== "https://admin.invalid" || (path.pathname !== "/admin" && !path.pathname.startsWith("/admin/")) || path.pathname === "/admin/login" || path.pathname.startsWith("/admin/login/")) return "/admin";
+  return `${path.pathname}${path.search}${path.hash}`;
 }

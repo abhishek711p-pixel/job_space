@@ -85,7 +85,8 @@ export async function listLearnersForAdmin(opts: {
   const now = opts.now ?? new Date();
   const sort = opts.sort === "name_asc" ? "name_asc" : "newest";
   const dir: "next" | "prev" = opts.dir === "prev" ? "prev" : "next";
-  const decoded = decodeAdminCursor(opts.cursor);
+  const rawCursor = decodeAdminCursor(opts.cursor);
+  const decoded = rawCursor && (sort === "name_asc" || !Number.isNaN(Date.parse(String(rawCursor.s)))) ? rawCursor : null;
 
   const where: Prisma.UserWhereInput = {
     AND: [filterWhere(opts.filter, now), searchWhere(opts.q)],
@@ -94,26 +95,24 @@ export async function listLearnersForAdmin(opts: {
   const orderBy: Prisma.UserOrderByWithRelationInput[] =
     sort === "name_asc"
       ? dir === "prev"
-        ? [{ name: "desc" }, { id: "desc" }]
-        : [{ name: "asc" }, { id: "asc" }]
+        ? [{ name: { sort: "desc", nulls: "first" } }, { id: "desc" }]
+        : [{ name: { sort: "asc", nulls: "last" } }, { id: "asc" }]
       : dir === "prev"
         ? [{ createdAt: "asc" }, { id: "asc" }]
         : [{ createdAt: "desc" }, { id: "desc" }];
 
   const cursorWhere: Prisma.UserWhereInput | undefined = decoded
     ? sort === "name_asc"
-      ? {
-          OR:
-            dir === "prev"
-              ? [
-                  { name: { lt: String(decoded.s) } },
-                  { AND: [{ name: { equals: String(decoded.s) } }, { id: { lt: decoded.id } }] },
-                ]
-              : [
-                  { name: { gt: String(decoded.s) } },
-                  { AND: [{ name: { equals: String(decoded.s) } }, { id: { gt: decoded.id } }] },
-                ],
-        }
+      ? decoded.s === 0
+        ? { OR: [
+            { name: null, id: dir === "prev" ? { lt: decoded.id } : { gt: decoded.id } },
+            ...(dir === "prev" ? [{ name: { not: null } }] : []),
+          ] }
+        : { OR: [
+            { name: dir === "prev" ? { lt: String(decoded.s) } : { gt: String(decoded.s) } },
+            { name: String(decoded.s), id: dir === "prev" ? { lt: decoded.id } : { gt: decoded.id } },
+            ...(dir === "next" ? [{ name: null }] : []),
+          ] }
       : (() => {
           const dt = new Date(String(decoded.s));
           if (Number.isNaN(dt.getTime())) return undefined;
@@ -178,7 +177,7 @@ export async function listLearnersForAdmin(opts: {
 
   const cursorFor = (u: (typeof rows)[number]) =>
     sort === "name_asc"
-      ? encodeAdminCursor(u.name ?? "", u.id)
+      ? encodeAdminCursor(u.name ?? 0, u.id)
       : encodeAdminCursor(u.createdAt.toISOString(), u.id);
 
   const hasPrev = dir === "prev" ? hasMoreWindow : Boolean(decoded);

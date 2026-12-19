@@ -3,7 +3,7 @@
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "@/components/ui/Link";
-import { GoogleIcon, LinkedInIcon } from "@/components/auth/BrandIcons";
+import { GoogleIcon } from "@/components/auth/BrandIcons";
 import ApplySteps from "@/components/apply/ApplySteps";
 import DetailsForm from "@/components/auth/DetailsForm";
 import { SYNC_FLAG } from "@/lib/saved-jobs";
@@ -19,7 +19,7 @@ type Props = {
   nextPath: string;
   applying: boolean;
   initialStep?: Step;
-  providers?: { google: boolean; linkedin: boolean };
+  providers?: { google: boolean };
   notice?: string | null;
 };
 
@@ -31,14 +31,13 @@ function OtherOptions({
   providers,
 }: {
   nextPath: string;
-  providers: { google: boolean; linkedin: boolean };
+  providers: { google: boolean };
 }) {
   const [notice, setNotice] = useState("");
   const button =
     "border-line bg-surface text-fg hover:bg-canvas flex items-center justify-center gap-2.5 rounded-2xl border py-3.5 text-[16px] font-semibold transition-colors";
   const options = [
     { id: "google" as const, label: "Google", icon: GoogleIcon },
-    { id: "linkedin" as const, label: "LinkedIn", icon: LinkedInIcon },
   ];
   return (
     <>
@@ -47,7 +46,7 @@ function OtherOptions({
         <span className="text-muted text-sm">or continue with</span>
         <span className="bg-line h-px flex-1" />
       </div>
-      <div className="mt-6 grid grid-cols-2 gap-3">
+      <div className="mt-6 grid grid-cols-1">
         {options.map(({ id, label, icon: Icon }) =>
           providers[id] ? (
             <a
@@ -95,7 +94,7 @@ export default function SignInFlow({
   nextPath,
   applying,
   initialStep = "phone",
-  providers = { google: false, linkedin: false },
+  providers = { google: false },
   notice = null,
 }: Props) {
   const router = useRouter();
@@ -109,7 +108,7 @@ export default function SignInFlow({
   const [now, setNow] = useState(() => Date.now());
   const [pending, startTransition] = useTransition();
 
-  // Whatever sign-in route follows (code or Google/LinkedIn), the first page
+  // Whatever sign-in route follows (code or Google), the first page
   // after it should merge saved jobs, including one saved just before signing in.
   useEffect(() => {
     try {

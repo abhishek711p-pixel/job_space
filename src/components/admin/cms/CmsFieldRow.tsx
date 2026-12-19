@@ -22,7 +22,7 @@ export function CmsSectionCard({
   children: React.ReactNode;
 }) {
   return (
-    <section className="border-line bg-surface rounded-2xl border p-4 md:p-6">
+    <section className="border-line bg-surface rounded-lg border p-4 md:p-6">
       <div className="border-line flex flex-wrap items-start justify-between gap-3 border-b pb-4">
         <div className="min-w-0 flex-1">
           <h2 className="text-fg text-lg font-bold tracking-tight">{title}</h2>

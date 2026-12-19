@@ -30,7 +30,7 @@ async function Gate({ searchParams }: { searchParams: SearchParams }) {
 export default function AdminLoginPage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <main className="bg-canvas grid min-h-dvh place-items-center px-4 py-10">
-      <div className="border-line bg-surface w-full max-w-sm rounded-3xl border p-6 shadow-sm md:p-8">
+      <div className="border-line bg-surface w-full max-w-sm rounded-xl border p-6 shadow-sm md:p-8">
         <div className="flex items-center gap-2.5">
           <BrandLogo size={30} />
           <span className="text-fg font-semibold">

@@ -27,14 +27,6 @@ const envSchema = z.object({
     .string()
     .optional()
     .transform((v) => v || undefined),
-  LINKEDIN_CLIENT_ID: z
-    .string()
-    .optional()
-    .transform((v) => v || undefined),
-  LINKEDIN_CLIENT_SECRET: z
-    .string()
-    .optional()
-    .transform((v) => v || undefined),
   APP_URL: z
     .union([z.url(), z.literal("")])
     .optional()

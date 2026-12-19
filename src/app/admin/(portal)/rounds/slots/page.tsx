@@ -16,7 +16,7 @@ import { formatIstDate, formatIstTime, istDayKey, istInstant } from "@/lib/quali
 import { formatPhone } from "@/lib/auth/phone";
 
 const path = "/admin/rounds/slots";
-const card = "border-line bg-surface rounded-2xl border p-4 sm:p-5";
+const card = "border-line bg-surface rounded-lg border p-4 sm:p-5";
 const button = "bg-fg text-canvas rounded-xl px-4 py-2 text-sm font-semibold";
 const statuses = {
   BOOKED: "Booked",
@@ -248,7 +248,7 @@ export default function SlotSchedulePage({ searchParams }: { searchParams: Query
       <Link href="/admin/rounds" className="text-subtle text-sm font-semibold">
         Back to rounds
       </Link>
-      <h1 className="text-fg mt-3 text-2xl font-bold tracking-tight md:text-3xl">
+      <h1 className="text-fg mt-3 text-2xl font-semibold tracking-tight md:text-[28px]">
         Test slots and registrations
       </h1>
       <p className="text-subtle mt-1 text-[15px]">

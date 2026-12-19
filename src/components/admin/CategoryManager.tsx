@@ -212,7 +212,7 @@ export default function CategoryManager({
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-fg text-2xl font-bold tracking-tight md:text-3xl">Categories</h1>
+          <h1 className="text-fg text-2xl font-semibold tracking-tight md:text-[28px]">Categories</h1>
           <p className="text-subtle mt-1 text-[15px]">
             Organize job categories, display order, and navigation icons cleanly at scale.
           </p>
@@ -286,7 +286,7 @@ export default function CategoryManager({
       <p className="text-subtle text-sm">{summaryText}</p>
 
       {rows.length === 0 ? (
-        <div className="border-line bg-surface rounded-2xl border p-8 text-center">
+        <div className="border-line bg-surface rounded-lg border p-8 text-center">
           <p className="text-fg text-[17px] font-semibold">No categories match</p>
           <p className="text-subtle mt-1 text-[15px]">
             {q || filter !== "all"
@@ -300,7 +300,7 @@ export default function CategoryManager({
             {rows.map((cat) => {
               const Icon = CATEGORY_ICONS[cat.icon] ?? FALLBACK_ICON;
               return (
-                <li key={cat.id} className="border-line bg-surface rounded-2xl border p-4">
+                <li key={cat.id} className="border-line bg-surface rounded-lg border p-4">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-3">
                       <span className="bg-canvas border-line text-fg grid h-10 w-10 shrink-0 place-items-center rounded-xl border">
@@ -345,7 +345,7 @@ export default function CategoryManager({
             })}
           </ul>
 
-          <div className="border-line bg-surface hidden overflow-x-auto rounded-2xl border md:block">
+          <div className="border-line bg-surface hidden overflow-x-auto rounded-lg border md:block">
             <table className="w-full text-left text-[15px]">
               <thead className="border-line text-subtle border-b text-sm">
                 <tr>
@@ -443,7 +443,7 @@ export default function CategoryManager({
         >
           <form
             onSubmit={handleSave}
-            className="border-line bg-surface w-full max-w-md rounded-2xl border p-5 shadow-2xl md:p-6"
+            className="border-line bg-surface w-full max-w-md rounded-lg border p-5 shadow-2xl md:p-6"
           >
             <div className="flex items-center justify-between gap-2">
               <h2 id="cat-modal-title" className="text-fg text-lg font-bold">
@@ -560,7 +560,7 @@ export default function CategoryManager({
           aria-labelledby="cat-del-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
         >
-          <div className="border-line bg-surface w-full max-w-md rounded-2xl border p-5 shadow-2xl">
+          <div className="border-line bg-surface w-full max-w-md rounded-lg border p-5 shadow-2xl">
             <h2 id="cat-del-title" className="text-fg text-lg font-bold">
               Delete category &ldquo;{deleting.name}&rdquo;?
             </h2>

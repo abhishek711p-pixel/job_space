@@ -35,7 +35,7 @@ function hrefWith(p: {
   dir?: "next" | "prev";
 }) {
   const s = new URLSearchParams();
-  if (p.filter && p.filter !== "all") s.set("filter", p.filter);
+  if (p.filter && p.filter !== "registered") s.set("filter", p.filter);
   if (p.q) s.set("q", p.q);
   if (p.sort && p.sort !== "newest") s.set("sort", p.sort);
   if (p.cursor) s.set("cursor", p.cursor);
@@ -47,12 +47,12 @@ function hrefWith(p: {
 export default function AdminLearnersPage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <>
-      <h1 className="text-fg text-2xl font-bold tracking-tight md:text-3xl">Users & Learners</h1>
+      <h1 className="text-fg text-2xl font-semibold tracking-tight md:text-[28px]">Users & Learners</h1>
       <p className="text-subtle mt-1 text-[15px]">
         Registered users, Qualification round participants, passport levels, applications, and test
         results.
       </p>
-      <Suspense fallback={<div className="bg-line mt-6 h-96 animate-pulse rounded-2xl" />}>
+      <Suspense fallback={<div className="bg-line mt-6 h-96 animate-pulse rounded-lg" />}>
         <LearnersTable searchParams={searchParams} />
       </Suspense>
     </>
@@ -64,7 +64,7 @@ async function LearnersTable({ searchParams }: { searchParams: SearchParams }) {
   await requireAdmin("/admin/learners");
   const sp = await searchParams;
   const raw = one(sp.filter);
-  const filter: LearnerFilter = isLearnerFilter(raw) ? raw : "all";
+  const filter: LearnerFilter = isLearnerFilter(raw) ? raw : "registered";
   const q = one(sp.q).trim();
   const sort = one(sp.sort) === "name_asc" ? "name_asc" : "newest";
   const cursor = one(sp.cursor) || undefined;
@@ -136,7 +136,7 @@ async function LearnersTable({ searchParams }: { searchParams: SearchParams }) {
               key={f.key}
               href={hrefWith({ filter: f.key, q, sort })}
               aria-current={on ? "page" : undefined}
-              className={`rounded-full border px-3.5 py-1.5 text-sm font-medium ${
+              className={`rounded-md border px-3.5 py-1.5 text-sm font-medium ${
                 on ? "border-fg bg-fg text-canvas" : "border-line text-fg hover:bg-canvas"
               }`}
             >
@@ -155,7 +155,7 @@ async function LearnersTable({ searchParams }: { searchParams: SearchParams }) {
       </p>
 
       {result.rows.length === 0 ? (
-        <div className="border-line bg-surface rounded-2xl border p-10 text-center">
+        <div className="border-line bg-surface rounded-lg border p-10 text-center">
           <Users size={24} className="text-subtle mx-auto" aria-hidden />
           <p className="text-fg mt-3 font-semibold">No matching users or learners</p>
           <p className="text-subtle mt-1 text-sm">
@@ -163,7 +163,7 @@ async function LearnersTable({ searchParams }: { searchParams: SearchParams }) {
           </p>
         </div>
       ) : (
-        <ul className="border-line bg-surface divide-line divide-y rounded-2xl border">
+        <ul className="border-line bg-surface divide-line divide-y rounded-lg border">
           <li
             aria-hidden
             className="text-subtle hidden grid-cols-[minmax(0,1.4fr)_minmax(0,1.2fr)_110px_minmax(0,1.5fr)_20px] gap-4 px-4 py-2.5 text-xs font-semibold tracking-wide uppercase lg:grid"

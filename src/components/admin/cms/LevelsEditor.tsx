@@ -218,7 +218,7 @@ export default function LevelsEditor({
           issues.find((i) => i.path === `${issuePrefix}${field}`)?.message;
 
         return (
-          <section key={lvl.level} className="border-line bg-surface rounded-2xl border p-4 md:p-6">
+          <section key={lvl.level} className="border-line bg-surface rounded-lg border p-4 md:p-6">
             <div className="border-line flex flex-wrap items-center justify-between gap-3 border-b pb-4">
               <div>
                 <div className="flex flex-wrap items-center gap-2">

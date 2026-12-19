@@ -38,7 +38,7 @@ export default function NewJobPage() {
       </p>
 
       <div className="mt-6">
-        <Suspense fallback={<div className="bg-line h-96 animate-pulse rounded-2xl" />}>
+        <Suspense fallback={<div className="bg-line h-96 animate-pulse rounded-lg" />}>
           <NewJobForm />
         </Suspense>
       </div>

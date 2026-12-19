@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { Download, Inbox } from "lucide-react";
 import { requireAdmin } from "@/lib/admin/auth";
 import { formatPhone } from "@/lib/auth/phone";
+import AdminApplicationJobFilter from "@/components/admin/AdminApplicationJobFilter";
 import ApplicationStatusForm from "@/components/admin/ApplicationStatusForm";
 import StatusPill from "@/components/applications/StatusPill";
 import { jobsWithApplications, listApplicationsForAdmin } from "@/lib/services/applications";
@@ -37,11 +38,11 @@ function hrefWith(params: { job?: string; status?: string; page?: number }) {
 export default function AdminApplicationsPage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <>
-      <h1 className="text-fg text-2xl font-bold tracking-tight md:text-3xl">Applications</h1>
+      <h1 className="text-fg text-2xl font-semibold tracking-tight md:text-[28px]">Applications</h1>
       <p className="text-subtle mt-1 text-[15px]">
         Every application sent with a passport. Set the status; the candidate sees it in Applied.
       </p>
-      <Suspense fallback={<div className="bg-line mt-6 h-96 animate-pulse rounded-2xl" />}>
+      <Suspense fallback={<div className="bg-line mt-6 h-96 animate-pulse rounded-lg" />}>
         <ApplicationsTable searchParams={searchParams} />
       </Suspense>
     </>
@@ -76,7 +77,7 @@ async function ApplicationsTable({ searchParams }: { searchParams: SearchParams 
               key={s ?? "all"}
               href={hrefWith({ job: jobId, status: s })}
               aria-current={on ? "page" : undefined}
-              className={`rounded-full border px-3.5 py-1.5 text-sm font-medium ${
+              className={`rounded-md border px-3.5 py-1.5 text-sm font-medium ${
                 on
                   ? "border-fg bg-fg text-canvas"
                   : "border-line bg-surface text-fg hover:bg-canvas"
@@ -88,26 +89,9 @@ async function ApplicationsTable({ searchParams }: { searchParams: SearchParams 
         })}
       </nav>
 
-      {jobs.length > 0 && (
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-          <span className="text-subtle">Job:</span>
-          <Link
-            href={hrefWith({ status })}
-            className={`rounded-lg px-2.5 py-1 ${!jobId ? "bg-canvas text-fg font-semibold" : "text-subtle hover:text-fg"}`}
-          >
-            All jobs
-          </Link>
-          {jobs.map((j) => (
-            <Link
-              key={j.id}
-              href={hrefWith({ job: j.id, status })}
-              className={`rounded-lg px-2.5 py-1 ${j.id === jobId ? "bg-canvas text-fg font-semibold" : "text-subtle hover:text-fg"}`}
-            >
-              {j.title} {j.company.name}
-            </Link>
-          ))}
-        </div>
-      )}
+      <div className="mt-4 max-w-md">
+        <AdminApplicationJobFilter jobId={jobId ?? ""} status={status} jobs={jobs.map((job) => ({ value: job.id, label: `${job.title} · ${job.company.name}` }))} />
+      </div>
 
       <p className="text-subtle mt-5 text-sm">
         {total} {total === 1 ? "application" : "applications"}
@@ -115,7 +99,7 @@ async function ApplicationsTable({ searchParams }: { searchParams: SearchParams 
       </p>
 
       {booked.total > 0 && (
-        <section className="border-line bg-surface mt-4 rounded-2xl border p-4 md:p-5">
+        <section className="border-line bg-surface mt-4 rounded-lg border p-4 md:p-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="text-fg text-[17px] font-semibold">
               Booked a round for a job{" "}
@@ -156,18 +140,18 @@ async function ApplicationsTable({ searchParams }: { searchParams: SearchParams 
       )}
 
       {rows.length === 0 ? (
-        <div className="border-line bg-surface mt-4 rounded-2xl border p-10 text-center">
+        <div className="border-line bg-surface mt-4 rounded-lg border p-10 text-center">
           <Inbox size={24} className="text-subtle mx-auto" aria-hidden />
           <p className="text-fg mt-3 font-semibold">No applications here yet</p>
         </div>
       ) : (
-        <ul className="mt-4 space-y-3">
+        <ul className="border-line bg-surface divide-line mt-4 divide-y rounded-lg border">
           {rows.map((a) => {
             const profile = a.user.profile;
             return (
               <li
                 key={a.id}
-                className="border-line bg-surface grid gap-4 rounded-2xl border p-4 md:grid-cols-[minmax(0,1fr)_280px]"
+                className="grid gap-4 p-4 md:grid-cols-[minmax(0,1fr)_280px]"
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">

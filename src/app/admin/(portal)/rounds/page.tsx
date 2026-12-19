@@ -39,7 +39,7 @@ const STATUS_LABEL: Record<string, string> = {
 export default function AdminRoundsPage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <>
-      <h1 className="text-fg text-2xl font-bold tracking-tight md:text-3xl">
+      <h1 className="text-fg text-2xl font-semibold tracking-tight md:text-[28px]">
         Qualification rounds
       </h1>
       <p className="text-subtle mt-1 text-[15px]">
@@ -53,7 +53,7 @@ export default function AdminRoundsPage({ searchParams }: { searchParams: Search
       </Link>
       <Suspense
         fallback={
-          <div className="border-line bg-surface mt-6 h-64 animate-pulse rounded-2xl border" />
+          <div className="border-line bg-surface mt-6 h-64 animate-pulse rounded-lg border" />
         }
       >
         <Rounds searchParams={searchParams} />
@@ -85,7 +85,7 @@ async function Rounds({ searchParams }: { searchParams: SearchParams }) {
             key={t.key}
             href={`/admin/rounds?tab=${t.key}`}
             aria-current={t.key === tab ? "page" : undefined}
-            className={`rounded-full px-4 py-2 text-sm font-semibold ${
+            className={`rounded-md px-4 py-2 text-sm font-semibold ${
               t.key === tab ? "bg-fg text-canvas" : "border-line text-fg hover:bg-canvas border"
             }`}
           >
@@ -96,18 +96,18 @@ async function Rounds({ searchParams }: { searchParams: SearchParams }) {
       </nav>
 
       {rows.length === 0 ? (
-        <p className="border-line bg-surface text-subtle mt-6 rounded-2xl border p-8 text-center text-[15px]">
+        <p className="border-line bg-surface text-subtle mt-6 rounded-lg border p-8 text-center text-[15px]">
           {tab === "open"
             ? "No rounds booked yet. Bookings show here the moment a learner books."
             : "Nothing here."}
         </p>
       ) : (
-        <ul className="mt-6 space-y-3">
+        <ul className="border-line bg-surface divide-line mt-6 divide-y rounded-lg border">
           {rows.map((b) => {
             const centre = b.centre;
             const areas = readAreaScores(b.areaScores);
             return (
-              <li key={b.id} className="border-line bg-surface rounded-2xl border p-4">
+              <li key={b.id} className="p-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="text-fg text-[16px] font-semibold">

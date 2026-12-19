@@ -121,7 +121,7 @@ type Props = {
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <fieldset className="border-line bg-surface rounded-2xl border p-4 md:p-6">
+    <fieldset className="border-line bg-surface rounded-lg border p-4 md:p-6">
       <legend className="text-subtle float-left mb-4 w-full text-sm font-semibold tracking-wide uppercase">
         {title}
       </legend>
@@ -1029,7 +1029,7 @@ export default function JobForm({
         )}
       </Section>
 
-      <div className="border-line bg-surface/95 flex flex-wrap items-center justify-end gap-2 rounded-2xl border px-3 py-2 shadow-sm backdrop-blur md:sticky md:bottom-3 md:z-20 md:ml-auto md:w-fit">
+      <div className="border-line bg-surface/95 flex flex-wrap items-center justify-end gap-2 rounded-lg border px-3 py-2 shadow-sm backdrop-blur md:sticky md:bottom-3 md:z-20 md:ml-auto md:w-fit">
         {saveStatus !== "idle" && (
           <span
             className="text-subtle mr-auto px-1.5 text-xs font-medium md:mr-2"

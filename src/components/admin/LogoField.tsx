@@ -56,7 +56,7 @@ export default function LogoField({ currentUrl, companyName, color, error }: Pro
       <span className="text-fg block text-[15px] font-medium">Company logo</span>
       <div className="mt-2 flex flex-wrap items-center gap-4">
         <span
-          className={`grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-2xl ${
+          className={`grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-lg ${
             shown ? "border-line border bg-white" : ""
           }`}
           style={shown ? undefined : { backgroundColor: color }}

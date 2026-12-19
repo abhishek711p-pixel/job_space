@@ -117,7 +117,7 @@ export default function AdminJobsToolbar({
                 key={t.label}
                 href={statusHref(t.value)}
                 aria-current={active ? "page" : undefined}
-                className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
+                className={`rounded-md px-4 py-1.5 text-sm font-medium transition-colors ${
                   active ? "bg-fg text-canvas" : "border-line text-fg hover:bg-surface border"
                 }`}
               >

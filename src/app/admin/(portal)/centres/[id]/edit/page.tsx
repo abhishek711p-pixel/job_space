@@ -24,7 +24,7 @@ export default function EditCentrePage({ params }: { params: Params }) {
         Edit centre
       </h1>
       <Suspense
-        fallback={<div className="border-line bg-surface h-96 animate-pulse rounded-2xl border" />}
+        fallback={<div className="border-line bg-surface h-96 animate-pulse rounded-lg border" />}
       >
         <EditForm params={params} />
       </Suspense>

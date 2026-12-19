@@ -177,7 +177,7 @@ export default function JdUploadArea({
             const dropped = e.dataTransfer.files?.[0];
             if (dropped) onFileSelected(dropped);
           }}
-          className={`border-line bg-surface/60 hover:bg-surface relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed p-6 text-center transition-colors ${
+          className={`border-line bg-surface/60 hover:bg-surface relative flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-6 text-center transition-colors ${
             dragOver ? "border-accent bg-accent-soft/30" : ""
           }`}
         >
@@ -216,7 +216,7 @@ export default function JdUploadArea({
             </div>
           ) : (
             <>
-              <div className="bg-canvas border-line text-accent grid h-12 w-12 place-items-center rounded-2xl border shadow-xs">
+              <div className="bg-canvas border-line text-accent grid h-12 w-12 place-items-center rounded-lg border shadow-xs">
                 <UploadCloud size={24} />
               </div>
               <p className="text-fg mt-3 text-sm font-semibold">

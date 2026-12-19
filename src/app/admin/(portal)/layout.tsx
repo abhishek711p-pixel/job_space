@@ -21,7 +21,7 @@ function GateSkeleton() {
   return (
     <div className="animate-pulse" aria-busy="true" aria-label="Loading">
       <div className="bg-line h-8 w-48 rounded-lg" />
-      <div className="border-line bg-surface mt-6 h-64 rounded-2xl border" />
+      <div className="border-line bg-surface mt-6 h-64 rounded-lg border" />
     </div>
   );
 }

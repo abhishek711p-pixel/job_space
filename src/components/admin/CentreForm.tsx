@@ -51,7 +51,7 @@ export default function CentreForm({ action, initial, submitLabel }: Props) {
         if (t instanceof HTMLInputElement && t.name in spot)
           setSpot((s) => ({ ...s, [t.name]: t.value }));
       }}
-      className="border-line bg-surface grid gap-5 rounded-2xl border p-4 md:grid-cols-2 md:p-6"
+      className="border-line bg-surface grid gap-5 rounded-lg border p-4 md:grid-cols-2 md:p-6"
     >
       {field("name", "Centre name", { placeholder: "PW Vidyapeeth, Laxmi Nagar", maxLength: 120 })}
       <label className="block">

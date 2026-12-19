@@ -6,13 +6,12 @@ import { readProfile, type OAuthProfile } from "@/lib/auth/oauth-profile";
 
 export type { OAuthProfile };
 
-export type ProviderId = "google" | "linkedin";
-const PROVIDER_IDS: ProviderId[] = ["google", "linkedin"];
+export type ProviderId = "google";
+const PROVIDER_IDS: ProviderId[] = ["google"];
 export const PROVIDER_NAMES: Record<ProviderId, string> = {
   google: "Google",
-  linkedin: "LinkedIn",
 };
-export const PROVIDER_ENUM = { google: "GOOGLE", linkedin: "LINKEDIN" } as const;
+export const PROVIDER_ENUM = { google: "GOOGLE" } as const;
 
 type ProviderConfig = {
   authorizeUrl: string;
@@ -25,27 +24,16 @@ type ProviderConfig = {
   clientSecret?: string;
 };
 
-function config(id: ProviderId): ProviderConfig {
-  if (id === "google") {
-    return {
-      authorizeUrl: "https://accounts.google.com/o/oauth2/v2/auth",
-      tokenUrl: "https://oauth2.googleapis.com/token",
-      userinfoUrl: "https://openidconnect.googleapis.com/v1/userinfo",
-      scope: "openid email profile",
-      pkce: true,
-      extraParams: { prompt: "select_account" },
-      clientId: env.GOOGLE_CLIENT_ID,
-      clientSecret: env.GOOGLE_CLIENT_SECRET,
-    };
-  }
+function config(_id: ProviderId): ProviderConfig {
   return {
-    authorizeUrl: "https://www.linkedin.com/oauth/v2/authorization",
-    tokenUrl: "https://www.linkedin.com/oauth/v2/accessToken",
-    userinfoUrl: "https://api.linkedin.com/v2/userinfo",
-    scope: "openid profile email",
-    pkce: false,
-    clientId: env.LINKEDIN_CLIENT_ID,
-    clientSecret: env.LINKEDIN_CLIENT_SECRET,
+    authorizeUrl: "https://accounts.google.com/o/oauth2/v2/auth",
+    tokenUrl: "https://oauth2.googleapis.com/token",
+    userinfoUrl: "https://openidconnect.googleapis.com/v1/userinfo",
+    scope: "openid email profile",
+    pkce: true,
+    extraParams: { prompt: "select_account" },
+    clientId: env.GOOGLE_CLIENT_ID,
+    clientSecret: env.GOOGLE_CLIENT_SECRET,
   };
 }
 
@@ -59,7 +47,7 @@ export function isProviderEnabled(id: ProviderId): boolean {
 }
 
 export function enabledProviders(): Record<ProviderId, boolean> {
-  return { google: isProviderEnabled("google"), linkedin: isProviderEnabled("linkedin") };
+  return { google: isProviderEnabled("google") };
 }
 
 const oauthSecret = createHash("sha256").update(`oauth:${sessionSecret}`).digest("hex");

@@ -163,11 +163,11 @@ export default function CmsWorkspace({
 
   return (
     <div className="space-y-5">
-      <header className="border-line bg-surface rounded-2xl border p-4 md:p-6">
+      <header className="border-line bg-surface rounded-lg border p-4 md:p-6">
         <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-fg text-2xl font-bold tracking-tight md:text-3xl">
+              <h1 className="text-fg text-2xl font-semibold tracking-tight md:text-[28px]">
                 Content Management
               </h1>
               <span className="border-line bg-canvas text-fg rounded-full border px-2.5 py-0.5 text-xs font-semibold">
@@ -271,7 +271,7 @@ export default function CmsWorkspace({
       {feedback && (
         <div
           role={feedback.kind === "error" ? "alert" : "status"}
-          className={`flex items-start justify-between gap-3 rounded-2xl border p-4 text-sm ${
+          className={`flex items-start justify-between gap-3 rounded-lg border p-4 text-sm ${
             feedback.kind === "error"
               ? "border-danger/35 bg-danger-soft text-danger"
               : "border-success/35 bg-success-soft text-fg"
@@ -310,7 +310,7 @@ export default function CmsWorkspace({
       {!clientValidation.ok && (
         <div
           role="alert"
-          className="border-danger/35 bg-danger-soft text-danger rounded-2xl border p-4 text-sm"
+          className="border-danger/35 bg-danger-soft text-danger rounded-lg border p-4 text-sm"
         >
           <p className="font-semibold">
             {clientIssues.length} validation {clientIssues.length === 1 ? "issue" : "issues"} in
@@ -329,7 +329,7 @@ export default function CmsWorkspace({
           role="dialog"
           aria-modal="true"
           aria-labelledby="publish-confirm-title"
-          className="border-accent/40 bg-surface rounded-2xl border p-5 shadow-lg"
+          className="border-accent/40 bg-surface rounded-lg border p-5 shadow-lg"
         >
           <h2 id="publish-confirm-title" className="text-fg text-lg font-bold">
             Publish CMS changes live?
@@ -380,7 +380,7 @@ export default function CmsWorkspace({
           role="dialog"
           aria-modal="true"
           aria-labelledby="discard-confirm-title"
-          className="border-danger/35 bg-surface rounded-2xl border p-5 shadow-lg"
+          className="border-danger/35 bg-surface rounded-lg border p-5 shadow-lg"
         >
           <h2 id="discard-confirm-title" className="text-fg text-lg font-bold">
             Discard all draft changes?
@@ -412,7 +412,7 @@ export default function CmsWorkspace({
 
       <div className="min-w-0 space-y-5">
         {effectiveCategory !== "levels" && (
-          <div className="border-line bg-surface rounded-2xl border px-4 py-3.5 md:px-6">
+          <div className="border-line bg-surface rounded-lg border px-4 py-3.5 md:px-6">
             <p className="text-fg text-base font-semibold">{activeMeta.label}</p>
             <p className="text-subtle mt-1 text-sm leading-relaxed">{activeMeta.description}</p>
           </div>

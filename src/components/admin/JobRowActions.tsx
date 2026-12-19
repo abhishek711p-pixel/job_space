@@ -2,17 +2,23 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Trash2 } from "lucide-react";
-import { deleteJobAction } from "@/app/admin/actions";
+import { MoreHorizontal } from "lucide-react";
+import Dropdown from "@/components/ui/Dropdown";
+import type { JobStatusValue } from "@/lib/constants";
+import { deleteJobAction, setJobStatusAction } from "@/app/admin/actions";
 
-export default function DeleteJobButton({
+export default function JobRowActions({
   id,
   title,
   applicantsCount,
+  editHref,
+  status,
 }: {
   id: string;
   title: string;
   applicantsCount: number;
+  editHref: string;
+  status: JobStatusValue;
 }) {
   const router = useRouter();
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -34,17 +40,37 @@ export default function DeleteJobButton({
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => {
-          setError(null);
-          setConfirmOpen(true);
-        }}
-        aria-label={`Delete ${title}`}
-        className="border-line text-subtle hover:border-danger/40 hover:text-danger inline-flex items-center justify-center rounded-lg border px-2.5 py-1.5 text-sm font-medium transition-colors"
-      >
-        <Trash2 size={15} aria-hidden />
-      </button>
+      <div className="flex flex-col items-end gap-1">
+        <Dropdown
+          value=""
+          label={`Actions for ${title}`}
+          icon={MoreHorizontal}
+          align="right"
+          options={[
+            { value: "", label: pending ? "Saving…" : "Actions" },
+            { value: "edit", label: "Edit job" },
+            { value: "status", label: status === "PUBLISHED" ? "Close listing" : "Publish listing" },
+            { value: "delete", label: "Delete job" },
+          ]}
+          onChange={(value) => {
+            if (pending) return;
+            setError(null);
+            if (value === "edit") router.push(editHref);
+            if (value === "delete") setConfirmOpen(true);
+            if (value === "status") {
+              startTransition(async () => {
+                try {
+                  await setJobStatusAction(id, status === "PUBLISHED" ? "CLOSED" : "PUBLISHED");
+                  router.refresh();
+                } catch {
+                  setError("Could not update this job. Please try again.");
+                }
+              });
+            }
+          }}
+        />
+        {error && !confirmOpen && <p role="alert" className="text-danger text-xs">{error}</p>}
+      </div>
 
       {confirmOpen && (
         <div
@@ -53,7 +79,7 @@ export default function DeleteJobButton({
           aria-labelledby={`del-job-${id}`}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
         >
-          <div className="border-line bg-surface w-full max-w-md rounded-2xl border p-5 shadow-2xl">
+          <div className="border-line bg-surface w-full max-w-md rounded-lg border p-5 shadow-2xl">
             <h2 id={`del-job-${id}`} className="text-fg text-lg font-bold">
               Delete job &ldquo;{title}&rdquo;?
             </h2>

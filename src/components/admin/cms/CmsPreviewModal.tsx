@@ -56,7 +56,7 @@ export default function CmsPreviewModal({
       aria-labelledby="cms-preview-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3 md:p-6"
     >
-      <div className="border-line bg-surface flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border shadow-2xl">
+      <div className="border-line bg-surface flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-lg border shadow-2xl">
         <header className="border-line bg-canvas flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3 md:px-6">
           <div className="flex items-center gap-2.5">
             <Eye size={18} className="text-accent shrink-0" aria-hidden />
@@ -111,7 +111,7 @@ export default function CmsPreviewModal({
         <div className="flex-1 overflow-y-auto p-4 md:p-6">
           {tab === "hero" && (
             <div className="space-y-6">
-              <div className="border-line overflow-hidden rounded-2xl border">
+              <div className="border-line overflow-hidden rounded-lg border">
                 <AnnouncementBanner
                   dismissible={false}
                   enabled={draft.content.hero.announcementEnabled}
@@ -120,7 +120,7 @@ export default function CmsPreviewModal({
                 />
                 <div className="bg-canvas p-6 md:p-8">
                   {draft.content.hero.promoPillVisible && (
-                    <span className="border-line bg-surface text-fg inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-medium">
+                    <span className="border-line bg-surface text-fg inline-flex items-center gap-2 rounded-md border px-3.5 py-1.5 text-sm font-medium">
                       {draft.content.hero.promoPillText} →
                     </span>
                   )}
@@ -139,7 +139,7 @@ export default function CmsPreviewModal({
                 </div>
               </div>
 
-              <div className="border-line bg-canvas rounded-2xl border p-5">
+              <div className="border-line bg-canvas rounded-lg border p-5">
                 <p className="text-subtle text-xs font-semibold uppercase">Verified Card & Feed</p>
                 <p className="text-fg mt-2 text-lg font-bold">
                   {draft.content.hero.verifiedCardTitle}
@@ -151,7 +151,7 @@ export default function CmsPreviewModal({
 
           {tab === "levels" && (
             <div className="space-y-5">
-              <div className="border-line bg-canvas rounded-2xl border p-5">
+              <div className="border-line bg-canvas rounded-lg border p-5">
                 <h3 className="text-fg text-lg font-bold">
                   {draft.content.recruiters.levelsTitle}{" "}
                   <span className="text-muted">{draft.content.recruiters.levelsRest}</span>
@@ -161,7 +161,7 @@ export default function CmsPreviewModal({
 
               <div className="grid gap-3 md:grid-cols-3">
                 {orderedLevels.map((lvl) => (
-                  <div key={lvl.level} className="border-line bg-canvas rounded-2xl border p-4">
+                  <div key={lvl.level} className="border-line bg-canvas rounded-lg border p-4">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-fg font-bold">
                         Level {lvl.level} {lvl.name}
@@ -183,7 +183,7 @@ export default function CmsPreviewModal({
                 ))}
               </div>
 
-              <div className="border-line bg-canvas grid gap-4 rounded-2xl border p-4 text-sm sm:grid-cols-3">
+              <div className="border-line bg-canvas grid gap-4 rounded-lg border p-4 text-sm sm:grid-cols-3">
                 <div>
                   <p className="text-subtle text-xs">Cooldown / Validity / Apps</p>
                   <p className="text-fg mt-1 font-semibold">
@@ -234,7 +234,7 @@ export default function CmsPreviewModal({
                 </div>
               </div>
 
-              <div className="border-line bg-canvas rounded-2xl border p-5">
+              <div className="border-line bg-canvas rounded-lg border p-5">
                 <p className="text-fg font-semibold">{draft.content.footer.brandName}</p>
                 <p className="text-subtle mt-1 text-sm">
                   {draft.content.footer.taglinePrefix}{" "}
@@ -250,7 +250,7 @@ export default function CmsPreviewModal({
 
           {tab === "legal" && (
             <div className="grid gap-6 md:grid-cols-2">
-              <div className="border-line bg-canvas rounded-2xl border p-5">
+              <div className="border-line bg-canvas rounded-lg border p-5">
                 <h3 className="text-fg text-lg font-bold">{draft.content.legal.privacyTitle}</h3>
                 <p className="text-subtle text-xs">
                   Last updated {draft.content.legal.privacyUpdated}
@@ -264,7 +264,7 @@ export default function CmsPreviewModal({
                   ))}
                 </div>
               </div>
-              <div className="border-line bg-canvas rounded-2xl border p-5">
+              <div className="border-line bg-canvas rounded-lg border p-5">
                 <h3 className="text-fg text-lg font-bold">{draft.content.legal.termsTitle}</h3>
                 <p className="text-subtle text-xs">
                   Last updated {draft.content.legal.termsUpdated}

@@ -36,7 +36,7 @@ export default function AdminLearnerPage({ params }: { params: Params }) {
         <ArrowLeft size={15} aria-hidden />
         Back
       </Link>
-      <Suspense fallback={<div className="bg-line mt-4 h-96 animate-pulse rounded-2xl" />}>
+      <Suspense fallback={<div className="bg-line mt-4 h-96 animate-pulse rounded-lg" />}>
         <Learner params={params} />
       </Suspense>
     </>
@@ -75,7 +75,7 @@ async function Learner({ params }: { params: Params }) {
     <>
       <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-fg text-2xl font-bold tracking-tight md:text-3xl">
+          <h1 className="text-fg text-2xl font-semibold tracking-tight md:text-[28px]">
             {learner.name ?? "No name"}
           </h1>
           <p className="text-subtle mt-1 text-[15px]">
@@ -88,7 +88,7 @@ async function Learner({ params }: { params: Params }) {
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <section className="border-line bg-surface rounded-2xl border p-4 md:p-5 lg:col-span-2">
+        <section className="border-line bg-surface rounded-lg border p-4 md:p-5 lg:col-span-2">
           <h2 className="text-fg text-[17px] font-semibold">Passport</h2>
           {passport && level && levelDef ? (
             <>
@@ -121,7 +121,7 @@ async function Learner({ params }: { params: Params }) {
           )}
         </section>
 
-        <section className="border-line bg-surface rounded-2xl border p-4 md:p-5">
+        <section className="border-line bg-surface rounded-lg border p-4 md:p-5">
           <h2 className="text-fg text-[17px] font-semibold">Profile</h2>
           <dl className="mt-4 grid grid-cols-2 gap-4">
             <Fact label="Tests taken" value={taken} />
@@ -167,7 +167,7 @@ async function Learner({ params }: { params: Params }) {
         </section>
       </div>
 
-      <section className="border-line bg-surface mt-6 rounded-2xl border p-4 md:p-5">
+      <section className="border-line bg-surface mt-6 rounded-lg border p-4 md:p-5">
         <h2 className="text-fg text-[17px] font-semibold">
           Test history{" "}
           <span className="text-subtle font-normal tabular-nums">{learner.bookings.length}</span>
@@ -214,7 +214,7 @@ async function Learner({ params }: { params: Params }) {
         )}
       </section>
 
-      <section className="border-line bg-surface mt-6 rounded-2xl border p-4 md:p-5">
+      <section className="border-line bg-surface mt-6 rounded-lg border p-4 md:p-5">
         <h2 className="text-fg text-[17px] font-semibold">
           Applications{" "}
           <span className="text-subtle font-normal tabular-nums">

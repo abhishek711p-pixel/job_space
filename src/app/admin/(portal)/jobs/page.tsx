@@ -7,9 +7,8 @@ import { CheckCircle2, Plus } from "lucide-react";
 import { z } from "zod";
 import AdminJobsToolbar from "@/components/admin/AdminJobsToolbar";
 import CursorPagination from "@/components/admin/CursorPagination";
-import DeleteJobButton from "@/components/admin/DeleteJobButton";
+import JobRowActions from "@/components/admin/JobRowActions";
 import StatusBadge from "@/components/admin/StatusBadge";
-import StatusToggleButton from "@/components/admin/StatusToggleButton";
 import CompanyLogo from "@/components/jobs/CompanyLogo";
 import { JOB_STATUSES, JOB_TYPES, WORK_MODES } from "@/lib/constants";
 import { formatCappedCount } from "@/lib/admin/pagination";
@@ -60,9 +59,9 @@ export default function AdminJobsPage({ searchParams }: { searchParams: SearchPa
     <>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-fg text-2xl font-bold tracking-tight md:text-3xl">Jobs</h1>
+          <h1 className="text-fg text-2xl font-semibold tracking-tight md:text-[28px]">Jobs</h1>
           <p className="text-subtle mt-1 text-[15px]">
-            Create, filter, edit, publish, and remove job listings cleanly at scale.
+            Manage listings, publication status and candidate applications.
           </p>
         </div>
         <Link
@@ -101,7 +100,7 @@ async function JobsTable({ searchParams }: { searchParams: SearchParams }) {
       {filters.saved && (
         <p
           role="status"
-          className="bg-success-soft text-success flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-medium"
+          className="bg-success-soft text-success flex items-center gap-2 rounded-xl px-3 py-3 text-sm font-medium"
         >
           <CheckCircle2 size={18} aria-hidden />
           {filters.saved === "created"
@@ -126,7 +125,7 @@ async function JobsTable({ searchParams }: { searchParams: SearchParams }) {
       <p className="text-subtle text-sm">{summary}</p>
 
       {result.jobs.length === 0 ? (
-        <div className="border-line bg-surface rounded-2xl border p-8 text-center">
+        <div className="border-line bg-surface rounded-lg border p-8 text-center">
           <p className="text-fg text-[17px] font-semibold">No jobs match</p>
           <p className="text-subtle mt-1 text-[15px]">
             Try another filter or search term, or add a new job listing.
@@ -134,13 +133,13 @@ async function JobsTable({ searchParams }: { searchParams: SearchParams }) {
         </div>
       ) : (
         <>
-          <ul className="space-y-3 md:hidden">
+          <ul className="divide-line bg-surface border-line divide-y rounded-lg border xl:hidden">
             {result.jobs.map((job) => (
-              <li key={job.id} className="border-line bg-surface rounded-2xl border p-4">
+              <li key={job.id} className="p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="text-fg truncate text-[16px] font-semibold">{job.title}</p>
-                    <p className="text-subtle truncate text-sm">
+                    <p className="text-subtle text-xs">
                       {job.company.name} {job.workMode === "REMOTE" ? "Remote" : job.city}
                     </p>
                   </div>
@@ -155,50 +154,39 @@ async function JobsTable({ searchParams }: { searchParams: SearchParams }) {
                     : (formatLpa(job.salaryMin, job.salaryMax) ?? "Salary not set")}
                   {job.openings ? ` ${job.openings} openings` : ""}
                 </p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  <Link
-                    href={`/admin/jobs/${job.slug || job.id}/edit`}
-                    className="border-line text-fg rounded-lg border px-3 py-1.5 text-sm font-medium"
-                  >
-                    Edit
-                  </Link>
-                  <StatusToggleButton id={job.id} status={job.status} />
-                  <DeleteJobButton
-                    id={job.id}
-                    title={job.title}
-                    applicantsCount={job.applicantsCount}
-                  />
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                  <Link href={`/admin/applications?job=${job.id}`} className="text-subtle text-sm underline underline-offset-4">{job.applicantsCount} applications</Link><JobRowActions id={job.id} title={job.title} applicantsCount={job.applicantsCount} status={job.status} editHref={`/admin/jobs/${job.slug || job.id}/edit`} />
                 </div>
               </li>
             ))}
           </ul>
 
-          <div className="border-line bg-surface hidden overflow-x-auto rounded-2xl border md:block">
-            <table className="w-full text-left text-[15px]">
-              <thead className="border-line text-subtle border-b text-sm">
+          <div className="border-line bg-surface hidden rounded-lg border xl:block">
+            <table className="w-full table-auto text-left text-sm">
+              <thead className="border-line bg-canvas text-subtle border-b text-xs">
                 <tr>
-                  <th scope="col" className="px-4 py-3 font-medium">
+                  <th scope="col" className="px-3 py-3 font-medium">
                     Job
                   </th>
-                  <th scope="col" className="px-4 py-3 font-medium">
+                  <th scope="col" className="px-3 py-3 font-medium">
                     Category
                   </th>
-                  <th scope="col" className="px-4 py-3 font-medium">
+                  <th scope="col" className="px-3 py-3 font-medium">
                     Location
                   </th>
-                  <th scope="col" className="px-4 py-3 font-medium">
+                  <th scope="col" className="px-3 py-3 font-medium">
                     Pay
                   </th>
-                  <th scope="col" className="px-4 py-3 font-medium">
+                  <th scope="col" className="px-3 py-3 font-medium">
                     Openings
                   </th>
-                  <th scope="col" className="px-4 py-3 font-medium">
+                  <th scope="col" className="px-3 py-3 font-medium">
                     Applied
                   </th>
-                  <th scope="col" className="px-4 py-3 font-medium">
+                  <th scope="col" className="px-3 py-3 font-medium">
                     Status
                   </th>
-                  <th scope="col" className="px-4 py-3 text-right font-medium">
+                  <th scope="col" className="px-3 py-3 text-right font-medium">
                     Actions
                   </th>
                 </tr>
@@ -206,7 +194,7 @@ async function JobsTable({ searchParams }: { searchParams: SearchParams }) {
               <tbody className="divide-line divide-y">
                 {result.jobs.map((job) => (
                   <tr key={job.id}>
-                    <td className="px-4 py-3">
+                    <td className="px-3 py-3">
                       <div className="flex items-center gap-3">
                         <CompanyLogo
                           name={job.company.name}
@@ -215,28 +203,28 @@ async function JobsTable({ searchParams }: { searchParams: SearchParams }) {
                           size={36}
                         />
                         <div className="min-w-0">
-                          <p className="text-fg truncate font-medium">{job.title}</p>
-                          <p className="text-subtle truncate text-sm">
+                          <p className="text-fg font-medium">{job.title}</p>
+                          <p className="text-subtle text-xs">
                             {job.company.name} Level {job.level}
                           </p>
                         </div>
                       </div>
                     </td>
-                    <td className="text-fg px-4 py-3">{job.category.name}</td>
-                    <td className="text-fg px-4 py-3">
+                    <td className="text-fg px-3 py-3">{job.category.name}</td>
+                    <td className="text-fg px-3 py-3">
                       {job.workMode === "REMOTE"
                         ? "Remote"
                         : `${job.city} ${workModeLabel(job.workMode)}`}
                     </td>
-                    <td className="text-fg px-4 py-3">
+                    <td className="text-fg px-3 py-3">
                       {job.type === "INTERNSHIP"
                         ? (formatStipend(job.stipendMin, job.stipendMax) ?? "Unpaid") + " /mo"
                         : (formatLpa(job.salaryMin, job.salaryMax) ?? "Not set")}
                     </td>
-                    <td className="text-fg px-4 py-3">
+                    <td className="text-fg px-3 py-3">
                       {job.openings ?? <span className="text-subtle">Not set</span>}
                     </td>
-                    <td className="text-fg px-4 py-3 tabular-nums">
+                    <td className="text-fg px-3 py-3 tabular-nums">
                       <Link
                         href={`/admin/applications?job=${job.id}`}
                         className="underline underline-offset-2"
@@ -244,23 +232,12 @@ async function JobsTable({ searchParams }: { searchParams: SearchParams }) {
                         {job.applicantsCount.toLocaleString("en-IN")}
                       </Link>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-3 py-3">
                       <StatusBadge status={job.status} />
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-3 py-3">
                       <div className="flex justify-end gap-2">
-                        <Link
-                          href={`/admin/jobs/${job.slug || job.id}/edit`}
-                          className="border-line text-fg hover:bg-canvas rounded-lg border px-3 py-1.5 text-sm font-medium"
-                        >
-                          Edit
-                        </Link>
-                        <StatusToggleButton id={job.id} status={job.status} />
-                        <DeleteJobButton
-                          id={job.id}
-                          title={job.title}
-                          applicantsCount={job.applicantsCount}
-                        />
+                        <JobRowActions id={job.id} title={job.title} applicantsCount={job.applicantsCount} status={job.status} editHref={`/admin/jobs/${job.slug || job.id}/edit`} />
                       </div>
                     </td>
                   </tr>
@@ -288,7 +265,7 @@ function TableSkeleton() {
       <div className="bg-line h-10 w-72 rounded-full" />
       <div className="bg-line h-11 rounded-xl" />
       {[0, 1, 2, 3, 4].map((i) => (
-        <div key={i} className="bg-line h-16 rounded-2xl" />
+        <div key={i} className="bg-line h-16 rounded-lg" />
       ))}
     </div>
   );
