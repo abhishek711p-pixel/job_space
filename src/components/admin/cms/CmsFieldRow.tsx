@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, type ComponentProps } from "react";
 import { Plus, Trash2 } from "lucide-react";
 
 function formatPreviewValue(value: unknown): string {
@@ -67,6 +68,14 @@ export function PublishedComparisonNote({
   );
 }
 
+/** Keep the raw text while editing so clearing a number or typing a decimal works. */
+export function CmsNumberInput({ value, onValueChange, min, max, ...props }: Omit<ComponentProps<"input">, "type" | "value" | "onChange" | "onBlur" | "onFocus"> & { value: string | number; onValueChange: (value: string) => void }) {
+  const [editing, setEditing] = useState(false);
+  const [text, setText] = useState(String(value));
+  const valid = (raw: string) => raw.trim() !== "" && Number.isFinite(Number(raw)) && (min === undefined || Number(raw) >= Number(min)) && (max === undefined || Number(raw) <= Number(max));
+  return <input {...props} type="number" min={min} max={max} value={editing ? text : String(value)} onFocus={() => { setText(String(value)); setEditing(true); }} onChange={(event) => { const raw = event.target.value; setText(raw); if (valid(raw)) onValueChange(raw); }} onBlur={() => { setEditing(false); }} />;
+}
+
 export function CmsTextField({
   id,
   label,
@@ -128,6 +137,8 @@ export function CmsTextField({
           onChange={(e) => onChange(e.target.value)}
           className="ui-input mt-1.5 min-h-[76px] resize-y py-2.5 text-[14px] leading-relaxed"
         />
+      ) : type === "number" ? (
+        <CmsNumberInput id={id} min={min} max={max} step={step} value={value} placeholder={placeholder} onValueChange={onChange} className="ui-input mt-1.5 h-10 text-[14px]" />
       ) : (
         <input
           id={id}

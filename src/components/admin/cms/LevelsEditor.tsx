@@ -3,6 +3,7 @@
 import { AlertTriangle, Plus, Trash2 } from "lucide-react";
 import {
   CmsSectionCard,
+  CmsNumberInput,
   CmsStringListEditor,
   CmsTextField,
   PublishedComparisonNote,
@@ -269,15 +270,14 @@ export default function LevelsEditor({
                   <span className="text-subtle text-xs">Grading & eligibility</span>
                 </div>
                 <div className="mt-1.5 flex flex-wrap gap-2">
-                  <input
-                    type="number"
+                  <CmsNumberInput
                     min={1}
                     max={100}
                     aria-label={`Level ${lvl.level} minimum score`}
                     value={lvl.minScore}
-                    onChange={(e) =>
+                    onValueChange={(value) =>
                       updateLevel(idx, {
-                        minScore: Math.min(100, parseNonNegInt(e.target.value, lvl.minScore)),
+                        minScore: Math.min(100, parseNonNegInt(value, lvl.minScore)),
                       })
                     }
                     className="ui-input h-10 w-24 text-[14px]"
