@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "@/components/ui/Link";
 import { connection } from "next/server";
-import { ChevronRight, Users } from "lucide-react";
+import { Users } from "lucide-react";
 import { requireAdmin } from "@/lib/admin/auth";
 import { formatPhone } from "@/lib/auth/phone";
 import { formatIstDate, formatIstDay, roundFormatFor } from "@/lib/qualify/rules";
@@ -10,6 +10,7 @@ import { getPublishedCmsConfig } from "@/lib/services/cms";
 import { formatCappedCount } from "@/lib/admin/pagination";
 import { AttemptResult, PassportBadge } from "@/components/admin/LearnerBadges";
 import CursorPagination from "@/components/admin/CursorPagination";
+import AdminLearnerFilters from "@/components/admin/AdminLearnerFilters";
 import DebouncedSearchInput from "@/components/admin/DebouncedSearchInput";
 import { sortedLevels } from "@/lib/cms/helpers";
 import {
@@ -107,47 +108,12 @@ async function LearnersTable({ searchParams }: { searchParams: SearchParams }) {
           className="w-full max-w-md"
         />
 
-        <div className="flex items-center gap-2 text-sm">
-          <span className="text-subtle text-xs font-medium">Sort:</span>
-          <Link
-            href={hrefWith({ filter, q, sort: "newest" })}
-            className={`rounded-lg px-3 py-1.5 font-medium ${
-              sort === "newest" ? "bg-fg text-canvas" : "border-line text-fg border"
-            }`}
-          >
-            Newest
-          </Link>
-          <Link
-            href={hrefWith({ filter, q, sort: "name_asc" })}
-            className={`rounded-lg px-3 py-1.5 font-medium ${
-              sort === "name_asc" ? "bg-fg text-canvas" : "border-line text-fg border"
-            }`}
-          >
-            Name A-Z
-          </Link>
-        </div>
+        <AdminLearnerFilters
+          filter={filter}
+          sort={sort}
+          options={filters.map((item) => ({ value: item.key, label: `${item.label} (${counts[item.key].toLocaleString("en-IN")})` }))}
+        />
       </div>
-
-      <nav aria-label="Filter learners" className="flex flex-wrap gap-2">
-        {filters.map((f) => {
-          const on = f.key === filter;
-          return (
-            <Link
-              key={f.key}
-              href={hrefWith({ filter: f.key, q, sort })}
-              aria-current={on ? "page" : undefined}
-              className={`rounded-md border px-3.5 py-1.5 text-sm font-medium ${
-                on ? "border-fg bg-fg text-canvas" : "border-line text-fg hover:bg-canvas"
-              }`}
-            >
-              {f.label}
-              <span className="ml-1.5 tabular-nums opacity-70">
-                {counts[f.key].toLocaleString("en-IN")}
-              </span>
-            </Link>
-          );
-        })}
-      </nav>
 
       <p className="text-subtle text-sm">
         {summary}
@@ -163,86 +129,47 @@ async function LearnersTable({ searchParams }: { searchParams: SearchParams }) {
           </p>
         </div>
       ) : (
-        <ul className="border-line bg-surface divide-line divide-y rounded-lg border">
-          <li
-            aria-hidden
-            className="text-subtle hidden grid-cols-[minmax(0,1.4fr)_minmax(0,1.2fr)_110px_minmax(0,1.5fr)_20px] gap-4 px-4 py-2.5 text-xs font-semibold tracking-wide uppercase lg:grid"
-          >
-            <span>Learner</span>
-            <span>Passport</span>
-            <span>Applications</span>
-            <span>Latest test</span>
-            <span />
-          </li>
-          {result.rows.map((u) => {
-            const passport = u.passports[0] ?? null;
-            const valid = passport ? passport.validTo > now : false;
-            const last = u.bookings[0] ?? null;
-            return (
-              <li key={u.id}>
-                <Link
-                  href={`/admin/learners/${u.id}`}
-                  className="hover:bg-canvas grid grid-cols-1 gap-3 px-4 py-4 transition-colors lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1.2fr)_110px_minmax(0,1.5fr)_20px] lg:items-center lg:gap-4"
-                >
-                  <div className="min-w-0">
-                    <p className="text-fg truncate text-[16px] font-semibold">
-                      {u.name ?? "No name"}
-                    </p>
-                    <p className="text-subtle truncate text-sm">
-                      {u.phone ? formatPhone(u.phone) : (u.email ?? "No contact")}
-                      {u.city ? ` ${u.city}` : ""}
-                    </p>
-                  </div>
-
-                  <div className="flex min-w-0 flex-wrap items-center gap-2">
-                    <PassportBadge
-                      level={passport?.level ?? null}
-                      valid={valid}
-                      levels={cms.levels}
-                    />
-                    {passport && (
-                      <span className="text-subtle truncate text-sm">
-                        {passport.hunterId} {valid ? "to" : "ended"}{" "}
-                        {formatIstDate(passport.validTo)}
-                      </span>
-                    )}
-                  </div>
-
-                  <p className="text-fg text-sm">
-                    <span className="text-subtle lg:hidden">Applications: </span>
-                    {passport && valid
-                      ? `${passport._count.applications} of ${passport.applicationsTotal}`
-                      : "None"}
-                  </p>
-
-                  <div className="flex min-w-0 flex-wrap items-center gap-2 text-sm">
-                    {last ? (
-                      <>
+        <div className="border-line bg-surface overflow-x-auto rounded-lg border">
+          <table className="w-full min-w-[760px] text-left text-sm">
+            <thead className="border-line bg-canvas text-subtle border-b text-xs">
+              <tr>
+                <th scope="col" className="px-4 py-3 font-semibold">Learner</th>
+                <th scope="col" className="px-4 py-3 font-semibold">Passport</th>
+                <th scope="col" className="px-4 py-3 font-semibold">Applications</th>
+                <th scope="col" className="px-4 py-3 font-semibold">Latest test</th>
+                <th scope="col" className="px-4 py-3 text-right font-semibold">Action</th>
+              </tr>
+            </thead>
+            <tbody className="divide-line divide-y">
+              {result.rows.map((u) => {
+                const passport = u.passports[0] ?? null;
+                const valid = passport ? passport.validTo > now : false;
+                const last = u.bookings[0] ?? null;
+                return (
+                  <tr key={u.id} className="hover:bg-canvas/50">
+                    <td className="px-4 py-3">
+                      <Link href={`/admin/learners/${u.id}`} className="text-fg font-semibold hover:underline">{u.name ?? "No name"}</Link>
+                      <p className="text-subtle mt-0.5 break-all text-xs">{u.phone ? formatPhone(u.phone) : (u.email ?? "No contact")}{u.city ? ` ${u.city}` : ""}</p>
+                    </td>
+                    <td className="px-4 py-3">
+                      <PassportBadge level={passport?.level ?? null} valid={valid} levels={cms.levels} />
+                      {passport && <p className="text-subtle mt-1 text-xs">{passport.hunterId} {valid ? "to" : "ended"} {formatIstDate(passport.validTo)}</p>}
+                    </td>
+                    <td className="text-fg px-4 py-3 tabular-nums">{passport && valid ? `${passport._count.applications} of ${passport.applicationsTotal}` : "None"}</td>
+                    <td className="px-4 py-3">
+                      {last ? <>
                         <AttemptResult attempt={last} levels={cms.levels} />
-                        <span className="text-subtle truncate">
-                          Level {last.targetLevel} {formatMap[last.mode].title}
-                          {last.scorePercent !== null ? ` ${last.scorePercent}%` : ""} {" "}
-                          {formatIstDay(last.slotAt)}
-                        </span>
-                        <span className="text-subtle">
-                           {u._count.bookings} {u._count.bookings === 1 ? "test" : "tests"} taken
-                        </span>
-                      </>
-                    ) : (
-                      <span className="text-subtle">No tests</span>
-                    )}
-                  </div>
-
-                  <ChevronRight
-                    size={18}
-                    className="text-subtle hidden justify-self-end lg:block"
-                    aria-hidden
-                  />
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+                        <p className="text-subtle mt-1 text-xs">Level {last.targetLevel} {formatMap[last.mode].title}{last.scorePercent !== null ? ` ${last.scorePercent}%` : ""} {formatIstDay(last.slotAt)}</p>
+                        <p className="text-subtle mt-0.5 text-xs">{u._count.bookings} {u._count.bookings === 1 ? "test" : "tests"} taken</p>
+                      </> : <span className="text-subtle">No tests</span>}
+                    </td>
+                    <td className="px-4 py-3 text-right"><Link href={`/admin/learners/${u.id}`} aria-label={`View profile for ${u.name ?? "unnamed learner"}`} className="border-line text-fg hover:bg-canvas inline-flex whitespace-nowrap rounded-md border px-3 py-2 text-xs font-semibold">View profile</Link></td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
 
       <CursorPagination
