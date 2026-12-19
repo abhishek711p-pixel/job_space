@@ -316,7 +316,7 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
   const taken = roundPhase(booking.slotAt, booking.durationMin, new Date()) === "ended";
   return (
     <>
-      {(taken || submitted) && <ResultWatcher />}
+      <ResultWatcher />
       <ResultSummary
         tone="wait"
         icon={<Hourglass size={20} aria-hidden />}

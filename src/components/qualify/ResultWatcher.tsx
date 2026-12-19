@@ -16,12 +16,14 @@ export default function ResultWatcher() {
     };
     const id = setInterval(check, EVERY_MS);
     const onVisible = () => {
-      if (Date.now() - last > 60_000) check();
+      if (Date.now() - last > 15_000) check();
     };
     document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", onVisible);
     return () => {
       clearInterval(id);
       document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", onVisible);
     };
   }, [router]);
   return null;

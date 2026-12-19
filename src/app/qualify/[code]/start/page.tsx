@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { ArrowUpRight, Clock3, Laptop, MonitorCheck } from "lucide-react";
 import ApplyShell from "@/components/apply/ApplyShell";
+import LaunchAssessment from "@/components/qualify/LaunchAssessment";
 import { emailEnabled } from "@/lib/email";
 import { CopyLinkButton, EmailLinkButton } from "@/components/qualify/TicketActions";
 import { requireUser } from "@/lib/auth/session";
@@ -11,9 +12,7 @@ import { signInHref } from "@/lib/auth/next-path";
 import { appOrigin } from "@/lib/app-url";
 import { env } from "@/lib/env";
 import { getBookingByCode } from "@/lib/services/qualify";
-import { checkOwnResultSoon, getTestLink, lineupxRound, type TestLinkView } from "@/lib/services/lineupx-rounds";
-import { prisma } from "@/lib/db";
-import EmailVerify from "@/components/coding/EmailVerify";
+import { checkOwnResultSoon, getTestLink, lineupxRound, lineupxReturnUrl, type TestLinkView } from "@/lib/services/lineupx-rounds";
 import { formatIstDay, formatIstTime, roundPhase, roundWindow } from "@/lib/qualify/rules";
 import { getPublishedCmsConfig } from "@/lib/services/cms";
 
@@ -56,14 +55,6 @@ async function Start({ params }: { params: Params }) {
     onLineupx && phase === "open" && !PHONE_UA.test(ua)
       ? await getTestLink(user.id, booking.id, now)
       : null;
-  const account =
-    onLineupx && phase === "upcoming"
-      ? await prisma.user.findUnique({
-          where: { id: user.id },
-          select: { email: true, emailVerifiedAt: true },
-        })
-      : null;
-  const needsEmail = account !== null && !(account.email && account.emailVerifiedAt);
 
   if (PHONE_UA.test(ua)) {
     return (
@@ -125,15 +116,7 @@ async function Start({ params }: { params: Params }) {
             <li>Keep your webcam on and sit somewhere quiet.</li>
             <li>Have {booking.durationMin} minutes free without breaks.</li>
           </ul>
-          {needsEmail && (
-            <div className="mt-6">
-              <p className="text-fg text-[15px] font-semibold">Verify your email first</p>
-              <p className="text-subtle mt-1 mb-3 text-[15px] leading-relaxed">
-                Verify your PW IOI email now so your link works on the day.
-              </p>
-              <EmailVerify email={account?.email ?? null} verified={false} />
-            </div>
-          )}
+
         </>
       )}
 
@@ -147,7 +130,7 @@ async function Start({ params }: { params: Params }) {
             {formatIstTime(endsAt)}. Booking pass {booking.passCode}.
           </p>
           {testLink ? (
-            <TestLinkBlock link={testLink} />
+            <TestLinkBlock link={testLink} passCode={booking.passCode} />
           ) : env.LINEUPX_TEST_URL ? (
             <a
               href={`${env.LINEUPX_TEST_URL}${env.LINEUPX_TEST_URL.includes("?") ? "&" : "?"}ref=${encodeURIComponent(booking.passCode)}`}
@@ -179,42 +162,18 @@ async function Start({ params }: { params: Params }) {
 
 const SUPPORT = "support@pwskills.com";
 
-function TestLinkBlock({ link }: { link: TestLinkView }) {
+function TestLinkBlock({ link, passCode }: { link: TestLinkView; passCode: string }) {
   if (link.kind === "ok") {
     return (
       <>
-        <a
-          href={link.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          referrerPolicy="no-referrer"
-          className="bg-accent mt-6 flex h-13 items-center justify-center gap-2 rounded-2xl text-[17px] font-semibold text-white"
-        >
-          Start qualification round
-          <ArrowUpRight size={18} aria-hidden />
-        </a>
-        <p className="text-subtle mt-3 text-sm leading-relaxed">
-          This link signs you in, so don&apos;t share it. You&apos;ll come back here for your
-          result.
-        </p>
+        <LaunchAssessment url={link.url} resultPath={`/qualify/${passCode}/result`} providerReturn={Boolean(lineupxReturnUrl(passCode))} />
       </>
     );
   }
   if (link.kind === "submitted") return <p className="text-success mt-6">Test completed. Your result is awaiting publication.</p>;
-  if (link.kind === "verify_email") {
-    return (
-      <div className="mt-6">
-        <p className="text-fg text-[15px] font-semibold">Verify your email to start</p>
-        <p className="text-subtle mt-1 mb-3 text-[15px] leading-relaxed">
-          Your round opens using the email registered with your PW IOI account.
-        </p>
-        <EmailVerify email={link.email} verified={false} />
-      </div>
-    );
-  }
   const text =
     link.kind === "no_account"
-      ? `No active PW IOI account was found for ${link.email}, or its profile isn't complete. Complete your profile with this email, or write to ${SUPPORT} with your booking pass.`
+      ? `The assessment account could not be created. Contact ${SUPPORT} with your booking pass.`
       : link.kind === "error"
         ? `${link.message} If it keeps failing, write to ${SUPPORT} with your booking pass.`
         : `The test link isn't connected yet. Write to ${SUPPORT} with your booking pass.`;

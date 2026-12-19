@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "@/components/ui/Link";
 import { ArrowLeft, CircleAlert, Clock, ExternalLink } from "lucide-react";
 import AccountShell from "@/components/account/AccountShell";
-import EmailVerify from "@/components/coding/EmailVerify";
 import CodingForm from "@/components/coding/CodingForm";
 import RefreshWhileQueued from "@/components/coding/RefreshWhileQueued";
 import { requireUser } from "@/lib/auth/session";
@@ -29,7 +28,7 @@ function problem(result: StoredCodingResult | null, email: string | null): strin
       return "Some links couldn't be verified. Fix the ones marked below and save again.";
     case "email_unverified":
     case "no_email":
-      return "Verify your email above so we can score your coding links.";
+      return null;
     default:
       return null;
   }
@@ -69,12 +68,6 @@ async function Coding() {
         Link your coding profiles. We score them for the PW IOI Coding Ranking.
       </p>
 
-      {!verified && (
-        <div className="mt-6">
-          <EmailVerify email={account?.email ?? null} verified={verified} />
-        </div>
-      )}
-
       {(state.score !== null || state.queued || issue) && (
         <section
           aria-label="Coding sync status"
@@ -86,6 +79,7 @@ async function Coding() {
               <p className="text-fg text-[26px] font-bold">{state.score.toLocaleString("en-IN")}</p>
             </div>
           )}
+          {state.queued && !verified && <p className="text-subtle text-sm">Coding links saved. Ranking sync requires an account email.</p>}
           {state.queued && verified && (
             <p className="text-subtle mt-2 flex items-center gap-2 text-[14px] first:mt-0">
               <Clock size={15} aria-hidden />

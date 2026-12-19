@@ -17,8 +17,6 @@ import { jobBackHref, signInHref } from "@/lib/auth/next-path";
 import { getApplyJob } from "@/lib/services/apply-job";
 import { getBookingByCode } from "@/lib/services/qualify";
 import { checkOwnResultSoon, lineupxRound } from "@/lib/services/lineupx-rounds";
-import { prisma } from "@/lib/db";
-import EmailVerify from "@/components/coding/EmailVerify";
 import { roundPhase } from "@/lib/qualify/rules";
 import { getPublishedCmsConfig } from "@/lib/services/cms";
 import { emailEnabled } from "@/lib/email";
@@ -50,13 +48,6 @@ async function Booked({ params, searchParams }: { params: Params; searchParams: 
   const earlyMin = cms.rules.linkOpensEarlyMinutes;
   const phase = roundPhase(booking.slotAt, booking.durationMin, new Date(), earlyMin);
   const onLineupx = booking.status === "BOOKED" && (await lineupxRound(booking.mode)) !== null;
-  const account = onLineupx
-    ? await prisma.user.findUnique({
-        where: { id: user.id },
-        select: { email: true, emailVerifiedAt: true },
-      })
-    : null;
-  const needsEmail = account !== null && !(account.email && account.emailVerifiedAt);
   const showLink = booking.mode === "ONLINE" || onLineupx;
 
   const header = (
@@ -139,15 +130,6 @@ async function Booked({ params, searchParams }: { params: Params; searchParams: 
               ? "At the centre, sign in on the computer you're given and open this page."
               : "Open it on a laptop or desktop."}
           </p>
-          {needsEmail && (
-            <div className="mt-4">
-              <p className="text-fg text-[15px] font-semibold">Verify your email before the day</p>
-              <p className="text-subtle mt-1 mb-3 text-[15px] leading-relaxed">
-                Your round opens using the email registered with your PW IOI account.
-              </p>
-              <EmailVerify email={account?.email ?? null} verified={false} />
-            </div>
-          )}
           <div className="mt-3 flex flex-wrap items-start gap-2">
             <Link
               href={`/qualify/${booking.passCode}/start`}

@@ -354,6 +354,8 @@ model QualificationBooking {
   centre          Centre?       @relation(fields: [centreId], references: [id], onDelete: Restrict)
   slotAt          DateTime
   durationMin     Int
+  lineupxEmail    String?
+  lineupxAssessmentId String?
   testUrl         String?
   testUrlUntil    DateTime?
   resultCheckedAt DateTime?

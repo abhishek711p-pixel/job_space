@@ -1,6 +1,7 @@
 import "server-only";
 import { prisma } from "@/lib/db";
-import { env } from "@/lib/env";
+import { env, sessionSecret } from "@/lib/env";
+import { createHmac } from "node:crypto";
 import { hitRateLimit, LIMITS } from "@/lib/rate-limit";
 import { lineupxConfig } from "@/lib/services/coding";
 
@@ -81,7 +82,15 @@ export async function lineupxRound(
   return discovered ? { cfg, assessmentId: discovered } : null;
 }
 
-function returnUrl(passCode: string): string | undefined {
+// An unverified contact email cannot identify an external account. Assign a private,
+// deterministic candidate identity instead; LineupX creates that assessment account.
+function candidateEmail(userId: string, user: { email: string | null; emailVerifiedAt: Date | null }): string {
+  if (user.email && user.emailVerifiedAt) return user.email.toLowerCase();
+  const id = createHmac("sha256", sessionSecret).update(`lineupx-candidate:${userId}`).digest("hex").slice(0, 40);
+  return `candidate-${id}@jobspace.invalid`;
+}
+
+export function lineupxReturnUrl(passCode: string): string | undefined {
   const origin = env.APP_URL?.replace(/\/$/, "");
   return origin?.startsWith("https://") ? `${origin}/qualify/${passCode}/result` : undefined;
 }
@@ -90,7 +99,6 @@ export type TestLinkView =
   | { kind: "submitted" }
   | { kind: "off" }
   | { kind: "ok"; url: string }
-  | { kind: "verify_email"; email: string | null }
   | { kind: "no_account"; email: string }
   | { kind: "error"; message: string };
 
@@ -109,6 +117,8 @@ export async function getTestLink(
       durationMin: true,
       scorePercent: true,
       resultNote: true,
+      lineupxEmail: true,
+      lineupxAssessmentId: true,
       testUrl: true,
       testUrlUntil: true,
       user: { select: { name: true, email: true, emailVerifiedAt: true } },
@@ -124,12 +134,11 @@ export async function getTestLink(
         skills: booking.job.skills,
       }
     : null;
-  const round = await lineupxRound(booking.mode, jobHint);
+  const cfg = lineupxConfig();
+  const round = booking.lineupxAssessmentId && cfg ? { cfg, assessmentId: booking.lineupxAssessmentId } : await lineupxRound(booking.mode, jobHint);
   if (!round) return { kind: "off" };
 
-  const email = booking.user.email?.toLowerCase() ?? null;
-  // The link signs in whoever opens it as this email's LineupX account, so the email must be verified.
-  if (!email || !booking.user.emailVerifiedAt) return { kind: "verify_email", email };
+  const email = booking.lineupxEmail ?? candidateEmail(userId, booking.user);
 
   if (booking.testUrl && (!booking.testUrlUntil || booking.testUrlUntil > now)) {
     return { kind: "ok", url: booking.testUrl };
@@ -147,14 +156,14 @@ export async function getTestLink(
     assessmentId: round.assessmentId,
     slotStart: booking.slotAt,
     slotEnd,
-    returnUrl: returnUrl(booking.passCode),
+    returnUrl: lineupxReturnUrl(booking.passCode),
     createIfMissing: true,
   });
 
   if (answer.kind === "ok") {
     await prisma.qualificationBooking.update({
       where: { id: booking.id },
-      data: { testUrl: answer.url, testUrlUntil: answer.validUntil ?? slotEnd, resultNote: null },
+      data: { lineupxEmail: email, lineupxAssessmentId: round.assessmentId, testUrl: answer.url, testUrlUntil: answer.validUntil ?? slotEnd, resultNote: null },
     });
     return { kind: "ok", url: answer.url };
   }
@@ -190,6 +199,9 @@ export async function checkBookingResult(bookingId: string, now = new Date()): P
       id: true,
       status: true,
       scorePercent: true,
+      userId: true,
+      lineupxEmail: true,
+      lineupxAssessmentId: true,
       mode: true,
       slotAt: true,
       durationMin: true,
@@ -205,7 +217,8 @@ export async function checkBookingResult(bookingId: string, now = new Date()): P
         skills: booking.job.skills,
       }
     : null;
-  const round = await lineupxRound(booking.mode, jobHint);
+  const cfg = lineupxConfig();
+  const round = booking.lineupxAssessmentId && cfg ? { cfg, assessmentId: booking.lineupxAssessmentId } : await lineupxRound(booking.mode, jobHint);
   if (!round) return "skipped";
 
   const cms = await getPublishedCmsConfig();
@@ -217,11 +230,7 @@ export async function checkBookingResult(bookingId: string, now = new Date()): P
       data: { resultCheckedAt: now, resultNote },
     });
 
-  const email = booking.user.email?.toLowerCase();
-  if (!email || !booking.user.emailVerifiedAt) {
-    await note("Email not verified, so automated results can't be fetched. Declare by hand.");
-    return "left_for_admin";
-  }
+  const email = booking.lineupxEmail ?? candidateEmail(booking.userId, booking.user);
 
   const answer = await fetchResult(round.cfg, email, round.assessmentId);
   if (answer.kind === "retry") return "retry";
