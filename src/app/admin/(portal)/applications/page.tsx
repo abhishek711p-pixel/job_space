@@ -9,11 +9,7 @@ import AdminApplicationJobFilter from "@/components/admin/AdminApplicationJobFil
 import ApplicationStatusForm from "@/components/admin/ApplicationStatusForm";
 import StatusPill from "@/components/applications/StatusPill";
 import { jobsWithApplications, listApplicationsForAdmin } from "@/lib/services/applications";
-import {
-  APPLICATION_STATUSES,
-  APPLICATION_STATUS_LABELS,
-  isApplicationStatus,
-} from "@/lib/applications/status";
+import { isApplicationStatus } from "@/lib/applications/status";
 import { formatIstDate, formatIstDay, formatIstTime, roundFormatFor } from "@/lib/qualify/rules";
 import { recentBookingsForAdmin } from "@/lib/services/qualify";
 import { getPublishedCmsConfig } from "@/lib/services/cms";
@@ -69,27 +65,7 @@ async function ApplicationsTable({ searchParams }: { searchParams: SearchParams 
 
   return (
     <>
-      <nav aria-label="Status" className="mt-6 flex flex-wrap gap-2">
-        {[undefined, ...APPLICATION_STATUSES].map((s) => {
-          const on = s === status;
-          return (
-            <Link
-              key={s ?? "all"}
-              href={hrefWith({ job: jobId, status: s })}
-              aria-current={on ? "page" : undefined}
-              className={`rounded-md border px-3.5 py-1.5 text-sm font-medium ${
-                on
-                  ? "border-fg bg-fg text-canvas"
-                  : "border-line bg-surface text-fg hover:bg-canvas"
-              }`}
-            >
-              {s ? APPLICATION_STATUS_LABELS[s] : "All"}
-            </Link>
-          );
-        })}
-      </nav>
-
-      <div className="mt-4 max-w-md">
+      <div className="mt-6">
         <AdminApplicationJobFilter jobId={jobId ?? ""} status={status} jobs={jobs.map((job) => ({ value: job.id, label: `${job.title} · ${job.company.name}` }))} />
       </div>
 
