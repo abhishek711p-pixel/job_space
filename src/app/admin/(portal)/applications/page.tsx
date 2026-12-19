@@ -9,7 +9,7 @@ import AdminApplicationJobFilter from "@/components/admin/AdminApplicationJobFil
 import ApplicationStatusForm from "@/components/admin/ApplicationStatusForm";
 import StatusPill from "@/components/applications/StatusPill";
 import { jobsWithApplications, listApplicationsForAdmin } from "@/lib/services/applications";
-import { isApplicationStatus } from "@/lib/applications/status";
+import { APPLICATION_STATUS_LABELS, isApplicationStatus } from "@/lib/applications/status";
 import { formatIstDate, formatIstDay, formatIstTime, roundFormatFor } from "@/lib/qualify/rules";
 import { recentBookingsForAdmin } from "@/lib/services/qualify";
 import { getPublishedCmsConfig } from "@/lib/services/cms";
