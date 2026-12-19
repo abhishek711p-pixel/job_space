@@ -22,6 +22,8 @@ import { getPublishedCmsConfig } from "@/lib/services/cms";
 import { clampCmsLevel, findLevelConfig } from "@/lib/cms/helpers";
 import { getApplyJob } from "@/lib/services/apply-job";
 import { getApplicationForJob } from "@/lib/services/applications";
+import { getFailedRoundCourses } from "@/lib/services/growth";
+import RecommendedRoundCourses from "@/components/growth/RecommendedRoundCourses";
 import { getRoundResult } from "@/lib/services/qualify";
 import { checkOwnResultSoon } from "@/lib/services/lineupx-rounds";
 import { joinLabels, resultKind, weakAreas } from "@/lib/qualify/result";
@@ -240,6 +242,10 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
 
   if (kind === "not_cleared") {
     const weak = weakAreas(areas, PASS_MARK);
+    const courses = await getFailedRoundCourses(user.id, booking.id, weak).catch((error) => {
+      console.error("[growth] failed to load qualification recommendations", error);
+      return [];
+    });
     return (
       <>
         <ResultSummary
@@ -259,6 +265,7 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
           )}
         </ResultSummary>
         <ScoreBreakdown areas={areas} passMark={PASS_MARK} />
+        <RecommendedRoundCourses courses={courses} />
 
         <p className="border-line bg-canvas text-fg mt-4 flex gap-2.5 rounded-xl border p-4 text-[15px] leading-relaxed">
           <CalendarClock size={18} className="text-accent mt-0.5 shrink-0" aria-hidden />

@@ -110,3 +110,25 @@ export function buildGrowthPlan(
     comparable: asked.length > 0,
   };
 }
+
+/** Rank practice courses for a failed round using actual job requirements and section gaps. */
+export function recommendRoundCourses(job: JobAsk, learner: LearnerHas, weak: string[], catalog: readonly PwSkillsCourse[] = PW_SKILLS_COURSES, limit = 3): CourseMatch[] {
+  const known = new Set(learner.skills.map(skillKey).filter(Boolean));
+  const required = jobSkills(job);
+  const focus = new Set(weak.map(skillKey));
+  if (focus.has(skillKey("Problem solving"))) {
+    for (const skill of ["Data structures", "Algorithms", "Problem Solving"]) focus.add(skillKey(skill));
+  }
+  if (focus.has(skillKey("Aptitude"))) {
+    for (const skill of ["Statistics", "Problem Solving", "Mathematics"]) focus.add(skillKey(skill));
+  }
+  return catalog.filter((course) => course.image && course.url.startsWith("https://pwskills.com/")).map((course) => {
+    const keys = new Set(course.skills.map(skillKey));
+    const covers = required.filter((skill) => keys.has(skillKey(skill)));
+    const missing = covers.filter((skill) => !known.has(skillKey(skill))).length;
+    const familiar = [...known].filter((key) => keys.has(key)).length;
+    const weakMatches = course.skills.filter((skill) => focus.has(skillKey(skill)));
+    const role = roleFit(course, job);
+    return { course, covers: [...new Set([...covers, ...weakMatches])], score: missing * 5 + covers.length * 3 + (role ? 8 : 0) + familiar + weakMatches.length * 2, relevant: role || covers.length > 0 || familiar > 0 || weakMatches.length > 0 };
+  }).filter((match) => match.relevant).sort((a, b) => b.score - a.score || a.course.id.localeCompare(b.course.id)).slice(0, limit).map(({ course, covers }) => ({ course, covers }));
+}

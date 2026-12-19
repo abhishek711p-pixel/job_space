@@ -1,6 +1,7 @@
 import "server-only";
+import { getLivePwSkillsCourses, verifyPwSkillsCourse } from "@/lib/services/pwskills-catalog";
 import { prisma } from "@/lib/db";
-import { buildGrowthPlan, type GrowthPlan } from "@/lib/growth/plan";
+import { buildGrowthPlan, recommendRoundCourses, type GrowthPlan } from "@/lib/growth/plan";
 
 export type NotSelectedView = {
   applicationId: string;
@@ -99,4 +100,26 @@ export async function getNotSelectedView(
       { skills },
     ),
   };
+}
+
+export async function getFailedRoundCourses(userId: string, bookingId: string, weak: string[]) {
+  const booking = await prisma.qualificationBooking.findFirst({
+    where: { id: bookingId, userId, status: "RESULT_DECLARED", level: null },
+    select: {
+      job: { select: { title: true, skills: true, tools: true, category: { select: { name: true } } } },
+      user: { select: { profile: { select: { skills: true, targetRole: true, targetRoles: true } }, passports: { orderBy: { issuedAt: "desc" }, take: 1, select: { skills: true, track: true } } } },
+    },
+  });
+  if (!booking) return [];
+  const profile = booking.user.profile;
+  const passport = booking.user.passports[0];
+  const skills = [...new Set([...(profile?.skills ?? []), ...(passport?.skills ?? [])])];
+  const job = booking.job;
+  const catalog = await getLivePwSkillsCourses();
+  const ranked = recommendRoundCourses({ title: job?.title ?? (profile?.targetRoles.join(" ") || profile?.targetRole || ""), category: job?.category.name ?? passport?.track ?? null, skills: job ? [...job.skills, ...job.tools] : skills }, { skills }, weak, catalog, 9);
+  const verified = await Promise.all(ranked.map(async (match) => {
+    const course = await verifyPwSkillsCourse(match.course);
+    return course ? { ...match, course } : null;
+  }));
+  return verified.filter((match) => match !== null).slice(0, 3);
 }
