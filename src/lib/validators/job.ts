@@ -46,7 +46,6 @@ const companySchema = z.object({
     .regex(/^#[0-9a-fA-F]{6}$/)
     .optional(),
   verified: z.boolean().optional(),
-  rating: z.number().min(0).max(5).optional(),
   description: text(600),
   foundedYear: z.number().int().min(1800).max(2100).nullish(),
   teamSize: text(40),

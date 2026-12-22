@@ -1,6 +1,6 @@
 import "server-only";
 import { cacheLife, cacheTag, revalidatePath, updateTag } from "next/cache";
-import { prisma, prismaRead } from "@/lib/db";
+import { prisma } from "@/lib/db";
 import type { Prisma } from "@/generated/prisma/client";
 import { DEFAULT_CMS_CONFIG } from "@/lib/cms/defaults";
 import { mergeWithDefaultCms, validateCmsConfig } from "@/lib/cms/schema";
@@ -26,6 +26,10 @@ function levelsPaySignature(levels: readonly CmsLevelConfig[]): string {
       stipendMaxInr: l.stipendMaxInr,
     })),
   );
+}
+
+function gradingSignature(levels: readonly CmsLevelConfig[]): string {
+  return JSON.stringify(levels.map(({ level, minScore }) => ({ level, minScore })));
 }
 
 /**
@@ -89,11 +93,11 @@ async function regradeQualificationResults(tx: Prisma.TransactionClient, config:
     SET "level" = CASE WHEN b."scorePercent" >= c."minScore" THEN b."targetLevel" ELSE NULL END,
         "updatedAt" = NOW()
     FROM jsonb_to_recordset(${criteria}::jsonb) AS c("level" int, "minScore" int)
-    WHERE b."status" = 'RESULT_DECLARED' AND b."targetLevel" = c."level"
+    WHERE b."status" = 'RESULT_DECLARED' AND cardinality(b."requestedSkills") = 0 AND b."targetLevel" = c."level"
       AND b."level" IS DISTINCT FROM CASE WHEN b."scorePercent" >= c."minScore" THEN b."targetLevel" ELSE NULL END`;
   // Previously failed users may now qualify. Preserve an existing passport and its usage.
   const candidates = await tx.qualificationBooking.findMany({
-    where: { status: "RESULT_DECLARED", level: { not: null }, resultAt: { not: null }, user: { passports: { none: {} } } },
+    where: { status: "RESULT_DECLARED", requestedSkills: { isEmpty: true }, level: { not: null }, resultAt: { not: null }, user: { passports: { none: {} } } },
     orderBy: [{ resultAt: "desc" }, { id: "desc" }],
     distinct: ["userId"],
     select: { id: true, userId: true, level: true, scorePercent: true, resultAt: true, mode: true, areaScores: true, job: { select: { category: { select: { name: true } } } }, user: { select: { profile: { select: { skills: true } } } } },
@@ -104,7 +108,7 @@ async function regradeQualificationResults(tx: Prisma.TransactionClient, config:
     if (validTo <= now) continue;
     const track = b.job?.category.name ?? "General";
     let hunterId = makeHunterId(track, b.resultAt, randomInt);
-    while (await tx.passport.findUnique({ where: { hunterId }, select: { id: true } })) hunterId = makeHunterId(track, b.resultAt, randomInt);
+    for (let attempt = 0; attempt < 5 && await tx.passport.findUnique({ where: { hunterId }, select: { id: true } }); attempt++) hunterId = makeHunterId(track, b.resultAt, randomInt);
     await tx.passport.create({ data: { hunterId, userId: b.userId, bookingId: b.id, track, level: b.level, score: b.scorePercent, round: b.mode, areaScores: (b.areaScores ?? []) as Prisma.InputJsonValue, skills: b.user.profile?.skills ?? [], applicationsTotal: config.rules.applicationsPerPassport, issuedAt: b.resultAt, validTo } });
   }
 }
@@ -125,7 +129,7 @@ export async function getPublishedCmsConfig(): Promise<CmsConfig> {
   "use cache";
   cacheTag(CMS_CACHE_TAG);
   cacheLife("hours");
-  return readPublishedCmsConfig(prismaRead);
+  return readPublishedCmsConfig(prisma);
 }
 
 export async function readPublishedCmsConfig(
@@ -160,8 +164,8 @@ export async function readPublishedCmsConfig(
     if (!rows[0]?.data) return DEFAULT_CMS_CONFIG;
     return mergeWithDefaultCms(rows[0].data);
   } catch (err) {
-    console.error("[cms] failed loading published config, falling back to defaults:", err);
-    return DEFAULT_CMS_CONFIG;
+    console.error("[cms] failed loading published config:", err);
+    throw err;
   }
 }
 
@@ -374,6 +378,7 @@ export async function publishCmsConfig(raw: unknown, summaryInput: string, admin
     typeof candidate?.cmsRevision?.create === "function"
   ) {
     const result = await prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('cms-publish'))`;
       const [existingState, latestRev] = await Promise.all([
         tx.cmsConfigState.findUnique({
           where: { id: SINGLETON_ID },
@@ -429,7 +434,9 @@ export async function publishCmsConfig(raw: unknown, summaryInput: string, admin
         now,
       );
 
-      await regradeQualificationResults(tx, checked.data, now);
+      if (gradingSignature(prevPublished.levels) !== gradingSignature(checked.data.levels)) {
+        await regradeQualificationResults(tx, checked.data, now);
+      }
       return { version: rev.version, jobsRecalculated, passportsUpdated };
     });
 
@@ -496,6 +503,19 @@ export async function discardCmsDraft(adminEmail: string) {
   return { ok: true as const, data: target };
 }
 
+export async function deleteCmsRevision(revisionId: string) {
+  // The live pointer is protected in the delete itself, including stale admin tabs.
+  const deleted = await prisma.cmsRevision.deleteMany({
+    where: { id: revisionId, activeFor: { is: null } },
+  });
+  if (deleted.count !== 1) {
+    const exists = await prisma.cmsRevision.findUnique({ where: { id: revisionId }, select: { id: true } });
+    return { ok: false as const, message: exists ? "The live version cannot be deleted." : "That version no longer exists." };
+  }
+  revalidatePath("/admin/cms");
+  return { ok: true as const };
+}
+
 export async function restoreCmsRevision(
   revisionId: string,
   mode: "draft" | "publish",
@@ -533,6 +553,7 @@ export async function restoreCmsRevision(
 
   const now = new Date();
   const published = await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('cms-publish'))`;
     const [existingState, latestRev] = await Promise.all([
       tx.cmsConfigState.findUnique({
         where: { id: SINGLETON_ID },
@@ -589,7 +610,9 @@ export async function restoreCmsRevision(
       now,
     );
 
-    await regradeQualificationResults(tx, restoredConfig, now);
+    if (gradingSignature(prevPublished.levels) !== gradingSignature(restoredConfig.levels)) {
+      await regradeQualificationResults(tx, restoredConfig, now);
+    }
     return { version: created.version, jobsRecalculated, passportsUpdated };
   });
 

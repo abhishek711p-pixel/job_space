@@ -6,12 +6,12 @@ import { expect, test, type Page } from "@playwright/test";
  * have caught the clipped location menu on the home page.
  */
 
+const OPEN_POPOVER = ":is([role=listbox],[role=menu],[role=dialog]):visible";
+
 const PAGES = ["/", "/jobs", "/saved", "/passport", "/passport/sample"];
 
 async function hiddenCorners(page: Page): Promise<number> {
-  return page.evaluate(() => {
-    const pop = document.querySelector<HTMLElement>("[role=listbox],[role=menu]");
-    if (!pop) return -1;
+  return page.locator(OPEN_POPOVER).first().evaluate((pop) => {
     const r = pop.getBoundingClientRect();
     const points: [number, number][] = [
       [r.left + 6, r.top + 6],
@@ -42,13 +42,13 @@ for (const path of PAGES) {
       const name = (await trigger.getAttribute("aria-label")) ?? `trigger ${i}`;
       await trigger.scrollIntoViewIfNeeded();
       await trigger.click();
-      await expect(page.locator("[role=listbox],[role=menu]").first()).toBeVisible();
+      await expect(page.locator(OPEN_POPOVER).first()).toBeVisible();
 
       const hidden = await hiddenCorners(page);
       expect(hidden, `"${name}" menu on ${path} is cut off or covered`).toBe(0);
 
       await page.keyboard.press("Escape");
-      if (await page.locator("[role=listbox],[role=menu]").count()) await trigger.click();
+      await expect(page.locator(OPEN_POPOVER)).toHaveCount(0);
     }
   });
 }
@@ -56,6 +56,7 @@ for (const path of PAGES) {
 test("page never scrolls sideways", async ({ page }) => {
   for (const path of PAGES) {
     await page.goto(path);
+    await page.waitForLoadState("networkidle");
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );

@@ -2,6 +2,7 @@
 
 import { requireAdmin } from "@/lib/admin/auth";
 import {
+  deleteCmsRevision,
   discardCmsDraft,
   getAdminCmsWorkspace,
   publishCmsConfig,
@@ -96,4 +97,14 @@ export async function restoreCmsRevisionAction(
     message: `Restored v${res.restoredFromVersion} and published live as v${res.version}.${jobNote}${passportNote(res.passportsUpdated)}`,
     workspace,
   };
+}
+
+export async function deleteCmsRevisionAction(revisionId: string): Promise<CmsActionResult> {
+  await requireAdmin("/admin/cms");
+  if (typeof revisionId !== "string" || !revisionId.trim() || revisionId.length > 128) {
+    return { ok: false, message: "Invalid version." };
+  }
+  const result = await deleteCmsRevision(revisionId);
+  if (!result.ok) return result;
+  return { ok: true, message: "Version deleted.", workspace: await getAdminCmsWorkspace() };
 }

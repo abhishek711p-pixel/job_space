@@ -84,7 +84,9 @@ export default function AppRailNav({
     <aside
       id="app-rail"
       data-app-rail
-      className="border-line bg-canvas fixed top-0 bottom-0 left-0 z-30 hidden w-[var(--rail)] flex-col border-r px-3 pt-3 pb-4 lg:flex"
+      // Phone-preview extensions can inject inline positioning styles before hydration.
+      suppressHydrationWarning
+      className="border-line bg-canvas top-0 bottom-0 left-0 z-30 hidden w-[var(--rail)] flex-col border-r px-3 pt-3 pb-4 lg:fixed lg:flex"
     >
       {/* The page has no top bar beside the rail: the PW mark here opens and closes it. */}
       <div className="flex h-12 items-center">

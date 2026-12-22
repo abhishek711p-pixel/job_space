@@ -109,6 +109,12 @@ const mockPrisma = {
       async ({ where }: { where: { id: string } }) =>
         state.revisions.find((r) => r.id === where.id) ?? null,
     ),
+    deleteMany: vi.fn(async ({ where }: { where: { id: string; activeFor: { is: null } } }) => {
+      if (where.id === state.configRow?.publishedRevisionId) return { count: 0 };
+      const before = state.revisions.length;
+      state.revisions = state.revisions.filter((revision) => revision.id !== where.id);
+      return { count: before - state.revisions.length };
+    }),
     create: vi.fn(
       async ({
         data,
@@ -147,6 +153,8 @@ const mockPrisma = {
   passport: {
     updateMany: vi.fn(async () => ({ count: 4 })),
   },
+  qualificationBooking: { findMany: vi.fn(async () => []) },
+  $executeRaw: vi.fn(async () => 0),
   $transaction: vi.fn(async (fn: (tx: unknown) => Promise<unknown>) => fn(mockPrisma)),
 };
 
@@ -167,7 +175,7 @@ vi.mock("@/lib/admin/auth", () => ({
 
 const { getAdminCmsWorkspace, getPublishedCmsConfig, restoreCmsRevision, saveCmsDraft } =
   await import("@/lib/services/cms");
-const { discardCmsDraftAction, publishCmsAction, restoreCmsRevisionAction, saveCmsDraftAction } =
+const { deleteCmsRevisionAction, discardCmsDraftAction, publishCmsAction, restoreCmsRevisionAction, saveCmsDraftAction } =
   await import("@/app/admin/cms/actions");
 
 describe("CMS draft, publish, restore workflow & security", () => {
@@ -282,15 +290,30 @@ describe("CMS draft, publish, restore workflow & security", () => {
     expect(restoreCmsRevision).toBeDefined();
   });
 
+  it("deletes historical revisions while protecting the live version and keeping version numbering", async () => {
+    await publishCmsAction(DEFAULT_CMS_CONFIG, "First version");
+    await publishCmsAction(DEFAULT_CMS_CONFIG, "Live version");
+    expect((await deleteCmsRevisionAction("rev-2")).ok).toBe(false);
+    const deleted = await deleteCmsRevisionAction("rev-1");
+    expect(deleted.ok).toBe(true);
+    expect(deleted.workspace?.publishedVersion).toBe(2);
+    expect(deleted.workspace?.revisions.map((revision) => revision.version)).toEqual([2]);
+    expect((await restoreCmsRevisionAction("rev-1", "draft")).ok).toBe(false);
+    expect((await deleteCmsRevisionAction("rev-1")).ok).toBe(false);
+    expect((await publishCmsAction(DEFAULT_CMS_CONFIG, "Next version")).workspace?.publishedVersion).toBe(3);
+  });
+
   it("blocks non-admin access on every CMS mutation before touching database", async () => {
     mockRequireAdmin.mockRejectedValue(new Error("NEXT_REDIRECT:/admin/login?next=%2Fadmin%2Fcms"));
 
     await expect(saveCmsDraftAction(DEFAULT_CMS_CONFIG)).rejects.toThrow("NEXT_REDIRECT");
     await expect(publishCmsAction(DEFAULT_CMS_CONFIG, "hack")).rejects.toThrow("NEXT_REDIRECT");
     await expect(discardCmsDraftAction()).rejects.toThrow("NEXT_REDIRECT");
+    await expect(deleteCmsRevisionAction("rev-1")).rejects.toThrow("NEXT_REDIRECT");
     await expect(restoreCmsRevisionAction("rev-1", "publish")).rejects.toThrow("NEXT_REDIRECT");
 
     expect(mockPrisma.cmsConfigState.upsert).not.toHaveBeenCalled();
     expect(mockPrisma.cmsRevision.create).not.toHaveBeenCalled();
+    expect(mockPrisma.cmsRevision.deleteMany).not.toHaveBeenCalled();
   });
 });

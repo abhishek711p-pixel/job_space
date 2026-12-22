@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "@/components/ui/Link";
 import PassportPanel from "@/components/passport/PassportPanel";
-import { AddSkillRow, LevelsGuide, PassportFacts } from "@/components/passport/PassportDetails";
+import { LevelsGuide, PassportFacts } from "@/components/passport/PassportDetails";
 import { buildSamplePassport } from "@/lib/passport/sample";
 import { signInHref } from "@/lib/auth/next-path";
 import { jobsCoveredByLevel } from "@/lib/services/passport-coverage";
@@ -53,7 +53,6 @@ export default async function SamplePassportView() {
       </div>
 
       <LevelsGuide current={passport.level} levels={cms.levels} heading={copy.levelsGuideHeading} />
-      <AddSkillRow href={getYours} label={copy.addSkillRowLabel} />
 
       <Suspense
         fallback={<div className="border-line bg-surface mt-4 h-[180px] rounded-2xl border" />}

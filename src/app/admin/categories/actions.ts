@@ -29,7 +29,7 @@ function refreshCategoryCaches() {
 export async function createCategoryAction(raw: {
   name: string;
   slug?: string;
-  icon: string;
+  icon?: string;
   sortOrder: number | string;
 }): Promise<CategoryActionResult> {
   await assertAdmin();
@@ -51,7 +51,7 @@ export async function updateCategoryAction(
   raw: {
     name: string;
     slug?: string;
-    icon: string;
+    icon?: string;
     sortOrder: number | string;
   },
 ): Promise<CategoryActionResult> {

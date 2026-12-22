@@ -9,6 +9,7 @@ import {
   ClipboardCheck,
   ExternalLink,
   FolderKanban,
+  FileText,
   Inbox,
   LayoutDashboard,
   MapPin,
@@ -25,6 +26,7 @@ const CONTENT_HREF = "/admin/cms";
 const links = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/jobs", label: "Jobs", icon: Briefcase },
+  { href: "/admin/jobs/drafts", label: "Saved drafts", icon: FileText },
   { href: "/admin/applications", label: "Applications", icon: Inbox },
   { href: "/admin/rounds", label: "Rounds", icon: ClipboardCheck },
   { href: "/admin/learners", label: "Users & learners", icon: Users },

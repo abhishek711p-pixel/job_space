@@ -78,7 +78,13 @@ const key = (skill: string) => canonicalSkill(skill).toLowerCase();
 
 export function skillFit(jobSkills: string[], profileSkills: string[]) {
   const have = new Set(profileSkills.map(key));
-  const wanted = jobSkills.filter(Boolean);
+  const seen = new Set<string>();
+  const wanted = jobSkills.filter((skill) => {
+    const skillKey = key(skill);
+    if (!skillKey || seen.has(skillKey)) return false;
+    seen.add(skillKey);
+    return true;
+  });
   const matched = wanted.filter((s) => have.has(key(s)));
   const missing = wanted.filter((s) => !have.has(key(s)));
   return { matched, missing, total: wanted.length };

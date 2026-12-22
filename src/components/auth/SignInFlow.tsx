@@ -19,6 +19,7 @@ type Props = {
   nextPath: string;
   applying: boolean;
   initialStep?: Step;
+  verifiedEmail?: string | null;
   providers?: { google: boolean };
   notice?: string | null;
 };
@@ -94,6 +95,7 @@ export default function SignInFlow({
   nextPath,
   applying,
   initialStep = "phone",
+  verifiedEmail,
   providers = { google: false },
   notice = null,
 }: Props) {
@@ -332,7 +334,8 @@ export default function SignInFlow({
 
       {step === "details" && (
         <div className="mt-8">
-          <DetailsForm submitLabel="Create account" onSaved={finish} />
+          <DetailsForm initial={verifiedEmail ? { email: verifiedEmail } : undefined} verifiedEmail={verifiedEmail} submitLabel="Create account" onSaved={finish} />
+          {providers.google && !verifiedEmail && <OtherOptions nextPath={nextPath} providers={providers} />}
         </div>
       )}
     </div>

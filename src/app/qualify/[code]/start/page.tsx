@@ -40,7 +40,7 @@ async function Start({ params }: { params: Params }) {
   if (booking.status === "BOOKED" && (booking.scorePercent !== null || booking.resultNote?.startsWith("Submitted:"))) redirect(`/qualify/${booking.passCode}/result`);
   if (booking.status === "RESULT_DECLARED" || booking.status === "ABSENT")
     redirect(`/qualify/${booking.passCode}/result`);
-  const onLineupx = (await lineupxRound(booking.mode)) !== null;
+  const onLineupx = Boolean(booking.lineupxAssessmentId) || (await lineupxRound(booking.mode)) !== null;
   if ((booking.mode !== "ONLINE" && !onLineupx) || booking.status !== "BOOKED")
     redirect(`/qualify/${booking.passCode}`);
 
@@ -50,7 +50,7 @@ async function Start({ params }: { params: Params }) {
   const earlyMin = cms.rules.linkOpensEarlyMinutes;
   const phase = roundPhase(booking.slotAt, booking.durationMin, now, earlyMin);
   if (phase === "ended") redirect(`/qualify/${booking.passCode}/result`);
-  const { opensAt, endsAt } = roundWindow(booking.slotAt, booking.durationMin, earlyMin);
+  const { endsAt } = roundWindow(booking.slotAt, booking.durationMin, earlyMin);
   const testLink: TestLinkView | null =
     onLineupx && phase === "open" && !PHONE_UA.test(ua)
       ? await getTestLink(user.id, booking.id, now)
@@ -78,8 +78,8 @@ async function Start({ params }: { params: Params }) {
           </div>
         </div>
         <p className="text-subtle mt-4 text-[15px]">
-          Your slot: {formatIstDay(booking.slotAt)}, {formatIstTime(booking.slotAt)} IST. The link
-          works from {formatIstTime(opensAt)}.
+          Your slot: {formatIstDay(booking.slotAt)}, {formatIstTime(booking.slotAt)} IST.
+          {earlyMin > 0 ? ` The test link opens ${earlyMin} minutes before the slot.` : " The test link opens at the scheduled time."}
         </p>
         <Link
           href={`/qualify/${booking.passCode}`}
@@ -104,12 +104,12 @@ async function Start({ params }: { params: Params }) {
       {phase === "upcoming" && (
         <>
           <h1 className="text-fg mt-5 text-[28px] leading-tight font-bold tracking-tight">
-            Your round opens at {formatIstTime(opensAt)}
+            Your round is scheduled for {formatIstTime(booking.slotAt)} IST
           </h1>
           <p className="text-subtle mt-2 text-[16px] leading-relaxed">
-            {formatIstDay(booking.slotAt)}. Come back to this page then; the start button appears
-            here {Math.round((booking.slotAt.getTime() - opensAt.getTime()) / 60_000)} minutes
-            before your {formatIstTime(booking.slotAt)} slot.
+            {formatIstDay(booking.slotAt)}. {earlyMin > 0
+              ? `The start button appears ${earlyMin} minutes before your scheduled slot.`
+              : "The start button appears at your scheduled time."}
           </p>
           <ul className="text-fg mt-6 space-y-2 text-[15px]">
             <li>Use Chrome or Edge on a laptop or desktop.</li>
@@ -126,12 +126,12 @@ async function Start({ params }: { params: Params }) {
             Your round is open
           </h1>
           <p className="text-subtle mt-2 text-[16px] leading-relaxed">
-            {booking.questions} questions, {booking.durationMin} minutes. It closes at{" "}
-            {formatIstTime(endsAt)}. Booking pass {booking.passCode}.
+            Your slot: {formatIstTime(booking.slotAt)} IST. {booking.questions} questions, {booking.durationMin} minutes.
+            It closes at {formatIstTime(endsAt)} IST. Booking pass {booking.passCode}.
           </p>
           {testLink ? (
             <TestLinkBlock link={testLink} passCode={booking.passCode} />
-          ) : env.LINEUPX_TEST_URL ? (
+          ) : env.LINEUPX_TEST_URL && !booking.jobId && booking.requestedSkills.length === 0 ? (
             <a
               href={`${env.LINEUPX_TEST_URL}${env.LINEUPX_TEST_URL.includes("?") ? "&" : "?"}ref=${encodeURIComponent(booking.passCode)}`}
               target="_blank"

@@ -6,7 +6,7 @@ import { hitRateLimit, LIMITS } from "@/lib/rate-limit";
 import { lineupxConfig } from "@/lib/services/coding";
 
 import { getPublishedCmsConfig } from "@/lib/services/cms";
-import { roundFormatFor, roundWindow, type RoundModeValue } from "@/lib/qualify/rules";
+import { roundWindow, type RoundModeValue } from "@/lib/qualify/rules";
 import {
   sectionScoresFrom,
   attemptInWindow,
@@ -74,11 +74,12 @@ export async function lineupxRound(
   const cfg = lineupxConfig();
   if (!cfg) return null;
   const configured = TEST_IDS[mode];
-  if (configured) return { cfg, assessmentId: configured };
+  if (configured && !job) return { cfg, assessmentId: configured };
 
   const assessments = await discoverAssessments(cfg);
   if (!assessments) return null;
-  const discovered = pickAssessmentIdForJob(assessments, mode, job);
+  const approved = assessments.filter((assessment) => /\bjob[ -]+space\b/i.test(assessment.name) || env.LINEUPX_APPROVED_TEST_IDS.split(",").map((id) => id.trim()).includes(assessment.assessmentId) || assessment.assessmentId === configured);
+  const discovered = pickAssessmentIdForJob(approved, mode, job);
   return discovered ? { cfg, assessmentId: discovered } : null;
 }
 
@@ -126,6 +127,8 @@ export async function getTestLink(
     },
   });
   if (!booking) return { kind: "error", message: "This booking can't be started." };
+  const { opensAt, endsAt } = roundWindow(booking.slotAt, booking.durationMin);
+  if (now < opensAt || now > endsAt) return { kind: "error", message: "Your test link is available from 10 minutes before the scheduled slot until the round ends." };
   if (booking.scorePercent !== null || booking.resultNote?.startsWith("Submitted:")) return { kind: "submitted" };
   const jobHint: JobAssessmentHint | null = booking.job
     ? {
@@ -138,7 +141,7 @@ export async function getTestLink(
   const round = booking.lineupxAssessmentId && cfg ? { cfg, assessmentId: booking.lineupxAssessmentId } : await lineupxRound(booking.mode, jobHint);
   if (!round) return { kind: "off" };
 
-  const email = booking.lineupxEmail ?? candidateEmail(userId, booking.user);
+  let email = booking.lineupxEmail ?? candidateEmail(userId, booking.user);
 
   if (booking.testUrl && (!booking.testUrlUntil || booking.testUrlUntil > now)) {
     return { kind: "ok", url: booking.testUrl };
@@ -149,21 +152,36 @@ export async function getTestLink(
     return { kind: "error", message: "Too many tries. Wait a few minutes and refresh." };
   }
 
-  const slotEnd = roundWindow(booking.slotAt, booking.durationMin).endsAt;
-  const answer = await requestTestLink(round.cfg, {
-    email,
-    name: booking.user.name ?? undefined,
-    assessmentId: round.assessmentId,
-    slotStart: booking.slotAt,
-    slotEnd,
-    returnUrl: lineupxReturnUrl(booking.passCode),
-    createIfMissing: true,
-  });
+  const lease = `lease:lineupx-testlink:${userId}`;
+  if (!(await takeLease(lease, 90))) return { kind: "error", message: "Your assessment link is being prepared. Please refresh in a moment." };
+  try {
+    // A parallel page request may have obtained the link before this lease was acquired.
+    const current = await prisma.qualificationBooking.findFirst({ where: { id: booking.id, userId, status: "BOOKED" }, select: { testUrl: true, testUrlUntil: true, lineupxEmail: true, scorePercent: true, resultNote: true } });
+    if (!current || current.scorePercent !== null || current.resultNote?.startsWith("Submitted:")) return { kind: "submitted" };
+    if (current.testUrl && (!current.testUrlUntil || current.testUrlUntil > now)) return { kind: "ok", url: current.testUrl };
+    email = current.lineupxEmail ?? email;
+    const request = (identity: string) => requestTestLink(round.cfg, {
+      email: identity,
+      name: booking.user.name ?? undefined,
+      assessmentId: round.assessmentId,
+      slotStart: opensAt,
+      slotEnd: endsAt,
+      returnUrl: lineupxReturnUrl(booking.passCode),
+      createIfMissing: true,
+    });
+    let answer = await request(email);
+    // Only a booking that never received an assessment link can use a new identity.
+    // A duplicate existing account cannot safely be selected by email alone.
+    if (answer.kind === "bad" && answer.code === "DUPLICATE_LEARNER" && !current.lineupxEmail && !current.testUrl) {
+      const id = createHmac("sha256", sessionSecret).update(`lineupx-booking:${userId}:${booking.id}`).digest("hex").slice(0, 40);
+      email = `candidate-${id}@jobspace.invalid`;
+      answer = await request(email);
+    }
 
   if (answer.kind === "ok") {
     await prisma.qualificationBooking.update({
       where: { id: booking.id },
-      data: { lineupxEmail: email, lineupxAssessmentId: round.assessmentId, testUrl: answer.url, testUrlUntil: answer.validUntil ?? slotEnd, resultNote: null },
+      data: { lineupxEmail: email, lineupxAssessmentId: round.assessmentId, testUrl: answer.url, testUrlUntil: answer.validUntil ?? endsAt, resultNote: null },
     });
     return { kind: "ok", url: answer.url };
   }
@@ -182,8 +200,13 @@ export async function getTestLink(
         ? "Assessment service is busy. Refresh this page in a minute."
         : answer.kind === "auth"
           ? "Assessment authentication failed (unauthorised)."
-          : `We couldn't get your test link (${answer.code}: ${answer.message}).`,
+          : answer.code === "DUPLICATE_LEARNER"
+            ? "LineupX found duplicate assessment accounts. Support must resolve the duplicate before retrying."
+            : `We couldn't get your test link (${answer.code}: ${answer.message}).`,
   };
+  } finally {
+    await releaseLease(lease);
+  }
 }
 
 const ABSENT_AFTER_MINUTES = 30;
@@ -210,16 +233,10 @@ export async function checkBookingResult(bookingId: string, now = new Date()): P
     },
   });
   if (!booking || booking.status !== "BOOKED" || booking.scorePercent !== null) return "skipped";
-  const jobHint: JobAssessmentHint | null = booking.job
-    ? {
-        title: booking.job.title,
-        category: booking.job.category?.name ?? null,
-        skills: booking.job.skills,
-      }
-    : null;
+  // Results belong only to links actually issued for this booking.
   const cfg = lineupxConfig();
-  const round = booking.lineupxAssessmentId && cfg ? { cfg, assessmentId: booking.lineupxAssessmentId } : await lineupxRound(booking.mode, jobHint);
-  if (!round) return "skipped";
+  if (!cfg || !booking.lineupxAssessmentId || !booking.lineupxEmail) return "skipped";
+  const round = { cfg, assessmentId: booking.lineupxAssessmentId };
 
   const cms = await getPublishedCmsConfig();
   const { opensAt, endsAt } = roundWindow(booking.slotAt, booking.durationMin, cms.rules.linkOpensEarlyMinutes);
@@ -230,7 +247,7 @@ export async function checkBookingResult(bookingId: string, now = new Date()): P
       data: { resultCheckedAt: now, resultNote },
     });
 
-  const email = booking.lineupxEmail ?? candidateEmail(booking.userId, booking.user);
+  const email = booking.lineupxEmail;
 
   const answer = await fetchResult(round.cfg, email, round.assessmentId);
   if (answer.kind === "retry") return "retry";
@@ -309,18 +326,12 @@ const minutesAgo = (now: Date, m: number) => new Date(now.getTime() - m * 60_000
 
 export async function runResultChecks({ maxMs = 240_000 } = {}): Promise<ResultRun> {
   const run: ResultRun = { status: "done", checked: 0, declared: 0, absent: 0 };
-  const resolvedModes = await Promise.all(
-    (Object.keys(TEST_IDS) as RoundModeValue[]).map(async (m) => ((await lineupxRound(m)) ? m : null)),
-  );
-  const modes = resolvedModes.filter((m): m is RoundModeValue => m !== null);
-  if (modes.length === 0) return { ...run, status: "off" };
+  if (!lineupxConfig()) return { ...run, status: "off" };
   if (!(await takeLease(LEASE, 6 * 60))) return { ...run, status: "busy" };
 
   const started = Date.now();
   const seen = new Set<string>();
   try {
-    const cms = await getPublishedCmsConfig();
-    const format = roundFormatFor(cms.rules, cms.levels);
     while (Date.now() - started < maxMs) {
       const now = new Date();
       const recent = minutesAgo(now, 6 * 60);
@@ -329,13 +340,9 @@ export async function runResultChecks({ maxMs = 240_000 } = {}): Promise<ResultR
           status: "BOOKED",
           scorePercent: null,
           id: { notIn: [...seen] },
-          OR: modes.map((mode) => ({
-            mode,
-            slotAt: {
-              lte: minutesAgo(now, format[mode].minutes),
-              gte: minutesAgo(now, CHECK_FOR_DAYS * 24 * 60),
-            },
-          })),
+          lineupxAssessmentId: { not: null },
+          lineupxEmail: { not: null },
+          slotAt: { lte: now, gte: minutesAgo(now, CHECK_FOR_DAYS * 24 * 60) },
           AND: [
             {
               OR: [

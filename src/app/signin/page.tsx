@@ -38,6 +38,7 @@ async function SignInGate({ searchParams }: { searchParams: SearchParams }) {
         nextPath={nextPath}
         applying={applying}
         initialStep={user ? "details" : "phone"}
+        verifiedEmail={user?.emailVerifiedAt ? user.email : null}
         providers={enabledProviders()}
         notice={error}
       />

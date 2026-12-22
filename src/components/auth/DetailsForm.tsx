@@ -1,9 +1,12 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Briefcase, Coffee, GraduationCap } from "lucide-react";
+import { BadgeCheck, Briefcase, Coffee, GraduationCap } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { saveDetailsAction } from "@/app/signin/actions";
+import OtpInput from "@/components/auth/OtpInput";
+import { sendEmailCodeAction, verifyEmailCodeAction } from "@/app/profile/coding/actions";
+import { OTP_LENGTH } from "@/lib/constants";
 import Dropdown from "@/components/ui/Dropdown";
 import {
   CAREER_STAGE_LABELS,
@@ -21,6 +24,7 @@ const STAGE_ICONS: Record<CareerStageValue, LucideIcon> = {
 
 type Props = {
   initial?: Partial<AccountDetails>;
+  verifiedEmail?: string | null;
   submitLabel: string;
   onSaved: () => void;
   onCancel?: () => void;
@@ -28,9 +32,17 @@ type Props = {
 
 type FieldErrors = Partial<Record<keyof AccountDetails, string>>;
 
-export default function DetailsForm({ initial, submitLabel, onSaved, onCancel }: Props) {
+export default function DetailsForm({ initial, verifiedEmail, submitLabel, onSaved, onCancel }: Props) {
   const [name, setName] = useState(initial?.name ?? "");
   const [email, setEmail] = useState(initial?.email ?? "");
+  const [confirmedEmail, setConfirmedEmail] = useState(verifiedEmail ?? "");
+  const [sentEmail, setSentEmail] = useState("");
+  const [emailCode, setEmailCode] = useState("");
+  const [devCode, setDevCode] = useState<string | null>(null);
+  const [emailError, setEmailError] = useState("");
+  const normalizedEmail = email.trim().toLowerCase();
+  const emailVerified = Boolean(confirmedEmail && normalizedEmail === confirmedEmail);
+
   const [stage, setStage] = useState<CareerStageValue | "">(initial?.careerStage ?? "");
   const [whatsapp, setWhatsapp] = useState(initial?.whatsappOptIn ?? false);
   const [college, setCollege] = useState(initial?.college ?? "");
@@ -38,6 +50,34 @@ export default function DetailsForm({ initial, submitLabel, onSaved, onCancel }:
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState("");
   const [pending, startTransition] = useTransition();
+
+  function sendEmailCode() {
+    setEmailError("");
+    startTransition(async () => {
+      const result = await sendEmailCodeAction(normalizedEmail);
+      if (!result.ok) return setEmailError(result.error);
+      setSentEmail(normalizedEmail);
+      setDevCode(result.devCode ?? null);
+      setEmailCode("");
+    });
+  }
+
+  function confirmEmailCode(code: string) {
+    if (!sentEmail || code.length !== OTP_LENGTH) return;
+    setEmailError("");
+    startTransition(async () => {
+      const result = await verifyEmailCodeAction(sentEmail, code);
+      if (!result.ok) {
+        setEmailError(result.error);
+        setEmailCode("");
+        return;
+      }
+      setConfirmedEmail(sentEmail);
+      setSentEmail("");
+      setEmailCode("");
+      setErrors((current) => ({ ...current, email: undefined }));
+    });
+  }
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -97,20 +137,41 @@ export default function DetailsForm({ initial, submitLabel, onSaved, onCancel }:
           type="email"
           className="ui-input mt-2 h-13 text-[16px]"
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          onChange={(e) => {
+            setEmail(e.target.value);
+            setEmailError("");
+            setSentEmail("");
+            setDevCode(null);
+            setEmailCode("");
+          }}
+          disabled={pending}
           placeholder="you@domain.com"
           autoComplete="email"
           inputMode="email"
           maxLength={120}
-          aria-invalid={errors.email ? true : undefined}
+          aria-invalid={errors.email || emailError ? true : undefined}
           aria-describedby="details-email-hint"
         />
         <p
           id="details-email-hint"
-          className={`mt-1.5 text-sm ${errors.email ? "text-danger" : "text-subtle"}`}
+          className={`mt-1.5 text-sm ${errors.email || emailError ? "text-danger" : "text-subtle"}`}
         >
-          {errors.email ?? "Application results and your passport go here."}
+          {emailError || errors.email || "Application results and your passport go here."}
         </p>
+        {emailVerified ? (
+          <p className="text-success mt-2 flex items-center gap-1.5 text-sm font-medium"><BadgeCheck size={16} aria-hidden /> Email verified</p>
+        ) : sentEmail === normalizedEmail && sentEmail ? (
+          <div className="mt-3 space-y-2">
+            <p className="text-subtle text-sm">{devCode ? "Use the development verification code below." : `Enter the code sent to ${sentEmail}.`}</p>
+            {devCode && (
+              <p className="text-subtle text-sm">Dev code: <button type="button" disabled={pending} onClick={() => { setEmailCode(devCode); confirmEmailCode(devCode); }} className="text-fg font-semibold tracking-wider underline">{devCode}</button></p>
+            )}
+            <OtpInput length={OTP_LENGTH} value={emailCode} onChange={setEmailCode} onComplete={confirmEmailCode} disabled={pending} invalid={Boolean(emailError)} />
+            <button type="button" onClick={sendEmailCode} disabled={pending} className="text-accent text-sm font-semibold">Resend code</button>
+          </div>
+        ) : (
+          <button type="button" onClick={sendEmailCode} disabled={pending || !normalizedEmail} className="text-accent mt-2 text-sm font-semibold disabled:opacity-50">Send verification code</button>
+        )}
       </div>
 
       <fieldset>

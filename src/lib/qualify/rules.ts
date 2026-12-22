@@ -284,7 +284,7 @@ export function trackCode(track: string): string {
 
 export function makeHunterId(track: string, issuedAt: Date, random: (n: number) => number): string {
   const yy = String(issuedAt.getUTCFullYear()).slice(-2);
-  const digits = String(1000 + random(9000));
+  const digits = String(100_000_000 + random(900_000_000));
   return `HNT-${trackCode(track)}-${yy}-${digits}`;
 }
 

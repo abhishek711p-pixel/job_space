@@ -42,7 +42,7 @@ export async function declareResultAction(
   const result = await declareResult(bookingId, outcome);
   if (!result.ok) {
     return {
-      message: result.error === "NOT_FOUND" ? "Booking not found." : "A result is already saved.",
+      message: result.error === "NOT_FOUND" ? "Booking not found." : result.error === "SKILL_ASSESSMENT_REQUIRED" ? "Import the learner’s skill assessment result from LineupX before publishing." : "A result is already saved.",
     };
   }
   updateTag(ADMIN_DASHBOARD_CACHE_TAG);

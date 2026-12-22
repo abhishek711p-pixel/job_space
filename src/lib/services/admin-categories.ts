@@ -264,7 +264,7 @@ export async function getRecentCategoriesForDashboard(limit = 5) {
 export async function createCategoryAdmin(input: {
   name: string;
   slug?: string;
-  icon: CategoryIconValue;
+  icon?: CategoryIconValue;
   sortOrder: number;
 }): Promise<
   | { ok: true; category: { id: string; slug: string; name: string } }
@@ -301,7 +301,7 @@ export async function updateCategoryAdmin(
   input: {
     name: string;
     slug?: string;
-    icon: CategoryIconValue;
+    icon?: CategoryIconValue;
     sortOrder: number;
   },
 ): Promise<

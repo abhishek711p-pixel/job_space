@@ -3,7 +3,8 @@
 # Build (the .env file is only mounted while building, never copied into the image):
 #   docker build --secret id=dotenv,src=.env -t jobspace .
 # Run (pass real values from AWS Secrets Manager / SSM, not a file):
-#   docker run -p 3000:3000 --env-file .env jobspace
+#   docker run -p 3000:3000 --env-file .env.docker jobspace
+# For local runs, use Docker-compatible KEY=value lines without surrounding quotes or spaces.
 #
 # Migrations are a separate step before each deploy, from CI:
 #   npx prisma migrate deploy
@@ -18,9 +19,12 @@ WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN npx prisma generate
+RUN --mount=type=secret,id=dotenv,target=/app/.env,required=true npx prisma generate
 # Pages are prerendered at build time and read the database, so the build needs the env.
-RUN --mount=type=secret,id=dotenv,target=/app/.env npm run build
+# Next standalone copies the loaded dotenv file; strip it in the same build layer.
+RUN --mount=type=secret,id=dotenv,target=/app/.env,required=true npm run build \
+    && rm -f .next/standalone/.env \
+    && test ! -e .next/standalone/.env
 
 FROM node:22-alpine AS run
 WORKDIR /app

@@ -8,7 +8,7 @@ import PassportPanel from "@/components/passport/PassportPanel";
 import PassportActions from "@/components/passport/PassportActions";
 import { passportSharePath } from "@/lib/passport/share-link";
 import { PassportSummaryBody } from "@/components/passport/PassportSummary";
-import { AddSkillRow, LevelsGuide } from "@/components/passport/PassportDetails";
+import { LevelsGuide } from "@/components/passport/PassportDetails";
 import { buildSamplePassport, GUEST_PASSPORT_HREF } from "@/lib/passport/sample";
 import { getSessionUser } from "@/lib/auth/session";
 import { getQualifyState } from "@/lib/services/qualify";
@@ -24,8 +24,6 @@ import {
 import { passMarkPhrase, type LevelValue } from "@/lib/constants";
 
 export const metadata: Metadata = { title: "Passport | Job Space" };
-
-const ADD_SKILL_HREF = "/profile/career?next=/passport";
 
 async function Passport() {
   const user = await getSessionUser();
@@ -81,7 +79,6 @@ async function Passport() {
                 See more jobs
                 <ArrowRight size={18} aria-hidden />
               </Link>
-              <AddSkillRow href={ADD_SKILL_HREF} label={copy.addSkillRowLabel} />
 
               {passport.level < topLevel && !pendingBooking && (
                 <section className="border-line bg-surface mt-4 rounded-2xl border p-4">

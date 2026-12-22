@@ -24,7 +24,7 @@ type ProviderConfig = {
   clientSecret?: string;
 };
 
-function config(_id: ProviderId): ProviderConfig {
+function config(): ProviderConfig {
   return {
     authorizeUrl: "https://accounts.google.com/o/oauth2/v2/auth",
     tokenUrl: "https://oauth2.googleapis.com/token",
@@ -42,7 +42,8 @@ export function isProviderId(value: string): value is ProviderId {
 }
 
 export function isProviderEnabled(id: ProviderId): boolean {
-  const c = config(id);
+  const c = isProviderId(id) ? config() : null;
+  if (!c) return false;
   return Boolean(c.clientId && c.clientSecret);
 }
 
@@ -74,7 +75,7 @@ export function redirectUri(provider: ProviderId, requestOrigin: string): string
 }
 
 export function authorizeUrl(st: OAuthState, redirect: string): string {
-  const c = config(st.provider);
+  const c = config();
   const params = new URLSearchParams({
     response_type: "code",
     client_id: c.clientId ?? "",
@@ -101,7 +102,7 @@ export async function fetchProfile(
   code: string,
   redirect: string,
 ): Promise<OAuthProfile | null> {
-  const c = config(st.provider);
+  const c = config();
   const body = new URLSearchParams({
     grant_type: "authorization_code",
     code,

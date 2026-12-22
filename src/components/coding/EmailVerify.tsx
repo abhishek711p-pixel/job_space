@@ -66,7 +66,7 @@ export default function EmailVerify({ email, verified }: Props) {
 
   return (
     <div className="border-line bg-surface rounded-2xl border p-4">
-      <p className="text-fg text-[16px] font-semibold">Verify your PW IOI email</p>
+      <p className="text-fg text-[16px] font-semibold">Verify your email</p>
       <p className="text-subtle mt-1 text-[14px] leading-relaxed">
         We send a code to confirm the record is yours.
       </p>
@@ -101,7 +101,8 @@ export default function EmailVerify({ email, verified }: Props) {
         </form>
       ) : (
         <div className="mt-3">
-          <p className="text-fg text-[14px] font-semibold">Code sent to {sentTo}</p>
+          <p className="text-fg text-[14px] font-semibold">{devCode ? "Development verification code" : `Code sent to ${sentTo}`}</p>
+          {devCode && <p className="text-subtle mt-2 text-sm">Dev code: <button type="button" disabled={pending} onClick={() => { setCode(devCode); verify(devCode); }} className="text-fg font-semibold tracking-wider underline">{devCode}</button></p>}
           <div className="mt-2">
             <OtpInput
               length={OTP_LENGTH}
@@ -113,26 +114,7 @@ export default function EmailVerify({ email, verified }: Props) {
               onComplete={verify}
               invalid={Boolean(error)}
               disabled={pending}
-              describedBy="lx-code-help"
             />
-          </div>
-          <div id="lx-code-help" className="mt-2 text-sm">
-            {devCode && (
-              <p className="text-subtle">
-                Dev mode: the email isn&apos;t sent. Your code is{" "}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCode(devCode);
-                    verify(devCode);
-                  }}
-                  className="text-fg font-semibold tracking-wider underline"
-                >
-                  {devCode}
-                </button>
-                .
-              </p>
-            )}
           </div>
           <button
             type="button"

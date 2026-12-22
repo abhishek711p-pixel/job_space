@@ -17,6 +17,7 @@ You need Node 22 and a Postgres database (we use [Neon](https://neon.tech)).
 npm ci
 cp .env.example .env          # then fill it in, see below
 npx prisma migrate deploy     # create the tables
+npx prisma generate           # generate the application database client
 npx prisma db seed            # optional: sample companies and jobs
 npm run dev                   # http://localhost:3000
 ```

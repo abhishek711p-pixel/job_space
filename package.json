@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:https": "APP_URL=https://localhost:3000 next dev --experimental-https",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -51,5 +52,10 @@
     "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "^5.1.0"
+  },
+  "overrides": {
+    "cross-spawn": "7.1.2",
+    "effect": "3.22.6",
+    "mysql2": "3.27.0"
   }
 }

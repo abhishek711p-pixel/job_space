@@ -84,9 +84,9 @@ export default function JobRowActions({
               Delete job &ldquo;{title}&rdquo;?
             </h2>
             <p className="text-subtle mt-1.5 text-sm leading-relaxed">
-              This permanently removes the job listing and saved bookmarks.
+              Listings with application or qualification history are closed and retained. Other listings and bookmarks are deleted.
               {applicantsCount > 0
-                ? ` Warning: ${applicantsCount.toLocaleString("en-IN")} candidate ${applicantsCount === 1 ? "application" : "applications"} linked to this job will also be deleted.`
+                ? ` ${applicantsCount.toLocaleString("en-IN")} candidate ${applicantsCount === 1 ? "application" : "applications"} linked to this job will be retained.`
                 : ""}
             </p>
             {error && (

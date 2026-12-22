@@ -8,7 +8,6 @@ import { prisma } from "@/lib/db";
 import { quickTestSlotMinutes } from "@/lib/env";
 import type { LevelValue } from "@/lib/constants";
 import type { PassportView } from "@/lib/passport/types";
-import { mergeSkills } from "@/lib/passport/skills";
 import { photoUrlFor } from "@/lib/services/photo";
 import { CAREER_STAGE_LABELS } from "@/lib/validators/account";
 import { getPublishedCmsConfig, readPublishedCmsConfig } from "@/lib/services/cms";
@@ -33,6 +32,7 @@ import {
   overallScore,
   reattemptOpensAt,
   roundWindow,
+  LINK_OPENS_EARLY_MINUTES,
   type RoundModeValue,
 } from "@/lib/qualify/rules";
 import { canBookAt, centreSelect } from "@/lib/services/centres";
@@ -44,6 +44,8 @@ const bookingSelect = {
   jobId: true,
   mode: true,
   targetLevel: true,
+  requestedSkills: true,
+  lineupxAssessmentId: true,
   centreId: true,
   slotAt: true,
   durationMin: true,
@@ -114,7 +116,8 @@ export async function getQualifyState(userId: string, now = new Date()): Promise
   let awaitingResult: Booking | null = null;
   for (const b of bookings) {
     if (b.status !== "BOOKED") continue;
-    if (roundWindow(b.slotAt, b.durationMin, cms.rules.linkOpensEarlyMinutes).endsAt > now)
+    if (b.scorePercent === null && !b.resultNote?.startsWith("Submitted:") &&
+      roundWindow(b.slotAt, b.durationMin, cms.rules.linkOpensEarlyMinutes).endsAt > now)
       upcoming ??= b;
     else awaitingResult ??= b;
   }
@@ -220,7 +223,7 @@ export async function createBooking(input: {
     quick && input.slotAt.getTime() - now.getTime() < 60_000 ? quickSlotAt(now, 2) : input.slotAt;
 
   const [cms, state, job] = await Promise.all([
-    getPublishedCmsConfig(),
+    readPublishedCmsConfig(),
     getQualifyState(input.userId, now),
     input.jobId
       ? prisma.job.findUnique({
@@ -290,8 +293,8 @@ export async function createBooking(input: {
         const day = istDayKey(slotAt);
         await lockSchedule(tx, scope);
         const schedule = await schedulesFor([scope], [day], tx);
-        const times = timesForSchedule(schedule, scope, day, cms.rules);
-        if (!isBookableSlot(input.mode, slotAt, now, taken, cms.rules, times)) {
+        const times = timesForSchedule(schedule, scope, day, currentRules);
+        if (!isBookableSlot(input.mode, slotAt, now, taken, currentRules, times)) {
           return { ok: false as const, error: "SLOT_GONE" as const };
         }
       }
@@ -339,12 +342,13 @@ export const getBookingByCode = cache(async function getBookingByCode(
 
 export async function cancelBooking(userId: string, passCode: string, now = new Date()) {
   const booking = await getBookingByCode(userId, passCode);
-  if (!booking || booking.status !== "BOOKED" || booking.slotAt <= now || booking.scorePercent !== null || booking.resultNote?.startsWith("Submitted:")) return false;
-  await prisma.qualificationBooking.update({
-    where: { id: booking.id },
+  const cutoff = new Date(now.getTime() + LINK_OPENS_EARLY_MINUTES * 60_000);
+  if (!booking || booking.status !== "BOOKED" || booking.slotAt <= cutoff || booking.scorePercent !== null || booking.resultNote?.startsWith("Submitted:")) return false;
+  const changed = await prisma.qualificationBooking.updateMany({
+    where: { id: booking.id, userId, status: "BOOKED", scorePercent: null, slotAt: { gt: cutoff }, OR: [{ resultNote: null }, { NOT: { resultNote: { startsWith: "Submitted:" } } }] },
     data: { status: "CANCELLED" },
   });
-  return true;
+  return changed.count === 1;
 }
 
 const passportSelect = {
@@ -364,7 +368,6 @@ const passportSelect = {
       name: true,
       careerStage: true,
       photoVersion: true,
-      profile: { select: { skills: true } },
     },
   },
   _count: { select: { applications: true } },
@@ -382,7 +385,7 @@ function toPassportView(p: PassportRow, levels: readonly CmsLevelConfig[]): Pass
     score: p.score,
     round: p.round === "CENTRE" ? "centre" : "online",
     areas: readAreaScores(p.areaScores),
-    skills: mergeSkills(p.skills, p.user.profile?.skills ?? []),
+    skills: p.skills,
     applicationsLeft: Math.max(0, p.applicationsTotal - p._count.applications),
     applicationsTotal: p.applicationsTotal,
     validTo: formatIstDate(p.validTo),
@@ -467,9 +470,24 @@ function adminBookingWhere(
   filter: AdminBookingFilter,
   now: Date,
 ): Prisma.QualificationBookingWhereInput {
-  if (filter === "open") return { status: "BOOKED" };
-  if (filter === "upcoming") return { status: "BOOKED", slotAt: { gt: now } };
-  if (filter === "awaiting") return { status: "BOOKED", slotAt: { lte: now } };
+  if (filter === "open" || filter === "upcoming") {
+    return {
+      status: "BOOKED",
+      slotAt: { gt: now },
+      scorePercent: null,
+      OR: [{ resultNote: null }, { NOT: { resultNote: { startsWith: "Submitted:" } } }],
+    };
+  }
+  if (filter === "awaiting") {
+    return {
+      status: "BOOKED",
+      OR: [
+        { slotAt: { lte: now } },
+        { scorePercent: { not: null } },
+        { resultNote: { startsWith: "Submitted:" } },
+      ],
+    };
+  }
   return { status: { in: ["RESULT_DECLARED", "ABSENT", "CANCELLED"] } };
 }
 
@@ -548,7 +566,7 @@ type DeclareResult =
       /** What happened to the learner's passport. */
       passport: "issued" | "upgraded" | "kept" | null;
     }
-  | { ok: false; error: "NOT_FOUND" | "ALREADY_DECLARED" };
+  | { ok: false; error: "NOT_FOUND" | "ALREADY_DECLARED" | "SKILL_ASSESSMENT_REQUIRED" };
 
 export async function declareResult(
   bookingId: string,
@@ -561,7 +579,7 @@ export async function declareResult(
   now = new Date(),
 ): Promise<DeclareResult> {
   const [cms, booking] = await Promise.all([
-    getPublishedCmsConfig(),
+    readPublishedCmsConfig(),
     prisma.qualificationBooking.findUnique({
       where: { id: bookingId },
       select: {
@@ -569,6 +587,7 @@ export async function declareResult(
         userId: true,
         mode: true,
         targetLevel: true,
+        requestedSkills: true,
         status: true,
         job: { select: { category: { select: { name: true } } } },
         user: { select: { profile: { select: { skills: true } } } },
@@ -577,6 +596,7 @@ export async function declareResult(
   ]);
   if (!booking) return { ok: false, error: "NOT_FOUND" };
   if (booking.status !== "BOOKED") return { ok: false, error: "ALREADY_DECLARED" };
+  if (booking.requestedSkills.length && "areas" in outcome) return { ok: false, error: "SKILL_ASSESSMENT_REQUIRED" };
 
   if ("absent" in outcome) {
     const { count } = await prisma.qualificationBooking.updateMany({
@@ -610,6 +630,7 @@ export async function declareResult(
   const skills = booking.user.profile?.skills ?? [];
 
   const saved = await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`apply:${booking.userId}`}))`;
     const { count } = await tx.qualificationBooking.updateMany({
       where: { id: booking.id, status: "BOOKED" },
       data: {
@@ -641,21 +662,23 @@ export async function declareResult(
         id: true,
         level: true,
         validTo: true,
+        skills: true,
         booking: { select: { level: true } },
         applicationsTotal: true,
         _count: { select: { applications: true } },
       },
     });
+    // Historical skill-only rounds cannot modify an issued passport.
+    if (booking.requestedSkills.length) return "none" as const;
     if (current) {
       const stillValid = current.validTo > now && current.booking.level !== null;
-      // A higher valid passport is kept, unless its applications are used up: then the new
-      // round's result replaces it, with a fresh set of applications.
       const usedUp = current._count.applications >= current.applicationsTotal;
       if (stillValid && current.level > level && !usedUp) return "kept" as const;
       await tx.passport.update({
         where: { id: current.id },
         data: {
           ...fresh,
+          skills: current.skills,
           applicationsTotal: current._count.applications + cms.rules.applicationsPerPassport,
         },
       });

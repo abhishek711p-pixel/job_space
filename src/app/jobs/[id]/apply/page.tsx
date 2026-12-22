@@ -163,25 +163,12 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
   const sendStep =
     job.applicationMode === "EXTERNAL" ? (
       <section className="mt-7">
-        <h1 className="text-fg text-[28px] leading-tight font-bold tracking-tight">
-          Apply on {job.companyName}&apos;s site
-        </h1>
+        <h1 className="text-fg text-[28px] leading-tight font-bold tracking-tight">Apply on {job.companyName}&apos;s site</h1>
         <p className="text-subtle mt-2 text-[16px] leading-relaxed">
           {eligibility} This company takes applications on its own website. Mention your Passport ID{" "}
-          <span className="text-fg font-semibold">{passport.hunterId}</span> so they can check your
-          scores.
+          <span className="text-fg font-semibold">{passport.hunterId}</span> so they can check your scores.
         </p>
-        {job.externalUrl && (
-          <a
-            href={job.externalUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="bg-accent mt-5 flex items-center justify-center gap-2 rounded-2xl py-3.5 text-[16px] font-semibold text-white"
-          >
-            Open the company&apos;s page
-            <ExternalLink size={17} aria-hidden />
-          </a>
-        )}
+        {job.externalUrl && <a href={job.externalUrl} target="_blank" rel="noopener noreferrer" className="bg-accent mt-5 flex items-center justify-center gap-2 rounded-2xl py-3.5 text-[16px] font-semibold text-white">Open the company&apos;s page <ExternalLink size={17} aria-hidden /></a>}
       </section>
     ) : slot ? (
       <ApplyForm

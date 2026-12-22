@@ -838,13 +838,6 @@ export default function ContentSectionsEditor({
               onChange={(upcomingBookingTitle) => patchPass({ upcomingBookingTitle })}
             />
             <CmsTextField
-              id="pass-skill-row"
-              label="Add skill link label"
-              value={c.passport.addSkillRowLabel}
-              publishedValue={p.passport.addSkillRowLabel}
-              onChange={(addSkillRowLabel) => patchPass({ addSkillRowLabel })}
-            />
-            <CmsTextField
               id="pass-levels-h"
               label="Levels guide heading"
               value={c.passport.levelsGuideHeading}

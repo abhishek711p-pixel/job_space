@@ -13,6 +13,9 @@ type Props = {
   options: DropdownOption[];
   label: string;
   name?: string;
+  id?: string;
+  invalid?: boolean;
+  describedBy?: string;
   icon?: LucideIcon;
   iconClassName?: string;
   chevron?: "left" | "right" | "none";
@@ -27,6 +30,9 @@ export default function Dropdown({
   options,
   label,
   name,
+  id: buttonId,
+  invalid,
+  describedBy,
   icon: Icon,
   iconClassName = "text-subtle",
   chevron = "right",
@@ -142,6 +148,9 @@ export default function Dropdown({
       {name && <input type="hidden" name={name} value={value} />}
       <button
         ref={buttonRef}
+        id={buttonId}
+        data-invalid={invalid || undefined}
+        aria-describedby={describedBy}
         type="button"
         aria-haspopup="listbox"
         aria-expanded={open}

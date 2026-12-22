@@ -46,7 +46,6 @@ const base: JobDetailSource = {
   replyTimeDays: 3,
   company: {
     name: "Brightpath Learning",
-    rating: 3.8,
     description: null,
     foundedYear: 2014,
     teamSize: "500–1000",

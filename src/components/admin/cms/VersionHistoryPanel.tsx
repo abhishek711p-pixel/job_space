@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, ChevronUp, History, RotateCcw, UploadCloud } from "lucide-react";
+import { ChevronDown, ChevronUp, History, RotateCcw, Trash2, UploadCloud } from "lucide-react";
 import type { CmsConfig, CmsRevisionView } from "@/lib/cms/types";
 
 function formatRevisionTime(iso: string): string {
@@ -52,14 +52,17 @@ export default function VersionHistoryPanel({
   publishedVersion,
   busy,
   onRestore,
+  onDelete,
 }: {
   revisions: CmsRevisionView[];
   publishedVersion: number | null;
   busy: boolean;
   onRestore: (revisionId: string, mode: "draft" | "publish") => void;
+  onDelete: (revisionId: string) => void;
 }) {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [confirmPublishId, setConfirmPublishId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   if (revisions.length === 0) {
     return (
@@ -79,8 +82,7 @@ export default function VersionHistoryPanel({
       <div className="border-line border-b pb-4">
         <h2 className="text-fg text-lg font-bold tracking-tight">Published Revision History</h2>
         <p className="text-subtle mt-1 text-sm">
-          Every Publish creates an immutable snapshot. Load any version into Draft to inspect or
-          restore it live in one click.
+          Every publish creates a saved snapshot. Load, restore, or delete earlier versions; the live version is protected.
         </p>
       </div>
 
@@ -88,9 +90,10 @@ export default function VersionHistoryPanel({
         {revisions.map((rev, idx) => {
           const isCurrent = rev.version === publishedVersion;
           const prev = revisions[idx + 1];
-          const changes = summarizeChanges(rev.data, prev?.data);
+          const changes = !prev && rev.version > 1 ? ["No earlier retained version"] : summarizeChanges(rev.data, prev?.data);
           const expanded = expandedId === rev.id;
           const confirming = confirmPublishId === rev.id;
+          const confirmingDelete = confirmDeleteId === rev.id;
 
           return (
             <li key={rev.id} className="py-4 first:pt-2 last:pb-0">
@@ -142,11 +145,16 @@ export default function VersionHistoryPanel({
                     <button
                       type="button"
                       disabled={busy}
-                      onClick={() => setConfirmPublishId(confirming ? null : rev.id)}
+                      onClick={() => { setConfirmDeleteId(null); setConfirmPublishId(confirming ? null : rev.id); }}
                       className="bg-fg text-canvas inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold disabled:opacity-50"
                     >
                       <UploadCloud size={13} aria-hidden />
                       Restore & publish
+                    </button>
+                  )}
+                  {!isCurrent && (
+                    <button type="button" disabled={busy} aria-label={`Delete version v${rev.version}`} onClick={() => { setConfirmPublishId(null); setConfirmDeleteId(confirmingDelete ? null : rev.id); }} className="border-line text-danger hover:bg-danger-soft inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold disabled:opacity-50">
+                      <Trash2 size={13} aria-hidden /> Delete
                     </button>
                   )}
                   <button
@@ -186,6 +194,16 @@ export default function VersionHistoryPanel({
                     >
                       Confirm live rollback
                     </button>
+                  </div>
+                </div>
+              )}
+
+              {confirmingDelete && (
+                <div className="border-danger/35 bg-danger-soft mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3 text-sm">
+                  <p className="text-fg text-xs font-medium">Permanently delete version v{rev.version}? It will no longer be available to restore.</p>
+                  <div className="flex items-center gap-2">
+                    <button type="button" onClick={() => setConfirmDeleteId(null)} className="border-line bg-surface text-fg rounded-lg border px-3 py-1.5 text-xs font-semibold">Cancel</button>
+                    <button type="button" disabled={busy} onClick={() => { setConfirmDeleteId(null); onDelete(rev.id); }} className="bg-danger rounded-lg px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50">Delete version</button>
                   </div>
                 </div>
               )}

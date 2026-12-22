@@ -124,6 +124,9 @@ export async function saveProfileAction(input: ProfileDraft): Promise<SaveProfil
     if (result.error === "RESUME_REQUIRED") {
       return { ok: false, error: "Upload your resume to save your profile." };
     }
+    if (result.error === "EMAIL_UNVERIFIED") {
+      return { ok: false, error: "Check the highlighted fields.", fieldErrors: { email: "Verify a new email in your account settings before using it here." } };
+    }
     if (result.error === "EXPERIENCE_REQUIRED") {
       return {
         ok: false,

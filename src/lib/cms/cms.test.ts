@@ -21,6 +21,11 @@ function cloneDefault(): CmsConfig {
 }
 
 describe("CMS dynamic levels & threshold calculations", () => {
+  it("uses the ten-minute access window for existing CMS revisions", () => {
+    const older = cloneDefault();
+    older.rules.linkOpensEarlyMinutes = 1;
+    expect(mergeWithDefaultCms(older).rules.linkOpensEarlyMinutes).toBe(10);
+  });
   it("reflects modified pass marks and pay thresholds everywhere", () => {
     const custom = cloneDefault();
     // Change Level 1: <= 4.0 LPA, pass >= 35%

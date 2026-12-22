@@ -1,5 +1,3 @@
-import Link from "@/components/ui/Link";
-import { ChevronRight, Plus } from "lucide-react";
 import { passMarkShort, type LevelValue } from "@/lib/constants";
 import { DEFAULT_CMS_CONFIG } from "@/lib/cms/defaults";
 import { sortedLevels } from "@/lib/cms/helpers";
@@ -49,25 +47,6 @@ export function LevelsGuide({
         })}
       </ul>
     </section>
-  );
-}
-
-export function AddSkillRow({
-  href,
-  label = "Add a skill to your passport",
-}: {
-  href: string;
-  label?: string;
-}) {
-  return (
-    <Link
-      href={href}
-      className="bg-surface hover:bg-canvas mt-4 flex items-center gap-4 rounded-2xl px-4 py-4 transition-colors"
-    >
-      <Plus size={22} className="text-fg" aria-hidden />
-      <span className="text-fg flex-1 text-[17px]">{label}</span>
-      <ChevronRight size={18} className="text-subtle" aria-hidden />
-    </Link>
   );
 }
 

@@ -34,7 +34,7 @@ export default function () {
   const list = http.get(`${BASE}/jobs?q=${encodeURIComponent(q)}`);
   check(list, { "jobs 200": (r) => r.status === 200 });
 
-  const ids = [...list.body.matchAll(/href="\/jobs\/([a-z0-9]{20,})"/g)].map((m) => m[1]);
+  const ids = [...list.body.matchAll(/href="\/jobs\/([a-z0-9][a-z0-9-]*)"/g)].map((m) => m[1]);
   if (ids.length > 0) {
     const id = ids[Math.floor(Math.random() * ids.length)];
     const job = http.get(`${BASE}/jobs/${id}`);

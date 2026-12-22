@@ -50,7 +50,7 @@ export default function BookingTicket({
           </p>
         )}
         <p className="text-subtle mt-3 text-sm">
-          {booking.questions} questions {format.areas} areas Level {booking.targetLevel} round
+          {booking.requestedSkills.length ? `Skill assessment: ${booking.requestedSkills.join(", ")}` : `${booking.questions} questions ${format.areas} areas Level ${booking.targetLevel} round`}
         </p>
       </div>
 

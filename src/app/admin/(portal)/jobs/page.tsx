@@ -14,8 +14,6 @@ import { JOB_STATUSES, JOB_TYPES, WORK_MODES } from "@/lib/constants";
 import { formatCappedCount } from "@/lib/admin/pagination";
 import { formatLpa, formatStipend, workModeLabel } from "@/lib/format";
 import {
-  ADMIN_JOB_DATE_RANGES,
-  ADMIN_JOB_SORTS,
   getCategoryOptions,
   listAdminJobs,
 } from "@/lib/services/admin-jobs";
@@ -29,8 +27,6 @@ const filtersSchema = z.object({
   category: z.string().trim().max(80).optional().catch(undefined),
   workMode: z.enum(WORK_MODES).optional().catch(undefined),
   type: z.enum(JOB_TYPES).optional().catch(undefined),
-  dateRange: z.enum(ADMIN_JOB_DATE_RANGES).default("all").catch("all"),
-  sort: z.enum(ADMIN_JOB_SORTS).default("updated_desc").catch("updated_desc"),
   search: z.string().trim().max(100).optional().catch(undefined),
   cursor: z.string().max(300).optional().catch(undefined),
   dir: z.enum(["next", "prev"]).default("next").catch("next"),
@@ -45,8 +41,6 @@ function hrefWith(f: Filters, patch: { cursor?: string | null; dir?: "next" | "p
   if (f.category) sp.set("category", f.category);
   if (f.workMode) sp.set("workMode", f.workMode);
   if (f.type) sp.set("type", f.type);
-  if (f.dateRange !== "all") sp.set("dateRange", f.dateRange);
-  if (f.sort !== "updated_desc") sp.set("sort", f.sort);
   if (f.search) sp.set("search", f.search);
   if (patch.cursor) sp.set("cursor", patch.cursor);
   if (patch.dir && patch.cursor) sp.set("dir", patch.dir);
@@ -85,7 +79,7 @@ async function JobsTable({ searchParams }: { searchParams: SearchParams }) {
   await requireAdmin("/admin/jobs");
   const filters = filtersSchema.parse(await searchParams);
 
-  const [result, categories] = await Promise.all([listAdminJobs(filters), getCategoryOptions()]);
+  const [result, categories] = await Promise.all([listAdminJobs({ ...filters, dateRange: "all", sort: "updated_desc" }), getCategoryOptions()]);
 
   const summary = formatCappedCount(result.total, result.totalCapped, "job", "jobs");
   const prevHref = result.prevCursor
@@ -116,8 +110,6 @@ async function JobsTable({ searchParams }: { searchParams: SearchParams }) {
         category={filters.category}
         workMode={filters.workMode}
         type={filters.type}
-        dateRange={filters.dateRange}
-        sort={filters.sort}
         search={filters.search}
         categories={categories}
       />

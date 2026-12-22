@@ -21,6 +21,7 @@ function hasCmsModels(client: PrismaClient | undefined): client is PrismaClient 
     cmsRevision?: { findMany?: unknown };
     applicationStatusEvent?: { findMany?: unknown };
     qualificationSchedule?: { findMany?: unknown };
+    adminJobDraft?: { findMany?: unknown };
     job?: { fields?: { slug?: unknown } };
   };
   return (
@@ -28,6 +29,7 @@ function hasCmsModels(client: PrismaClient | undefined): client is PrismaClient 
     typeof candidate.cmsRevision?.findMany === "function" &&
     typeof candidate.applicationStatusEvent?.findMany === "function" &&
     typeof candidate.qualificationSchedule?.findMany === "function" &&
+    typeof candidate.adminJobDraft?.findMany === "function" &&
     candidate.job?.fields?.slug != null
   );
 }

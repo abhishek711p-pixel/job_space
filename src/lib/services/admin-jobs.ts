@@ -341,7 +341,7 @@ export async function listAdminJobs(filters: AdminJobFilters) {
 }
 
 export function getCategoryOptions() {
-  return prismaRead.category.findMany({
+  return prisma.category.findMany({
     orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
     take: 500,
     select: { slug: true, name: true },
@@ -378,6 +378,13 @@ export async function deleteJobAdmin(id: string): Promise<{ ok: boolean; message
     });
     if (!existing) {
       return { ok: false, message: "This job no longer exists." };
+    }
+    await tx.$queryRaw`SELECT id FROM "Job" WHERE id = ${id} FOR UPDATE`;
+    const applications = await tx.application.count({ where: { jobId: id } });
+    const bookings = await tx.qualificationBooking.count({ where: { jobId: id } });
+    if (applications > 0 || bookings > 0) {
+      await tx.job.update({ where: { id }, data: { status: "CLOSED" } });
+      return { ok: true, message: `Archived job "${existing.title}" and retained its application and qualification history.` };
     }
     await tx.job.delete({ where: { id } });
     return { ok: true, message: `Deleted job "${existing.title}".` };

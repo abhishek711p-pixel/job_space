@@ -48,6 +48,7 @@ const envSchema = z.object({
     .regex(/^[a-f0-9]{24}$/i, "A LineupX test id is 24 hex characters")
     .optional()
     .or(z.literal("").transform(() => undefined)),
+  LINEUPX_APPROVED_TEST_IDS: z.string().default(""),
   LINEUPX_API_URL: z.url().default("https://apiv4.lineupx.com"),
   CRON_SECRET: z
     .string()
@@ -103,7 +104,7 @@ if (env.NODE_ENV === "production" && !env.SESSION_SECRET) {
 export const sessionSecret: string =
   env.SESSION_SECRET ?? createHash("sha256").update(`session:${env.ADMIN_API_KEY}`).digest("hex");
 
-export const showDevOtp = env.NODE_ENV !== "production" || env.SHOW_DEV_OTP === "true";
+export const showDevOtp = env.NODE_ENV !== "production";
 
 export const quickTestSlotMinutes =
   env.NODE_ENV === "production" ? undefined : env.QUICK_TEST_SLOT_MINUTES;

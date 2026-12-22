@@ -198,6 +198,7 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
     );
     return (
       <>
+        <ResultWatcher resultPath={here} submitted />
         <ResultSummary
           tone="good"
           icon={<BadgeCheck size={22} aria-hidden />}
@@ -206,11 +207,7 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
           score={booking.scorePercent}
           passMark={PASS_MARK}
         >
-          You earned{" "}
-          <strong className="text-fg">
-            Level {level} {levelDef.name}
-          </strong>
-          .
+          You earned{" "}<strong className="text-fg">Level {level} {levelDef.name}</strong>.
           {passport && (
             <>
               {" "}
@@ -248,6 +245,7 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
     });
     return (
       <>
+        <ResultWatcher resultPath={here} submitted />
         <ResultSummary
           tone="bad"
           icon={<CircleAlert size={22} aria-hidden />}
@@ -287,6 +285,7 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
   if (kind === "absent") {
     return (
       <>
+        <ResultWatcher resultPath={here} submitted />
         <ResultSummary
           tone="bad"
           icon={<UserX size={22} aria-hidden />}
@@ -316,7 +315,7 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
   const taken = roundPhase(booking.slotAt, booking.durationMin, new Date()) === "ended";
   return (
     <>
-      <ResultWatcher />
+      <ResultWatcher resultPath={here} submitted={Boolean(submitted)} />
       <ResultSummary
         tone="wait"
         icon={<Hourglass size={20} aria-hidden />}
@@ -324,9 +323,9 @@ async function Result({ params, searchParams }: { params: Params; searchParams: 
         details={details}
         passMark={PASS_MARK}
       >
-        {submitted ? "Your test has been submitted. Your result will appear here once the administrator publishes it." : taken
-          ? "Results usually come out in 3 to 5 working days. Check back here for your result."
-          : `Your round is scheduled for ${formatIstTime(booking.slotAt)} IST${where}. Results usually come out 3 to 5 working days after the round.`}
+        {submitted ? "Your test has been submitted. Your result will go live within 24–48 hours." : taken
+          ? "Your result will go live within 24–48 hours after the round. Check back here for your result."
+          : `Your round is scheduled for ${formatIstTime(booking.slotAt)} IST${where}. Results go live within 24–48 hours after the round.`}
       </ResultSummary>
 
       <div className="border-line bg-surface mt-5 flex items-center justify-between gap-3 rounded-2xl border px-4 py-3.5">

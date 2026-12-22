@@ -183,56 +183,60 @@ export async function applyParsedResume(
   return { draft: next, check: fieldsToCheck(parsed, next) };
 }
 
-type SaveProfileError = "EMAIL_TAKEN" | "RESUME_REQUIRED" | "EXPERIENCE_REQUIRED";
+type SaveProfileError =
+  "EMAIL_UNVERIFIED" | "EMAIL_TAKEN" | "RESUME_REQUIRED" | "EXPERIENCE_REQUIRED";
 
 export async function saveProfile(
   userId: string,
   form: ProfileForm,
 ): Promise<{ ok: true } | { ok: false; error: SaveProfileError }> {
-  const current = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { email: true, profile: { select: { resumeFileId: true } } },
-  });
-  if (!current?.profile?.resumeFileId) return { ok: false, error: "RESUME_REQUIRED" };
-  if (!hasExperienceAnswer(form)) return { ok: false, error: "EXPERIENCE_REQUIRED" };
-
-  const profileData = {
-    targetRole: form.targetRoles[0] ?? null,
-    targetRoles: form.targetRoles,
-    experiences: form.experiences as unknown as Prisma.InputJsonValue,
-    education: form.education as unknown as Prisma.InputJsonValue,
-    skills: form.skills,
-    totalExpYears: form.totalExpYears,
-    noticePeriod: form.noticePeriod,
-    workModes: form.workModes,
-    portfolioUrl: form.portfolioUrl || null,
-    githubUrl: form.githubUrl || null,
-    linkedinUrl: form.linkedinUrl || null,
-    completedAt: new Date(),
-  };
-
   try {
-    await prisma.$transaction([
-      prisma.user.update({
+    return await prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`apply:${userId}`}))`;
+      const current = await tx.user.findUnique({
+        where: { id: userId },
+        select: {
+          email: true,
+          profile: { select: { resumeFileId: true } },
+        },
+      });
+      if (!current?.profile?.resumeFileId) return { ok: false, error: "RESUME_REQUIRED" } as const;
+      if (form.email !== current.email) return { ok: false, error: "EMAIL_UNVERIFIED" } as const;
+      if (!hasExperienceAnswer(form)) return { ok: false, error: "EXPERIENCE_REQUIRED" } as const;
+
+      const profileData = {
+        targetRole: form.targetRoles[0] ?? null,
+        targetRoles: form.targetRoles,
+        experiences: form.experiences as unknown as Prisma.InputJsonValue,
+        education: form.education as unknown as Prisma.InputJsonValue,
+        skills: form.skills,
+        totalExpYears: form.totalExpYears,
+        noticePeriod: form.noticePeriod,
+        workModes: form.workModes,
+        portfolioUrl: form.portfolioUrl || null,
+        githubUrl: form.githubUrl || null,
+        linkedinUrl: form.linkedinUrl || null,
+        completedAt: new Date(),
+      };
+
+      await tx.user.update({
         where: { id: userId },
         data: {
           name: form.name,
-          email: form.email,
           city: form.city,
-          ...(form.email !== current?.email ? { emailVerifiedAt: null } : {}),
         },
-      }),
-      prisma.learnerProfile.upsert({
+      });
+      await tx.learnerProfile.upsert({
         where: { userId },
         create: { userId, source: "MANUAL", ...profileData },
         update: profileData,
-      }),
-    ]);
+      });
+      return { ok: true } as const;
+    });
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
       return { ok: false, error: "EMAIL_TAKEN" };
     }
     throw err;
   }
-  return { ok: true };
 }

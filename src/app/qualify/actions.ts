@@ -149,7 +149,7 @@ export async function emailTestLinkAction(passCode: string): Promise<EmailResult
     const sent = await sendEmail({
       to: user.email,
       subject: "Your Qualification round link",
-      text: `Open this on a laptop or desktop: ${link}\nIt opens at ${formatIstTime(booking.slotAt)} IST on ${formatIstDay(booking.slotAt)}, ${cms.rules.linkOpensEarlyMinutes} minutes early.`,
+      text: `Open this on a laptop or desktop: ${link}\nYour slot is ${formatIstTime(booking.slotAt)} IST on ${formatIstDay(booking.slotAt)}. The link opens ${cms.rules.linkOpensEarlyMinutes} minutes early.`,
     });
     if (sent === "logged") return { ok: false, error: NO_EMAIL };
   } catch (err) {

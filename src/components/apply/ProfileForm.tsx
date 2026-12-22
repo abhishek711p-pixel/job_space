@@ -12,6 +12,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { saveProfileAction } from "@/app/jobs/[id]/apply/actions";
+import Link from "@/components/ui/Link";
 import Combobox from "@/components/ui/Combobox";
 import ResumeCard from "@/components/apply/ResumeCard";
 import Dropdown from "@/components/ui/Dropdown";
@@ -55,6 +56,7 @@ type Props = {
   uploadHref: string;
   companyName: string;
   jobSkills: string[];
+  passportSkills?: string[] | null;
   roleOptions: string[];
   skillOptions: string[];
   initial: ProfileDraft;
@@ -133,6 +135,7 @@ export default function ProfileForm({
   uploadHref,
   companyName,
   jobSkills,
+  passportSkills = null,
   roleOptions,
   skillOptions,
   initial,
@@ -166,7 +169,7 @@ export default function ProfileForm({
 
   const strength = useMemo(() => profileStrength(draft, hasResume), [draft, hasResume]);
   const missing = missingToSave(draft, hasResume);
-  const fit = skillFit(jobSkills, draft.skills);
+  const fit = skillFit(jobSkills, passportSkills ?? []);
   const reviewing = from === "resume" || from === "linkedin";
 
   function save() {
@@ -275,10 +278,10 @@ export default function ProfileForm({
                 Fit for this role
               </h2>
               <span className="text-fg text-[20px] font-bold">
-                {fit.matched.length} of {fit.total}
+                {passportSkills ? `${fit.matched.length} of ${fit.total}` : "Awaiting passport"}
               </span>
             </div>
-            <p className="text-subtle mt-1 text-sm">Skills {companyName} checks</p>
+            <p className="text-subtle mt-1 text-sm">{passportSkills ? `Skills ${companyName} checks` : "Skills will be matched once your passport is issued."}</p>
             <ul className="mt-3 flex flex-wrap gap-2">
               {jobSkills.map((skill) => {
                 const on = fit.matched.includes(skill);
@@ -291,7 +294,7 @@ export default function ProfileForm({
                   >
                     {on && <Check size={13} strokeWidth={3} aria-hidden />}
                     {skill}
-                    <span className="sr-only">{on ? " (you have this)" : " (missing)"}</span>
+                    <span className="sr-only">{on ? " (matched)" : passportSkills ? " (missing)" : " (awaiting passport)"}</span>
                   </li>
                 );
               })}
@@ -334,6 +337,7 @@ export default function ProfileForm({
               aria-invalid={errors.email ? true : undefined}
             />
             <FieldError message={errors.email} />
+            <Link href="/profile/email" className="text-accent mt-1.5 inline-block text-sm font-medium">Change or verify your account email</Link>
           </div>
           {phone && (
             <div>

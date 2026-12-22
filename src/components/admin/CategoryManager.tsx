@@ -22,14 +22,10 @@ import {
   updateCategoryAction,
 } from "@/app/admin/categories/actions";
 import {
-  ALLOWED_CATEGORY_ICONS,
-  CATEGORY_ICON_LABELS,
   cleanCategoryName,
   slugifyCategory,
-  type CategoryIconValue,
 } from "@/lib/admin/category";
 import { formatCappedCount } from "@/lib/admin/pagination";
-import { CATEGORY_ICONS, FALLBACK_ICON } from "@/lib/icons";
 import type {
   AdminCategoryRow,
   CategoryFilter,
@@ -49,13 +45,6 @@ const SORT_OPTIONS: { value: CategorySort; label: string }[] = [
   { value: "name_desc", label: "Name (Z to A)" },
   { value: "jobs_desc", label: "Most jobs" },
 ];
-
-const ICON_OPTIONS: { value: CategoryIconValue; label: string }[] = ALLOWED_CATEGORY_ICONS.map(
-  (value) => ({
-    value,
-    label: CATEGORY_ICON_LABELS[value],
-  }),
-);
 
 function buildHref(
   pathname: string,
@@ -103,7 +92,6 @@ export default function CategoryManager({
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [slugTouched, setSlugTouched] = useState(false);
-  const [icon, setIcon] = useState<CategoryIconValue>("briefcase");
   const [sortOrder, setSortOrder] = useState("0");
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -136,21 +124,16 @@ export default function CategoryManager({
     setName("");
     setSlug("");
     setSlugTouched(false);
-    setIcon("briefcase");
     setSortOrder(String(rows.length > 0 ? Math.max(...rows.map((r) => r.sortOrder)) + 1 : 0));
     setFormError(null);
     setFormOpen(true);
   }
 
   function openEdit(cat: AdminCategoryRow) {
-    const validIcon = (ALLOWED_CATEGORY_ICONS as readonly string[]).includes(cat.icon)
-      ? (cat.icon as CategoryIconValue)
-      : "briefcase";
     setEditing(cat);
     setName(cat.name);
     setSlug(cat.slug);
     setSlugTouched(false);
-    setIcon(validIcon);
     setSortOrder(String(cat.sortOrder));
     setFormError(null);
     setFormOpen(true);
@@ -169,7 +152,6 @@ export default function CategoryManager({
       const payload = {
         name: cleaned,
         slug: slugTouched ? slug : undefined,
-        icon,
         sortOrder: Number(sortOrder) || 0,
       };
       const res = editing
@@ -214,7 +196,7 @@ export default function CategoryManager({
         <div>
           <h1 className="text-fg text-2xl font-semibold tracking-tight md:text-[28px]">Categories</h1>
           <p className="text-subtle mt-1 text-[15px]">
-            Organize job categories, display order, and navigation icons cleanly at scale.
+            Manage job categories and display order.
           </p>
         </div>
         <button
@@ -298,14 +280,10 @@ export default function CategoryManager({
         <>
           <ul className="space-y-3 md:hidden">
             {rows.map((cat) => {
-              const Icon = CATEGORY_ICONS[cat.icon] ?? FALLBACK_ICON;
               return (
                 <li key={cat.id} className="border-line bg-surface rounded-lg border p-4">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-3">
-                      <span className="bg-canvas border-line text-fg grid h-10 w-10 shrink-0 place-items-center rounded-xl border">
-                        <Icon size={18} aria-hidden />
-                      </span>
                       <div className="min-w-0">
                         <p className="text-fg truncate font-semibold">{cat.name}</p>
                         <p className="text-subtle truncate font-mono text-xs">{cat.slug}</p>
@@ -371,14 +349,10 @@ export default function CategoryManager({
               </thead>
               <tbody className="divide-line divide-y">
                 {rows.map((cat) => {
-                  const Icon = CATEGORY_ICONS[cat.icon] ?? FALLBACK_ICON;
-                  return (
+                      return (
                     <tr key={cat.id}>
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
-                          <span className="bg-canvas border-line text-fg grid h-9 w-9 shrink-0 place-items-center rounded-xl border">
-                            <Icon size={17} aria-hidden />
-                          </span>
                           <span className="text-fg font-semibold">{cat.name}</span>
                         </div>
                       </td>
@@ -496,19 +470,7 @@ export default function CategoryManager({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <span className="text-fg block text-sm font-semibold">Icon</span>
-                  <div className="mt-1.5">
-                    <Dropdown
-                      label="Category icon"
-                      value={icon}
-                      options={ICON_OPTIONS}
-                      onChange={(v) => setIcon(v as CategoryIconValue)}
-                      triggerClassName="border-line bg-canvas text-fg h-10 w-full rounded-xl border px-3 text-sm font-medium"
-                    />
-                  </div>
-                </div>
+              <div>
                 <div>
                   <label htmlFor="cat-order" className="text-fg text-sm font-semibold">
                     Display order
