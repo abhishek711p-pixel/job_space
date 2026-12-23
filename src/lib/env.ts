@@ -115,4 +115,6 @@ export const showTestOtp =
 export const showDevOtp = env.NODE_ENV !== "production" || showTestOtp;
 
 export const quickTestSlotMinutes =
-  env.NODE_ENV === "production" ? undefined : env.QUICK_TEST_SLOT_MINUTES;
+  showTestOtp ? (env.QUICK_TEST_SLOT_MINUTES ?? 10)
+    : env.NODE_ENV !== "production" ? env.QUICK_TEST_SLOT_MINUTES
+    : undefined;
