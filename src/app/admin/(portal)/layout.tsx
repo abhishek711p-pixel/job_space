@@ -5,6 +5,7 @@ import ThemeToggle from "@/components/layout/ThemeToggle";
 import { requireAdmin } from "@/lib/admin/auth";
 import { adminLogoutAction } from "@/app/admin/login/actions";
 import SectionBoundary from "@/components/feedback/SectionBoundary";
+import AdminRefresh from "@/components/admin/AdminRefresh";
 import AdminShell from "@/components/admin/AdminNav";
 
 export const metadata: Metadata = {
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 
 async function AdminGate({ children }: { children: React.ReactNode }) {
   await requireAdmin();
-  return <>{children}</>;
+  return <><AdminRefresh />{children}</>;
 }
 
 function GateSkeleton() {

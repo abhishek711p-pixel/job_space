@@ -73,6 +73,7 @@ export default function CmsWorkspace({
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const [lastInitial, setLastInitial] = useState(initial);
   const [workspace, setWorkspace] = useState<CmsWorkspaceView>(initial);
   const [draft, setDraft] = useState<CmsConfig>(initial.draft);
   const [searchQuery, setSearchQuery] = useState("");
@@ -94,6 +95,14 @@ export default function CmsWorkspace({
     () => JSON.stringify(draft) !== JSON.stringify(workspace.draft),
     [draft, workspace.draft],
   );
+  if (lastInitial !== initial) {
+    setLastInitial(initial);
+    if (!pending && JSON.stringify(initial) !== JSON.stringify(workspace)) {
+      setWorkspace(initial);
+      if (!hasLocalUnsavedEdits) setDraft(initial.draft);
+    }
+  }
+
   const hasPendingDiffFromPublished = useMemo(
     () => JSON.stringify(draft) !== JSON.stringify(workspace.published),
     [draft, workspace.published],
