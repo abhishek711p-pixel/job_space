@@ -40,8 +40,8 @@ async function Start({ params }: { params: Params }) {
   if (booking.status === "BOOKED" && (booking.scorePercent !== null || booking.resultNote?.startsWith("Submitted:"))) redirect(`/qualify/${booking.passCode}/result`);
   if (booking.status === "RESULT_DECLARED" || booking.status === "ABSENT")
     redirect(`/qualify/${booking.passCode}/result`);
-  const onLineupx = Boolean(booking.lineupxAssessmentId) || (await lineupxRound(booking.mode)) !== null;
-  if ((booking.mode !== "ONLINE" && !onLineupx) || booking.status !== "BOOKED")
+  const canOpenRound = booking.mode === "ONLINE" || Boolean(booking.lineupxAssessmentId) || (await lineupxRound(booking.mode)) !== null;
+  if (!canOpenRound || booking.status !== "BOOKED")
     redirect(`/qualify/${booking.passCode}`);
 
   const ua = (await headers()).get("user-agent") ?? "";
@@ -52,7 +52,7 @@ async function Start({ params }: { params: Params }) {
   if (phase === "ended") redirect(`/qualify/${booking.passCode}/result`);
   const { endsAt } = roundWindow(booking.slotAt, booking.durationMin, earlyMin);
   const testLink: TestLinkView | null =
-    onLineupx && phase === "open" && !PHONE_UA.test(ua)
+    phase === "open" && !PHONE_UA.test(ua)
       ? await getTestLink(user.id, booking.id, now)
       : null;
 
@@ -129,7 +129,7 @@ async function Start({ params }: { params: Params }) {
             Your slot: {formatIstTime(booking.slotAt)} IST. {booking.questions} questions, {booking.durationMin} minutes.
             It closes at {formatIstTime(endsAt)} IST. Booking pass {booking.passCode}.
           </p>
-          {testLink ? (
+          {testLink && (testLink.kind !== "off" || !env.LINEUPX_TEST_URL || booking.jobId || booking.requestedSkills.length > 0) ? (
             <TestLinkBlock link={testLink} passCode={booking.passCode} />
           ) : env.LINEUPX_TEST_URL && !booking.jobId && booking.requestedSkills.length === 0 ? (
             <a

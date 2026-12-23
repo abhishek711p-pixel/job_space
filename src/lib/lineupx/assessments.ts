@@ -367,6 +367,16 @@ const JOB_DOMAINS: Readonly<Record<string, string>> = {
   "product designer": "Product management",
 };
 
+const DOMAIN_ALIASES: Readonly<Record<string, string>> = {
+  "data analytics": "data analyst",
+  "product design": "product management",
+};
+
+function assessmentDomain(value: string): string {
+  const key = normToken(value);
+  return DOMAIN_ALIASES[key] ?? key;
+}
+
 /** Job-linked rounds require an exact category or role domain in an approved assessment. */
 export function pickAssessmentIdForJob(
   assessments: AssessmentSummary[],
@@ -378,8 +388,8 @@ export function pickAssessmentIdForJob(
   const mappedDomain = JOB_DOMAINS[normToken(job.title ?? "")];
   const keys = (mappedDomain ? [mappedDomain] : [job.category, job.title])
     .filter((value): value is string => Boolean(value))
-    .map(normToken);
-  const exact = eligible.filter((assessment) => assessment.domains.some((domain) => keys.includes(normToken(domain))));
+    .map(assessmentDomain);
+  const exact = eligible.filter((assessment) => assessment.domains.some((domain) => keys.includes(assessmentDomain(domain))));
   return pickAssessmentIdForMode(exact, mode);
 }
 

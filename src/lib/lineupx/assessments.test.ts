@@ -312,13 +312,17 @@ describe("readAssessmentListBody & pickAssessmentIdForMode", () => {
     const fsd = mk({ assessmentId: "fsd", domains: ["Full stack developer"] });
     const bd = mk({ assessmentId: "bd", domains: ["Business development"] });
     const pm = mk({ assessmentId: "pm", domains: ["Product management"] });
-    const catalog = [fsd, bd, pm];
+    const da = mk({ assessmentId: "da", domains: ["Data analyst"] });
+    const catalog = [fsd, bd, pm, da];
     for (const [title, expected] of [
       ["Backend Developer", "fsd"],
       ["Frontend Engineer", "fsd"],
       ["Business Development Associate", "bd"],
       ["Inside Sales Associate", "bd"],
       ["Product Designer", "pm"],
+      ["Product Design", "pm"],
+      ["Data Analyst", "da"],
+      ["Data Analytics", "da"],
       ["QA Engineer", null],
       ["SEO Executive", null],
       ["React Native Intern", null],

@@ -45,17 +45,22 @@ async function discoverAssessments(cfg: LineupxConfig): Promise<AssessmentSummar
     return inflightDiscovery.promise;
   }
   const promise = (async () => {
-    const answer = await listAssessments(cfg, { limit: 100 });
-    if (answer.kind !== "ok") {
-      console.warn(`[lineupx] assessment discovery (${answer.kind}): ${answer.message}`);
-      return null;
+    const assessments: AssessmentSummary[] = [];
+    for (let page = 1; ; page++) {
+      const answer = await listAssessments(cfg, { limit: 100, page });
+      if (answer.kind !== "ok") {
+        console.warn(`[lineupx] assessment discovery (${answer.kind}): ${answer.message}`);
+        return null;
+      }
+      assessments.push(...answer.assessments);
+      if (!answer.hasMore || answer.assessments.length === 0) break;
+      if (page === 20) {
+        console.warn("[lineupx] assessment catalog exceeds the discovery limit");
+        return null;
+      }
     }
-    cachedDiscovery = {
-      key,
-      expiresAt: Date.now() + DISCOVERY_TTL_MS,
-      assessments: answer.assessments,
-    };
-    return answer.assessments;
+    cachedDiscovery = { key, expiresAt: Date.now() + DISCOVERY_TTL_MS, assessments };
+    return assessments;
   })();
   inflightDiscovery = { key, promise };
   try {
@@ -149,7 +154,12 @@ export async function getTestLink(
     : null;
   const cfg = lineupxConfig();
   const round = booking.lineupxAssessmentId && cfg ? { cfg, assessmentId: booking.lineupxAssessmentId } : await lineupxRound(booking.mode, jobHint);
-  if (!round) return { kind: "off" };
+  if (!round) {
+    if (jobHint) {
+      return { kind: "error", message: "No approved LineupX assessment is currently available for this job." };
+    }
+    return { kind: "off" };
+  }
 
   let email = booking.lineupxEmail ?? candidateEmail(userId, booking.user);
 
