@@ -22,7 +22,7 @@ export const accountDetailsSchema = z
       .string()
       .trim()
       .toLowerCase()
-      .pipe(z.email("Enter a valid email address"))
+      .pipe(z.union([z.literal(""), z.email("Enter a valid email address")]))
       .refine((v) => v.length <= 120, "Keep it under 120 characters"),
     careerStage: z.enum(CAREER_STAGES, { error: "Choose where you are right now" }),
     whatsappOptIn: z.boolean(),

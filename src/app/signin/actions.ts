@@ -89,14 +89,14 @@ export async function saveDetailsAction(input: AccountDetails): Promise<SaveDeta
   const student = rest.careerStage === "STUDENT";
   try {
     const updated = await prisma.user.updateMany({
-      where: { id: user.id, email, emailVerifiedAt: { not: null } },
+      where: { id: user.id, ...(email ? { email, emailVerifiedAt: { not: null } } : {}) },
       data: {
         ...rest,
         college: student ? (college ?? null) : null,
         gradYear: student ? (gradYear ?? null) : null,
       },
     });
-    if (updated.count !== 1) return { ok: false, error: "Verify your email before continuing.", fieldErrors: { email: "Verify this email with the code sent to your inbox." } };
+    if (updated.count !== 1) return { ok: false, error: "Verify your email or clear the field to continue.", fieldErrors: { email: "Verify this email with the code sent to your inbox." } };
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
       return {

@@ -130,7 +130,7 @@ export default function DetailsForm({ initial, verifiedEmail, submitLabel, onSav
 
       <div>
         <label htmlFor="details-email" className={label}>
-          Email
+          Email (optional)
         </label>
         <input
           id="details-email"
@@ -156,7 +156,7 @@ export default function DetailsForm({ initial, verifiedEmail, submitLabel, onSav
           id="details-email-hint"
           className={`mt-1.5 text-sm ${errors.email || emailError ? "text-danger" : "text-subtle"}`}
         >
-          {emailError || errors.email || "Application results and your passport go here."}
+          {emailError || errors.email || "Leave blank to continue without email."}
         </p>
         {emailVerified ? (
           <p className="text-success mt-2 flex items-center gap-1.5 text-sm font-medium"><BadgeCheck size={16} aria-hidden /> Email verified</p>
