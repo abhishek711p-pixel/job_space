@@ -1,7 +1,7 @@
 import "server-only";
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db";
-import { env, sessionSecret } from "@/lib/env";
+import { env, sessionSecret, showTestOtp } from "@/lib/env";
 import { emailEnabled, sendEmail } from "@/lib/email";
 import {
   generateOtp,
@@ -19,7 +19,7 @@ function codeKey(userId: string, email: string): string {
 type EmailCodeResult = { ok: true; devCode?: string } | { ok: false; error: string };
 
 export async function requestEmailCode(userId: string, email: string): Promise<EmailCodeResult> {
-  if (!emailEnabled && env.NODE_ENV === "production")
+  if (!showTestOtp && !emailEnabled && env.NODE_ENV === "production")
     return {
       ok: false,
       error: "Email delivery is currently unavailable. Try again later or sign in with Google.",
@@ -57,6 +57,7 @@ export async function requestEmailCode(userId: string, email: string): Promise<E
   });
   if (!reserved.ok) return reserved;
   const { code } = reserved;
+  if (showTestOtp) return { ok: true, devCode: code };
   let delivery: Awaited<ReturnType<typeof sendEmail>>;
   try {
     delivery = await sendEmail({
