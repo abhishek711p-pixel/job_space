@@ -1,6 +1,6 @@
 import "server-only";
 import { prisma } from "@/lib/db";
-import { env, sessionSecret } from "@/lib/env";
+import { env, sessionSecret, showTestOtp } from "@/lib/env";
 import { createHmac } from "node:crypto";
 import { hitRateLimit, LIMITS } from "@/lib/rate-limit";
 import { lineupxConfig } from "@/lib/services/coding";
@@ -78,7 +78,17 @@ export async function lineupxRound(
 
   const assessments = await discoverAssessments(cfg);
   if (!assessments) return null;
-  const approved = assessments.filter((assessment) => /\bjob[ -]+space\b/i.test(assessment.name) || env.LINEUPX_APPROVED_TEST_IDS.split(",").map((id) => id.trim()).includes(assessment.assessmentId) || assessment.assessmentId === configured);
+  const approvedIds = new Set(env.LINEUPX_APPROVED_TEST_IDS.split(",").map((id) => id.trim()));
+  if (showTestOtp) {
+    // The approved Full Stack test in the isolated demo catalog is named "Testing Test".
+    approvedIds.add("6b2618fdf375cf72bba08c90");
+  }
+  const approved = assessments.filter(
+    (assessment) =>
+      /\bjob[ -]+space\b/i.test(assessment.name) ||
+      approvedIds.has(assessment.assessmentId) ||
+      assessment.assessmentId === configured,
+  );
   const discovered = pickAssessmentIdForJob(approved, mode, job);
   return discovered ? { cfg, assessmentId: discovered } : null;
 }
