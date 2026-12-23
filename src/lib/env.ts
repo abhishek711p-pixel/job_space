@@ -104,7 +104,15 @@ if (env.NODE_ENV === "production" && !env.SESSION_SECRET) {
 export const sessionSecret: string =
   env.SESSION_SECRET ?? createHash("sha256").update(`session:${env.ADMIN_API_KEY}`).digest("hex");
 
-export const showDevOtp = env.NODE_ENV !== "production";
+const testDatabaseHost = "ep-crimson-fire-bi8niruj.c-5.ap-southeast-1.aws.neon.tech";
+export const showTestOtp =
+  env.SHOW_DEV_OTP === "true" &&
+  [env.DATABASE_URL, env.DIRECT_URL, env.DATABASE_READ_URL ?? env.DATABASE_URL].every(
+    (url) =>
+      url &&
+      new URL(url).hostname.replace("-pooler.", ".") === testDatabaseHost,
+  );
+export const showDevOtp = env.NODE_ENV !== "production" || showTestOtp;
 
 export const quickTestSlotMinutes =
   env.NODE_ENV === "production" ? undefined : env.QUICK_TEST_SLOT_MINUTES;
