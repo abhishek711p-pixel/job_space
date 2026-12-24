@@ -300,6 +300,20 @@ describe("readAssessmentListBody & pickAssessmentIdForMode", () => {
     }
   });
 
+  it("assigns an Overview assessment compatible with the requested role, level and mode", () => {
+    const role = { title: "Data Analytics" };
+    const generic = mk({ assessmentId: "generic", name: "Data Analyst", domains: ["Data Analyst"] });
+    const online = { ...generic, assessmentId: "online", name: "Data Analyst - Level 3 Online" };
+    const centre = { ...generic, assessmentId: "centre", name: "Data Analyst - L3 Offline" };
+    const catalog = [generic, online, centre];
+
+    expect(pickAssessmentIdForJob(catalog, "ONLINE", role, 3)).toBe("online");
+    expect(pickAssessmentIdForJob(catalog, "CENTRE", role, 3)).toBe("centre");
+    expect(pickAssessmentIdForJob(catalog, "ONLINE", role, 1)).toBe("generic");
+    expect(pickAssessmentIdForJob([online], "CENTRE", role, 3)).toBeNull();
+    expect(pickAssessmentIdForJob([centre], "CENTRE", role, 2)).toBeNull();
+  });
+
   it("requires an exact domain match for job-linked assessments and never falls back to an unrelated test", () => {
     const fsd = mk({ assessmentId: "full-stack", name: "Full Stack Developer - Job Space", domains: ["Full Stack Developer"], skills: ["React"] });
     const da = mk({ assessmentId: "data", name: "Data Analyst - Job Space", domains: ["Data Analytics"], skills: ["SQL"] });

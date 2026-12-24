@@ -75,6 +75,7 @@ async function discoverAssessments(cfg: LineupxConfig): Promise<AssessmentSummar
 export async function lineupxRound(
   mode: RoundModeValue,
   job?: JobAssessmentHint | null,
+  targetLevel?: number | null,
 ): Promise<{ cfg: LineupxConfig; assessmentId: string } | null> {
   const cfg = lineupxConfig();
   if (!cfg) return null;
@@ -94,7 +95,7 @@ export async function lineupxRound(
       approvedIds.has(assessment.assessmentId) ||
       assessment.assessmentId === configured,
   );
-  const discovered = pickAssessmentIdForJob(approved, mode, job);
+  const discovered = pickAssessmentIdForJob(approved, mode, job, targetLevel);
   return discovered ? { cfg, assessmentId: discovered } : null;
 }
 

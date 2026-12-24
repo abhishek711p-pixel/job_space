@@ -202,6 +202,7 @@ export async function createBooking(input: {
   jobId: string | null;
   /** Used only when there is no job. A job's own level always wins. */
   targetLevel?: number | null;
+  lineupxAssessmentId?: string;
   now?: Date;
 }): Promise<{ ok: true; booking: Booking } | { ok: false; error: BookError; until?: Date }> {
   const now = input.now ?? new Date();
@@ -244,7 +245,10 @@ export async function createBooking(input: {
     if (!modesForJob(job.roundMode).includes(input.mode)) {
       return { ok: false, error: job.roundMode === "CENTRE" ? "CENTRE_ONLY" : "ONLINE_ONLY" };
     }
-  } else if (!modesForLevel(targetLevel, cms.levels).includes(input.mode)) {
+  } else if (
+    !(input.lineupxAssessmentId && targetLevel <= 3) &&
+    !modesForLevel(targetLevel, cms.levels).includes(input.mode)
+  ) {
     return { ok: false, error: "CENTRE_ONLY" };
   }
   if (!testing && held >= targetLevel) return { ok: false, error: "ALREADY_COVERED" };
@@ -316,6 +320,7 @@ export async function createBooking(input: {
           jobId,
           mode: input.mode,
           targetLevel,
+          lineupxAssessmentId: input.lineupxAssessmentId,
           centreId,
           slotAt,
           durationMin: format.minutes,

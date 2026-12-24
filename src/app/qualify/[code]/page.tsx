@@ -47,7 +47,9 @@ async function Booked({ params, searchParams }: { params: Params; searchParams: 
   const centre = booking.centre;
   const earlyMin = cms.rules.linkOpensEarlyMinutes;
   const phase = roundPhase(booking.slotAt, booking.durationMin, new Date(), earlyMin);
-  const onLineupx = booking.status === "BOOKED" && (await lineupxRound(booking.mode)) !== null;
+  const onLineupx =
+    booking.status === "BOOKED" &&
+    (Boolean(booking.lineupxAssessmentId) || (await lineupxRound(booking.mode)) !== null);
   const showLink = booking.mode === "ONLINE" || onLineupx;
 
   const header = (

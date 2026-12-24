@@ -382,6 +382,7 @@ export function pickAssessmentIdForJob(
   assessments: AssessmentSummary[],
   mode: "ONLINE" | "CENTRE",
   job?: JobAssessmentHint | null,
+  targetLevel?: number | null,
 ): string | null {
   const eligible = assessments.filter((a) => a.ready && !a.expired);
   if (!job) return pickAssessmentIdForMode(eligible, mode);
@@ -390,7 +391,17 @@ export function pickAssessmentIdForJob(
     .filter((value): value is string => Boolean(value))
     .map(assessmentDomain);
   const exact = eligible.filter((assessment) => assessment.domains.some((domain) => keys.includes(assessmentDomain(domain))));
-  return pickAssessmentIdForMode(exact, mode);
+  if (targetLevel == null) return pickAssessmentIdForMode(exact, mode);
+
+  // Overview rounds can share an unlabelled test across levels and modes.
+  const levelOf = (name: string) => /\b(?:level[ -]*|l)([1-9]\d*)\b/i.exec(name)?.[1];
+  const compatible = exact.filter(({ name }) => {
+    const level = levelOf(name);
+    const otherMode = mode === "ONLINE" ? CENTRE_NAME_RE : ONLINE_NAME_RE;
+    return (!level || Number(level) === targetLevel) && !otherMode.test(name);
+  });
+  const sameLevel = compatible.filter(({ name }) => Number(levelOf(name)) === targetLevel);
+  return pickAssessmentIdForMode(sameLevel.length ? sameLevel : compatible, mode);
 }
 
 export async function listAssessments(

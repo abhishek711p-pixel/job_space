@@ -11,9 +11,12 @@ import {
   formatIstTime,
   reattemptWait,
   roundFormatFor,
+  toLevel,
   type RoundModeValue,
 } from "@/lib/qualify/rules";
 import { getPublishedCmsConfig } from "@/lib/services/cms";
+import { lineupxRound } from "@/lib/services/lineupx-rounds";
+import { profileFormSchema } from "@/lib/validators/profile";
 import type { CmsConfig } from "@/lib/cms/types";
 import {
   cancelBooking,
@@ -82,6 +85,7 @@ export async function bookRoundAction(input: {
   slotAt: string;
   jobId: string | null;
   targetLevel?: number | null;
+  targetRoles?: string[];
 }): Promise<BookRoundResult> {
   const user = await getSessionUser();
   if (!user) return { ok: false, error: "Your session ended. Sign in again." };
@@ -96,13 +100,34 @@ export async function bookRoundAction(input: {
 
   const cms = await getPublishedCmsConfig();
 
+  const jobId = typeof input.jobId === "string" && input.jobId ? input.jobId : null;
+  const targetLevel = toLevel(input.targetLevel, cms.levels) ?? 1;
+  let lineupxAssessmentId: string | undefined;
+  if (!jobId && input.targetRoles !== undefined) {
+    const roles = profileFormSchema.shape.targetRoles.safeParse(input.targetRoles);
+    if (!roles.success || !roles.data.length) {
+      return { ok: false, error: "Choose one to five target roles." };
+    }
+    for (const title of roles.data) {
+      const round = await lineupxRound(mode, { title }, targetLevel);
+      if (round) {
+        lineupxAssessmentId = round.assessmentId;
+        break;
+      }
+    }
+    if (!lineupxAssessmentId) {
+      return { ok: false, error: "No assessment is available for these roles at this level and round type. Try another role or round type." };
+    }
+  }
+
   const result = await createBooking({
     userId: user.id,
     mode,
     centreId: typeof input.centreId === "string" ? input.centreId : null,
     slotAt,
-    jobId: typeof input.jobId === "string" && input.jobId ? input.jobId : null,
-    targetLevel: typeof input.targetLevel === "number" ? input.targetLevel : null,
+    jobId,
+    lineupxAssessmentId,
+    targetLevel,
   });
   if (!result.ok) {
     return {
