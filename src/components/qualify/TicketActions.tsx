@@ -2,51 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarPlus, Check, Copy, Mail } from "lucide-react";
-import {
-  addToCalendarAction,
-  cancelBookingAction,
-  emailTestLinkAction,
-} from "@/app/qualify/actions";
-
-/** Adds the round to the calendar of the email the learner signed up with. */
-export function AddToCalendarButton({
-  passCode,
-  className,
-}: {
-  passCode: string;
-  className: string;
-}) {
-  const [pending, startTransition] = useTransition();
-  const [note, setNote] = useState("");
-  return (
-    <span className="flex flex-col">
-      <button
-        type="button"
-        disabled={pending}
-        onClick={() =>
-          startTransition(async () => {
-            const result = await addToCalendarAction(passCode);
-            setNote(
-              result.ok
-                ? `Added to the calendar of ${result.to}. If it isn't there in a minute, open the invite in that inbox.`
-                : result.error,
-            );
-          })
-        }
-        className={`${className} disabled:opacity-60`}
-      >
-        <CalendarPlus size={17} aria-hidden />
-        {pending ? "Adding…" : "Add to calendar"}
-      </button>
-      {note && (
-        <span role="status" className="text-subtle mt-1.5 text-sm [overflow-wrap:anywhere]">
-          {note}
-        </span>
-      )}
-    </span>
-  );
-}
+import { Check, Copy, Mail } from "lucide-react";
+import { cancelBookingAction, emailTestLinkAction } from "@/app/qualify/actions";
 
 export function EmailLinkButton({
   passCode,

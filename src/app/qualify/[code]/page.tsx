@@ -2,12 +2,11 @@ import { jobBookingPath } from "@/lib/jobs/paths";
 import type { Metadata } from "next";
 import Link from "@/components/ui/Link";
 import { notFound, redirect } from "next/navigation";
-import { ArrowRight, LifeBuoy, Mail } from "lucide-react";
+import { ArrowRight, CalendarPlus, LifeBuoy, Mail } from "lucide-react";
 import ApplyShell from "@/components/apply/ApplyShell";
 import ApplySteps from "@/components/apply/ApplySteps";
 import BookingTicket from "@/components/qualify/BookingTicket";
 import {
-  AddToCalendarButton,
   CancelBookingButton,
   EmailLinkButton,
 } from "@/components/qualify/TicketActions";
@@ -114,12 +113,14 @@ async function Booked({ params, searchParams }: { params: Params; searchParams: 
         >
           Go to home
         </Link>
-        {/* Only ever into the calendar of the account's own email, sent as an invitation.
-            A browser link would open whichever Google account is signed in on this device. */}
-        <AddToCalendarButton
-          passCode={booking.passCode}
+        <a
+          href={`/qualify/${booking.passCode}/calendar`}
+          download
           className="bg-fg text-canvas flex h-12 w-full items-center justify-center gap-2 rounded-2xl text-[15px] font-semibold"
-        />
+        >
+          <CalendarPlus size={17} aria-hidden />
+          Add to calendar
+        </a>
       </div>
 
       {booking.mode === "CENTRE" && <BringWithYou className="mt-6" />}

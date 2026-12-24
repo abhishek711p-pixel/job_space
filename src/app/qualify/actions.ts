@@ -184,35 +184,6 @@ export async function emailTestLinkAction(passCode: string): Promise<EmailResult
   return { ok: true, to: user.email };
 }
 
-/** Puts the round in the calendar of the account's email, as an invitation. */
-export async function addToCalendarAction(passCode: string): Promise<EmailResult> {
-  const user = await getSessionUser();
-  if (!user) return { ok: false, error: "Your session ended. Sign in again." };
-  if (!user.email) return { ok: false, error: "Add an email to your profile first." };
-  const notSetUp = `Email isn't set up on this server yet, so it can't be added to the calendar of ${user.email}.`;
-  if (!emailEnabled) return { ok: false, error: notSetUp };
-  const limited = await hitRateLimit(`email:${user.id}`, LIMITS.emailPerUser);
-  if (!limited.ok)
-    return { ok: false, error: `Too many emails. ${retryText(limited.retryInSeconds)}` };
-  const booking = await getBookingByCode(user.id, String(passCode));
-  if (!booking || booking.status !== "BOOKED") return { ok: false, error: "Booking not found." };
-
-  const [cms, origin] = await Promise.all([getPublishedCmsConfig(), appOrigin()]);
-  const link = `${origin}/qualify/${booking.passCode}/start`;
-  try {
-    const sent = await sendEmail({
-      to: user.email,
-      ...bookingEmail(booking, link, cms),
-      icalEvent: roundInvite(booking, link, cms, user.email, senderAddress()),
-    });
-    if (sent === "logged") return { ok: false, error: notSetUp };
-  } catch (err) {
-    console.warn("[email] calendar invite not sent", err);
-    return { ok: false, error: "We couldn't add it right now. Try again in a minute." };
-  }
-  return { ok: true, to: user.email };
-}
-
 export async function cancelBookingAction(passCode: string): Promise<{ ok: boolean }> {
   const user = await getSessionUser();
   if (!user) return { ok: false };
