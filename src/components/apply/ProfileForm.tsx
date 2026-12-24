@@ -12,7 +12,8 @@ import {
   Trash2,
 } from "lucide-react";
 import { saveProfileAction } from "@/app/jobs/[id]/apply/actions";
-import Link from "@/components/ui/Link";
+import { useRouter } from "next/navigation";
+import EmailVerify from "@/components/coding/EmailVerify";
 import Combobox from "@/components/ui/Combobox";
 import ResumeCard from "@/components/apply/ResumeCard";
 import Dropdown from "@/components/ui/Dropdown";
@@ -147,6 +148,8 @@ export default function ProfileForm({
   forApply = false,
   check = [],
 }: Props) {
+  const router = useRouter();
+  const [verifyingEmail, setVerifyingEmail] = useState(false);
   const [draft, setDraft] = useState<ProfileDraft>(initial);
   const [toCheck, setToCheck] = useState<ReadonlySet<string>>(() => new Set(check));
 
@@ -177,7 +180,7 @@ export default function ProfileForm({
     startTransition(async () => {
       const result = await saveProfileAction(draft);
       if (result.ok) {
-        window.location.assign(doneHref);
+        router.replace(doneHref);
         return;
       }
       setErrors(result.fieldErrors ?? {});
@@ -337,7 +340,23 @@ export default function ProfileForm({
               aria-invalid={errors.email ? true : undefined}
             />
             <FieldError message={errors.email} />
-            <Link href="/profile/email" className="text-accent mt-1.5 inline-block text-sm font-medium">Change or verify your account email</Link>
+            <button type="button" onClick={() => setVerifyingEmail((open) => !open)} className="text-accent mt-1.5 text-sm font-medium">
+              {verifyingEmail ? "Close email verification" : "Change or verify your account email"}
+            </button>
+            {verifyingEmail && (
+              <div className="mt-2">
+                <EmailVerify email={draft.email} verified={false} onVerified={(email) => {
+                  set("email", email);
+                  setErrors((current) => {
+                    const next = { ...current };
+                    delete next.email;
+                    return next;
+                  });
+                  setFormError("");
+                  setVerifyingEmail(false);
+                }} />
+              </div>
+            )}
           </div>
           {phone && (
             <div>

@@ -41,7 +41,7 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
   const user = await requireUser(here, { allowUnfinished: true });
   if (!user.name) redirect(signInHref(here));
 
-  const [cms, { done: profileDone, ready: readyToApply }, state, applied] = await Promise.all([
+  const [cms, { done: profileDone, ready: readyToApply, hasResume }, state, applied] = await Promise.all([
     getPublishedCmsConfig(),
     applyProfileStatus(user.id),
     getQualifyState(user.id),
@@ -78,6 +78,8 @@ async function Apply({ params, searchParams }: { params: Params; searchParams: S
       </>
     );
   }
+
+  if (!profileDone && hasResume && start !== "1") redirect(`${here}/profile`);
 
   if (!profileDone || start === "1") {
     return (

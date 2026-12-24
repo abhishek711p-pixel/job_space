@@ -94,13 +94,13 @@ export async function isReadyToApply(userId: string): Promise<boolean> {
 
 export async function applyProfileStatus(
   userId: string,
-): Promise<{ done: boolean; ready: boolean }> {
+): Promise<{ done: boolean; ready: boolean; hasResume: boolean }> {
   const profile = await prisma.learnerProfile.findUnique({
     where: { userId },
-    select: { completedAt: true, noticePeriod: true },
+    select: { completedAt: true, noticePeriod: true, resumeFileId: true },
   });
   const done = Boolean(profile?.completedAt);
-  return { done, ready: done && Boolean(profile?.noticePeriod) };
+  return { done, ready: done && Boolean(profile?.noticePeriod), hasResume: Boolean(profile?.resumeFileId) };
 }
 
 export async function isLearnerProfileComplete(userId: string): Promise<boolean> {

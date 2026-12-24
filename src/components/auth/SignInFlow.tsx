@@ -131,7 +131,6 @@ export default function SignInFlow({
       sessionStorage.removeItem(SYNC_FLAG);
     } catch {}
     router.replace(`/welcome${compactNextQuery(nextPath, SIGNED_IN_HOME)}`);
-    router.refresh();
   }
 
   function send(raw: string) {
