@@ -15,7 +15,7 @@ import { requireUser } from "@/lib/auth/session";
 import { jobBackHref, signInHref } from "@/lib/auth/next-path";
 import { getApplyJob } from "@/lib/services/apply-job";
 import { getBookingByCode } from "@/lib/services/qualify";
-import { checkOwnResultSoon, lineupxRound } from "@/lib/services/lineupx-rounds";
+import { checkOwnResultSoon } from "@/lib/services/lineupx-rounds";
 import { roundPhase } from "@/lib/qualify/rules";
 import { getPublishedCmsConfig } from "@/lib/services/cms";
 import { emailEnabled } from "@/lib/email";
@@ -46,11 +46,6 @@ async function Booked({ params, searchParams }: { params: Params; searchParams: 
   const centre = booking.centre;
   const earlyMin = cms.rules.linkOpensEarlyMinutes;
   const phase = roundPhase(booking.slotAt, booking.durationMin, new Date(), earlyMin);
-  const onLineupx =
-    booking.status === "BOOKED" &&
-    (Boolean(booking.lineupxAssessmentId) || (await lineupxRound(booking.mode)) !== null);
-  const showLink = booking.mode === "ONLINE" || onLineupx;
-
   const header = (
     <>
       <div className="pt-4">
@@ -125,13 +120,11 @@ async function Booked({ params, searchParams }: { params: Params; searchParams: 
 
       {booking.mode === "CENTRE" && <BringWithYou className="mt-6" />}
 
-      {showLink && (
+      {booking.mode === "ONLINE" && (
         <section className="border-line bg-surface mt-6 rounded-2xl border p-4">
           <p className="text-fg text-[16px] font-semibold">Your test link</p>
           <p className="text-subtle mt-1 text-[15px] leading-relaxed">
-            {booking.mode === "CENTRE"
-              ? "At the centre, sign in on the computer you're given and open this page."
-              : "Open it on a laptop or desktop."}
+            Open it on a laptop or desktop.
           </p>
           <div className="mt-3 flex flex-wrap items-start gap-2">
             <Link
