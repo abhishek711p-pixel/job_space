@@ -21,6 +21,6 @@ export const JOB_CARD_SELECT = {
   replyTimeDays: true,
   publishedAt: true,
   company: {
-    select: { name: true, logoColor: true, logoUrl: true, verified: true, rating: true },
+    select: { name: true, logoColor: true, logoUrl: true, verified: true },
   },
 } satisfies Prisma.JobSelect;

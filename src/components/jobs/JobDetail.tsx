@@ -12,7 +12,6 @@ import {
   IndianRupee,
   Laptop,
   ShieldCheck,
-  Star,
   UserRound,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -176,12 +175,6 @@ export default function JobDetail({
               >
                 {job.company.name}
               </a>
-              {job.company.rating != null && (
-                <span className="text-fg flex items-center gap-1 font-semibold">
-                  <Star size={14} aria-hidden className="fill-star text-star" />
-                  {job.company.rating.toFixed(1)}
-                </span>
-              )}
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-2.5">
               {view.chips.map((chip) => (

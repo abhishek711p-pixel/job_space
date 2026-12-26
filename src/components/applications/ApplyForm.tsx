@@ -14,7 +14,12 @@ type Props = {
 };
 
 /** The Apply step: what applying shares, one button, and the one rule to know. */
-export default function ApplyForm({ jobId, companyName, eligibility, applicationsLeft }: Props) {
+export default function ApplyForm({
+  jobId,
+  companyName,
+  eligibility,
+  applicationsLeft,
+}: Props) {
   const router = useRouter();
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
@@ -43,8 +48,7 @@ export default function ApplyForm({ jobId, companyName, eligibility, application
         Apply to {companyName}
       </h1>
       <p className="text-subtle mt-2 text-[16px] leading-relaxed">
-        {eligibility} Applying shares your profile, resume and passport scores, and uses 1 of your{" "}
-        {applicationsLeft} {applicationsLeft === 1 ? "application" : "applications"} left.
+        {eligibility} Applying shares your profile, resume and passport scores, and uses 1 of your {applicationsLeft} {applicationsLeft === 1 ? "application" : "applications"} left.
       </p>
 
       <p role="alert" className="text-danger mt-4 text-[15px] empty:hidden">

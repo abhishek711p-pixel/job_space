@@ -1,7 +1,7 @@
 import { jobPath } from "@/lib/jobs/paths";
 import Link from "@/components/ui/Link";
 import ApplyLink from "@/components/jobs/ApplyLink";
-import { BadgeCheck, Clock, Star, Zap } from "lucide-react";
+import { BadgeCheck, Clock, Zap } from "lucide-react";
 import AppliedSignal from "@/components/jobs/AppliedSignal";
 import SaveJobButton from "@/components/jobs/SaveJobButton";
 import InfoTip from "@/components/ui/InfoTip";
@@ -36,7 +36,9 @@ export default function JobCard({ job, variant = "list", levels }: Props) {
   return (
     <article
       className={`border-line bg-surface relative flex h-full flex-col overflow-hidden rounded-2xl border transition-shadow ${wide} ${
-        isList ? "md:hover:border-accent/40 md:hover:shadow-md" : ""
+        isList
+          ? "has-[button[aria-expanded=true][aria-haspopup=dialog]]:z-20 has-[button[aria-expanded=true][aria-haspopup=dialog]]:overflow-visible md:hover:border-accent/40 md:hover:shadow-md"
+          : ""
       }`}
     >
       <div className={`flex-1 p-4 ${isList ? "md:p-6" : ""}`}>
@@ -55,13 +57,6 @@ export default function JobCard({ job, variant = "list", levels }: Props) {
                   <BadgeCheck size={15} className="text-info shrink-0" aria-hidden />
                   <span className="sr-only">Verified employer</span>
                 </>
-              )}
-              {job.rating != null && (
-                <span className="text-fg flex shrink-0 items-center gap-0.5">
-                  <Star size={13} className="fill-star text-star" aria-hidden />
-                  <span className="sr-only">Rated</span>
-                  {Number.isInteger(job.rating) ? job.rating : job.rating.toFixed(1)}
-                </span>
               )}
               {isList && (
                 <span className="text-subtle hidden shrink-0 md:inline"> {view.postedLabel}</span>

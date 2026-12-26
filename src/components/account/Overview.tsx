@@ -201,7 +201,7 @@ export default async function Overview({ user }: { user: SessionUser }) {
                 </p>
                 {!state.nextBookableAt && (
                   <Link
-                    href="/qualify/book"
+                    href="/qualify/book?source=overview"
                     className="bg-fg text-canvas flex h-10 items-center justify-center rounded-xl text-[14.5px] font-semibold"
                   >
                     {cms.content.passport.unissuedCtaLabel}

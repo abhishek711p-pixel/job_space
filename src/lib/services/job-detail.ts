@@ -26,7 +26,6 @@ export async function getJobDetail(id: string) {
           logoColor: true,
           logoUrl: true,
           verified: true,
-          rating: true,
           description: true,
           foundedYear: true,
           teamSize: true,

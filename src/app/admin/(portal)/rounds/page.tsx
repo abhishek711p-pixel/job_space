@@ -122,7 +122,7 @@ async function Rounds({ searchParams }: { searchParams: SearchParams }) {
                     </>
                   }>
                     {b.status === "BOOKED" && <LineupxResultControls bookingId={b.id} ready={b.scorePercent !== null} />}
-                    {b.status === "BOOKED" && b.scorePercent === null ? (
+                    {b.status === "BOOKED" && b.scorePercent === null && b.requestedSkills.length === 0 ? (
                       <ResultForm bookingId={b.id} early={b.slotAt > now} target={target} levels={cms.levels} areaLabels={cms.rules.areaLabels} />
                     ) : (
                       <div className="space-y-2 text-sm">
@@ -131,6 +131,7 @@ async function Rounds({ searchParams }: { searchParams: SearchParams }) {
                         {b.passport && <p className="text-subtle">{b.passport.hunterId}, valid to {formatIstDate(b.passport.validTo)}</p>}
                       </div>
                     )}
+                    {b.requestedSkills.length > 0 && <p className="text-subtle mt-3 text-sm">Skill assessment: {b.requestedSkills.join(", ")}</p>}
                     {(b.resultNote || b.violations) && <p className="text-subtle mt-3 text-sm">Sync note: {b.resultNote ?? ""}{b.violations && !b.resultNote?.includes("violations") ? ` · ${b.violations} proctoring violations` : ""}</p>}
                   </ExpandableAdminRow>
                 );

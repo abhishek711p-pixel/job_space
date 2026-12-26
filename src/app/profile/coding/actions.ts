@@ -3,7 +3,6 @@
 import { after } from "next/server";
 import { z } from "zod";
 import { getSessionUser } from "@/lib/auth/session";
-import { showDevOtp } from "@/lib/env";
 import { hitRateLimit, LIMITS, retryText } from "@/lib/rate-limit";
 import {
   CODING_SITES,
@@ -54,15 +53,13 @@ export async function sendEmailCodeAction(rawEmail: string): Promise<EmailCodeAc
       .trim()
       .toLowerCase(),
   );
-  if (!email.success) return { ok: false, error: "Enter a valid email address." };
+  if (!email.success || email.data.length > 120) return { ok: false, error: "Enter a valid email address." };
 
   const limited = await hitRateLimit(`email-code:${user.id}`, LIMITS.emailPerUser);
   if (!limited.ok)
     return { ok: false, error: `Too many codes. ${retryText(limited.retryInSeconds)}` };
 
-  const result = await requestEmailCode(user.id, email.data);
-  if (!result.ok) return result;
-  return { ok: true, ...(showDevOtp ? { devCode: result.code } : {}) };
+  return requestEmailCode(user.id, email.data);
 }
 
 export async function verifyEmailCodeAction(

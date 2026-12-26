@@ -79,7 +79,6 @@ export function formDataToJobInput(fd: FormData) {
       name: text(fd, "companyName"),
       logoColor: optionalText(fd, "logoColor"),
       verified: fd.get("verified") === "on",
-      rating: optionalNumber(fd, "rating"),
       description: clearableText(fd, "companyDescription"),
       foundedYear: clearableNumber(fd, "foundedYear"),
       teamSize: clearableText(fd, "teamSize"),
@@ -163,7 +162,6 @@ type JobFormSource = {
     logoColor: string;
     logoUrl: string | null;
     verified: boolean;
-    rating: number | null;
     description: string | null;
     foundedYear: number | null;
     teamSize: string | null;
@@ -225,7 +223,6 @@ export function jobToFormValues(job: JobFormSource): Record<string, string> {
     logoColor: job.company.logoColor,
     logoUrl: job.company.logoUrl ?? "",
     verified: job.company.verified ? "on" : "",
-    rating: str(job.company.rating),
     categorySlug: job.category.slug,
     industry: job.category.name ?? "",
     city: job.city,

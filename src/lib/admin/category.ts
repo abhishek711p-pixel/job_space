@@ -67,7 +67,7 @@ export const categoryMutationSchema = z.object({
     .max(60)
     .optional()
     .transform((v) => (v ? slugifyCategory(v) : undefined)),
-  icon: z.enum(ALLOWED_CATEGORY_ICONS).default("briefcase"),
+  icon: z.enum(ALLOWED_CATEGORY_ICONS).optional(),
   sortOrder: z.coerce
     .number()
     .int()

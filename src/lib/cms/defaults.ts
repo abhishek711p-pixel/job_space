@@ -64,7 +64,7 @@ export const DEFAULT_CMS_CONFIG: CmsConfig = {
     applicationsPerPassport: 3,
     areaLabels: ["Aptitude", "Role skills", "Problem solving", "Communication"],
     onlineRound: {
-      title: "Online from home",
+      title: "Online",
       questions: 20,
       minutes: 60,
       seatsPerSlot: 150,

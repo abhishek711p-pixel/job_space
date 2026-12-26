@@ -8,7 +8,7 @@ import type { CreateJobInput, JobQuery, UpdateJobInput } from "@/lib/validators/
 import { buildSearchText } from "@/lib/search-text";
 import { companyLogoPath } from "@/lib/admin/logo";
 import { JOBS_CACHE_TAG, PUBLIC_JOB_WHERE } from "@/lib/services/job-scope";
-import { CMS_CACHE_TAG, getPublishedCmsConfig } from "@/lib/services/cms";
+import { CMS_CACHE_TAG, readPublishedCmsConfig } from "@/lib/services/cms";
 import type { CmsLevelConfig } from "@/lib/cms/types";
 import { expandQuery } from "@/lib/search/smart-search";
 import { jobFilterSql, keysetSql, orderBySql } from "@/lib/services/job-sql";
@@ -27,7 +27,6 @@ const jobInclude = {
       logoColor: true,
       logoUrl: true,
       verified: true,
-      rating: true,
       description: true,
       foundedYear: true,
       teamSize: true,
@@ -119,7 +118,6 @@ type CompanyInput = CreateJobInput["company"];
 function upsertCompany(company: CompanyInput) {
   const profile = {
     logoColor: company.logoColor,
-    rating: company.rating,
     description: company.description,
     foundedYear: company.foundedYear,
     teamSize: company.teamSize,
@@ -171,7 +169,7 @@ const PAY_FIELDS = [
   "ppoCtcMax",
 ] as const;
 
-export async function createJob(input: CreateJobInput) {
+export async function createJob(input: CreateJobInput, draftId?: string) {
   const {
     company,
     categorySlug,
@@ -181,7 +179,7 @@ export async function createJob(input: CreateJobInput) {
     status = "PUBLISHED",
     ...fields
   } = input;
-  const cms = await getPublishedCmsConfig();
+  const cms = await readPublishedCmsConfig();
   const level = levelFromPay(fields, cms.levels);
   const roundMode: JobRoundModeValue = rawRoundMode ?? (centreIds?.length ? "BOTH" : "ONLINE");
   const centres = (await resolveCentres(roundMode, centreIds)) ?? [];
@@ -194,7 +192,7 @@ export async function createJob(input: CreateJobInput) {
 
   const companyRow = await upsertCompany(company);
 
-  return prisma.job.create({
+  const save = (tx: Prisma.TransactionClient) => tx.job.create({
     data: {
       ...fields,
       roundMode,
@@ -214,9 +212,14 @@ export async function createJob(input: CreateJobInput) {
     },
     include: jobInclude,
   });
+  if (!draftId) return save(prisma);
+  return prisma.$transaction(async (tx) => {
+    await tx.adminJobDraft.delete({ where: { id: draftId } });
+    return save(tx);
+  });
 }
 
-export async function updateJob(id: string, input: UpdateJobInput) {
+export async function updateJob(id: string, input: UpdateJobInput, draftId?: string) {
   const existing = await prisma.job.findUnique({
     where: { id },
     include: { company: { select: { name: true } } },
@@ -232,7 +235,7 @@ export async function updateJob(id: string, input: UpdateJobInput) {
     roundMode: rawRoundMode,
     ...fields
   } = input;
-  const cms = await getPublishedCmsConfig();
+  const cms = await readPublishedCmsConfig();
   const payChanged = PAY_FIELDS.some((k) => fields[k] !== undefined);
   const level = payChanged
     ? levelFromPay(
@@ -266,7 +269,7 @@ export async function updateJob(id: string, input: UpdateJobInput) {
 
   const companyRow = company ? await upsertCompany(company) : null;
 
-  return prisma.job.update({
+  const save = (tx: Prisma.TransactionClient) => tx.job.update({
     where: { id },
     data: {
       ...fields,
@@ -288,6 +291,11 @@ export async function updateJob(id: string, input: UpdateJobInput) {
       }),
     },
     include: jobInclude,
+  });
+  if (!draftId) return save(prisma);
+  return prisma.$transaction(async (tx) => {
+    await tx.adminJobDraft.delete({ where: { id: draftId } });
+    return save(tx);
   });
 }
 

@@ -79,6 +79,17 @@ model Category {
   @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "Category_name_trgm_idx")
 }
 
+model AdminJobDraft {
+  id        String   @id @default(cuid())
+  title     String
+  values    Json
+  jobId     String?  @unique
+  logoData  Bytes?
+  logoMime  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
 model Job {
   slug String @unique @default("")
 
@@ -356,6 +367,7 @@ model QualificationBooking {
   durationMin     Int
   lineupxEmail    String?
   lineupxAssessmentId String?
+  requestedSkills String[] @default([])
   testUrl         String?
   testUrlUntil    DateTime?
   resultCheckedAt DateTime?
@@ -395,7 +407,7 @@ model Passport {
   skills            String[]             @default([])
   applicationsTotal Int
   issuedAt          DateTime             @default(now())
-  /// One passport per learner. A higher level upgrades it in place and restarts the 3 months.
+  /// One passport per learner. Level upgrades keep the originally issued skills.
   validTo           DateTime
   applications      Application[]
 
@@ -550,4 +562,10 @@ model QualificationSchedule {
   times String[]
 
   @@id([scope, day])
+}
+
+/// Shared invalidation timestamps for the public data caches across app instances.
+model CacheTagVersion {
+  tag           String @id
+  invalidatedAt BigInt
 }

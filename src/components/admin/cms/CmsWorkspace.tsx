@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import {
+  deleteCmsRevisionAction,
   discardCmsDraftAction,
   publishCmsAction,
   restoreCmsRevisionAction,
@@ -72,6 +73,7 @@ export default function CmsWorkspace({
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const [lastInitial, setLastInitial] = useState(initial);
   const [workspace, setWorkspace] = useState<CmsWorkspaceView>(initial);
   const [draft, setDraft] = useState<CmsConfig>(initial.draft);
   const [searchQuery, setSearchQuery] = useState("");
@@ -93,6 +95,14 @@ export default function CmsWorkspace({
     () => JSON.stringify(draft) !== JSON.stringify(workspace.draft),
     [draft, workspace.draft],
   );
+  if (lastInitial !== initial) {
+    setLastInitial(initial);
+    if (!pending && JSON.stringify(initial) !== JSON.stringify(workspace)) {
+      setWorkspace(initial);
+      if (!hasLocalUnsavedEdits) setDraft(initial.draft);
+    }
+  }
+
   const hasPendingDiffFromPublished = useMemo(
     () => JSON.stringify(draft) !== JSON.stringify(workspace.published),
     [draft, workspace.published],
@@ -104,14 +114,14 @@ export default function CmsWorkspace({
 
   const activeMeta = CMS_CATEGORIES.find((c) => c.id === effectiveCategory) ?? CMS_CATEGORIES[0]!;
 
-  function applyResult(res: CmsActionResult) {
+  function applyResult(res: CmsActionResult, preserveDraft = false) {
     if (!res.ok) {
       setFeedback({ kind: "error", message: res.message, issues: res.issues });
       return;
     }
     if (res.workspace) {
       setWorkspace(res.workspace);
-      setDraft(res.workspace.draft);
+      if (!preserveDraft) setDraft(res.workspace.draft);
     }
     setFeedback({ kind: "success", message: res.message });
   }
@@ -154,6 +164,14 @@ export default function CmsWorkspace({
         router.push(`/admin/cms?section=${DEFAULT_CMS_SECTION}`);
       }
       applyResult(res);
+    });
+  }
+
+  function handleDeleteRevision(revisionId: string) {
+    setFeedback(null);
+    startTransition(async () => {
+      const result = await deleteCmsRevisionAction(revisionId);
+      applyResult(result, true);
     });
   }
 
@@ -339,7 +357,8 @@ export default function CmsWorkspace({
               ? `Sections changing live: ${changedCategoryLabels.join(", ")}. `
               : "No changes detected from the currently published configuration. "}
             If pay thresholds changed, active jobs will automatically recalculate their required
-            level.
+            level. Changing qualification pass marks also regrades historical results and may change
+            passport eligibility.
           </p>
 
           <label htmlFor="cms-publish-summary" className="text-fg mt-4 block text-sm font-semibold">
@@ -457,6 +476,7 @@ export default function CmsWorkspace({
             publishedVersion={workspace.publishedVersion}
             busy={pending}
             onRestore={handleRestoreRevision}
+            onDelete={handleDeleteRevision}
           />
         )}
       </div>

@@ -59,7 +59,7 @@ const rulesSchema = z.object({
   centreRound: roundModeSchema,
   bookingWindowDays: z.number().int().min(1).max(60),
   bookingLeadMinutes: z.number().int().min(0).max(1440),
-  linkOpensEarlyMinutes: z.number().int().min(0).max(120),
+  linkOpensEarlyMinutes: z.number().int().min(0).max(120).transform(() => DEFAULT_CMS_CONFIG.rules.linkOpensEarlyMinutes),
   salaryFilterStepsLpa: z.array(z.number().int().min(1).max(200)).min(1).max(10),
   freshJobsCount: z.number().int().min(1).max(24),
   landingPreviewCount: z.number().int().min(1).max(12),

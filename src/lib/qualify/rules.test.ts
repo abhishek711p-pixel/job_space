@@ -110,8 +110,8 @@ describe("slots", () => {
 
   it("knows when the link works", () => {
     const at = istInstant("2026-11-09", "10:00");
-    expect(roundPhase(at, 60, new Date(at.getTime() - 11 * 60_000))).toBe("upcoming");
-    expect(roundPhase(at, 60, new Date(at.getTime() - 5 * 60_000))).toBe("open");
+    expect(roundPhase(at, 60, new Date(at.getTime() - 600_001))).toBe("upcoming");
+    expect(roundPhase(at, 60, new Date(at.getTime() - 600_000))).toBe("open");
     expect(roundPhase(at, 60, new Date(at.getTime() + 61 * 60_000))).toBe("ended");
   });
 });
@@ -128,7 +128,7 @@ describe("codes", () => {
     expect(trackCode("Sales and ops")).toBe("SA");
     expect(trackCode("General")).toBe("GE");
     expect(makeHunterId("Data analyst", new Date("2026-11-07T00:00:00Z"), fixed)).toBe(
-      "HNT-DA-26-1000",
+      "HNT-DA-26-100000000",
     );
   });
 });

@@ -71,8 +71,9 @@ async function Career({ searchParams }: { searchParams: SearchParams }) {
     </Link>
   );
 
-  if (!start && (done || rawReview || edit)) {
-    const [state, options] = await Promise.all([getProfileState(user), getProfileOptions()]);
+  const state = start ? null : await getProfileState(user);
+  if (state && (done || rawReview || edit || state.hasResume)) {
+    const options = await getProfileOptions();
     const from = rawReview ?? (state.completedAt ? "edit" : "manual");
     const uploadQuery = compactNextQuery(keepNext, "/profile");
     const uploadHref = uploadQuery

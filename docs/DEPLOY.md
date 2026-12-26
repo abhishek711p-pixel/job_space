@@ -8,7 +8,7 @@ What the app needs, and what PW DevOps sets up. The code side is ready; the AWS 
 | ------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | App                 | ECS Fargate (or EKS, whatever PW uses) behind an Application Load Balancer | Docker image from `Dockerfile`. Health check: `GET /api/health`                            |
 | Database            | RDS Postgres (or keep Neon)                                                | Put RDS Proxy in front when running many app servers                                       |
-| Resumes             | Private S3 bucket, block all public access, SSE on                         | Set `S3_BUCKET`. The app's IAM role needs `s3:PutObject`, `s3:DeleteObject` on `resumes/*` |
+| Resumes             | Private S3 bucket, block all public access, SSE on                         | Set `S3_BUCKET`. The app's IAM role needs `s3:PutObject`, `s3:GetObject`, `s3:DeleteObject` on `resumes/*` |
 | Secrets             | Secrets Manager or SSM                                                     | Every key in `.env.example`                                                                |
 | Email               | SES (SMTP)                                                                 | Set `SMTP_*` and `EMAIL_FROM` with SES SMTP credentials and a verified sender domain       |
 | SMS (sign in codes) | PW's existing SMS provider                                                 | Not wired yet: `src/lib/sms.ts` throws in production, so sign in won't work until it is    |
@@ -17,9 +17,9 @@ What the app needs, and what PW DevOps sets up. The code side is ready; the AWS 
 
 ## Deploy steps (CI)
 
-1. `npm ci`, `npm run typecheck`, `npm run lint`, `npm test`
-2. `docker build --secret id=dotenv,src=.env -t jobspace .` and push to ECR
-3. `npx prisma migrate deploy` (uses `DIRECT_URL`), before the new image goes live
+1. `npm ci`, `npx prisma generate`, `npm run typecheck`, `npm run lint`, `npm test`
+2. `npx prisma migrate deploy` (uses `DIRECT_URL`), before building the new image
+3. `docker build --secret id=dotenv,src=.env -t jobspace .` and push to ECR
 4. Roll the ECS service to the new image
 
 ## Before launch
@@ -33,7 +33,7 @@ What the app needs, and what PW DevOps sets up. The code side is ready; the AWS 
 - [ ] `CRON_SECRET` set and EventBridge calling `POST /api/cron/lineupx-sync` and
       `POST /api/cron/lineupx-results` every 5 minutes
 - [ ] LineupX: `LINEUPX_SSO_KEY` (a fresh one: the first was sent by email), `LINEUPX_ONLINE_TEST_ID`,
-      `LINEUPX_CENTRE_TEST_ID` and `LINEUPX_MOCK_URL` set; `APP_URL` is https so LineupX can send
+      `LINEUPX_CENTRE_TEST_ID` for general rounds, and `LINEUPX_APPROVED_TEST_IDS` for approved non-Job-Space-named assessments. Job-linked assessments require an exact category or role domain; `APP_URL` is https so LineupX can send
       learners back to their result page
 - [ ] Check the 6 PW IOI campus addresses and map pins at `/admin/centres`, and import any
       other centres from PW ops as a CSV there
@@ -42,7 +42,7 @@ What the app needs, and what PW DevOps sets up. The code side is ready; the AWS 
 
 ## Known limits
 
-- **Cache is per server.** Job pages use Next.js `"use cache"`, held in each server's memory. With more than one server, an admin edit refreshes only the server that handled it until the cache expires (hours). Run one task to start, or add a shared cache handler (Redis / ElastiCache) before scaling out.
+- **Shared cache invalidation.** Production app instances keep bounded in-memory cache values and synchronize shared data tags with Postgres every second. Apply the cache-tag migration before building/deploying and test two instances against the same database.
 - **Rate limits live in Postgres** (`RateLimit` table). Fine for sign in codes, uploads and bookings. Page traffic limits belong in WAF.
 - **Resume reading runs on the web server**, at most `RESUME_PARSE_CONCURRENCY` at once per server. Move it to a queue (SQS + Lambda) if uploads become heavy.
 - **Company logos stay in Postgres.** They're small (512 KB max) and few.

@@ -11,15 +11,15 @@ import {
   updateJob,
 } from "@/lib/services/jobs";
 import { checkLogo } from "@/lib/admin/logo";
-import { checkCategoryName } from "@/lib/admin/category";
+import { cleanCategoryName } from "@/lib/admin/category";
 import {
   ADMIN_DASHBOARD_CACHE_TAG,
   deleteJobAdmin,
-  ensureCategory,
 } from "@/lib/services/admin-jobs";
 import { CATEGORIES_CACHE_TAG } from "@/lib/services/admin-categories";
 import { createJobSchema, updateJobSchema } from "@/lib/validators/job";
 import { formDataToJobInput, formDataToValues } from "@/lib/admin/job-form";
+import { prisma } from "@/lib/db";
 import { assertAdmin } from "@/lib/admin/auth";
 
 const CENTRES_REQUIRED = "Pick at least one PW centre for an offline qualification round.";
@@ -58,24 +58,19 @@ async function applyLogo(companyId: string, change: LogoChange) {
   else if (change.kind === "remove") await clearCompanyLogo(companyId);
 }
 
-function resolveIndustry(
-  formData: FormData,
-): { ok: true; category?: { name: string; slug: string } } | { ok: false; error: string } {
+async function resolveIndustry(formData: FormData): Promise<{ ok: true; slug: string } | { ok: false; error: string }> {
   const explicitSlug = formData.get("categorySlug");
   const rawIndustry = formData.get("industry");
-  if (typeof explicitSlug === "string" && explicitSlug.trim() && typeof rawIndustry !== "string") {
-    return { ok: true };
-  }
-  const raw =
-    typeof rawIndustry === "string"
-      ? rawIndustry
-      : typeof formData.get("newCategoryName") === "string"
-        ? String(formData.get("newCategoryName"))
-        : "";
-  const check = checkCategoryName(raw);
-  if (!check.ok) return check;
-  formData.set("categorySlug", check.slug);
-  return { ok: true, category: { name: check.name, slug: check.slug } };
+  const legacyName = typeof rawIndustry === "string" ? cleanCategoryName(rawIndustry) : "";
+  const slug = typeof explicitSlug === "string" ? explicitSlug.trim() : "";
+  const category = slug
+    ? await prisma.category.findUnique({ where: { slug }, select: { slug: true } })
+    : !formData.has("categorySlug") && legacyName
+      ? await prisma.category.findFirst({ where: { name: { equals: legacyName, mode: "insensitive" } }, select: { slug: true } })
+      : null;
+  if (!category) return { ok: false, error: "Select an existing category from the Categories panel." };
+  formData.set("categorySlug", category.slug);
+  return { ok: true, slug: category.slug };
 }
 
 function refreshCaches() {
@@ -86,24 +81,76 @@ function refreshCaches() {
   revalidatePath("/", "layout");
 }
 
+async function saveJobDraft(formData: FormData, draftId?: string, jobId?: string): Promise<JobFormState> {
+  const title = String(formData.get("title") ?? "").trim();
+  if (!title || title.length > 120) {
+    return failed(formData, "Enter a job title to save a draft.", { title: ["Enter a title of 1–120 characters."] });
+  }
+  const values = formDataToValues(formData);
+  values.title = title;
+  const logo = await readLogo(formData);
+  if (logo.kind === "error") return failed(formData, "Fix the highlighted fields.", { logo: [logo.message] });
+  const previous = draftId ? await prisma.adminJobDraft.findUnique({ where: { id: draftId }, select: { values: true } }) : null;
+  if (logo.kind === "none" && previous?.values && typeof previous.values === "object" && !Array.isArray(previous.values) && previous.values.removeLogo === "on") values.removeLogo = "on";
+  const data = {
+    title,
+    values,
+    ...(logo.kind === "upload" ? { logoData: Buffer.from(logo.bytes), logoMime: logo.mime } : {}),
+    ...(logo.kind === "remove" ? { logoData: null, logoMime: null } : {}),
+  };
+  if (draftId) {
+    const saved = await prisma.adminJobDraft.updateMany({ where: { id: draftId }, data });
+    if (!saved.count) return failed(formData, "This saved draft no longer exists.");
+  } else if (jobId) {
+    await prisma.adminJobDraft.upsert({ where: { jobId }, create: { ...data, jobId }, update: data });
+  } else {
+    await prisma.adminJobDraft.create({ data });
+  }
+  revalidatePath("/admin", "layout");
+  redirect("/admin/jobs/drafts?saved=1");
+}
+
+export async function submitSavedJobDraftAction(draftId: string, prev: JobFormState, formData: FormData): Promise<JobFormState> {
+  await assertAdmin();
+  const draft = await prisma.adminJobDraft.findUnique({ where: { id: draftId } });
+  if (!draft) return failed(formData, "This saved draft no longer exists.");
+  if (formData.get("intent") === "draft") return saveJobDraft(formData, draftId);
+  const file = formData.get("logo");
+  if (!(file instanceof File && file.size > 0) && formData.get("removeLogo") !== "on") {
+    if (draft.logoData && draft.logoMime) {
+      formData.set("logo", new File([Buffer.from(draft.logoData)], "saved-logo", { type: draft.logoMime }));
+    } else if (draft.values && typeof draft.values === "object" && !Array.isArray(draft.values) && draft.values.removeLogo === "on") {
+      formData.set("removeLogo", "on");
+    }
+  }
+  if (draft.jobId) {
+    formData.set("status", "PUBLISHED");
+    return updateJobAction(draft.jobId, prev, formData, draftId);
+  }
+  return createJobAction(prev, formData, draftId);
+}
+
+export async function deleteSavedJobDraftAction(id: string): Promise<void> {
+  await assertAdmin();
+  await prisma.adminJobDraft.deleteMany({ where: { id } });
+  revalidatePath("/admin", "layout");
+}
+
 export async function createJobAction(
   _prev: JobFormState,
   formData: FormData,
+  draftId?: string,
 ): Promise<JobFormState> {
   await assertAdmin();
+  if (formData.get("intent") === "draft") return saveJobDraft(formData, draftId);
 
-  const industry = resolveIndustry(formData);
+  const industry = await resolveIndustry(formData);
   if (!industry.ok) {
     return failed(formData, "Fix the highlighted fields.", { industry: [industry.error] });
   }
   const intent = formData.get("intent");
-  const isDraft = intent === "draft";
   const isArchive = intent === "archive";
-  const status: "DRAFT" | "CLOSED" | "PUBLISHED" = isDraft
-    ? "DRAFT"
-    : isArchive
-      ? "CLOSED"
-      : "PUBLISHED";
+  const status = isArchive ? "CLOSED" : "PUBLISHED";
 
   const parsed = createJobSchema.safeParse({
     ...formDataToJobInput(formData),
@@ -121,9 +168,7 @@ export async function createJobAction(
   if (logo.kind === "error") {
     return failed(formData, "Fix the highlighted fields.", { logo: [logo.message] });
   }
-  const categorySlug = industry.category
-    ? await ensureCategory(industry.category.name, industry.category.slug)
-    : parsed.data.categorySlug;
+  const categorySlug = industry.slug;
 
   try {
     const job = await createJob({
@@ -131,12 +176,12 @@ export async function createJobAction(
       categorySlug,
       audience: "PUBLIC",
       status,
-    });
+    }, draftId);
     await applyLogo(job.company.id, logo);
   } catch (err) {
     if (err instanceof Error && err.message === "CATEGORY_NOT_FOUND") {
       return failed(formData, "That industry doesn't exist.", {
-        industry: ["Choose or enter a valid industry."],
+        industry: ["Choose an existing category."],
       });
     }
     if (err instanceof Error && err.message === "CENTRES_REQUIRED") {
@@ -148,34 +193,25 @@ export async function createJobAction(
   }
 
   refreshCaches();
-  redirect(
-    isDraft
-      ? "/admin/jobs?status=DRAFT&saved=draft"
-      : isArchive
-        ? "/admin/jobs?saved=updated"
-        : "/admin/jobs?saved=created",
-  );
+  redirect(isArchive ? "/admin/jobs?saved=updated" : "/admin/jobs?saved=created");
 }
 
 export async function updateJobAction(
   id: string,
   _prev: JobFormState,
   formData: FormData,
+  draftId?: string,
 ): Promise<JobFormState> {
   await assertAdmin();
+  if (formData.get("intent") === "draft") return saveJobDraft(formData, draftId, id);
 
-  const industry = resolveIndustry(formData);
+  const industry = await resolveIndustry(formData);
   if (!industry.ok) {
     return failed(formData, "Fix the highlighted fields.", { industry: [industry.error] });
   }
   const intent = formData.get("intent");
-  const isDraft = intent === "draft";
   const isArchive = intent === "archive";
-  const statusUpdate: "DRAFT" | "CLOSED" | undefined = isDraft
-    ? "DRAFT"
-    : isArchive
-      ? "CLOSED"
-      : undefined;
+  const statusUpdate = isArchive ? "CLOSED" : undefined;
 
   const input = formDataToJobInput(formData);
   const parsed = updateJobSchema.safeParse({
@@ -194,9 +230,7 @@ export async function updateJobAction(
   if (logo.kind === "error") {
     return failed(formData, "Fix the highlighted fields.", { logo: [logo.message] });
   }
-  const categorySlug = industry.category
-    ? await ensureCategory(industry.category.name, industry.category.slug)
-    : parsed.data.categorySlug;
+  const categorySlug = industry.slug;
 
   let job;
   try {
@@ -205,11 +239,11 @@ export async function updateJobAction(
       categorySlug,
       audience: "PUBLIC",
       ...(statusUpdate ? { status: statusUpdate } : {}),
-    });
+    }, draftId);
   } catch (err) {
     if (err instanceof Error && err.message === "CATEGORY_NOT_FOUND") {
       return failed(formData, "That industry doesn't exist.", {
-        industry: ["Choose or enter a valid industry."],
+        industry: ["Choose an existing category."],
       });
     }
     if (err instanceof Error && err.message === "CENTRES_REQUIRED") {
@@ -223,7 +257,7 @@ export async function updateJobAction(
   await applyLogo(job.company.id, logo);
 
   refreshCaches();
-  redirect(isDraft ? "/admin/jobs?status=DRAFT&saved=draft" : "/admin/jobs?saved=updated");
+  redirect("/admin/jobs?saved=updated");
 }
 
 const statusArgs = z.object({

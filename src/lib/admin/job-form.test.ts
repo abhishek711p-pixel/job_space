@@ -114,7 +114,6 @@ describe("jobToFormValues", () => {
         logoColor: "#2F6F73",
         logoUrl: null,
         verified: true,
-        rating: 4.1,
         description: null,
         foundedYear: 2019,
         teamSize: null,

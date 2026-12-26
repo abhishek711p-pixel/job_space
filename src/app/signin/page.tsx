@@ -35,9 +35,11 @@ async function SignInGate({ searchParams }: { searchParams: SearchParams }) {
   return (
     <div className="md:pt-6">
       <SignInFlow
+        key={user?.id ?? "signed-out"}
         nextPath={nextPath}
         applying={applying}
         initialStep={user ? "details" : "phone"}
+        verifiedEmail={user?.emailVerifiedAt ? user.email : null}
         providers={enabledProviders()}
         notice={error}
       />

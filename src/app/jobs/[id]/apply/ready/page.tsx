@@ -56,7 +56,7 @@ async function Ready({ params, searchParams }: { params: Params; searchParams: S
     .join(", ");
 
   const d = profile.draft;
-  const fit = skillFit(job.skills.slice(0, 6), d.skills);
+  const fit = skillFit(job.skills, state.passport?.skills ?? []);
   const first = user.name.split(" ")[0];
 
   return (
@@ -93,10 +93,12 @@ async function Ready({ params, searchParams }: { params: Params; searchParams: S
             <div className="flex items-baseline justify-between gap-3">
               <p className="text-fg text-sm font-semibold">Skills for this role</p>
               <p className="text-subtle text-sm tabular-nums">
-                {fit.matched.length} of {fit.total} matched
+                {state.passport ? `${fit.matched.length} of ${fit.total} matched` : "Awaiting passport"}
               </p>
             </div>
-            {/* Green only for a skill the profile really has; grey for one it lacks. */}
+            {!state.passport && (
+              <p className="text-subtle mt-1 text-sm">Skills will be matched once your passport is issued.</p>
+            )}
             <ul
               className="mt-3 flex flex-wrap gap-2"
               aria-label={`Skills ${job.companyName} asks for`}
@@ -116,9 +118,9 @@ async function Ready({ params, searchParams }: { params: Params; searchParams: S
                   key={skill}
                   className="border-line bg-canvas text-subtle inline-flex h-8 max-w-full items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium"
                 >
-                  <Minus size={14} className="shrink-0" aria-hidden />
+                  {state.passport && <Minus size={14} className="shrink-0" aria-hidden />}
                   <span className="truncate">{skill}</span>
-                  <span className="sr-only">, not matched</span>
+                  <span className="sr-only">{state.passport ? ", not matched" : ", awaiting passport"}</span>
                 </li>
               ))}
             </ul>

@@ -1,12 +1,11 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ArrowUpDown, Briefcase, Calendar, FolderKanban, MapPin, RotateCcw } from "lucide-react";
+import { Briefcase, FolderKanban, MapPin, RotateCcw } from "lucide-react";
 import Link from "@/components/ui/Link";
 import Dropdown from "@/components/ui/Dropdown";
 import DebouncedSearchInput from "@/components/admin/DebouncedSearchInput";
 import type { JobStatusValue, JobTypeValue, WorkModeValue } from "@/lib/constants";
-import type { AdminJobDateRange, AdminJobSort } from "@/lib/services/admin-jobs";
 
 const STATUS_TABS: { label: string; value?: JobStatusValue }[] = [
   { label: "All", value: undefined },
@@ -30,27 +29,11 @@ const JOB_TYPE_OPTIONS: { value: string; label: string }[] = [
   { value: "CONTRACT", label: "Contract" },
 ];
 
-const DATE_OPTIONS: { value: AdminJobDateRange; label: string }[] = [
-  { value: "all", label: "Any date" },
-  { value: "7d", label: "Last 7 days" },
-  { value: "30d", label: "Last 30 days" },
-  { value: "90d", label: "Last 90 days" },
-];
-
-const SORT_OPTIONS: { value: AdminJobSort; label: string }[] = [
-  { value: "updated_desc", label: "Recently updated" },
-  { value: "created_desc", label: "Newest created" },
-  { value: "applicants_desc", label: "Most applicants" },
-  { value: "title_asc", label: "Title (A to Z)" },
-];
-
 export default function AdminJobsToolbar({
   status,
   category,
   workMode,
   type,
-  dateRange,
-  sort,
   search,
   categories,
 }: {
@@ -58,8 +41,6 @@ export default function AdminJobsToolbar({
   category?: string;
   workMode?: WorkModeValue;
   type?: JobTypeValue;
-  dateRange: AdminJobDateRange;
-  sort: AdminJobSort;
   search?: string;
   categories: { slug: string; name: string }[];
 }) {
@@ -76,6 +57,8 @@ export default function AdminJobsToolbar({
     sp.delete("cursor");
     sp.delete("dir");
     sp.delete("saved");
+    sp.delete("dateRange");
+    sp.delete("sort");
     const qs = sp.toString();
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   }
@@ -87,6 +70,8 @@ export default function AdminJobsToolbar({
     sp.delete("cursor");
     sp.delete("dir");
     sp.delete("saved");
+    sp.delete("dateRange");
+    sp.delete("sort");
     const qs = sp.toString();
     return qs ? `${pathname}?${qs}` : pathname;
   }
@@ -101,8 +86,6 @@ export default function AdminJobsToolbar({
     category ||
     workMode ||
     type ||
-    dateRange !== "all" ||
-    sort !== "updated_desc" ||
     search,
   );
 
@@ -161,25 +144,6 @@ export default function AdminJobsToolbar({
           options={JOB_TYPE_OPTIONS}
           icon={Briefcase}
           onChange={(v) => setParam({ type: v || null })}
-          triggerClassName="border-line bg-surface text-fg hover:bg-canvas h-10 rounded-xl border px-3 text-sm font-medium"
-        />
-
-        <Dropdown
-          label="Filter by date"
-          value={dateRange}
-          options={DATE_OPTIONS}
-          icon={Calendar}
-          onChange={(v) => setParam({ dateRange: v === "all" ? null : v })}
-          triggerClassName="border-line bg-surface text-fg hover:bg-canvas h-10 rounded-xl border px-3 text-sm font-medium"
-        />
-
-        <Dropdown
-          label="Sort jobs"
-          value={sort}
-          options={SORT_OPTIONS}
-          icon={ArrowUpDown}
-          align="right"
-          onChange={(v) => setParam({ sort: v === "updated_desc" ? null : v })}
           triggerClassName="border-line bg-surface text-fg hover:bg-canvas h-10 rounded-xl border px-3 text-sm font-medium"
         />
 

@@ -10,6 +10,7 @@ import { requireUser } from "@/lib/auth/session";
 import { signInHref } from "@/lib/auth/next-path";
 import { formatPhone } from "@/lib/auth/phone";
 import { getApplyJob } from "@/lib/services/apply-job";
+import { getQualifyState } from "@/lib/services/qualify";
 import { getProfileState } from "@/lib/services/profile";
 import { getProfileOptions } from "@/lib/services/profile-options";
 import { formatIstDate } from "@/lib/qualify/rules";
@@ -39,7 +40,11 @@ async function Profile({ params, searchParams }: { params: Params; searchParams:
   const user = await requireUser(here, { allowUnfinished: true });
   if (!user.name) redirect(signInHref(here));
 
-  const [state, options] = await Promise.all([getProfileState(user), getProfileOptions()]);
+  const [state, options, qualification] = await Promise.all([
+    getProfileState(user),
+    getProfileOptions(),
+    getQualifyState(user.id),
+  ]);
   const from = rawFrom ?? (state.completedAt ? "edit" : "manual");
 
   return (
@@ -53,7 +58,8 @@ async function Profile({ params, searchParams }: { params: Params; searchParams:
         doneHref={`${jobPath(job)}/apply/ready`}
         uploadHref={`${jobPath(job)}/apply?start=1`}
         companyName={job.companyName}
-        jobSkills={job.skills.slice(0, 6)}
+        jobSkills={job.skills}
+        passportSkills={qualification.passport?.skills ?? null}
         roleOptions={options.roles}
         skillOptions={options.skills}
         initial={state.draft}

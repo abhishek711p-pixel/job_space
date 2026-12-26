@@ -33,6 +33,13 @@ describe("normalizeIndianMobile", () => {
     expect(normalizeIndianMobile("")).toBeNull();
   });
 
+  it("rejects letters and misplaced punctuation instead of silently removing them", () => {
+    expect(normalizeIndianMobile("u9876543210")).toBeNull();
+    expect(normalizeIndianMobile("98765+43210")).toBeNull();
+    expect(normalizeIndianMobile("+9876543210")).toBeNull();
+    expect(normalizeIndianMobile("+91 98765 4321")).toBeNull();
+  });
+
   it("formats for display and while typing", () => {
     expect(formatPhone("+919876543210")).toBe("+91 98765 43210");
     expect(formatTypedMobile("9876543210123")).toBe("98765 43210");

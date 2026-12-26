@@ -112,7 +112,7 @@ export function attemptInWindow(
   attempts: Attempt[],
   opensAt: Date,
   endsAt: Date,
-  graceMs = 10 * 60_000,
+  graceMs = 0,
 ): Attempt | null {
   const from = opensAt.getTime() - graceMs;
   const to = endsAt.getTime() + graceMs;
@@ -358,84 +358,50 @@ const normToken = (s: string) =>
     .replace(/[^a-z0-9+#.]+/g, " ")
     .trim();
 
-const splitTokens = (s: string) =>
-  normToken(s)
-    .split(/\s+/)
-    .filter((w) => w.length >= 2);
+// Explicit role mappings use the domain names in the approved Job Space catalog.
+const JOB_DOMAINS: Readonly<Record<string, string>> = {
+  "backend developer": "Full stack developer",
+  "frontend engineer": "Full stack developer",
+  "business development associate": "Business development",
+  "inside sales associate": "Business development",
+  "product designer": "Product management",
+};
 
-/**
- * Matches a job's required skills, category, and role title against the institute's
- * LineupX assessment library (skills, sections, domains, and name). Falls back to
- * pickAssessmentIdForMode when no job-specific match scores above zero.
- */
+const DOMAIN_ALIASES: Readonly<Record<string, string>> = {
+  "data analytics": "data analyst",
+  "product design": "product management",
+};
+
+function assessmentDomain(value: string): string {
+  const key = normToken(value);
+  return DOMAIN_ALIASES[key] ?? key;
+}
+
+/** Job-linked rounds require an exact category or role domain in an approved assessment. */
 export function pickAssessmentIdForJob(
   assessments: AssessmentSummary[],
   mode: "ONLINE" | "CENTRE",
   job?: JobAssessmentHint | null,
+  targetLevel?: number | null,
 ): string | null {
   const eligible = assessments.filter((a) => a.ready && !a.expired);
-  if (eligible.length === 0) return null;
+  if (!job) return pickAssessmentIdForMode(eligible, mode);
+  const mappedDomain = JOB_DOMAINS[normToken(job.title ?? "")];
+  const keys = (mappedDomain ? [mappedDomain] : [job.category, job.title])
+    .filter((value): value is string => Boolean(value))
+    .map(assessmentDomain);
+  const exact = eligible.filter((assessment) => assessment.domains.some((domain) => keys.includes(assessmentDomain(domain))));
+  if (targetLevel == null) return pickAssessmentIdForMode(exact, mode);
 
-  const jobSkills = (job?.skills ?? []).map(normToken).filter(Boolean);
-  const jobCategory = job?.category ? normToken(job.category) : "";
-  const jobTitleTokens = job?.title ? splitTokens(job.title) : [];
-
-  if (jobSkills.length === 0 && !jobCategory && jobTitleTokens.length === 0) {
-    return pickAssessmentIdForMode(eligible, mode);
-  }
-
-  let bestId: string | null = null;
-  let bestScore = 0;
-
-  for (const a of eligible) {
-    const metaItems = [...a.skills, ...a.sections, ...a.domains].map(normToken).filter(Boolean);
-    const metaSet = new Set(metaItems);
-    const haystack = normToken([a.name, ...a.domains, ...a.skills, ...a.sections].join(" "));
-    const haystackTokens = new Set(splitTokens(haystack));
-
-    let score = 0;
-    for (const skill of jobSkills) {
-      if (metaSet.has(skill)) {
-        score += 4;
-      } else if (haystack.includes(skill)) {
-        score += 2;
-      } else {
-        for (const tok of splitTokens(skill)) {
-          if (haystackTokens.has(tok)) score += 1;
-        }
-      }
-    }
-    if (jobCategory) {
-      if (a.domains.some((d) => normToken(d) === jobCategory)) {
-        score += 3;
-      } else if (haystack.includes(jobCategory)) {
-        score += 2;
-      }
-    }
-    for (const tok of jobTitleTokens) {
-      if (haystackTokens.has(tok)) score += 1;
-    }
-
-    if (score > 0) {
-      const modeBonus =
-        mode === "CENTRE"
-          ? CENTRE_NAME_RE.test(a.name)
-            ? 0.5
-            : 0
-          : ONLINE_NAME_RE.test(a.name)
-            ? 0.5
-            : !CENTRE_NAME_RE.test(a.name)
-              ? 0.25
-              : 0;
-      const total = score + modeBonus;
-      if (total > bestScore) {
-        bestScore = total;
-        bestId = a.assessmentId;
-      }
-    }
-  }
-
-  return bestId ?? pickAssessmentIdForMode(eligible, mode);
+  // Overview rounds can share an unlabelled test across levels and modes.
+  const levelOf = (name: string) => /\b(?:level[ -]*|l)([1-9]\d*)\b/i.exec(name)?.[1];
+  const compatible = exact.filter(({ name }) => {
+    const level = levelOf(name);
+    const otherMode = mode === "ONLINE" ? CENTRE_NAME_RE : ONLINE_NAME_RE;
+    return (!level || Number(level) === targetLevel) && !otherMode.test(name);
+  });
+  const sameLevel = compatible.filter(({ name }) => Number(levelOf(name)) === targetLevel);
+  return pickAssessmentIdForMode(sameLevel.length ? sameLevel : compatible, mode);
 }
 
 export async function listAssessments(

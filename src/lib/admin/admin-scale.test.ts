@@ -112,8 +112,13 @@ const mockPrisma = {
       if (idx >= 0) state.jobs.splice(idx, 1);
       return { id: where.id };
     }),
+    update: vi.fn(async ({ where, data }: { where: { id: string }; data: { status: string } }) => {
+      const job = state.jobs.find((item) => item.id === where.id);
+      return job && Object.assign(job, data);
+    }),
     groupBy: vi.fn(async () => []),
   },
+  qualificationBooking: { count: vi.fn(async () => 0) },
   application: {
     count: vi.fn(async () => 0),
     findMany: vi.fn(async () => []),
@@ -258,6 +263,15 @@ describe("Admin scalability cursors, validation, CRUD & dashboard previews", () 
       createCategoryAction({ name: "Ops", icon: "briefcase", sortOrder: 0 }),
     ).rejects.toThrow("Sign in as admin first.");
     await expect(deleteJobAction("job-1")).rejects.toThrow("Sign in as admin first.");
+  });
+
+  it("archives jobs with application history while retaining the record", async () => {
+    mockPrisma.application.count.mockResolvedValueOnce(1);
+    const result = await deleteJobAction("job-1");
+    expect(result.ok).toBe(true);
+    expect(result.message).toContain("Archived");
+    expect(mockPrisma.job.delete).not.toHaveBeenCalled();
+    expect(mockPrisma.job.update).toHaveBeenCalledWith({ where: { id: "job-1" }, data: { status: "CLOSED" } });
   });
 
   it("computes dashboard hasMore only when records exceed preview limit (5) and supports keyset page slices", async () => {

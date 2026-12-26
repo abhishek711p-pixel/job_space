@@ -14,7 +14,6 @@ import { formatPhone } from "@/lib/auth/phone";
 import { formatIstDate, formatIstDay, formatIstTime, roundFormatFor } from "@/lib/qualify/rules";
 import { getPublishedCmsConfig } from "@/lib/services/cms";
 import { sortedLevels } from "@/lib/cms/helpers";
-import { CATEGORY_ICONS, FALLBACK_ICON } from "@/lib/icons";
 
 export default function AdminDashboardPage() {
   return (
@@ -196,13 +195,9 @@ async function DashboardContent() {
           ) : (
             <ul className="divide-line mt-1 divide-y">
               {stats.categories.map((c) => {
-                const Icon = CATEGORY_ICONS[c.icon] ?? FALLBACK_ICON;
                 return (
                   <li key={c.slug} className="flex items-center justify-between gap-3 py-3">
                     <div className="flex min-w-0 items-center gap-3">
-                      <span className="bg-canvas border-line text-fg grid h-9 w-9 shrink-0 place-items-center rounded-xl border">
-                        <Icon size={16} aria-hidden />
-                      </span>
                       <div className="min-w-0">
                         <p className="text-fg truncate text-[15px] font-medium">{c.name}</p>
                         <p className="text-subtle truncate font-mono text-xs">{c.slug}</p>

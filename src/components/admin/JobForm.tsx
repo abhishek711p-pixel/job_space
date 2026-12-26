@@ -11,6 +11,8 @@ import type { Centre } from "@/lib/qualify/centres";
 import type { JobFormState } from "@/app/admin/actions";
 import { formDataToValues } from "@/lib/admin/job-form";
 import Select from "@/components/ui/Select";
+import Dropdown from "@/components/ui/Dropdown";
+import { findCategoryByName } from "@/lib/admin/category";
 import {
   JOB_ROUND_MODE_LABELS,
   JOB_TYPE_LABELS,
@@ -112,6 +114,7 @@ function removeDraft(key: string) {
 type Props = {
   mode: "create" | "edit";
   jobId?: string;
+  draftId?: string;
   action: (prev: JobFormState, formData: FormData) => Promise<JobFormState>;
   categories: { slug: string; name: string }[];
   centres: Centre[];
@@ -129,6 +132,8 @@ function Section({ title, children }: { title: string; children: React.ReactNode
     </fieldset>
   );
 }
+
+const PUBLISH_REQUIRED_FIELDS = new Set(["title", "summary", "companyName", "industry", "type", "workMode", "city"]);
 
 function Field({
   label,
@@ -149,6 +154,7 @@ function Field({
     <div className={wide ? "min-w-0 sm:col-span-2" : "min-w-0"}>
       <label htmlFor={name} className="text-fg mb-1.5 block text-sm font-medium">
         {label}
+        {PUBLISH_REQUIRED_FIELDS.has(name) && <span className="text-danger ml-1" aria-label="required for publishing">*</span>}
       </label>
       {children}
       {hint && !error && <p className="text-subtle mt-1.5 text-xs leading-relaxed">{hint}</p>}
@@ -159,6 +165,27 @@ function Field({
       )}
     </div>
   );
+}
+
+function IndustryCategoryField({ categories, initialSlug, invalid, onChange }: {
+  categories: { slug: string; name: string }[];
+  initialSlug: string;
+  invalid: boolean;
+  onChange: () => void;
+}) {
+  const [slug, setSlug] = useState(initialSlug);
+  return <Dropdown
+    id="industry"
+    name="categorySlug"
+    label="Industry / Category"
+    value={slug}
+    options={[{ value: "", label: "Select category" }, ...categories.map((category) => ({ value: category.slug, label: category.name }))]}
+    onChange={(next) => { setSlug(next); onChange(); }}
+    triggerClassName={`ui-input w-full justify-between ${invalid ? "border-danger" : ""} ${slug ? "" : "text-subtle"}`}
+    menuClassName="w-full"
+    invalid={invalid}
+    describedBy={invalid ? "industry-error" : undefined}
+  />;
 }
 
 function Checkbox({ name, label, checked }: { name: string; label: string; checked: boolean }) {
@@ -173,13 +200,14 @@ function Checkbox({ name, label, checked }: { name: string; label: string; check
 export default function JobForm({
   mode,
   jobId,
+  draftId,
   action,
   categories,
   centres,
   initialValues,
   levels = DEFAULT_CMS_CONFIG.levels,
 }: Props) {
-  const draftKey = mode === "create" ? "jobform:new" : `jobform:${jobId ?? "edit"}`;
+  const draftKey = draftId ? `jobform:saved:${draftId}` : mode === "create" ? "jobform:new" : `jobform:${jobId ?? "edit"}`;
   const formRef = useRef<HTMLFormElement>(null);
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const submittingRef = useRef(false);
@@ -286,10 +314,8 @@ export default function JobForm({
   const internship = pay.type === "INTERNSHIP";
 
   const industryError = error("industry") ?? error("categorySlug");
-  const initialIndustry =
-    value("industry") ||
-    categories.find((c) => c.slug === value("categorySlug"))?.name ||
-    value("newCategoryName");
+  const initialCategorySlug = categories.find((c) => c.slug === value("categorySlug"))?.slug ??
+    findCategoryByName(categories, value("industry") || value("newCategoryName"))?.slug ?? "";
 
   const joiningHint =
     !value("joiningTimeline") && initialValues.joiningTimelineLegacy
@@ -377,6 +403,7 @@ export default function JobForm({
         </p>
       )}
 
+      <p className="text-subtle text-sm"><span className="text-danger">*</span> Required to publish. Only a job title is needed to save a draft.</p>
       <Section title="Basics">
         <Field label="Job title" name="title" error={error("title")} wide>
           <input
@@ -445,19 +472,6 @@ export default function JobForm({
             error={error("logo")}
           />
         </div>
-        <Field label="Rating (0 to 5)" name="rating">
-          <input
-            id="rating"
-            name="rating"
-            type="number"
-            step="0.1"
-            min="0"
-            max="5"
-            defaultValue={value("rating")}
-            className="ui-input"
-            placeholder="4.2"
-          />
-        </Field>
         <Checkbox name="verified" label="Verified employer" checked={value("verified") === "on"} />
         <Field label="About the company" name="companyDescription" error={error("company")} wide>
           <textarea
@@ -507,28 +521,12 @@ export default function JobForm({
 
       <Section title="Role">
         <Field
-          label="Industry"
+          label="Industry / Category"
           name="industry"
-          hint="Pick a suggestion or enter a new industry."
+          hint="Choose a category from the Categories panel."
           error={industryError}
         >
-          <input
-            id="industry"
-            name="industry"
-            list="industry-options"
-            defaultValue={initialIndustry}
-            required
-            autoComplete="off"
-            className="ui-input"
-            placeholder="Tech"
-            aria-invalid={Boolean(industryError) || undefined}
-            aria-describedby={industryError ? "industry-error" : undefined}
-          />
-          <datalist id="industry-options">
-            {categories.map((c) => (
-              <option key={c.slug} value={c.name} />
-            ))}
-          </datalist>
+          <IndustryCategoryField categories={categories} initialSlug={initialCategorySlug} invalid={Boolean(industryError)} onChange={scheduleSave} />
         </Field>
         <Field label="Job type" name="type" error={error("type")}>
           <Select id="type" name="type" defaultValue={value("type")} {...a11y("type")}>
@@ -631,7 +629,7 @@ export default function JobForm({
         </div>
         <div className="min-w-0 sm:col-span-2">
           <input type="hidden" name="roundMode" value={roundMode} />
-          <p className="text-fg mb-2 text-sm font-medium">Exam mode</p>
+          <p className="text-fg mb-2 text-sm font-medium">Exam mode <span className="text-danger" aria-label="required for publishing">*</span></p>
           <div role="radiogroup" aria-label="Exam mode" className="grid gap-2.5 sm:grid-cols-2">
             {EXAM_MODE_OPTIONS.map((m) => {
               const selected = roundMode === m;
@@ -678,6 +676,7 @@ export default function JobForm({
           </div>
         ) : (
           <div className="min-w-0 sm:col-span-2">
+            <p className="text-fg mb-2 text-sm font-medium">PW centres <span className="text-danger" aria-label="required for publishing">*</span></p>
             <CentrePicker
               centres={centres}
               initial={value("centreIds").split(",").filter(Boolean)}
@@ -1039,7 +1038,7 @@ export default function JobForm({
           </span>
         )}
         <Link
-          href="/admin/jobs"
+          href={draftId ? "/admin/jobs/drafts" : "/admin/jobs"}
           className="border-line text-fg hover:bg-canvas inline-flex h-9 items-center rounded-xl border px-3.5 text-sm font-semibold transition-colors"
         >
           Cancel
@@ -1075,10 +1074,10 @@ export default function JobForm({
           className="bg-fg text-canvas inline-flex h-9 items-center rounded-xl px-4 text-sm font-semibold transition-opacity hover:opacity-90 disabled:opacity-60"
         >
           {pending && submitIntent === "save"
-            ? mode === "create"
+            ? mode === "create" || draftId
               ? "Publishing…"
               : "Saving…"
-            : mode === "create"
+            : mode === "create" || draftId
               ? "Publish job"
               : "Save changes"}
         </button>

@@ -63,7 +63,6 @@ export type JobDetailSource = {
   replyTimeDays: number | null;
   company: {
     name: string;
-    rating: number | null;
     description: string | null;
     foundedYear: number | null;
     teamSize: string | null;

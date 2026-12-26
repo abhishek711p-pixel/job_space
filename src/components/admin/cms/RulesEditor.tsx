@@ -250,22 +250,10 @@ export default function RulesEditor({
               })
             }
           />
-          <CmsTextField
-            id="rule-earlyMin"
-            label="Test link opens early (minutes)"
-            type="number"
-            min={0}
-            max={120}
-            value={rules.linkOpensEarlyMinutes}
-            publishedValue={publishedRules.linkOpensEarlyMinutes}
-            error={err("linkOpensEarlyMinutes")}
-            onChange={(v) =>
-              onChange({
-                ...rules,
-                linkOpensEarlyMinutes: intVal(v, rules.linkOpensEarlyMinutes, 0, 120),
-              })
-            }
-          />
+          <div>
+            <p className="text-sm font-medium">Test link opens early</p>
+            <p className="text-subtle mt-2 text-sm">10 minutes before the scheduled slot</p>
+          </div>
         </div>
       </CmsSectionCard>
 

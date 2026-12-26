@@ -36,6 +36,7 @@ async function Edit() {
 
       <div className="mt-6">
         <EditDetails
+          verifiedEmail={user.emailVerifiedAt ? user.email : null}
           initial={{
             name: user.name ?? "",
             email: user.email ?? "",

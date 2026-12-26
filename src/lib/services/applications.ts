@@ -74,6 +74,7 @@ export async function submitApplication(
     return await prisma.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`apply:${userId}`}))`;
 
+      await tx.$queryRaw`SELECT id FROM "Job" WHERE id = ${jobId} FOR SHARE`;
       const job = await tx.job.findFirst({
         where: { id: jobId, ...PUBLIC_JOB_WHERE },
         select: { id: true, level: true, applicationMode: true, deadline: true },

@@ -13,6 +13,7 @@ const userSelect = {
   id: true,
   phone: true,
   email: true,
+  emailVerifiedAt: true,
   name: true,
   careerStage: true,
   whatsappOptIn: true,
@@ -31,6 +32,7 @@ export type SessionUser = {
   id: string;
   phone: string | null;
   email: string | null;
+  emailVerifiedAt: Date | null;
   name: string | null;
   careerStage: "STUDENT" | "WORKING" | "BETWEEN_JOBS" | null;
   whatsappOptIn: boolean;
@@ -58,6 +60,7 @@ export const getSessionUser = cache(async function getSessionUser(): Promise<Ses
     id: user.id,
     phone: user.phone,
     email: user.email,
+    emailVerifiedAt: user.emailVerifiedAt,
     name: user.name,
     careerStage: user.careerStage,
     whatsappOptIn: user.whatsappOptIn,

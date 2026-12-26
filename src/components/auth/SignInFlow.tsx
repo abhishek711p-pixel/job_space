@@ -5,12 +5,13 @@ import { useRouter } from "next/navigation";
 import Link from "@/components/ui/Link";
 import { GoogleIcon } from "@/components/auth/BrandIcons";
 import ApplySteps from "@/components/apply/ApplySteps";
+import SignOutButton from "@/components/account/SignOutButton";
 import DetailsForm from "@/components/auth/DetailsForm";
 import { SYNC_FLAG } from "@/lib/saved-jobs";
 import OtpInput from "@/components/auth/OtpInput";
 import { sendCodeAction, verifyCodeAction } from "@/app/signin/actions";
 import { compactNextQuery, SIGNED_IN_HOME } from "@/lib/auth/next-path";
-import { formatPhone, formatTypedMobile } from "@/lib/auth/phone";
+import { formatPhone } from "@/lib/auth/phone";
 import { OTP_LENGTH } from "@/lib/constants";
 
 type Step = "phone" | "code" | "details";
@@ -19,6 +20,7 @@ type Props = {
   nextPath: string;
   applying: boolean;
   initialStep?: Step;
+  verifiedEmail?: string | null;
   providers?: { google: boolean };
   notice?: string | null;
 };
@@ -94,6 +96,7 @@ export default function SignInFlow({
   nextPath,
   applying,
   initialStep = "phone",
+  verifiedEmail,
   providers = { google: false },
   notice = null,
 }: Props) {
@@ -129,7 +132,6 @@ export default function SignInFlow({
       sessionStorage.removeItem(SYNC_FLAG);
     } catch {}
     router.replace(`/welcome${compactNextQuery(nextPath, SIGNED_IN_HOME)}`);
-    router.refresh();
   }
 
   function send(raw: string) {
@@ -228,8 +230,7 @@ export default function SignInFlow({
                 autoComplete="tel-national"
                 placeholder="98765 43210"
                 value={typed}
-                onChange={(e) => setTyped(formatTypedMobile(e.target.value))}
-                maxLength={11}
+                onChange={(e) => setTyped(e.target.value)}
                 aria-invalid={error ? true : undefined}
                 aria-describedby={error ? "signin-error" : undefined}
                 className="text-fg placeholder:text-muted min-w-0 flex-1 bg-transparent px-4 py-4 text-[17px] tracking-wide focus:outline-none"
@@ -332,7 +333,9 @@ export default function SignInFlow({
 
       {step === "details" && (
         <div className="mt-8">
-          <DetailsForm submitLabel="Create account" onSaved={finish} />
+          <DetailsForm initial={verifiedEmail ? { email: verifiedEmail } : undefined} verifiedEmail={verifiedEmail} submitLabel="Create account" onSaved={finish} />
+          <SignOutButton className="text-subtle mx-auto mt-5 block text-sm font-semibold underline">Sign out</SignOutButton>
+          {providers.google && !verifiedEmail && <OtherOptions nextPath={nextPath} providers={providers} />}
         </div>
       )}
     </div>

@@ -28,7 +28,6 @@ export type JobCardData = {
   logoColor: string;
   logoUrl: string | null;
   verified: boolean;
-  rating: number | null;
   city: string;
   workMode: WorkModeValue;
   type: JobTypeValue;
@@ -48,7 +47,7 @@ export type JobCardData = {
 
 type JobCardSource = Omit<
   JobCardData,
-  "companyName" | "logoColor" | "logoUrl" | "verified" | "rating" | "applicants" | "postedDaysAgo"
+  "companyName" | "logoColor" | "logoUrl" | "verified" | "applicants" | "postedDaysAgo"
 > & {
   applicantsCount: number;
   publishedAt: Date | null;
@@ -57,7 +56,6 @@ type JobCardSource = Omit<
     logoColor: string;
     logoUrl: string | null;
     verified: boolean;
-    rating: number | null;
   };
 };
 
@@ -75,7 +73,6 @@ export function toJobCard(job: JobCardSource, now = Date.now()): JobCardData {
     logoColor: job.company.logoColor,
     logoUrl: job.company.logoUrl,
     verified: job.company.verified,
-    rating: job.company.rating,
     city: job.city,
     workMode: job.workMode,
     type: job.type,

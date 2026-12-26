@@ -83,6 +83,12 @@ describe("attemptInWindow", () => {
     expect(attemptInWindow([old], opens, ends)).toBeNull();
   });
 
+  it("rejects attempts that start before the early-access window or after closing", () => {
+    expect(attemptInWindow([attempt({ startedAt: new Date(opens.getTime() - 1) })], opens, ends)).toBeNull();
+    expect(attemptInWindow([attempt({ startedAt: new Date(ends.getTime() + 1) })], opens, ends)).toBeNull();
+    expect(attemptInWindow([attempt({ startedAt: opens })], opens, ends)).not.toBeNull();
+  });
+
   it("never uses an attempt without a start time", () => {
     expect(attemptInWindow([attempt({})], opens, ends)).toBeNull();
   });
@@ -294,49 +300,53 @@ describe("readAssessmentListBody & pickAssessmentIdForMode", () => {
     }
   });
 
-  it("matches jobs to assessments by skills, sections, domains, and title", () => {
-    const fsd = mk({
-      assessmentId: "64b0000000000000000000a1",
-      name: "Full Stack Developer Test",
-      domains: ["Software Engineering"],
-      skills: ["React", "Node.js", "SQL"],
-      sections: ["React", "DSA"],
-    });
-    const da = mk({
-      assessmentId: "64b0000000000000000000a2",
-      name: "Data Analyst Qualifier",
-      domains: ["Data Analytics"],
-      skills: ["SQL", "Python", "Power BI"],
-      sections: ["SQL", "Excel"],
-    });
-    const dm = mk({
-      assessmentId: "64b0000000000000000000a3",
-      name: "Digital Marketing with AI",
-      domains: ["Marketing"],
-      skills: ["SEO", "Meta Ads"],
-    });
+  it("assigns an Overview assessment compatible with the requested role, level and mode", () => {
+    const role = { title: "Data Analytics" };
+    const generic = mk({ assessmentId: "generic", name: "Data Analyst", domains: ["Data Analyst"] });
+    const online = { ...generic, assessmentId: "online", name: "Data Analyst - Level 3 Online" };
+    const centre = { ...generic, assessmentId: "centre", name: "Data Analyst - L3 Offline" };
+    const catalog = [generic, online, centre];
 
-    expect(
-      pickAssessmentIdForJob([fsd, da, dm], "ONLINE", {
-        title: "Junior Data Analyst",
-        category: "Data Analytics",
-        skills: ["Python", "Power BI", "SQL"],
-      }),
-    ).toBe(da.assessmentId);
+    expect(pickAssessmentIdForJob(catalog, "ONLINE", role, 3)).toBe("online");
+    expect(pickAssessmentIdForJob(catalog, "CENTRE", role, 3)).toBe("centre");
+    expect(pickAssessmentIdForJob(catalog, "ONLINE", role, 1)).toBe("generic");
+    expect(pickAssessmentIdForJob([online], "CENTRE", role, 3)).toBeNull();
+    expect(pickAssessmentIdForJob([centre], "CENTRE", role, 2)).toBeNull();
+  });
 
-    expect(
-      pickAssessmentIdForJob([fsd, da, dm], "ONLINE", {
-        title: "Frontend Engineer",
-        skills: ["React", "Node.js"],
-      }),
-    ).toBe(fsd.assessmentId);
+  it("requires an exact domain match for job-linked assessments and never falls back to an unrelated test", () => {
+    const fsd = mk({ assessmentId: "full-stack", name: "Full Stack Developer - Job Space", domains: ["Full Stack Developer"], skills: ["React"] });
+    const da = mk({ assessmentId: "data", name: "Data Analyst - Job Space", domains: ["Data Analytics"], skills: ["SQL"] });
+    expect(pickAssessmentIdForJob([fsd, da], "ONLINE", { category: "Data Analytics", skills: ["React"] })).toBe("data");
+    expect(pickAssessmentIdForJob([fsd, da], "ONLINE", { title: "Full Stack Developer" })).toBe("full-stack");
+    expect(pickAssessmentIdForJob([fsd, da], "ONLINE", { category: "Marketing", skills: ["SQL"] })).toBeNull();
+  });
 
-    expect(
-      pickAssessmentIdForJob([fsd, da, dm], "ONLINE", {
-        title: "Performance Marketer",
-        skills: ["SEO"],
-      }),
-    ).toBe(dm.assessmentId);
+  it("maps published roles to the exact approved domains without assigning unrelated tests", () => {
+    const fsd = mk({ assessmentId: "fsd", domains: ["Full stack developer"] });
+    const bd = mk({ assessmentId: "bd", domains: ["Business development"] });
+    const pm = mk({ assessmentId: "pm", domains: ["Product management"] });
+    const da = mk({ assessmentId: "da", domains: ["Data analyst"] });
+    const catalog = [fsd, bd, pm, da];
+    for (const [title, expected] of [
+      ["Backend Developer", "fsd"],
+      ["Frontend Engineer", "fsd"],
+      ["Business Development Associate", "bd"],
+      ["Inside Sales Associate", "bd"],
+      ["Product Designer", "pm"],
+      ["Product Design", "pm"],
+      ["Data Analyst", "da"],
+      ["Data Analytics", "da"],
+      ["QA Engineer", null],
+      ["SEO Executive", null],
+      ["React Native Intern", null],
+      ["Customer Success Executive", null],
+      ["Operations Analyst", null],
+      ["Store Operations Executive", null],
+    ] as const) {
+      expect(pickAssessmentIdForJob(catalog, "ONLINE", { title })).toBe(expected);
+    }
+    expect(pickAssessmentIdForJob([bd], "ONLINE", { title: "Backend Developer", category: "Business development" })).toBeNull();
   });
 
   it("sends create_if_missing and name when requested on requestTestLink", async () => {
