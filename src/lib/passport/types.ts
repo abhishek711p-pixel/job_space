@@ -12,6 +12,8 @@ export type PassportView = {
   round: "online" | "centre";
   areas: { label: string; score: number }[];
   skills: string[];
+  /** Domain and subtopic skills covered in the qualification assessment (shown in the Assessed row). */
+  assessedSkills?: string[];
   applicationsLeft: number;
   applicationsTotal: number;
   validTo: string;

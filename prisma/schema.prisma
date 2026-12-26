@@ -140,6 +140,7 @@ model Job {
   searchVector        Unsupported("tsvector")?
   audience            JobAudience              @default(PUBLIC)
   roundMode           JobRoundMode             @default(BOTH)
+  lineupxAssessmentId String?
   applicationMode     ApplicationMode          @default(IN_PORTAL)
   externalUrl         String?
   status              JobStatus                @default(DRAFT)
@@ -393,6 +394,7 @@ model Passport {
   /// Array of { label, score }.
   areaScores        Json
   skills            String[]             @default([])
+  assessedSkills    String[]             @default([])
   applicationsTotal Int
   issuedAt          DateTime             @default(now())
   /// One passport per learner. A higher level upgrades it in place and restarts the 3 months.

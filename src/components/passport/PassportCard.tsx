@@ -213,6 +213,8 @@ type Props = {
   sample?: boolean;
   notIssued?: boolean;
   levels?: readonly CmsLevelConfig[];
+  /** Makes the "+N" assessed skills chip a button, for the popup with every assessed topic. */
+  onMoreAssessed?: () => void;
   /** Makes the "+N" skills chip a button, for the popup with every skill. */
   onMoreSkills?: () => void;
   /** Makes "+N more areas" a button, for the popup with every area score. */
@@ -230,6 +232,7 @@ export default function PassportCard({
   sample = false,
   notIssued = false,
   levels,
+  onMoreAssessed,
   onMoreSkills,
   onMoreAreas,
   stretch = false,
@@ -239,6 +242,7 @@ export default function PassportCard({
   const marks = passMarksFromLevels(activeLevels);
   const areas = passport.areas.slice(0, CARD_AREAS);
   const moreAreas = passport.areas.length - areas.length;
+  const assessedSkills = passport.assessedSkills ?? [];
 
   return (
     <article
@@ -366,7 +370,23 @@ export default function PassportCard({
       )}
 
       {stretch && <div aria-hidden className="hidden md:block md:flex-1" />}
-      <div className="border-line relative mt-3 flex items-center justify-between gap-2 overflow-hidden border-t px-4 py-3 sm:mt-5 sm:gap-3 sm:px-5 sm:py-3.5">
+      {assessedSkills.length > 0 && (
+        <div className="border-line relative mt-3 flex items-center justify-between gap-2 overflow-hidden border-t px-4 py-3 sm:mt-5 sm:gap-3 sm:px-5 sm:py-3.5">
+          <span className={`${LABEL} shrink-0`}>Assessed</span>
+          <SkillChips
+            skills={assessedSkills}
+            variant="assessed"
+            max={CARD_SKILLS}
+            onMore={onMoreAssessed}
+            label="Assessed skills"
+          />
+        </div>
+      )}
+      <div
+        className={`border-line relative flex items-center justify-between gap-2 overflow-hidden border-t px-4 py-3 sm:gap-3 sm:px-5 sm:py-3.5 ${
+          assessedSkills.length > 0 ? "bg-canvas/60" : "mt-3 sm:mt-5"
+        }`}
+      >
         <span className={`${LABEL} shrink-0`}>Skills</span>
         <SkillChips
           skills={passport.skills}

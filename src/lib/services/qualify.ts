@@ -225,7 +225,7 @@ export async function createBooking(input: {
     input.jobId
       ? prisma.job.findUnique({
           where: { id: input.jobId },
-          select: { id: true, level: true, roundMode: true },
+          select: { id: true, level: true, roundMode: true, lineupxAssessmentId: true },
         })
       : null,
   ]);
@@ -311,6 +311,7 @@ export async function createBooking(input: {
           passCode,
           userId: input.userId,
           jobId,
+          lineupxAssessmentId: job?.lineupxAssessmentId ?? null,
           mode: input.mode,
           targetLevel,
           centreId,
@@ -356,6 +357,7 @@ const passportSelect = {
   round: true,
   areaScores: true,
   skills: true,
+  assessedSkills: true,
   applicationsTotal: true,
   validTo: true,
   user: {
@@ -383,6 +385,7 @@ function toPassportView(p: PassportRow, levels: readonly CmsLevelConfig[]): Pass
     round: p.round === "CENTRE" ? "centre" : "online",
     areas: readAreaScores(p.areaScores),
     skills: mergeSkills(p.skills, p.user.profile?.skills ?? []),
+    assessedSkills: p.assessedSkills ?? [],
     applicationsLeft: Math.max(0, p.applicationsTotal - p._count.applications),
     applicationsTotal: p.applicationsTotal,
     validTo: formatIstDate(p.validTo),
@@ -555,9 +558,15 @@ export async function declareResult(
   outcome:
     | { absent: true }
     /** Scored by hand in admin, one number per area named in CMS Rules. */
-    | { areas: number[] }
+    | { areas: number[]; assessedSkills?: string[] }
     /** Scored by the test itself: its own section names and its overall percentage. */
-    | { sections: { areas: { label: string; score: number }[]; overall: number } },
+    | {
+        sections: {
+          areas: { label: string; score: number }[];
+          overall: number;
+          assessedSkills?: string[];
+        };
+      },
   now = new Date(),
 ): Promise<DeclareResult> {
   const [cms, booking] = await Promise.all([
@@ -607,6 +616,9 @@ export async function declareResult(
   // The passport names the job's category (Tech, Sales and ops, ...), not one job's title,
   // so it reads as the learner's area. Rounds booked without a job say General.
   const track = booking.job?.category?.name?.trim() || "General";
+  const rawAssessedSkills =
+    "sections" in outcome ? outcome.sections.assessedSkills : outcome.assessedSkills;
+  const assessedSkills = mergeSkills(rawAssessedSkills ?? [], [], 20);
   const skills = booking.user.profile?.skills ?? [];
 
   const saved = await prisma.$transaction(async (tx) => {
@@ -631,6 +643,7 @@ export async function declareResult(
       round: booking.mode,
       areaScores: areas,
       skills,
+      assessedSkills,
       issuedAt: now,
       validTo: addMonths(now, cms.rules.passportValidMonths),
     };

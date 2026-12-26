@@ -11,6 +11,7 @@ import { getJobById } from "@/lib/services/jobs";
 import { jobToFormValues } from "@/lib/admin/job-form";
 import { activeCentres, jobCentreIds } from "@/lib/services/centres";
 import { getPublishedCmsConfig } from "@/lib/services/cms";
+import { listLineupxAssessmentOptions } from "@/lib/services/lineupx-rounds";
 
 type Params = Promise<{ id: string }>;
 
@@ -42,11 +43,12 @@ async function EditJobForm({ params }: { params: Params }) {
   await connection();
   await requireAdmin("/admin/jobs");
   const { id } = await params;
-  const [job, categories, centres, cms] = await Promise.all([
+  const [job, categories, centres, cms, lineupx] = await Promise.all([
     getJobById(id, true),
     getCategoryOptions(),
     activeCentres(),
     getPublishedCmsConfig(),
+    listLineupxAssessmentOptions({ fresh: true }),
   ]);
   if (!job) notFound();
   if (job.slug && id !== job.slug) permanentRedirect(`/admin/jobs/${job.slug}/edit`);
@@ -59,6 +61,8 @@ async function EditJobForm({ params }: { params: Params }) {
       action={updateJobAction.bind(null, job.id)}
       categories={categories}
       centres={centres}
+      assessments={lineupx.assessments}
+      assessmentsAvailable={lineupx.available}
       initialValues={{ ...jobToFormValues(job), centreIds: picked.join(",") }}
       levels={cms.levels}
     />

@@ -4,6 +4,7 @@ import {
   attemptInWindow,
   istIso,
   listAssessments,
+  passportSkillsFromAssessment,
   pickAssessmentIdForJob,
   pickAssessmentIdForMode,
   readAssessmentListBody,
@@ -337,6 +338,42 @@ describe("readAssessmentListBody & pickAssessmentIdForMode", () => {
         skills: ["SEO"],
       }),
     ).toBe(dm.assessmentId);
+
+    // Explicit job.assessmentId strictly overrides auto-matching
+    expect(
+      pickAssessmentIdForJob([fsd, da, dm], "ONLINE", {
+        assessmentId: dm.assessmentId,
+        title: "Junior Data Analyst",
+        category: "Data Analytics",
+        skills: ["Python", "Power BI", "SQL"],
+      }),
+    ).toBe(dm.assessmentId);
+
+    expect(
+      pickAssessmentIdForJob([], "ONLINE", {
+        assessmentId: "64b0000000000000000000ff",
+        title: "Any Role",
+      }),
+    ).toBe("64b0000000000000000000ff");
+  });
+
+  it("extracts verified domain and subtopic skills for passport while filtering generic labels", () => {
+    expect(
+      passportSkillsFromAssessment({
+        domains: ["Data analyst"],
+        skills: [
+          "Data visualization",
+          "Python & ML",
+          "SQL",
+          "Domain Based",
+          "Aptitude Based",
+          "Soft Skills",
+          "data analyst",
+        ],
+      }),
+    ).toEqual(["Data Analyst", "Data Visualization", "Python & ML", "SQL"]);
+
+    expect(passportSkillsFromAssessment(null)).toEqual([]);
   });
 
   it("sends create_if_missing and name when requested on requestTestLink", async () => {

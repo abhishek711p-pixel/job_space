@@ -54,11 +54,12 @@ export default function PassportPanel({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const fitRef = useRef<HTMLDivElement>(null);
   useFitToScreen(fitRef, fitScreen);
-  const [view, setView] = useState<"skills" | "areas">("skills");
-  const open = (next: "skills" | "areas") => {
+  const [view, setView] = useState<"assessed" | "skills" | "areas">("skills");
+  const open = (next: "assessed" | "skills" | "areas") => {
     setView(next);
     dialogRef.current?.showModal();
   };
+  const assessedSkills = passport.assessedSkills ?? [];
 
   return (
     <>
@@ -68,6 +69,7 @@ export default function PassportPanel({
           sample={sample}
           notIssued={notIssued}
           levels={levels}
+          onMoreAssessed={() => open("assessed")}
           onMoreSkills={() => open("skills")}
           onMoreAreas={() => open("areas")}
           stretch={stretch}
@@ -84,9 +86,11 @@ export default function PassportPanel({
         <div className="p-5">
           <div className="flex items-center justify-between gap-3">
             <h2 id="passport-more-title" className="text-[18px] font-bold">
-              {view === "skills"
-                ? `${passport.skills.length} skills`
-                : `${passport.areas.length} area scores`}
+              {view === "assessed"
+                ? `${assessedSkills.length} assessed skills`
+                : view === "skills"
+                  ? `${passport.skills.length} skills`
+                  : `${passport.areas.length} area scores`}
             </h2>
             <button
               type="button"
@@ -98,7 +102,23 @@ export default function PassportPanel({
             </button>
           </div>
 
-          {view === "skills" ? (
+          {view === "assessed" ? (
+            <>
+              <p className="text-subtle mt-1 text-[14px]">
+                Domain and topics covered in the qualification round.
+              </p>
+              <ul className="mt-4 flex flex-wrap gap-2">
+                {assessedSkills.map((skill) => (
+                  <li
+                    key={skill}
+                    className="bg-accent-soft text-accent border-accent/30 font-ocr rounded-lg border px-3 py-2 text-[14px] font-bold"
+                  >
+                    {skill}
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : view === "skills" ? (
             <>
               <p className="text-subtle mt-1 text-[14px]">
                 From {passport.name}&apos;s resume and profile.

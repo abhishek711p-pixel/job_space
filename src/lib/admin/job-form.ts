@@ -105,6 +105,7 @@ export function formDataToJobInput(fd: FormData) {
       .filter(Boolean),
     audience: "PUBLIC" as const,
     roundMode,
+    lineupxAssessmentId: clearableText(fd, "lineupxAssessmentId"),
     applicationMode: optionalText(fd, "applicationMode"),
     externalUrl: clearableText(fd, "externalUrl"),
     deadline: clearableText(fd, "deadline"),
@@ -187,6 +188,7 @@ type JobFormSource = {
   skills: string[];
   audience: string;
   roundMode?: string;
+  lineupxAssessmentId?: string | null;
   applicationMode: string;
   externalUrl: string | null;
   deadline: Date | null;
@@ -244,6 +246,7 @@ export function jobToFormValues(job: JobFormSource): Record<string, string> {
     skills: job.skills.join(", "),
     audience: "PUBLIC",
     roundMode: job.roundMode ?? "BOTH",
+    lineupxAssessmentId: job.lineupxAssessmentId ?? "",
     applicationMode: job.applicationMode,
     externalUrl: job.externalUrl ?? "",
     deadline: job.deadline ? job.deadline.toISOString().slice(0, 10) : "",
