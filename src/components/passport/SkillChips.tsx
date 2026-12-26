@@ -81,7 +81,7 @@ export default function SkillChips({
       <ul
         ref={row}
         aria-label={label}
-        className="flex min-w-0 flex-1 flex-nowrap items-center justify-end gap-1 overflow-hidden sm:gap-1.5"
+        className={`flex min-w-0 flex-1 flex-nowrap items-center gap-1 overflow-hidden sm:gap-1.5 ${variant === "assessed" ? "justify-start" : "justify-end"}`}
       >
         {shown.map((skill) => (
           <li key={skill} className={`${CHIP} ${chipStyle}`}>

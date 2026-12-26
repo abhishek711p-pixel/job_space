@@ -227,6 +227,12 @@ type Props = {
 };
 
 /** The passport card. PassportPanel wraps it with the skills popup. */
+export function passportDisplayAreas<T extends { label: string }>(areas: T[]): T[] {
+  return areas.filter(
+    ({ label }) => !/^\s*(?:mcq|multiple[\s_-]+choice)\b/i.test(label),
+  );
+}
+
 export default function PassportCard({
   passport,
   sample = false,
@@ -240,8 +246,9 @@ export default function PassportCard({
   const activeLevels = levels && levels.length > 0 ? levels : DEFAULT_CMS_CONFIG.levels;
   const info = findLevelConfig(activeLevels, passport.level);
   const marks = passMarksFromLevels(activeLevels);
-  const areas = passport.areas.slice(0, CARD_AREAS);
-  const moreAreas = passport.areas.length - areas.length;
+  const displayAreas = passportDisplayAreas(passport.areas);
+  const areas = displayAreas.slice(0, CARD_AREAS);
+  const moreAreas = displayAreas.length - areas.length;
   const assessedSkills = passport.assessedSkills ?? [];
 
   return (
@@ -372,7 +379,6 @@ export default function PassportCard({
       {stretch && <div aria-hidden className="hidden md:block md:flex-1" />}
       {assessedSkills.length > 0 && (
         <div className="border-line relative mt-3 flex items-center justify-between gap-2 overflow-hidden border-t px-4 py-3 sm:mt-5 sm:gap-3 sm:px-5 sm:py-3.5">
-          <span className={`${LABEL} shrink-0`}>Assessed</span>
           <SkillChips
             skills={assessedSkills}
             variant="assessed"
