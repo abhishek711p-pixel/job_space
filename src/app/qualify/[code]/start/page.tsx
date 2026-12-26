@@ -40,6 +40,7 @@ async function Start({ params }: { params: Params }) {
   if (booking.status === "BOOKED" && (booking.scorePercent !== null || booking.resultNote?.startsWith("Submitted:"))) redirect(`/qualify/${booking.passCode}/result`);
   if (booking.status === "RESULT_DECLARED" || booking.status === "ABSENT")
     redirect(`/qualify/${booking.passCode}/result`);
+  if (!booking.jobId) redirect("/jobs");
   const canOpenRound = booking.mode === "ONLINE" || Boolean(booking.lineupxAssessmentId) || (await lineupxRound(booking.mode)) !== null;
   if (!canOpenRound || booking.status !== "BOOKED")
     redirect(`/qualify/${booking.passCode}`);

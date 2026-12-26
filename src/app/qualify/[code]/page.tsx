@@ -120,7 +120,7 @@ async function Booked({ params, searchParams }: { params: Params; searchParams: 
 
       {booking.mode === "CENTRE" && <BringWithYou className="mt-6" />}
 
-      {booking.mode === "ONLINE" && (
+      {booking.jobId && booking.mode === "ONLINE" && (
         <section className="border-line bg-surface mt-6 rounded-2xl border p-4">
           <p className="text-fg text-[16px] font-semibold">Your test link</p>
           <p className="text-subtle mt-1 text-[15px] leading-relaxed">

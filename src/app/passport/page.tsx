@@ -13,7 +13,7 @@ import { buildSamplePassport, GUEST_PASSPORT_HREF } from "@/lib/passport/sample"
 import { getSessionUser } from "@/lib/auth/session";
 import { getQualifyState } from "@/lib/services/qualify";
 import { getPublishedCmsConfig } from "@/lib/services/cms";
-import { formatCmsTemplate, isCentreOnlyLevel, sortedLevels } from "@/lib/cms/helpers";
+import { formatCmsTemplate, sortedLevels } from "@/lib/cms/helpers";
 import {
   formatIstDate,
   formatIstDay,
@@ -21,7 +21,7 @@ import {
   roundFormatFor,
   toLevel,
 } from "@/lib/qualify/rules";
-import { passMarkPhrase, type LevelValue } from "@/lib/constants";
+import { passMarkPhrase } from "@/lib/constants";
 
 export const metadata: Metadata = { title: "Passport | Job Space" };
 
@@ -36,13 +36,10 @@ async function Passport() {
   const { passport } = state;
   const copy = cms.content.passport;
   const levels = sortedLevels(cms.levels);
-  const topLevel = levels[levels.length - 1]?.level ?? 3;
   const formatMap = roundFormatFor(cms.rules, levels);
 
   if (passport) {
     const pendingBooking = state.upcoming ?? state.awaitingResult;
-    const nextLevel = (passport.level + 1) as LevelValue;
-    const nextCentreOnly = isCentreOnlyLevel(nextLevel, levels);
     return (
       <>
         {/* Phones: the whole passport first, on one screen; the rest follows below.
@@ -80,30 +77,6 @@ async function Passport() {
                 <ArrowRight size={18} aria-hidden />
               </Link>
 
-              {passport.level < topLevel && !pendingBooking && (
-                <section className="border-line bg-surface mt-4 rounded-2xl border p-4">
-                  <p className="text-fg text-[16px] font-semibold">Move up to Level {nextLevel}</p>
-                  <p className="text-subtle mt-1 text-[15px] leading-relaxed">
-                    Pass a Level {nextLevel} round
-                    {nextCentreOnly
-                      ? ` at a PW centre (${formatMap.CENTRE.minutes} min)`
-                      : ""} with {passMarkPhrase(nextLevel, levels)}. This passport moves up in
-                    place, with a fresh {cms.rules.passportValidMonths} months and{" "}
-                    {cms.rules.applicationsPerPassport} new applications from that day.{" "}
-                    {state.nextBookableAt
-                      ? `You can book your next round from ${formatIstDate(state.nextBookableAt)}.`
-                      : "You can book it now."}
-                  </p>
-                  {!state.nextBookableAt && (
-                    <Link
-                      href="/qualify/book"
-                      className="text-accent mt-2 inline-block text-[15px] font-semibold"
-                    >
-                      Book a Level {nextLevel} round
-                    </Link>
-                  )}
-                </section>
-              )}
               {pendingBooking && (
                 <Link
                   href={`/qualify/${pendingBooking.passCode}`}
@@ -185,7 +158,7 @@ async function Passport() {
               : "You can book your next round now."
           }`}
           action={
-            state.nextBookableAt ? undefined : { href: "/qualify/book", label: "Book a round" }
+            state.nextBookableAt ? undefined : { href: "/jobs", label: "Browse jobs" }
           }
         />
         <LevelsGuide levels={levels} heading={copy.levelsGuideHeading} />
@@ -211,10 +184,10 @@ async function Passport() {
       >
         {!state.nextBookableAt && (
           <Link
-            href="/qualify/book"
+            href="/jobs"
             className="bg-fg text-canvas mt-5 block rounded-xl py-3 text-[15px] font-semibold"
           >
-            {copy.unissuedCtaLabel}
+            Browse jobs
           </Link>
         )}
         <Link

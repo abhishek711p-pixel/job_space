@@ -76,10 +76,10 @@ async function Applications({ searchParams }: { searchParams: SearchParams }) {
             </p>
             {!cooldown && (
               <Link
-                href={pendingRound ? `/qualify/${pendingRound.passCode}` : "/qualify/book"}
+                href={pendingRound ? `/qualify/${pendingRound.passCode}` : "/jobs"}
                 className="bg-fg text-canvas mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-[15px] font-semibold"
               >
-                {pendingRound ? "View your round" : "Book a new round"}
+                {pendingRound ? "View your round" : "Browse jobs"}
                 <ArrowRight size={16} aria-hidden />
               </Link>
             )}

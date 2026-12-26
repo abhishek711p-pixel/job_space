@@ -16,9 +16,6 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { bookRoundAction } from "@/app/qualify/actions";
-import { RolesField, fieldLabel } from "@/components/apply/ProfileFields";
-import { addRole } from "@/lib/profile/strength";
-import { MAX_TARGET_ROLES } from "@/lib/validators/profile";
 import Dropdown from "@/components/ui/Dropdown";
 import BringWithYou from "@/components/qualify/BringWithYou";
 import { passMarkPhrase, type JobRoundModeValue, type LevelValue } from "@/lib/constants";
@@ -40,7 +37,6 @@ export type SlotOption = { at: string; label: string; open: boolean; reason: str
 
 type Props = {
   jobId: string | null;
-  rolePicker?: { roles: string[]; options: string[] } | null;
   days: DayOption[];
   onlineSlots: Record<string, SlotOption[]>;
   centreSlots: Record<string, Record<string, SlotOption[]>>;
@@ -59,7 +55,6 @@ type Props = {
 
 export default function BookingForm({
   jobId,
-  rolePicker,
   days,
   onlineSlots,
   centreSlots,
@@ -84,10 +79,8 @@ export default function BookingForm({
   const firstOpen = (Math.min(maxLevel, held + 1) || 1) as LevelValue;
   const [pickedLevel, setPickedLevel] = useState<LevelValue>(firstOpen);
   const level: LevelValue = jobLevel ?? pickedLevel;
-  const [targetRoles, setTargetRoles] = useState(rolePicker?.roles.slice(0, MAX_TARGET_ROLES) ?? []);
-  const overviewOnline = Boolean(rolePicker) && level <= 3;
   const levelInfo = findLevelConfig(orderedLevels, level);
-  const centreOnly = jobRoundMode !== null ? jobRoundMode === "CENTRE" : !overviewOnline && !levelInfo.online;
+  const centreOnly = jobRoundMode !== null ? jobRoundMode === "CENTRE" : !levelInfo.online;
   const onlineOnly = jobRoundMode === "ONLINE";
   const upgrade = held > 0 && level > held;
   const [chosenMode, setMode] = useState<RoundModeValue>(
@@ -158,8 +151,6 @@ export default function BookingForm({
         centreId: mode === "CENTRE" ? centreId : null,
         slotAt: chosen.at,
         jobId,
-        targetLevel: level,
-        targetRoles: rolePicker ? targetRoles : undefined,
       });
       if (result.ok) {
         router.push(`/qualify/${result.passCode}${jobId ? `?job=${jobId}` : ""}`);
@@ -181,23 +172,6 @@ export default function BookingForm({
           ? `One proctored round. Pass it to move up to Level ${level}, with a fresh ${rules.passportValidMonths} months and ${rules.applicationsPerPassport} applications.`
           : `One proctored round. Pass it for a Level ${level} passport: ${rules.applicationsPerPassport} applications over ${rules.passportValidMonths} months.`}
       </p>
-
-      {rolePicker && (
-        <section className="mt-7 max-w-xl">
-          <label className={fieldLabel} htmlFor="booking-target-role">Target your role</label>
-          <p className="text-subtle mb-2 text-sm">
-            Add up to {MAX_TARGET_ROLES} roles. We assign one assessment using the first role that matches an available test.
-          </p>
-          <RolesField
-            id="booking-target-role"
-            roles={targetRoles}
-            options={rolePicker.options}
-            max={MAX_TARGET_ROLES}
-            onAdd={(role) => setTargetRoles((roles) => addRole(roles, role))}
-            onRemove={(role) => setTargetRoles((roles) => roles.filter((item) => item !== role))}
-          />
-        </section>
-      )}
 
       {jobLevel === null ? (
         <>
@@ -229,7 +203,7 @@ export default function BookingForm({
                     Pass with {passMarkPhrase(l, orderedLevels)}
                   </span>
                   <span className="text-subtle mt-0.5 text-[13px]">
-                    {covered ? `Your passport covers it` : rolePicker && l <= 3 ? "Online or PW centre" : lvl.where}
+                    {covered ? `Your passport covers it` : lvl.where}
                   </span>
                 </button>
               );
@@ -276,7 +250,7 @@ export default function BookingForm({
               jobRoundMode !== null
                 ? `Level ${level}`
                 : maxOnlineLevel > 0
-                  ? `Up to Level ${overviewOnline ? Math.max(3, maxOnlineLevel) : maxOnlineLevel}`
+                  ? `Up to Level ${maxOnlineLevel}`
                   : "Online"
             }
             meta={`${formatMap.ONLINE.questions} questions ${formatMap.ONLINE.minutes} min ${formatMap.ONLINE.areas} areas`}
@@ -497,7 +471,7 @@ export default function BookingForm({
           <button
             type="button"
             onClick={book}
-            disabled={!chosen || pending || Boolean(rolePicker && targetRoles.length === 0)}
+            disabled={!chosen || pending}
             className="bg-fg text-canvas h-12 shrink-0 rounded-2xl px-6 text-[16px] font-semibold transition-opacity disabled:opacity-40"
           >
             {pending ? "Booking…" : "Book this slot"}
