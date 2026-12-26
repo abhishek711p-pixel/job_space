@@ -8,6 +8,7 @@ import { createJobAction } from "@/app/admin/actions";
 import { getCategoryOptions } from "@/lib/services/admin-jobs";
 import { activeCentres } from "@/lib/services/centres";
 import { getPublishedCmsConfig } from "@/lib/services/cms";
+import { listLineupxAssessmentOptions } from "@/lib/services/lineupx-rounds";
 
 const DEFAULTS: Record<string, string> = {
   logoColor: "#2A2E33",
@@ -49,10 +50,11 @@ export default function NewJobPage() {
 async function NewJobForm() {
   await connection();
   await requireAdmin("/admin/jobs/new");
-  const [categories, centres, cms] = await Promise.all([
+  const [categories, centres, cms, lineupx] = await Promise.all([
     getCategoryOptions(),
     activeCentres(),
     getPublishedCmsConfig(),
+    listLineupxAssessmentOptions({ fresh: true }),
   ]);
   return (
     <JobForm
@@ -60,6 +62,8 @@ async function NewJobForm() {
       action={createJobAction}
       categories={categories}
       centres={centres}
+      assessments={lineupx.assessments}
+      assessmentsAvailable={lineupx.available}
       initialValues={DEFAULTS}
       levels={cms.levels}
     />

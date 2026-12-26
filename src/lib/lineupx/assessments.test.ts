@@ -4,6 +4,7 @@ import {
   attemptInWindow,
   istIso,
   listAssessments,
+  passportSkillsFromAssessment,
   pickAssessmentIdForJob,
   pickAssessmentIdForMode,
   readAssessmentListBody,
@@ -347,6 +348,32 @@ describe("readAssessmentListBody & pickAssessmentIdForMode", () => {
       expect(pickAssessmentIdForJob(catalog, "ONLINE", { title })).toBe(expected);
     }
     expect(pickAssessmentIdForJob([bd], "ONLINE", { title: "Backend Developer", category: "Business development" })).toBeNull();
+  });
+
+  it("honors a manually selected assessment even when catalog discovery is unavailable", () => {
+    expect(pickAssessmentIdForJob([], "ONLINE", {
+      assessmentId: "64b0000000000000000000ff",
+      title: "Any Role",
+    })).toBe("64b0000000000000000000ff");
+  });
+
+  it("extracts verified domain and subtopic skills for passport while filtering generic labels", () => {
+    expect(
+      passportSkillsFromAssessment({
+        domains: ["Data analyst"],
+        skills: [
+          "Data visualization",
+          "Python & ML",
+          "SQL",
+          "Domain Based",
+          "Aptitude Based",
+          "Soft Skills",
+          "data analyst",
+        ],
+      }),
+    ).toEqual(["Data Analyst", "Data Visualization", "Python & ML", "SQL"]);
+
+    expect(passportSkillsFromAssessment(null)).toEqual([]);
   });
 
   it("sends create_if_missing and name when requested on requestTestLink", async () => {

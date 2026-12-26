@@ -22,11 +22,13 @@ function fitCount(widths: number[], total: number, plus: number, gap: number, ro
  */
 export default function SkillChips({
   skills,
+  variant = "default",
   max,
   onMore,
   label,
 }: {
   skills: string[];
+  variant?: "default" | "assessed";
   max: number;
   /** Makes "+N" a button that opens every skill. */
   onMore?: () => void;
@@ -36,6 +38,10 @@ export default function SkillChips({
   const measure = useRef<HTMLUListElement>(null);
   const candidates = skills.slice(0, max);
   const [count, setCount] = useState(candidates.length);
+  const chipStyle =
+    variant === "assessed"
+      ? "bg-accent-soft text-accent border border-accent/30"
+      : "bg-ink text-white";
 
   useEffect(() => {
     const el = row.current;
@@ -52,7 +58,7 @@ export default function SkillChips({
     const observer = new ResizeObserver(update);
     observer.observe(el);
     return () => observer.disconnect();
-  }, [skills.length]);
+  }, [skills.length, variant]);
 
   const shown = candidates.slice(0, count);
   const more = skills.length - shown.length;
@@ -66,7 +72,7 @@ export default function SkillChips({
         className="pointer-events-none invisible absolute flex gap-1 whitespace-nowrap sm:gap-1.5"
       >
         {candidates.map((skill) => (
-          <li key={skill} className={CHIP}>
+          <li key={skill} className={`${CHIP} ${variant === "assessed" ? "border" : ""}`}>
             {skill}
           </li>
         ))}
@@ -78,7 +84,7 @@ export default function SkillChips({
         className="flex min-w-0 flex-1 flex-nowrap items-center justify-end gap-1 overflow-hidden sm:gap-1.5"
       >
         {shown.map((skill) => (
-          <li key={skill} className={`${CHIP} bg-ink text-white`}>
+          <li key={skill} className={`${CHIP} ${chipStyle}`}>
             {skill}
           </li>
         ))}

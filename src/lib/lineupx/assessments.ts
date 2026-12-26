@@ -347,10 +347,53 @@ export function pickAssessmentIdForMode(
 }
 
 export type JobAssessmentHint = {
+  assessmentId?: string | null;
   title?: string | null;
   category?: string | null;
   skills?: string[] | null;
 };
+
+const GENERIC_ASSESSMENT_LABELS = new Set([
+  "domain based",
+  "aptitude based",
+  "soft skills",
+  "coding based",
+  "psychometric",
+  "general",
+]);
+
+function normalizeDisplaySkill(raw: string): string {
+  const cleaned = raw.replace(/\s+/g, " ").trim();
+  if (!cleaned) return "";
+  // Capitalize purely lowercase domain/subtopic words (e.g. "Data analyst" -> "Data Analyst")
+  // while preserving mixed-case acronyms like "Python & ML", "SQL", "Next.js", "UX Design".
+  const hasInternalUpper = /[A-Z]/.test(cleaned.slice(1));
+  if (hasInternalUpper) return cleaned;
+  return cleaned.replace(/\b[a-z]/g, (ch) => ch.toUpperCase());
+}
+
+/**
+ * Extracts verified domain and subtopic skills from a LineupX assessment for the
+ * candidate's Passport, excluding generic LineupX category labels like "Domain Based".
+ */
+export function passportSkillsFromAssessment(
+  assessment: Pick<AssessmentSummary, "domains" | "skills"> | null | undefined,
+  max = 20,
+): string[] {
+  if (!assessment) return [];
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of [...(assessment.domains ?? []), ...(assessment.skills ?? [])]) {
+    const cleaned = raw.replace(/\s+/g, " ").trim();
+    if (!cleaned) continue;
+    const lowered = cleaned.toLowerCase();
+    if (GENERIC_ASSESSMENT_LABELS.has(lowered) || seen.has(lowered)) continue;
+    seen.add(lowered);
+    out.push(normalizeDisplaySkill(cleaned).slice(0, 40));
+    if (out.length >= max) break;
+  }
+  return out;
+}
 
 const normToken = (s: string) =>
   s
@@ -384,6 +427,9 @@ export function pickAssessmentIdForJob(
   job?: JobAssessmentHint | null,
   targetLevel?: number | null,
 ): string | null {
+  const explicitId = job?.assessmentId?.trim();
+  if (explicitId) return explicitId;
+
   const eligible = assessments.filter((a) => a.ready && !a.expired);
   if (!job) return pickAssessmentIdForMode(eligible, mode);
   const mappedDomain = JOB_DOMAINS[normToken(job.title ?? "")];

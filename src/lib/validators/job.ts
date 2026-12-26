@@ -86,6 +86,11 @@ const jobBase = z.object({
     .optional()
     .transform(() => "PUBLIC" as const),
   roundMode: z.enum(JOB_ROUND_MODES).optional(),
+  lineupxAssessmentId: z
+    .string()
+    .trim()
+    .regex(/^[a-f0-9]{24}$/i, "Pick a valid LineupX assessment.")
+    .nullish(),
   applicationMode: z.enum(["IN_PORTAL", "EXTERNAL"]).optional(),
   externalUrl: z.url().nullish(),
   deadline: z.coerce.date().nullish(),
