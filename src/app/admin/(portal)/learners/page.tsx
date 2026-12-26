@@ -10,6 +10,7 @@ import { getPublishedCmsConfig } from "@/lib/services/cms";
 import { formatCappedCount } from "@/lib/admin/pagination";
 import { AttemptResult, PassportBadge } from "@/components/admin/LearnerBadges";
 import CursorPagination from "@/components/admin/CursorPagination";
+import DeleteLearnerButton from "@/components/admin/DeleteLearnerButton";
 import AdminLearnerFilters from "@/components/admin/AdminLearnerFilters";
 import DebouncedSearchInput from "@/components/admin/DebouncedSearchInput";
 import { sortedLevels } from "@/lib/cms/helpers";
@@ -163,7 +164,12 @@ async function LearnersTable({ searchParams }: { searchParams: SearchParams }) {
                         <p className="text-subtle mt-0.5 text-xs">{u._count.bookings} {u._count.bookings === 1 ? "test" : "tests"} taken</p>
                       </> : <span className="text-subtle">No tests</span>}
                     </td>
-                    <td className="px-4 py-3 text-right"><Link href={`/admin/learners/${u.id}`} aria-label={`View profile for ${u.name ?? "unnamed learner"}`} className="border-line text-fg hover:bg-canvas inline-flex whitespace-nowrap rounded-md border px-3 py-2 text-xs font-semibold">View profile</Link></td>
+                    <td className="px-4 py-3 text-right">
+                      <div className="flex flex-wrap items-start justify-end gap-2">
+                        <Link href={`/admin/learners/${u.id}`} aria-label={`View profile for ${u.name ?? "unnamed learner"}`} className="border-line text-fg hover:bg-canvas inline-flex whitespace-nowrap rounded-md border px-3 py-2 text-xs font-semibold">View profile</Link>
+                        <DeleteLearnerButton id={u.id} label={[u.name, u.email ?? u.phone].filter(Boolean).join(" · ") || "this learner"} />
+                      </div>
+                    </td>
                   </tr>
                 );
               })}
