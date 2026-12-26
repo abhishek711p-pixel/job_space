@@ -1,7 +1,8 @@
+import Notice from "@/components/ui/Notice";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { z } from "zod";
-import { CheckCircle2, MapPin, Plus, Search } from "lucide-react";
+import { MapPin, Plus, Search } from "lucide-react";
 import Link from "@/components/ui/Link";
 import Select from "@/components/ui/Select";
 import { requireAdmin } from "@/lib/admin/auth";
@@ -71,13 +72,8 @@ async function CentreList({ searchParams }: { searchParams: SearchParams }) {
   return (
     <div className="mt-6 space-y-4">
       {f.saved && (
-        <p
-          role="status"
-          className="bg-success-soft text-success flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-medium"
-        >
-          <CheckCircle2 size={18} aria-hidden />
-          {f.saved === "added" ? "Centre added. You can pick it on jobs now." : "Changes saved."}
-        </p>
+        <Notice clearParam="saved">{f.saved === "added" ? "Centre added. You can pick it on jobs now." : "Changes saved."}
+        </Notice>
       )}
 
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">

@@ -1,3 +1,4 @@
+import Notice from "@/components/ui/Notice";
 import Link from "@/components/ui/Link";
 import { Suspense } from "react";
 import { connection } from "next/server";
@@ -29,7 +30,7 @@ async function DraftList({ searchParams }: { searchParams: Promise<{ saved?: str
   ]);
   return (
     <div className="mt-6 space-y-4">
-      {params.saved && <p role="status" className="bg-success-soft text-success rounded-xl p-3 text-sm font-medium">Job draft saved.</p>}
+      {params.saved && <Notice clearParam="saved">Job draft saved.</Notice>}
       {drafts.length ? (
         <ul className="border-line bg-surface divide-line divide-y rounded-xl border">
           {drafts.map((draft) => (

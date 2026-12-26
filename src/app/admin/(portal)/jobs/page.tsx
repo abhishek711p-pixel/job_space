@@ -1,9 +1,10 @@
+import Notice from "@/components/ui/Notice";
 import type { Metadata } from "next";
 import Link from "@/components/ui/Link";
 import { requireAdmin } from "@/lib/admin/auth";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { CheckCircle2, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { z } from "zod";
 import AdminJobsToolbar from "@/components/admin/AdminJobsToolbar";
 import CursorPagination from "@/components/admin/CursorPagination";
@@ -92,17 +93,12 @@ async function JobsTable({ searchParams }: { searchParams: SearchParams }) {
   return (
     <div className="mt-6 space-y-4">
       {filters.saved && (
-        <p
-          role="status"
-          className="bg-success-soft text-success flex items-center gap-2 rounded-xl px-3 py-3 text-sm font-medium"
-        >
-          <CheckCircle2 size={18} aria-hidden />
-          {filters.saved === "created"
+        <Notice clearParam="saved">{filters.saved === "created"
             ? "Job published. It's live on the site now."
             : filters.saved === "draft"
               ? "Job saved as draft."
               : "Changes saved."}
-        </p>
+        </Notice>
       )}
 
       <AdminJobsToolbar
