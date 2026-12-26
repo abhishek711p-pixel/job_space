@@ -36,7 +36,7 @@ export default function Notice({
     const url = new URL(window.location.href);
     if (!url.searchParams.has(clearParam)) return;
     url.searchParams.delete(clearParam);
-    router.replace(`${url.pathname}${url.search}`, { scroll: false });
+    router.replace(`${url.pathname}${url.search}${url.hash}`, { scroll: false });
   }
 
   return (

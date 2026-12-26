@@ -42,7 +42,7 @@ function rowsFor(r: MyRound, now: Date): Row[] {
     action: { href: `/qualify/${r.passCode}`, label: "View" },
   };
   if (r.status === "CANCELLED")
-    return [{ ...round, action: { href: "/qualify/book", label: "Book again" } }];
+    return [{ ...round, action: { href: "/jobs", label: "Browse jobs" } }];
 
   // Once the slot is over, the round's button opens its result page. The page says
   // "yet to be announced" until the admin declares it, then shows the score and passport.
@@ -131,10 +131,10 @@ async function Qualification() {
             One Qualification round earns your PW Job Passport.
           </p>
           <Link
-            href="/qualify/book"
+            href="/jobs"
             className="bg-accent mt-5 inline-block rounded-xl px-5 py-3 text-[15px] font-semibold text-white"
           >
-            Book a round
+            Browse jobs
           </Link>
         </div>
       ) : (

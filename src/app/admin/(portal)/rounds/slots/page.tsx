@@ -1,3 +1,4 @@
+import Notice from "@/components/ui/Notice";
 import { Suspense } from "react";
 import Link from "@/components/ui/Link";
 import SlotLocationPicker from "@/components/admin/SlotLocationPicker";
@@ -141,9 +142,8 @@ async function Slots({ searchParams }: { searchParams: Query }) {
         <button className={button}>View schedule</button>
       </form>
       {query.notice === "saved" && (
-        <p role="status" className="text-success text-sm">
-          Schedule saved for new bookings.
-        </p>
+        <Notice clearParam="notice">Schedule saved for new bookings.
+        </Notice>
       )}
       {query.notice === "invalid" && (
         <p role="alert" className="text-danger text-sm">

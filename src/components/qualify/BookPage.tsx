@@ -11,8 +11,7 @@ import ApplySteps from "@/components/apply/ApplySteps";
 import { requireUser } from "@/lib/auth/session";
 import { jobBackHref, signInHref } from "@/lib/auth/next-path";
 import { getApplyJob } from "@/lib/services/apply-job";
-import { getProfileOptions } from "@/lib/services/profile-options";
-import { getProfileState, isLearnerProfileComplete } from "@/lib/services/profile";
+import { isLearnerProfileComplete } from "@/lib/services/profile";
 import { centreSeatsTaken, getQualifyState, seatsTaken } from "@/lib/services/qualify";
 import { schedulesFor } from "@/lib/services/qualification-schedule";
 import { ONLINE_SCOPE, timesForSchedule } from "@/lib/qualify/schedule";
@@ -86,8 +85,8 @@ async function Book({
   const jobParam = typeof rawJob === "string" ? rawJob : null;
   const job = jobParam ? await getApplyJob(jobParam) : null;
   if (jobParam && !job) notFound();
-  const fromOverview = !job && query.source === "overview";
-  const here = fromOverview ? "/qualify/book?source=overview" : jobBookingPath(job);
+  if (!job) redirect("/jobs");
+  const here = jobBookingPath(job);
   if (job && (!jobRef || (job.slug && jobParam !== job.slug))) {
     const rest = { ...query };
     delete rest.job;
@@ -216,12 +215,6 @@ async function Book({
     );
   }
 
-  const rolePicker = fromOverview
-    ? await Promise.all([getProfileState(user), getProfileOptions()]).then(
-        ([profile, options]) => ({ roles: profile.draft.targetRoles, options: options.roles }),
-      )
-    : null;
-
   const days: DayOption[] = dayKeys.map((key) => {
     const noon = istInstant(key, "12:00");
     return {
@@ -237,7 +230,6 @@ async function Book({
       {header}
       <BookingForm
         jobId={job?.id ?? null}
-        rolePicker={rolePicker}
         days={days}
         onlineSlots={withQuickSlot(
           toOptions(
@@ -295,7 +287,7 @@ export default function BookPage({
           searchParams={searchParams}
         />
       }
-      backTo={jobRef ? jobRef.then((id) => jobPath({ id })) : searchParams.then((query) => query.source === "overview" && !query.job ? "/profile" : jobBackHref(query))}
+      backTo={jobRef ? jobRef.then((id) => jobPath({ id })) : searchParams.then(jobBackHref)}
     >
       <Book searchParams={searchParams} jobRef={jobRef} />
     </ApplyShell>

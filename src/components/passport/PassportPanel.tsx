@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
-import PassportCard from "@/components/passport/PassportCard";
+import PassportCard, { passportDisplayAreas } from "@/components/passport/PassportCard";
 import type { CmsLevelConfig } from "@/lib/cms/types";
 import type { PassportView } from "@/lib/passport/types";
 
@@ -60,6 +60,7 @@ export default function PassportPanel({
     dialogRef.current?.showModal();
   };
   const assessedSkills = passport.assessedSkills ?? [];
+  const areas = passportDisplayAreas(passport.areas);
 
   return (
     <>
@@ -90,7 +91,7 @@ export default function PassportPanel({
                 ? `${assessedSkills.length} assessed skills`
                 : view === "skills"
                   ? `${passport.skills.length} skills`
-                  : `${passport.areas.length} area scores`}
+                  : `${areas.length} area scores`}
             </h2>
             <button
               type="button"
@@ -140,7 +141,7 @@ export default function PassportPanel({
                 One score for each section of the round.
               </p>
               <ul className="mt-4 space-y-3">
-                {passport.areas.map((area) => (
+                {areas.map((area) => (
                   <li key={area.label}>
                     <div className="flex items-baseline justify-between gap-3 text-[15px]">
                       <span>{area.label}</span>

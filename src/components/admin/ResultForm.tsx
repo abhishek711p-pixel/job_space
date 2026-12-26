@@ -1,5 +1,6 @@
 "use client";
 
+import Notice from "@/components/ui/Notice";
 import { useActionState } from "react";
 import { declareResultAction, type ResultFormState } from "@/app/admin/rounds/actions";
 import { AREA_LABELS } from "@/lib/qualify/rules";
@@ -26,9 +27,8 @@ export default function ResultForm({
 
   if (state.ok) {
     return (
-      <p role="status" className="text-success text-sm font-semibold">
-        {state.message}
-      </p>
+      <Notice>{state.message}
+      </Notice>
     );
   }
 

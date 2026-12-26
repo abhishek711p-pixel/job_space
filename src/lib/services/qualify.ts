@@ -25,7 +25,6 @@ import {
   istDayKey,
   levelForAttempt,
   modesForJob,
-  modesForLevel,
   roundFormatFor,
   toLevel,
   makeHunterId,
@@ -116,7 +115,7 @@ export async function getQualifyState(userId: string, now = new Date()): Promise
   let upcoming: Booking | null = null;
   let awaitingResult: Booking | null = null;
   for (const b of bookings) {
-    if (b.status !== "BOOKED") continue;
+    if (b.status !== "BOOKED" || (!b.jobId && b.scorePercent === null && !b.resultNote?.startsWith("Submitted:"))) continue;
     if (b.scorePercent === null && !b.resultNote?.startsWith("Submitted:") &&
       roundWindow(b.slotAt, b.durationMin, cms.rules.linkOpensEarlyMinutes).endsAt > now)
       upcoming ??= b;
@@ -186,6 +185,7 @@ export async function centreSeatsTaken(
 }
 
 type BookError =
+  | "JOB_REQUIRED"
   | "PROFILE_INCOMPLETE"
   | "ALREADY_BOOKED"
   | "TOO_SOON"
@@ -201,11 +201,9 @@ export async function createBooking(input: {
   centreId: string | null;
   slotAt: Date;
   jobId: string | null;
-  /** Used only when there is no job. A job's own level always wins. */
-  targetLevel?: number | null;
-  lineupxAssessmentId?: string;
   now?: Date;
 }): Promise<{ ok: true; booking: Booking } | { ok: false; error: BookError; until?: Date }> {
+  if (!input.jobId) return { ok: false, error: "JOB_REQUIRED" };
   const now = input.now ?? new Date();
 
   const profile = await prisma.learnerProfile.findUnique({
@@ -229,28 +227,20 @@ export async function createBooking(input: {
     getQualifyState(input.userId, now),
     input.jobId
       ? prisma.job.findUnique({
-          where: { id: input.jobId },
+          where: { id: input.jobId, status: "PUBLISHED", audience: "PUBLIC" },
           select: { id: true, level: true, roundMode: true, lineupxAssessmentId: true },
         })
       : null,
   ]);
-  const jobId = job?.id ?? null;
-  // The job poster's level decides the round. With no job, the learner's pick does.
-  const targetLevel: LevelValue =
-    toLevel(job?.level, cms.levels) ?? toLevel(input.targetLevel, cms.levels) ?? 1;
+  if (!job) return { ok: false, error: "JOB_REQUIRED" };
+  const jobId = job.id;
+  const targetLevel: LevelValue = toLevel(job.level, cms.levels) ?? 1;
   // A passport with no applications left covers nothing, so its holder can take a new round.
   const held = state.passport && state.passport.applicationsLeft > 0 ? state.passport.level : 0;
 
   if (state.upcoming || state.awaitingResult) return { ok: false, error: "ALREADY_BOOKED" };
-  if (job) {
-    if (!modesForJob(job.roundMode).includes(input.mode)) {
-      return { ok: false, error: job.roundMode === "CENTRE" ? "CENTRE_ONLY" : "ONLINE_ONLY" };
-    }
-  } else if (
-    !(input.lineupxAssessmentId && targetLevel <= 3) &&
-    !modesForLevel(targetLevel, cms.levels).includes(input.mode)
-  ) {
-    return { ok: false, error: "CENTRE_ONLY" };
+  if (!modesForJob(job.roundMode).includes(input.mode)) {
+    return { ok: false, error: job.roundMode === "CENTRE" ? "CENTRE_ONLY" : "ONLINE_ONLY" };
   }
   if (!testing && held >= targetLevel) return { ok: false, error: "ALREADY_COVERED" };
   if (state.nextBookableAt) {
@@ -272,7 +262,7 @@ export async function createBooking(input: {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${slotKey}))`;
 
       const active = await tx.qualificationBooking.count({
-        where: { userId: input.userId, status: "BOOKED" },
+        where: { userId: input.userId, status: "BOOKED", OR: [{ jobId: { not: null } }, { scorePercent: { not: null } }, { resultNote: { startsWith: "Submitted:" } }] },
       });
       if (active > 0) return { ok: false as const, error: "ALREADY_BOOKED" as const };
 
@@ -321,7 +311,7 @@ export async function createBooking(input: {
           jobId,
           mode: input.mode,
           targetLevel,
-          lineupxAssessmentId: job?.lineupxAssessmentId ?? input.lineupxAssessmentId ?? null,
+          lineupxAssessmentId: job.lineupxAssessmentId,
           centreId,
           slotAt,
           durationMin: format.minutes,

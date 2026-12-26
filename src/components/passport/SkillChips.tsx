@@ -5,15 +5,20 @@ import { useEffect, useRef, useState } from "react";
 const CHIP =
   "font-ocr shrink-0 rounded-lg px-2 py-1 text-[12px] font-bold whitespace-nowrap sm:px-2.5 sm:py-1.5 sm:text-[13px]";
 
-/** How many chips fit whole in `room` px, leaving space for "+N" when some are left out. */
-function fitCount(widths: number[], total: number, plus: number, gap: number, room: number) {
-  for (let n = widths.length; n >= 0; n--) {
-    const chips = widths.slice(0, n).reduce((sum, w) => sum + w, 0) + Math.max(0, n - 1) * gap;
-    const rest = total - n;
-    const need = chips + (rest > 0 ? (n > 0 ? gap : 0) + plus : 0);
-    if (need <= room) return n;
+/** Prefer earlier skills, skipping a wide chip when a later one fits. */
+function fitSkills(widths: number[], total: number, max: number, plus: number, gap: number, room: number) {
+  const visible: number[] = [];
+  let used = 0;
+  for (const [index, width] of widths.entries()) {
+    if (visible.length === max) break;
+    const next = used + (visible.length ? gap : 0) + width;
+    const overflow = visible.length + 1 < total ? gap + plus : 0;
+    if (next + overflow <= room) {
+      visible.push(index);
+      used = next;
+    }
   }
-  return 0;
+  return visible;
 }
 
 /**
@@ -36,8 +41,8 @@ export default function SkillChips({
 }) {
   const row = useRef<HTMLUListElement>(null);
   const measure = useRef<HTMLUListElement>(null);
-  const candidates = skills.slice(0, max);
-  const [count, setCount] = useState(candidates.length);
+  const [visible, setVisible] = useState<number[]>(() => skills.slice(0, max).map((_, index) => index));
+  const skillKey = JSON.stringify(skills);
   const chipStyle =
     variant === "assessed"
       ? "bg-accent-soft text-accent border border-accent/30"
@@ -52,15 +57,15 @@ export default function SkillChips({
       const widths = items.slice(0, -1).map((c) => c.getBoundingClientRect().width);
       const plus = items.at(-1)?.getBoundingClientRect().width ?? 0;
       const gap = parseFloat(getComputedStyle(probe).columnGap) || 0;
-      setCount(fitCount(widths, skills.length, plus, gap, el.clientWidth));
+      setVisible(fitSkills(widths, items.length - 1, max, plus, gap, el.clientWidth));
     };
     // Runs once on mount and on every width change, before the browser paints.
     const observer = new ResizeObserver(update);
     observer.observe(el);
     return () => observer.disconnect();
-  }, [skills.length, variant]);
+  }, [skillKey, max, variant]);
 
-  const shown = candidates.slice(0, count);
+  const shown = visible.map((index) => skills[index]).filter((skill) => skill !== undefined);
   const more = skills.length - shown.length;
 
   return (
@@ -71,7 +76,7 @@ export default function SkillChips({
         aria-hidden
         className="pointer-events-none invisible absolute flex gap-1 whitespace-nowrap sm:gap-1.5"
       >
-        {candidates.map((skill) => (
+        {skills.map((skill) => (
           <li key={skill} className={`${CHIP} ${variant === "assessed" ? "border" : ""}`}>
             {skill}
           </li>
@@ -81,7 +86,7 @@ export default function SkillChips({
       <ul
         ref={row}
         aria-label={label}
-        className="flex min-w-0 flex-1 flex-nowrap items-center justify-end gap-1 overflow-hidden sm:gap-1.5"
+        className={`flex min-w-0 flex-1 flex-nowrap items-center gap-1 overflow-hidden sm:gap-1.5 ${variant === "assessed" ? "justify-start" : "justify-end"}`}
       >
         {shown.map((skill) => (
           <li key={skill} className={`${CHIP} ${chipStyle}`}>

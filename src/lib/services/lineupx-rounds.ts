@@ -204,7 +204,7 @@ export async function getTestLink(
       },
     },
   });
-  if (!booking) return { kind: "error", message: "This booking can't be started." };
+  if (!booking?.job) return { kind: "error", message: "Book your Qualification round through a job to start a test." };
   const { opensAt, endsAt } = roundWindow(booking.slotAt, booking.durationMin);
   if (now < opensAt || now > endsAt) return { kind: "error", message: "Your test link is available from 10 minutes before the scheduled slot until the round ends." };
   if (booking.scorePercent !== null || booking.resultNote?.startsWith("Submitted:")) return { kind: "submitted" };
