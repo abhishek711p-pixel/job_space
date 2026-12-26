@@ -13,6 +13,7 @@ import { formDataToValues } from "@/lib/admin/job-form";
 import Select from "@/components/ui/Select";
 import Dropdown from "@/components/ui/Dropdown";
 import { findCategoryByName } from "@/lib/admin/category";
+import type { LineupxAssessmentOption } from "@/lib/services/lineupx-rounds";
 import {
   JOB_ROUND_MODE_LABELS,
   JOB_TYPE_LABELS,
@@ -118,6 +119,8 @@ type Props = {
   action: (prev: JobFormState, formData: FormData) => Promise<JobFormState>;
   categories: { slug: string; name: string }[];
   centres: Centre[];
+  assessments?: LineupxAssessmentOption[];
+  assessmentsAvailable?: boolean;
   initialValues: Record<string, string>;
   levels?: readonly CmsLevelConfig[];
 };
@@ -204,6 +207,8 @@ export default function JobForm({
   action,
   categories,
   centres,
+  assessments = [],
+  assessmentsAvailable = true,
   initialValues,
   levels = DEFAULT_CMS_CONFIG.levels,
 }: Props) {
@@ -261,6 +266,9 @@ export default function JobForm({
   const [roundMode, setRoundMode] = useState<ExamModeOption>(() =>
     normalizeRoundMode(initialValues.roundMode, initialValues.centreIds),
   );
+  const [assessmentId, setAssessmentId] = useState<string>(
+    () => initialValues.lineupxAssessmentId ?? "",
+  );
 
   // Local-only draft stored in browser localStorage (never saved to the DB).
   useEffect(() => {
@@ -272,6 +280,9 @@ export default function JobForm({
       setPay(payFromValues(restored));
       if (restored.roundMode) {
         setRoundMode(normalizeRoundMode(restored.roundMode, restored.centreIds));
+      }
+      if ("lineupxAssessmentId" in restored) {
+        setAssessmentId(restored.lineupxAssessmentId ?? "");
       }
       setFormVersion((v) => v + 1);
     });
@@ -309,6 +320,7 @@ export default function JobForm({
     const nextValues = state.values ?? initialValues;
     setPay(payFromValues(nextValues));
     setRoundMode(normalizeRoundMode(nextValues.roundMode, nextValues.centreIds));
+    setAssessmentId(nextValues.lineupxAssessmentId ?? "");
   }
   const level = levelOf(pay, levels);
   const internship = pay.type === "INTERNSHIP";
@@ -330,6 +342,7 @@ export default function JobForm({
     setSaveStatus("idle");
     setPay(payFromValues(initialValues));
     setRoundMode(normalizeRoundMode(initialValues.roundMode, initialValues.centreIds));
+    setAssessmentId(initialValues.lineupxAssessmentId ?? "");
     setFormVersion((v) => v + 1);
   }
 
@@ -627,6 +640,54 @@ export default function JobForm({
         <div className="min-w-0 sm:col-span-2">
           <LevelBox level={level} levels={levels} compact />
         </div>
+        <Field
+          label="LineupX assessment (optional)"
+          name="lineupxAssessmentId"
+          hint={
+            !assessmentsAvailable
+              ? "Couldn't load assessments from LineupX right now. Leave on Auto-match or try again shortly."
+              : assessmentId && !assessments.some((a) => a.assessmentId === assessmentId)
+                ? "The previously selected assessment is no longer active in LineupX. Pick an active test or switch to Auto-match."
+                : "Optional. If you pick an assessment, every candidate for this job takes that exact test. Leave on Auto-match to match by role and skills."
+          }
+          error={error("lineupxAssessmentId")}
+          wide
+        >
+          <Dropdown
+            name="lineupxAssessmentId"
+            label="LineupX assessment"
+            value={assessmentId}
+            onChange={(next) => {
+              setAssessmentId(next);
+              queueMicrotask(() => scheduleSave());
+            }}
+            options={[
+              { value: "", label: "Auto-match (default)" },
+              ...assessments.map((a) => {
+                const meta = [
+                  a.domains[0],
+                  a.durationMinutes ? `${a.durationMinutes} min` : "",
+                ]
+                  .filter(Boolean)
+                  .join(" · ");
+                return {
+                  value: a.assessmentId,
+                  label: meta ? `${a.name} (${meta})` : a.name,
+                };
+              }),
+              ...(assessmentId && !assessments.some((a) => a.assessmentId === assessmentId)
+                ? [
+                    {
+                      value: assessmentId,
+                      label: `Saved assessment (${assessmentId.slice(0, 8)}…) — unavailable in LineupX`,
+                    },
+                  ]
+                : []),
+            ]}
+            triggerClassName="ui-input flex w-full items-center justify-between text-left"
+            menuClassName="w-full"
+          />
+        </Field>
         <div className="min-w-0 sm:col-span-2">
           <input type="hidden" name="roundMode" value={roundMode} />
           <p className="text-fg mb-2 text-sm font-medium">Exam mode <span className="text-danger" aria-label="required for publishing">*</span></p>

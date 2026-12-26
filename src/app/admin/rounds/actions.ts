@@ -2,7 +2,10 @@
 
 import { revalidatePath, updateTag } from "next/cache";
 import { prisma } from "@/lib/db";
-import { checkBookingResult } from "@/lib/services/lineupx-rounds";
+import {
+  assessedSkillsForLineupxAssessment,
+  checkBookingResult,
+} from "@/lib/services/lineupx-rounds";
 import { readAreaScores } from "@/lib/services/qualify";
 import { assertAdmin } from "@/lib/admin/auth";
 import { ADMIN_DASHBOARD_CACHE_TAG } from "@/lib/services/admin-jobs";
@@ -23,7 +26,7 @@ export async function declareResultAction(
   const cms = await getPublishedCmsConfig();
   const areaLabels = cms.rules.areaLabels;
 
-  let outcome: { absent: true } | { areas: number[] };
+  let outcome: { absent: true } | { areas: number[]; assessedSkills?: string[] };
   if (formData.get("absent") === "1") {
     outcome = { absent: true };
   } else {
@@ -36,7 +39,13 @@ export async function declareResultAction(
       }
       areas.push(value);
     }
-    outcome = { areas };
+    const booking = await prisma.qualificationBooking.findUnique({
+      where: { id: bookingId },
+      select: { lineupxAssessmentId: true },
+    });
+    const assessmentId = booking?.lineupxAssessmentId ?? null;
+    const assessedSkills = await assessedSkillsForLineupxAssessment(assessmentId);
+    outcome = { areas, assessedSkills };
   }
 
   const result = await declareResult(bookingId, outcome);
@@ -67,9 +76,25 @@ export async function declareResultAction(
 export async function publishLineupxResultAction(_prev: ResultFormState, formData: FormData): Promise<ResultFormState> {
   await assertAdmin();
   const id = String(formData.get("bookingId") ?? "");
-  const booking = await prisma.qualificationBooking.findFirst({ where: { id, status: "BOOKED", scorePercent: { not: null } }, select: { scorePercent: true, areaScores: true, passCode: true } });
+  const booking = await prisma.qualificationBooking.findFirst({
+    where: { id, status: "BOOKED", scorePercent: { not: null } },
+    select: {
+      scorePercent: true,
+      areaScores: true,
+      passCode: true,
+      lineupxAssessmentId: true,
+    },
+  });
   if (!booking || booking.scorePercent === null) return { message: "No imported result is ready to publish." };
-  const result = await declareResult(id, { sections: { overall: booking.scorePercent, areas: readAreaScores(booking.areaScores) } });
+  const assessmentId = booking.lineupxAssessmentId ?? null;
+  const assessedSkills = await assessedSkillsForLineupxAssessment(assessmentId);
+  const result = await declareResult(id, {
+    sections: {
+      overall: booking.scorePercent,
+      areas: readAreaScores(booking.areaScores),
+      assessedSkills,
+    },
+  });
   if (!result.ok) return { message: "Result is no longer pending." };
   updateTag(ADMIN_DASHBOARD_CACHE_TAG);
   revalidatePath("/admin/rounds");

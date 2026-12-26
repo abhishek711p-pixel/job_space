@@ -12,6 +12,7 @@ import {
   attemptInWindow,
   fetchResult,
   listAssessments,
+  passportSkillsFromAssessment,
   pickAssessmentIdForJob,
   requestTestLink,
   type AssessmentSummary,
@@ -35,13 +36,16 @@ let cachedDiscovery: {
 } | null = null;
 let inflightDiscovery: { key: string; promise: Promise<AssessmentSummary[] | null> } | null = null;
 
-async function discoverAssessments(cfg: LineupxConfig): Promise<AssessmentSummary[] | null> {
+async function discoverAssessments(
+  cfg: LineupxConfig,
+  opts?: { fresh?: boolean },
+): Promise<AssessmentSummary[] | null> {
   const key = `${cfg.baseUrl.replace(/\/$/, "")}|${cfg.agencyId}`;
   const nowMs = Date.now();
-  if (cachedDiscovery && cachedDiscovery.key === key && cachedDiscovery.expiresAt > nowMs) {
+  if (!opts?.fresh && cachedDiscovery && cachedDiscovery.key === key && cachedDiscovery.expiresAt > nowMs) {
     return cachedDiscovery.assessments;
   }
-  if (inflightDiscovery && inflightDiscovery.key === key) {
+  if (!opts?.fresh && inflightDiscovery && inflightDiscovery.key === key) {
     return inflightDiscovery.promise;
   }
   const promise = (async () => {
@@ -62,7 +66,9 @@ async function discoverAssessments(cfg: LineupxConfig): Promise<AssessmentSummar
     cachedDiscovery = { key, expiresAt: Date.now() + DISCOVERY_TTL_MS, assessments };
     return assessments;
   })();
-  inflightDiscovery = { key, promise };
+  if (!opts?.fresh) {
+    inflightDiscovery = { key, promise };
+  }
   try {
     return await promise;
   } finally {
@@ -72,6 +78,51 @@ async function discoverAssessments(cfg: LineupxConfig): Promise<AssessmentSummar
   }
 }
 
+export type LineupxAssessmentOption = {
+  assessmentId: string;
+  name: string;
+  domains: string[];
+  type: string;
+  durationMinutes: number | null;
+};
+
+export async function listLineupxAssessmentOptions(opts?: {
+  fresh?: boolean;
+}): Promise<{ available: boolean; assessments: LineupxAssessmentOption[] }> {
+  const cfg = lineupxConfig();
+  if (!cfg) return { available: false, assessments: [] };
+  const assessments = await discoverAssessments(cfg, opts);
+  if (!assessments) return { available: false, assessments: [] };
+  return {
+    available: true,
+    assessments: assessments
+      .filter((a) => a.ready && !a.expired)
+      .map((a) => ({
+        assessmentId: a.assessmentId,
+        name: a.name,
+        domains: a.domains,
+        type: a.type,
+        durationMinutes: a.durationMinutes,
+      })),
+  };
+}
+
+export async function assessedSkillsForLineupxAssessment(
+  assessmentId: string | null | undefined,
+): Promise<string[]> {
+  const id = assessmentId?.trim();
+  if (!id) return [];
+  const cfg = lineupxConfig();
+  if (!cfg) return [];
+  let assessments = await discoverAssessments(cfg);
+  let match = assessments?.find((a) => a.assessmentId === id);
+  if (!match) {
+    assessments = await discoverAssessments(cfg, { fresh: true });
+    match = assessments?.find((a) => a.assessmentId === id);
+  }
+  return passportSkillsFromAssessment(match);
+}
+
 export async function lineupxRound(
   mode: RoundModeValue,
   job?: JobAssessmentHint | null,
@@ -79,6 +130,10 @@ export async function lineupxRound(
 ): Promise<{ cfg: LineupxConfig; assessmentId: string } | null> {
   const cfg = lineupxConfig();
   if (!cfg) return null;
+  const explicitJobAssessmentId = job?.assessmentId?.trim();
+  if (explicitJobAssessmentId) {
+    return { cfg, assessmentId: explicitJobAssessmentId };
+  }
   const configured = TEST_IDS[mode];
   if (configured && !job) return { cfg, assessmentId: configured };
 
@@ -139,7 +194,14 @@ export async function getTestLink(
       testUrl: true,
       testUrlUntil: true,
       user: { select: { name: true, email: true, emailVerifiedAt: true } },
-      job: { select: { title: true, skills: true, category: { select: { name: true } } } },
+      job: {
+        select: {
+          title: true,
+          skills: true,
+          lineupxAssessmentId: true,
+          category: { select: { name: true } },
+        },
+      },
     },
   });
   if (!booking) return { kind: "error", message: "This booking can't be started." };
@@ -148,6 +210,7 @@ export async function getTestLink(
   if (booking.scorePercent !== null || booking.resultNote?.startsWith("Submitted:")) return { kind: "submitted" };
   const jobHint: JobAssessmentHint | null = booking.job
     ? {
+        assessmentId: booking.job.lineupxAssessmentId ?? null,
         title: booking.job.title,
         category: booking.job.category?.name ?? null,
         skills: booking.job.skills,
@@ -250,7 +313,6 @@ export async function checkBookingResult(bookingId: string, now = new Date()): P
       slotAt: true,
       durationMin: true,
       user: { select: { email: true, emailVerifiedAt: true } },
-      job: { select: { title: true, skills: true, category: { select: { name: true } } } },
     },
   });
   if (!booking || booking.status !== "BOOKED" || booking.scorePercent !== null) return "skipped";
