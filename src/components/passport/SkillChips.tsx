@@ -1,9 +1,19 @@
 "use client";
 
+import { ShieldCheck } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 const CHIP =
   "font-ocr shrink-0 rounded-lg px-2 py-1 text-[12px] font-bold whitespace-nowrap sm:px-2.5 sm:py-1.5 sm:text-[13px]";
+
+export function VerifiedSkill({ skill }: { skill: string }) {
+  return (
+    <li className={`${CHIP} bg-success-soft text-success border-success/30 flex items-center gap-1 border`}>
+      <ShieldCheck size={16} className="shrink-0 fill-blue-600 text-white" aria-hidden />
+      {skill}
+    </li>
+  );
+}
 
 /** Prefer earlier skills, skipping a wide chip when a later one fits. */
 function fitSkills(widths: number[], total: number, max: number, plus: number, gap: number, room: number) {
@@ -43,10 +53,13 @@ export default function SkillChips({
   const measure = useRef<HTMLUListElement>(null);
   const [visible, setVisible] = useState<number[]>(() => skills.slice(0, max).map((_, index) => index));
   const skillKey = JSON.stringify(skills);
-  const chipStyle =
-    variant === "assessed"
-      ? "bg-accent-soft text-accent border border-accent/30"
-      : "bg-ink text-white";
+  // Measure the same chip, including the shield, that will appear on the card.
+  const renderChip = (skill: string) =>
+    variant === "assessed" ? (
+      <VerifiedSkill key={skill} skill={skill} />
+    ) : (
+      <li key={skill} className={`${CHIP} bg-ink text-white`}>{skill}</li>
+    );
 
   useEffect(() => {
     const el = row.current;
@@ -76,11 +89,7 @@ export default function SkillChips({
         aria-hidden
         className="pointer-events-none invisible absolute flex gap-1 whitespace-nowrap sm:gap-1.5"
       >
-        {skills.map((skill) => (
-          <li key={skill} className={`${CHIP} ${variant === "assessed" ? "border" : ""}`}>
-            {skill}
-          </li>
-        ))}
+        {skills.map(renderChip)}
         <li className={`${CHIP} border`}>+{skills.length}</li>
       </ul>
       <ul
@@ -88,18 +97,14 @@ export default function SkillChips({
         aria-label={label}
         className={`flex min-w-0 flex-1 flex-nowrap items-center gap-1 overflow-hidden sm:gap-1.5 ${variant === "assessed" ? "justify-start" : "justify-end"}`}
       >
-        {shown.map((skill) => (
-          <li key={skill} className={`${CHIP} ${chipStyle}`}>
-            {skill}
-          </li>
-        ))}
+        {shown.map(renderChip)}
         {more > 0 && (
           <li className="shrink-0">
             {onMore ? (
               <button
                 type="button"
                 onClick={onMore}
-                aria-label={`See all ${skills.length} skills`}
+                aria-label={`See all ${skills.length} ${label.toLowerCase()}`}
                 className={`${CHIP} border-line text-fg hover:bg-canvas hover:border-fg/40 block border transition-colors`}
               >
                 +{more}

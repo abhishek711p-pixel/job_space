@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
+import { VerifiedSkill } from "@/components/passport/SkillChips";
 import PassportCard, { passportDisplayAreas } from "@/components/passport/PassportCard";
 import type { CmsLevelConfig } from "@/lib/cms/types";
 import type { PassportView } from "@/lib/passport/types";
@@ -88,7 +89,7 @@ export default function PassportPanel({
           <div className="flex items-center justify-between gap-3">
             <h2 id="passport-more-title" className="text-[18px] font-bold">
               {view === "assessed"
-                ? `${assessedSkills.length} assessed skills`
+                ? `${assessedSkills.length} verified skills`
                 : view === "skills"
                   ? `${passport.skills.length} skills`
                   : `${areas.length} area scores`}
@@ -110,12 +111,7 @@ export default function PassportPanel({
               </p>
               <ul className="mt-4 flex flex-wrap gap-2">
                 {assessedSkills.map((skill) => (
-                  <li
-                    key={skill}
-                    className="bg-accent-soft text-accent border-accent/30 font-ocr rounded-lg border px-3 py-2 text-[14px] font-bold"
-                  >
-                    {skill}
-                  </li>
+                  <VerifiedSkill key={skill} skill={skill} />
                 ))}
               </ul>
             </>

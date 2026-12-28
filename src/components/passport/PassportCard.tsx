@@ -319,15 +319,20 @@ export default function PassportCard({
         />
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-3 pr-2.5">
-            <span className="text-accent font-ocr text-[13px] font-bold tracking-[0.08em] uppercase">
-              {notIssued ? "Earn your level" : info.name}
-            </span>
+            {(notIssued || passport.level !== 2) && (
+              <span className="text-accent font-ocr text-[13px] font-bold tracking-[0.08em] uppercase">
+                {notIssued ? "Earn your level" : info.name}
+              </span>
+            )}
             {notIssued ? (
               <span className="text-[13px] font-semibold text-white/80">
                 {marks[0]?.at ?? 40}% to qualify
               </span>
             ) : (
-              <span className="font-ocr text-[20px] font-bold text-white">{passport.score}%</span>
+              <span className="ml-auto flex items-baseline gap-1.5 text-white">
+                <span className="text-xs font-medium text-white/75">Score</span>
+                <span className="font-ocr text-[20px] font-bold">{passport.score}%</span>
+              </span>
             )}
           </div>
           <ScoreTrack score={passport.score} marks={marks} marker={!notIssued} />
@@ -379,12 +384,13 @@ export default function PassportCard({
       {stretch && <div aria-hidden className="hidden md:block md:flex-1" />}
       {assessedSkills.length > 0 && (
         <div className="border-line relative mt-3 flex items-center justify-between gap-2 overflow-hidden border-t px-4 py-3 sm:mt-5 sm:gap-3 sm:px-5 sm:py-3.5">
+          <span className={`${LABEL} shrink-0`}>Verified Skills</span>
           <SkillChips
             skills={assessedSkills}
             variant="assessed"
             max={CARD_SKILLS}
             onMore={onMoreAssessed}
-            label="Assessed skills"
+            label="Verified skills"
           />
         </div>
       )}
