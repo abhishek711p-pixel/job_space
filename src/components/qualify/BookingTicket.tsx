@@ -22,7 +22,7 @@ export default function BookingTicket({
   return (
     <section
       aria-label="Booking pass"
-      className="border-line bg-surface relative mt-6 overflow-hidden rounded-3xl border"
+      className="bg-surface relative mt-6 overflow-hidden rounded-3xl"
     >
       <div className="p-5">
         <p className="text-subtle flex items-center gap-2 text-sm font-semibold">
@@ -55,8 +55,8 @@ export default function BookingTicket({
       </div>
 
       <div className="relative" aria-hidden>
-        <span className="bg-canvas border-line absolute top-1/2 -left-3 h-6 w-6 -translate-y-1/2 rounded-full border" />
-        <span className="bg-canvas border-line absolute top-1/2 -right-3 h-6 w-6 -translate-y-1/2 rounded-full border" />
+        <span className="bg-canvas absolute top-1/2 -left-3 h-6 w-6 -translate-y-1/2 rounded-full" />
+        <span className="bg-canvas absolute top-1/2 -right-3 h-6 w-6 -translate-y-1/2 rounded-full" />
         <div className="border-line mx-5 border-t-2 border-dashed" />
       </div>
 
