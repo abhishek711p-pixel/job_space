@@ -9,7 +9,7 @@ const CHIP =
 export function VerifiedSkill({ skill }: { skill: string }) {
   return (
     <li className={`${CHIP} bg-success-soft text-success border-success/30 flex items-center gap-1 border`}>
-      <ShieldCheck size={16} className="shrink-0 fill-blue-600 text-white" aria-hidden />
+      <ShieldCheck size={16} className="shrink-0 fill-green-700 text-white dark:fill-green-600" aria-hidden />
       {skill}
     </li>
   );
