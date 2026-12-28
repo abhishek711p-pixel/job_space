@@ -96,7 +96,10 @@ export function ChipGroup<T extends string>({
 }) {
   return (
     <fieldset>
-      <legend className={fieldLabel}>{label}</legend>
+      <legend className={fieldLabel}>
+        {label} <span className="text-danger" aria-hidden="true">*</span>
+        <span className="sr-only"> required</span>
+      </legend>
       {hint && <p className="text-subtle mt-0.5 text-sm">{hint}</p>}
       <div className="mt-2.5 flex flex-wrap gap-2">
         {options.map((option) => {
@@ -139,7 +142,10 @@ export function MultiChipGroup<T extends string>({
 }) {
   return (
     <fieldset>
-      <legend className={fieldLabel}>{label}</legend>
+      <legend className={fieldLabel}>
+        {label} <span className="text-danger" aria-hidden="true">*</span>
+        <span className="sr-only"> required</span>
+      </legend>
       {hint && <p className="text-subtle mt-0.5 text-sm">{hint}</p>}
       <div className="mt-2.5 flex flex-wrap gap-2">
         {options.map((option) => {
