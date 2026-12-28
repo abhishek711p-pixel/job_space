@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { revalidateTag } from "next/cache";
 import { createJobSchema, jobQuerySchema } from "@/lib/validators/job";
-import { createJob, JOBS_CACHE_TAG, listJobsCached } from "@/lib/services/jobs";
+import { createJob, getJobCount, JOBS_CACHE_TAG, listJobsCached } from "@/lib/services/jobs";
 import { isAdminRequest } from "@/lib/auth/admin";
 import { searchParamsToObject } from "@/lib/utils";
 
@@ -13,7 +13,9 @@ export async function GET(req: NextRequest) {
       { status: 400 },
     );
   }
-  const result = await listJobsCached(parsed.data);
+  const result = req.nextUrl.searchParams.get("countOnly") === "1"
+    ? { pagination: await getJobCount(parsed.data) }
+    : await listJobsCached(parsed.data);
   return NextResponse.json(result, {
     headers: { "Cache-Control": "public, s-maxage=30, stale-while-revalidate=120" },
   });

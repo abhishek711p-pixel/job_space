@@ -44,6 +44,28 @@ export async function listJobsCached(query: JobQuery) {
   return listJobs(query);
 }
 
+// Page, cursor and page size do not affect the total. Reuse it across pages
+// and count previews, keeping salary sorts separate because they exclude null pay.
+export async function getJobCount(query: JobQuery) {
+  const { search, location, experience, type, workMode, category, minSalary, sort } = query;
+  return countMatches({ search, location, experience, type, workMode, category, minSalary, sort });
+}
+
+async function countMatches(query: Omit<JobQuery, "page" | "cursor" | "limit">) {
+  "use cache";
+  cacheTag(JOBS_CACHE_TAG);
+  cacheLife("minutes");
+
+  const expanded = query.search ? expandQuery(query.search) : null;
+  const sort = query.sort ?? (expanded ? "relevance" : "recent");
+  const filters = jobFilterSql(query, expanded, sort);
+  const [row] = await prismaRead.$queryRaw<{ count: number }[]>`
+    SELECT count(*)::int AS count FROM (
+      SELECT 1 FROM "Job" j WHERE ${filters} LIMIT ${COUNT_CAP + 1}
+    ) AS matched`;
+  return { total: Math.min(row.count, COUNT_CAP), totalIsCapped: row.count > COUNT_CAP };
+}
+
 async function listJobs(query: JobQuery) {
   const expanded = query.search ? expandQuery(query.search) : null;
   const sort: JobSortValue = query.sort ?? (expanded ? "relevance" : "recent");
@@ -55,17 +77,14 @@ async function listJobs(query: JobQuery) {
     keysetSort && cursor ? Prisma.sql`${filters} AND ${keysetSql(keysetSort, cursor)}` : filters;
   const offset = cursor ? 0 : (query.page - 1) * query.limit;
 
-  const [rows, countRows] = await Promise.all([
+  const [rows, { total, totalIsCapped }] = await Promise.all([
     prismaRead.$queryRaw<JobCardRow[]>`
       SELECT ${jobCardProjection}
       FROM "Job" j JOIN "Company" c ON c."id" = j."companyId"
       WHERE ${pageWhere}
       ORDER BY ${orderBySql(sort, expanded)}
       LIMIT ${query.limit + 1} OFFSET ${offset}`,
-    prismaRead.$queryRaw<{ count: number }[]>`
-      SELECT count(*)::int AS count FROM (
-        SELECT 1 FROM "Job" j WHERE ${filters} LIMIT ${COUNT_CAP + 1}
-      ) AS matched`,
+    getJobCount(query),
   ]);
 
   const hasMore = rows.length > query.limit;
@@ -73,8 +92,6 @@ async function listJobs(query: JobQuery) {
   const now = Date.now();
   const data = pageRows.map((row) => toJobCard(row, now));
 
-  const counted = countRows[0]?.count ?? 0;
-  const total = Math.min(counted, COUNT_CAP);
   const last = pageRows.at(-1);
   const nextCursor =
     keysetSort && hasMore && last?.publishedAt
@@ -87,7 +104,7 @@ async function listJobs(query: JobQuery) {
       page: query.page,
       limit: query.limit,
       total,
-      totalIsCapped: counted > COUNT_CAP,
+      totalIsCapped,
       totalPages: Math.min(MAX_PAGE, Math.max(1, Math.ceil(total / query.limit))),
       hasMore,
       nextCursor,

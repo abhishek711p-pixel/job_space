@@ -21,7 +21,7 @@ export function tsQuerySql(expanded: ExpandedQuery): Prisma.Sql {
 }
 
 export function jobFilterSql(
-  query: JobQuery,
+  query: Omit<JobQuery, "page" | "cursor" | "limit">,
   expanded: ExpandedQuery | null,
   sort: JobSortValue,
 ): Prisma.Sql {

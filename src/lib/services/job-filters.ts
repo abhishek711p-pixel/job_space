@@ -1,22 +1,29 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { prismaRead as prisma } from "@/lib/db";
-import { JOBS_CACHE_TAG, PUBLIC_JOB_WHERE } from "@/lib/services/job-scope";
+import { JOBS_CACHE_TAG } from "@/lib/services/job-scope";
+
+export async function getJobCities() {
+  "use cache";
+  cacheTag(JOBS_CACHE_TAG);
+  cacheLife("hours");
+
+  const rows = await prisma.$queryRaw<{ city: string }[]>`
+    SELECT DISTINCT "city" FROM "Job"
+    WHERE "status" = 'PUBLISHED' AND "audience" = 'PUBLIC' AND "workMode" <> 'REMOTE'
+    ORDER BY "city"`;
+  return rows.map((row) => row.city);
+}
 
 export async function getJobFilterOptions() {
   "use cache";
   cacheTag(JOBS_CACHE_TAG);
   cacheLife("hours");
 
-  const [cityRows, categories] = await Promise.all([
-    prisma.job.findMany({
-      where: { ...PUBLIC_JOB_WHERE, workMode: { not: "REMOTE" } },
-      distinct: ["city"],
-      select: { city: true },
-      orderBy: { city: "asc" },
-    }),
+  const [cities, categories] = await Promise.all([
+    getJobCities(),
     prisma.category.findMany({ orderBy: { sortOrder: "asc" }, select: { slug: true, name: true } }),
   ]);
 
-  return { cities: cityRows.map((r) => r.city), categories };
+  return { cities, categories };
 }

@@ -4,6 +4,7 @@ import { prismaRead as prisma } from "@/lib/db";
 import { CMS_CACHE_TAG, getPublishedCmsConfig } from "@/lib/services/cms";
 import { JOBS_CACHE_TAG, PUBLIC_JOB_WHERE } from "@/lib/services/job-scope";
 import { jobCardProjection, type JobCardRow } from "@/lib/services/job-card";
+import { getJobCities } from "@/lib/services/job-filters";
 import { toJobCard } from "@/lib/jobs/card";
 
 export async function getLandingData() {
@@ -15,7 +16,7 @@ export async function getLandingData() {
   const cms = await getPublishedCmsConfig();
   const takeFresh = Math.max(6, cms.rules.freshJobsCount, cms.rules.landingPreviewCount);
 
-  const [[counts], freshRows, categories, cityRows] = await Promise.all([
+  const [[counts], freshRows, categories, cities] = await Promise.all([
     prisma.$queryRaw<{ total: number; internships: number; freshers: number; remote: number }[]>`
         SELECT count(*)::int AS total,
           count(*) FILTER (WHERE "type" = 'INTERNSHIP')::int AS internships,
@@ -36,12 +37,7 @@ export async function getLandingData() {
         _count: { select: { jobs: { where: PUBLIC_JOB_WHERE } } },
       },
     }),
-    prisma.job.findMany({
-      where: { ...PUBLIC_JOB_WHERE, workMode: { not: "REMOTE" } },
-      distinct: ["city"],
-      select: { city: true },
-      orderBy: { city: "asc" },
-    }),
+    getJobCities(),
   ]);
 
   return {
@@ -54,7 +50,7 @@ export async function getLandingData() {
       count: c._count.jobs,
     })),
     counts: { internships: counts.internships, freshers: counts.freshers, remote: counts.remote },
-    cities: cityRows.map((r) => r.city),
+    cities,
   };
 }
 export type { JobCardData } from "@/lib/jobs/card";

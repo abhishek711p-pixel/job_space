@@ -76,8 +76,6 @@ async function searchTopJobsCached(
       location: location || undefined,
       experience: (experience || undefined) as JobQuery["experience"],
       type: (type || undefined) as JobQuery["type"],
-      page: 1,
-      limit: TOP_SEARCH_LIMIT,
     },
     null,
     "recent",

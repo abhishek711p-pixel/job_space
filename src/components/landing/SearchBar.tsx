@@ -169,7 +169,7 @@ export default function SearchBar({ initialCount, cities, variant = "compact" }:
     if (!hasFilters) return;
     const controller = new AbortController();
     const timer = setTimeout(async () => {
-      const params = new URLSearchParams({ limit: "1" });
+      const params = new URLSearchParams({ countOnly: "1" });
       if (search.trim()) params.set("search", search.trim());
       if (location.trim()) params.set("location", location.trim());
       if (experience) params.set("experience", experience);

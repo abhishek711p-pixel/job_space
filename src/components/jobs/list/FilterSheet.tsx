@@ -95,7 +95,7 @@ export default function FilterSheet({
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       const params = new URLSearchParams(filtersQuery(draft));
-      params.set("limit", "1");
+      params.set("countOnly", "1");
       try {
         const res = await fetch(`/api/jobs?${params.toString()}`, { signal: controller.signal });
         if (!res.ok) return;
