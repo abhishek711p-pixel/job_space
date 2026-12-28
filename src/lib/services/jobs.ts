@@ -14,8 +14,8 @@ import { expandQuery } from "@/lib/search/smart-search";
 import { jobFilterSql, keysetSql, orderBySql } from "@/lib/services/job-sql";
 import { COUNT_CAP, encodeCursor, MAX_PAGE } from "@/lib/pagination";
 import type { JobRoundModeValue, JobSortValue } from "@/lib/constants";
-import { toJobCard, type JobCardData } from "@/lib/jobs/card";
-import { JOB_CARD_SELECT } from "@/lib/services/job-card";
+import { toJobCard } from "@/lib/jobs/card";
+import { jobCardProjection, type JobCardRow } from "@/lib/services/job-card";
 
 export { JOBS_CACHE_TAG } from "@/lib/services/job-scope";
 
@@ -37,8 +37,6 @@ const jobInclude = {
   category: { select: { slug: true, name: true } },
 } satisfies Prisma.JobInclude;
 
-type IdRow = { id: string; publishedAt: Date | string | null };
-
 export async function listJobsCached(query: JobQuery) {
   "use cache";
   cacheTag(JOBS_CACHE_TAG, CMS_CACHE_TAG);
@@ -57,9 +55,10 @@ async function listJobs(query: JobQuery) {
     keysetSort && cursor ? Prisma.sql`${filters} AND ${keysetSql(keysetSort, cursor)}` : filters;
   const offset = cursor ? 0 : (query.page - 1) * query.limit;
 
-  const [idRows, countRows] = await Promise.all([
-    prismaRead.$queryRaw<IdRow[]>`
-      SELECT j."id", j."publishedAt" FROM "Job" j
+  const [rows, countRows] = await Promise.all([
+    prismaRead.$queryRaw<JobCardRow[]>`
+      SELECT ${jobCardProjection}
+      FROM "Job" j JOIN "Company" c ON c."id" = j."companyId"
       WHERE ${pageWhere}
       ORDER BY ${orderBySql(sort, expanded)}
       LIMIT ${query.limit + 1} OFFSET ${offset}`,
@@ -69,19 +68,10 @@ async function listJobs(query: JobQuery) {
       ) AS matched`,
   ]);
 
-  const hasMore = idRows.length > query.limit;
-  const pageRows = idRows.slice(0, query.limit);
-  const ids = pageRows.map((r) => r.id);
-
-  const rows = ids.length
-    ? await prismaRead.job.findMany({ where: { id: { in: ids } }, select: JOB_CARD_SELECT })
-    : [];
+  const hasMore = rows.length > query.limit;
+  const pageRows = rows.slice(0, query.limit);
   const now = Date.now();
-  const byId = new Map(rows.map((row) => [row.id, row]));
-  const data: JobCardData[] = ids.flatMap((id) => {
-    const row = byId.get(id);
-    return row ? [toJobCard(row, now)] : [];
-  });
+  const data = pageRows.map((row) => toJobCard(row, now));
 
   const counted = countRows[0]?.count ?? 0;
   const total = Math.min(counted, COUNT_CAP);

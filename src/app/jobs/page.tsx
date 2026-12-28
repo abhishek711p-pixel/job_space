@@ -26,11 +26,12 @@ export const metadata: Metadata = {
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 async function JobsResults({ searchParams }: { searchParams: SearchParams }) {
-  const [{ query, filters }, cms] = await Promise.all([
-    Promise.resolve(parseListQuery(pickFilters(await searchParams))),
+  const { query, filters } = parseListQuery(pickFilters(await searchParams));
+  const [result, options, cms] = await Promise.all([
+    listJobsCached(query),
+    getJobFilterOptions(),
     getPublishedCmsConfig(),
   ]);
-  const [result, options] = await Promise.all([listJobsCached(query), getJobFilterOptions()]);
   const queryKey = filtersQuery(filters);
 
   return (

@@ -102,7 +102,7 @@ async function nextReattemptAt(
 
 export async function getQualifyState(userId: string, now = new Date()): Promise<QualifyState> {
   const [cms, bookings, passport] = await Promise.all([
-    readPublishedCmsConfig(),
+    getPublishedCmsConfig(),
     prisma.qualificationBooking.findMany({
       where: { userId, status: { not: "CANCELLED" } },
       orderBy: { slotAt: "desc" },

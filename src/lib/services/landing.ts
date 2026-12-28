@@ -3,7 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { prismaRead as prisma } from "@/lib/db";
 import { CMS_CACHE_TAG, getPublishedCmsConfig } from "@/lib/services/cms";
 import { JOBS_CACHE_TAG, PUBLIC_JOB_WHERE } from "@/lib/services/job-scope";
-import { JOB_CARD_SELECT } from "@/lib/services/job-card";
+import { jobCardProjection, type JobCardRow } from "@/lib/services/job-card";
 import { toJobCard } from "@/lib/jobs/card";
 
 export async function getLandingData() {
@@ -15,38 +15,37 @@ export async function getLandingData() {
   const cms = await getPublishedCmsConfig();
   const takeFresh = Math.max(6, cms.rules.freshJobsCount, cms.rules.landingPreviewCount);
 
-  const [total, freshRows, categories, internships, freshers, remote, cityRows] = await Promise.all(
-    [
-      prisma.job.count({ where: PUBLIC_JOB_WHERE }),
-      prisma.job.findMany({
-        where: PUBLIC_JOB_WHERE,
-        orderBy: { publishedAt: "desc" },
-        take: takeFresh,
-        select: JOB_CARD_SELECT,
-      }),
-      prisma.category.findMany({
-        orderBy: { sortOrder: "asc" },
-        select: {
-          slug: true,
-          name: true,
-          icon: true,
-          _count: { select: { jobs: { where: PUBLIC_JOB_WHERE } } },
-        },
-      }),
-      prisma.job.count({ where: { ...PUBLIC_JOB_WHERE, type: "INTERNSHIP" } }),
-      prisma.job.count({ where: { ...PUBLIC_JOB_WHERE, fresher: true } }),
-      prisma.job.count({ where: { ...PUBLIC_JOB_WHERE, workMode: "REMOTE" } }),
-      prisma.job.findMany({
-        where: { ...PUBLIC_JOB_WHERE, workMode: { not: "REMOTE" } },
-        distinct: ["city"],
-        select: { city: true },
-        orderBy: { city: "asc" },
-      }),
-    ],
-  );
+  const [[counts], freshRows, categories, cityRows] = await Promise.all([
+    prisma.$queryRaw<{ total: number; internships: number; freshers: number; remote: number }[]>`
+        SELECT count(*)::int AS total,
+          count(*) FILTER (WHERE "type" = 'INTERNSHIP')::int AS internships,
+          count(*) FILTER (WHERE "fresher")::int AS freshers,
+          count(*) FILTER (WHERE "workMode" = 'REMOTE')::int AS remote
+        FROM "Job" WHERE "status" = 'PUBLISHED' AND "audience" = 'PUBLIC'`,
+    prisma.$queryRaw<JobCardRow[]>`
+        SELECT ${jobCardProjection}
+        FROM "Job" j JOIN "Company" c ON c."id" = j."companyId"
+        WHERE j."status" = 'PUBLISHED' AND j."audience" = 'PUBLIC'
+        ORDER BY j."publishedAt" DESC LIMIT ${takeFresh}`,
+    prisma.category.findMany({
+      orderBy: { sortOrder: "asc" },
+      select: {
+        slug: true,
+        name: true,
+        icon: true,
+        _count: { select: { jobs: { where: PUBLIC_JOB_WHERE } } },
+      },
+    }),
+    prisma.job.findMany({
+      where: { ...PUBLIC_JOB_WHERE, workMode: { not: "REMOTE" } },
+      distinct: ["city"],
+      select: { city: true },
+      orderBy: { city: "asc" },
+    }),
+  ]);
 
   return {
-    total,
+    total: counts.total,
     freshJobs: freshRows.map((j) => toJobCard(j, now)),
     categories: categories.map((c) => ({
       slug: c.slug,
@@ -54,7 +53,7 @@ export async function getLandingData() {
       icon: c.icon,
       count: c._count.jobs,
     })),
-    counts: { internships, freshers, remote },
+    counts: { internships: counts.internships, freshers: counts.freshers, remote: counts.remote },
     cities: cityRows.map((r) => r.city),
   };
 }
