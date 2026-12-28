@@ -1,7 +1,6 @@
 import BrandLogo from "@/components/layout/BrandLogo";
 import SkillChips from "@/components/passport/SkillChips";
 import { DEFAULT_CMS_CONFIG } from "@/lib/cms/defaults";
-import { findLevelConfig } from "@/lib/cms/helpers";
 import type { CmsLevelConfig } from "@/lib/cms/types";
 import {
   CARD_AREAS,
@@ -31,6 +30,13 @@ function PatternCode({ seed, label }: { seed: string; label: string }) {
       )}
     </svg>
   );
+}
+
+function scoreLabel(score: number) {
+  if (score >= 80) return "Outstanding";
+  if (score >= 61) return "Proficient";
+  if (score >= 40) return "Satisfactory";
+  return null;
 }
 
 function LevelRing({ level, score }: { level: number | string; score: number }) {
@@ -244,8 +250,8 @@ export default function PassportCard({
   stretch = false,
 }: Props) {
   const activeLevels = levels && levels.length > 0 ? levels : DEFAULT_CMS_CONFIG.levels;
-  const info = findLevelConfig(activeLevels, passport.level);
   const marks = passMarksFromLevels(activeLevels);
+  const label = notIssued ? "Earn your level" : scoreLabel(passport.score);
   const displayAreas = passportDisplayAreas(passport.areas);
   const areas = displayAreas.slice(0, CARD_AREAS);
   const moreAreas = displayAreas.length - areas.length;
@@ -318,10 +324,10 @@ export default function PassportCard({
           score={notIssued ? 0 : passport.score}
         />
         <div className="min-w-0 flex-1">
-          <div className="flex items-center justify-between gap-3 pr-2.5">
-            {(notIssued || passport.level !== 2) && (
-              <span className="text-accent font-ocr text-[13px] font-bold tracking-[0.08em] uppercase">
-                {notIssued ? "Earn your level" : info.name}
+          <div className="flex flex-wrap items-center justify-between gap-x-2 pr-2.5">
+            {label && (
+              <span className="text-accent font-ocr text-[11px] font-bold tracking-wide uppercase @sm:text-[13px]">
+                {label}
               </span>
             )}
             {notIssued ? (
