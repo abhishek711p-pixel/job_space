@@ -11,6 +11,8 @@ function buildColumns(supportEmail: string) {
         { label: "Browse jobs", href: "/jobs" },
         { label: "PW Job Passport", href: "/passport" },
         { label: "How it works", href: "/#how" },
+        { label: "Fresher job guide", href: "/guides/fresher-jobs" },
+        { label: "Qualification guide", href: "/guides/qualification-round" },
         { label: "My space", href: "/profile" },
       ],
     },

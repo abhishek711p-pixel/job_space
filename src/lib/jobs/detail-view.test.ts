@@ -142,3 +142,11 @@ describe("benefits", () => {
     expect(benefitIcon("Team lunches")).toBe("gift");
   });
 });
+
+it("adds listing facts to a short overview without inventing hours or duties", () => {
+  const view = buildJobDetailView({ ...base, summary: "Mobile development" }, 0);
+  expect(view.about).toContain("Brightpath Learning");
+  expect(view.about).toContain("Delhi");
+  expect(view.about).toContain("Mobile development");
+  expect(view.about).not.toContain("hours");
+});

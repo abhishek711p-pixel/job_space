@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { jobTypeLabel, workModeLabel } from "@/lib/format";
+import type { JobDetailSource } from "./detail-view";
 import { filtersQuery, pickFilters } from "./list-params";
 
 export const testingHost = "jobspace-amber.vercel.app";
@@ -28,8 +30,26 @@ export function listingMetadata(params: Record<string, string | string[] | undef
   };
 }
 
-export function jobSnippet(job: { title: string; company: { name: string }; city: string; workMode: string; summary: string }) {
+export function jobSnippet(job: JobDetailSource) {
   const location = job.workMode === "REMOTE" ? "Remote" : job.city;
   const text = `${job.title} at ${job.company.name} · ${location}. ${job.summary}`;
-  return text.length <= 160 ? text : text.slice(0, 157).trimEnd() + "…";
+  const snippet = job.summary.length >= 40
+    ? text
+    : `${text} ${jobTypeLabel(job.type)} role. Check experience requirements, pay and qualification options.`;
+  return snippet.length <= 160 ? snippet : snippet.slice(0, 157).trimEnd() + "…";
+}
+
+export function roleOverview(job: JobDetailSource) {
+  const role = job.description?.trim() || job.summary;
+  if (role.length >= 60) return role;
+  const location = job.workMode === "REMOTE" ? "remote" : `${workModeLabel(job.workMode).toLowerCase()} in ${job.city}`;
+  const experience = job.fresher
+    ? "Freshers can apply."
+    : job.expMax === 0
+      ? "The listing specifies zero years of experience."
+      : `Experience requested: ${job.expMin === job.expMax ? job.expMin : job.expMin + "–" + job.expMax} years.`;
+  return [
+    `${job.company.name} is hiring for a ${jobTypeLabel(job.type).toLowerCase()} ${job.title} role. The work is ${location}. ${experience}`,
+    role,
+  ].join("\n\n");
 }

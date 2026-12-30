@@ -23,7 +23,7 @@ import {
 } from "@/lib/qualify/rules";
 import { passMarkPhrase } from "@/lib/constants";
 
-export const metadata: Metadata = { title: "Passport | Job Space" };
+export const metadata: Metadata = { title: "Passport | Job Space", robots: { index: false } };
 
 async function Passport() {
   const user = await getSessionUser();

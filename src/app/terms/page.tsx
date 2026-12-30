@@ -4,6 +4,7 @@ import { getPublishedCmsConfig } from "@/lib/services/cms";
 import { formatCmsTemplate } from "@/lib/cms/helpers";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/terms" },
   title: "Terms of Service | Job Space by PW Skills",
   description:
     "The terms for searching, creating an account, taking rounds and applying on Job Space.",

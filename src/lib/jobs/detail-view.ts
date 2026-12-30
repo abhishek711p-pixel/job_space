@@ -5,6 +5,7 @@ import {
   type WorkModeValue,
   passMarkPhrase,
 } from "@/lib/constants";
+import { roleOverview } from "./seo";
 import { jobRoundWhereLabel, reattemptWait } from "@/lib/qualify/rules";
 import { DEFAULT_CMS_CONFIG } from "@/lib/cms/defaults";
 import { clampCmsLevel, findLevelConfig } from "@/lib/cms/helpers";
@@ -192,7 +193,7 @@ export function buildJobDetailView(
     headerMeta,
     chips: [jobTypeLabel(job.type)],
     facts,
-    about: job.description ?? job.summary,
+    about: roleOverview(job),
     team: job.teamDescription ?? `You join the ${job.title} team at ${company.name}.`,
     reportsTo: job.reportsTo ?? "Hiring manager",
     joiningTimeline: job.joiningTimeline?.trim() || null,

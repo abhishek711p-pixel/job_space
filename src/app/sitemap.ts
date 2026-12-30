@@ -9,15 +9,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   "use cache";
   cacheTag(JOBS_CACHE_TAG);
   cacheLife("minutes");
+  const pages = ["/", "/jobs", "/passport/sample", "/guides/fresher-jobs", "/guides/qualification-round", "/terms", "/privacy"];
   const jobs = await prismaRead.job.findMany({
     where: { ...PUBLIC_JOB_WHERE, OR: [{ deadline: null }, { deadline: { gt: new Date() } }] },
     select: { slug: true, id: true, updatedAt: true },
     orderBy: { updatedAt: "desc" },
-    take: 49998,
+    take: 50000 - pages.length,
   });
   return [
-    { url: siteOrigin + "/" },
-    { url: siteOrigin + "/jobs" },
+    ...pages.map(path => ({ url: siteOrigin + path })),
     ...jobs.map(job => ({ url: siteOrigin + jobPath(job), lastModified: job.updatedAt })),
   ];
 }

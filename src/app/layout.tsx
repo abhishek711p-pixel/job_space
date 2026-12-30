@@ -14,6 +14,9 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteOrigin),
+  ...(!isTesting && process.env.GOOGLE_SITE_VERIFICATION
+    ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } }
+    : {}),
   ...(isTesting ? { robots: { index: false, follow: true } } : {}),
   title: "Job Space by PW Skills",
   description: "Explore jobs and internships on Job Space by PW Skills. Compare roles, locations and qualification requirements before applying.",

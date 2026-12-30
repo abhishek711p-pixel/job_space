@@ -4,6 +4,7 @@ import { getPublishedCmsConfig } from "@/lib/services/cms";
 import { formatCmsTemplate } from "@/lib/cms/helpers";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/privacy" },
   title: "Privacy Policy | Job Space by PW Skills",
   description: "What Job Space collects, how it is used, who sees it and how long it is kept.",
 };

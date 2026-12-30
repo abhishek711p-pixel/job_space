@@ -91,6 +91,7 @@ function JobPostingJsonLd({ detail, view }: { detail: JobDetailData; view: Retur
   const { job } = detail;
   const sections = [
     [view.about],
+    [job.teamDescription, job.reportsTo],
     view.facts.filter(fact => fact.label !== "Openings").map(fact =>
       [fact.label + ": " + fact.value, fact.note].filter(Boolean).join(" · ")),
     view.responsibilities,
@@ -99,6 +100,7 @@ function JobPostingJsonLd({ detail, view }: { detail: JobDetailData; view: Retur
     view.tools,
     [view.education, view.workDetails, view.roleDetails, view.joiningTimeline],
     view.qualificationChecks,
+    view.hiringProcess,
   ];
   const description = sections
     .map(lines => lines.filter(Boolean).join("\n"))
@@ -168,7 +170,9 @@ export default function JobDetail({
 
   return (
     <>
-      <JobPostingJsonLd detail={detail} view={view} />
+      {job.publishedAt && (!job.deadline || job.deadline > new Date()) && (
+        <JobPostingJsonLd detail={detail} view={view} />
+      )}
       <main className="mx-auto max-w-2xl px-4 pt-4 pb-14 md:max-w-3xl md:px-6 lg:max-w-6xl lg:pt-8">
         <BackButton />
 
@@ -244,6 +248,11 @@ export default function JobDetail({
               <p className="text-fg/80 mt-3 text-[16px] leading-relaxed whitespace-pre-line">
                 {view.about}
               </p>
+              {job.responsibilities.length === 0 && !job.roleDetails && !job.workDetails && (job.description?.trim() || job.summary).length < 60 && (
+                <p className="text-subtle mt-3 text-sm">
+                  The employer has not listed daily responsibilities or working hours. Check these details with the hiring team before accepting an offer.
+                </p>
+              )}
               <dl className="border-line bg-surface divide-line mt-5 divide-y rounded-2xl border">
                 <div className="p-4">
                   <dt className="text-subtle text-sm">Team</dt>

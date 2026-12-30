@@ -19,10 +19,11 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
   const { job } = detail;
   const title = `${job.title} at ${job.company.name} Job Space`;
+  const description = jobSnippet(job);
   return {
     title,
-    description: jobSnippet(job),
-    openGraph: { title, description: jobSnippet(job), type: "website" },
+    description,
+    openGraph: { title, description, type: "website", url: jobPath(job) },
     alternates: { canonical: jobPath(job) },
   };
 }

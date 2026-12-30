@@ -5,6 +5,7 @@ import BottomNav from "@/components/layout/BottomNav";
 import SamplePassportView from "@/components/passport/SamplePassportView";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/passport/sample" },
   title: "What a PW Job Passport looks like | Job Space",
   description: "Your level, scores and skills, verified by one proctored round.",
 };

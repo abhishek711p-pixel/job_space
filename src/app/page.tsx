@@ -89,6 +89,10 @@ export default async function HomePage() {
           <p className="text-subtle mt-3">Choose a job and start your application to book its round. The listing shows the required level and whether you can take the test online or at a PW centre.</p>
           <h3 className="mt-5 font-semibold">Which jobs can I apply for with my Passport?</h3>
           <p className="text-subtle mt-2">Check your Passport level against the level shown on each job. You can use a valid Passport for eligible roles while you have applications left. <Link href="/jobs" className="underline">Browse jobs and internships</Link></p>
+          <div className="mt-5 flex flex-wrap gap-4 text-sm font-semibold">
+            <Link href="/guides/fresher-jobs" className="underline">Applying for your first job</Link>
+            <Link href="/guides/qualification-round" className="underline">Qualification and Passport guide</Link>
+          </div>
         </section>
       </main>
       <div className="mt-16 hidden md:block">
