@@ -2,8 +2,36 @@ import { NextResponse, type NextRequest } from "next/server";
 import { ADMIN_COOKIE, SESSION_COOKIE } from "@/lib/auth/cookie";
 import { applySignInBack } from "@/lib/auth/next-path";
 
-export function proxy(request: NextRequest) {
+import { prismaRead } from "@/lib/db";
+import { PUBLIC_JOB_WHERE } from "@/lib/services/job-scope";
+
+export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
+
+  // Next can stream a 200 before notFound() runs. Check only document requests
+  // for a single listing, leaving client navigation and prefetches to the page.
+  const listing = pathname.match(/^\/jobs\/([^/]+)\/?$/);
+  if (listing) {
+    if (request.headers.has("rsc") || !["GET", "HEAD"].includes(request.method)) {
+      return NextResponse.next();
+    }
+    let id: string;
+    try {
+      id = decodeURIComponent(listing[1]);
+    } catch {
+      return new NextResponse(null, { status: 400 });
+    }
+    const job = await prismaRead.job.findFirst({
+      where: {
+        ...PUBLIC_JOB_WHERE,
+        OR: [{ id }, { slug: id }],
+        AND: [{ OR: [{ deadline: null }, { deadline: { gt: new Date() } }] }],
+      },
+      select: { id: true },
+    });
+    if (job) return NextResponse.next();
+    return NextResponse.rewrite(new URL("/_missing-job", request.url), { status: 404 });
+  }
 
   if (pathname === "/admin" || pathname.startsWith("/admin/")) {
     if (pathname === "/admin/login" || request.cookies.has(ADMIN_COOKIE)) {
@@ -34,6 +62,7 @@ export const config = {
     "/applications/:path*",
     "/qualification",
     "/profile/:path*",
+    "/jobs/:id",
     "/jobs/:id/book",
     "/jobs/:id/apply",
     "/jobs/:id/apply/:path*",

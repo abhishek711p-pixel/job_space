@@ -1,4 +1,5 @@
 import "server-only";
+import { publicJobSql } from "@/lib/services/job-scope";
 import { MAJOR_CITIES, OTHER_CITY } from "@/lib/jobs/locations";
 import { Prisma } from "@/generated/prisma/client";
 import type { JobSortValue } from "@/lib/constants";
@@ -26,8 +27,7 @@ export function jobFilterSql(
   sort: JobSortValue,
 ): Prisma.Sql {
   const conditions: Prisma.Sql[] = [
-    Prisma.sql`j."status" = 'PUBLISHED'`,
-    Prisma.sql`j."audience" = 'PUBLIC'`,
+    publicJobSql("j"),
   ];
 
   if (expanded) {

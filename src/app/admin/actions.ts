@@ -1,5 +1,6 @@
 "use server";
 
+import { JOB_DESCRIPTION_REQUIRED } from "@/lib/services/jobs";
 import { redirect } from "next/navigation";
 import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
@@ -179,6 +180,9 @@ export async function createJobAction(
     }, draftId);
     await applyLogo(job.company.id, logo);
   } catch (err) {
+    if (err instanceof Error && err.message === JOB_DESCRIPTION_REQUIRED) {
+      return failed(formData, "Fix the highlighted fields.", { description: [err.message] });
+    }
     if (err instanceof Error && err.message === "CATEGORY_NOT_FOUND") {
       return failed(formData, "That industry doesn't exist.", {
         industry: ["Choose an existing category."],
@@ -241,6 +245,9 @@ export async function updateJobAction(
       ...(statusUpdate ? { status: statusUpdate } : {}),
     }, draftId);
   } catch (err) {
+    if (err instanceof Error && err.message === JOB_DESCRIPTION_REQUIRED) {
+      return failed(formData, "Fix the highlighted fields.", { description: [err.message] });
+    }
     if (err instanceof Error && err.message === "CATEGORY_NOT_FOUND") {
       return failed(formData, "That industry doesn't exist.", {
         industry: ["Choose an existing category."],
@@ -265,12 +272,18 @@ const statusArgs = z.object({
   status: z.enum(["PUBLISHED", "CLOSED"]),
 });
 
-export async function setJobStatusAction(id: string, status: string): Promise<void> {
+export async function setJobStatusAction(id: string, status: string): Promise<string | null> {
   await assertAdmin();
 
   const args = statusArgs.parse({ id, status });
-  await updateJob(args.id, { status: args.status });
+  try {
+    await updateJob(args.id, { status: args.status });
+  } catch (err) {
+    if (err instanceof Error && err.message === JOB_DESCRIPTION_REQUIRED) return err.message;
+    throw err;
+  }
   refreshCaches();
+  return null;
 }
 
 export async function deleteJobAction(id: string): Promise<{ ok: boolean; message: string }> {

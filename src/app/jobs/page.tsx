@@ -16,12 +16,11 @@ import SectionBoundary from "@/components/feedback/SectionBoundary";
 import { RecommendedStrip } from "@/components/jobs/RecommendedJobs";
 import { getSessionUser } from "@/lib/auth/session";
 import { getPublishedCmsConfig } from "@/lib/services/cms";
+import { listingMetadata } from "@/lib/jobs/seo";
 
-export const metadata: Metadata = {
-  title: "Jobs | Job Space by PW Skills",
-  description:
-    "Browse verified jobs and internships. Salary and the qualification round shown upfront.",
-};
+export async function generateMetadata({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> {
+  return listingMetadata(await searchParams);
+}
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -65,10 +64,10 @@ async function JobsIntro() {
   const cms = await getPublishedCmsConfig();
   return (
     <>
-      <h1 className="text-fg text-[44px] leading-tight font-bold tracking-[-0.035em] lg:text-[56px]">
+      <h1 className="sr-only text-fg text-[44px] md:not-sr-only leading-tight font-bold tracking-[-0.035em] lg:text-[56px]">
         {cms.content.jobs.jobsPageTitle}
       </h1>
-      <p className="text-subtle mt-2 text-[16px]">{cms.content.jobs.jobsPageSubtitle}</p>
+      <p className="text-subtle mt-2 hidden text-[16px] md:block">{cms.content.jobs.jobsPageSubtitle}</p>
     </>
   );
 }
@@ -132,11 +131,11 @@ export default function JobsPage({ searchParams }: { searchParams: SearchParams 
         <div className="hidden md:block md:pt-6 lg:hidden">
           <BackButton className="h-9" />
         </div>
-        <div className="hidden md:block md:pt-4 md:pb-6 lg:pt-10 lg:pb-8">
+        <div className="md:pt-4 md:pb-6 lg:pt-10 lg:pb-8">
           <JobsIntro />
-          <JobsTabs current="/jobs" className="mt-6" />
+          <div className="hidden md:block"><JobsTabs current="/jobs" className="mt-6" /></div>
         </div>
-        <h1 className="sr-only md:hidden">Jobs</h1>
+
         <Suspense fallback={null}>
           <SectionBoundary what="jobs picked for you">
             <ForYou searchParams={searchParams} />

@@ -41,7 +41,14 @@ const nextConfig: NextConfig = {
     serverActions: { bodySizeLimit: "3mb" },
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "jobspace-amber\\.vercel\\.app" }],
+        headers: [{ key: "X-Robots-Tag", value: "noindex, follow" }],
+      },
+    ];
   },
 };
 

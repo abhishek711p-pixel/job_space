@@ -1,3 +1,4 @@
+import Link from "@/components/ui/Link";
 import SiteHeader from "@/components/layout/SiteHeader";
 import BottomNav from "@/components/layout/BottomNav";
 import Hero from "@/components/landing/Hero";
@@ -10,6 +11,12 @@ import LandingBody from "@/components/landing/LandingBody";
 import Footer from "@/components/layout/Footer";
 import { getLandingData } from "@/lib/services/landing";
 import { getPublishedCmsConfig } from "@/lib/services/cms";
+
+export const metadata = {
+  title: "Jobs and Internships for Freshers | Job Space by PW Skills",
+  description: "Explore fresher jobs, remote roles and internships on Job Space by PW Skills. Filter by city and experience, then check each role’s qualification requirements.",
+  alternates: { canonical: "/" },
+};
 
 export default async function HomePage() {
   const [data, cms] = await Promise.all([getLandingData(), getPublishedCmsConfig()]);
@@ -77,6 +84,12 @@ export default async function HomePage() {
         <div className="hidden md:block">
           <LandingBody jobs={previewJobs} total={data.total} cms={cms} />
         </div>
+        <section className="mx-auto max-w-3xl px-4 py-10" aria-labelledby="qualification-faq">
+          <h2 className="text-xl font-semibold" id="qualification-faq">How does the qualification round work?</h2>
+          <p className="text-subtle mt-3">Choose a job and start your application to book its round. The listing shows the required level and whether you can take the test online or at a PW centre.</p>
+          <h3 className="mt-5 font-semibold">Which jobs can I apply for with my Passport?</h3>
+          <p className="text-subtle mt-2">Check your Passport level against the level shown on each job. You can use a valid Passport for eligible roles while you have applications left. <Link href="/jobs" className="underline">Browse jobs and internships</Link></p>
+        </section>
       </main>
       <div className="mt-16 hidden md:block">
         <Footer />

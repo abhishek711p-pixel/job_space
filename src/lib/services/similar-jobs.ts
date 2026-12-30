@@ -3,7 +3,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { prismaRead } from "@/lib/db";
 import type { JobTypeValue, WorkModeValue } from "@/lib/constants";
 import { expandForSimilarity, expandQuery } from "@/lib/search/smart-search";
-import { PUBLIC_JOB_WHERE } from "@/lib/services/job-scope";
+import { publicJobSql, PUBLIC_JOB_WHERE } from "@/lib/services/job-scope";
 import { tsQuerySql } from "@/lib/services/job-sql";
 
 type SimilarSourceJob = {
@@ -76,8 +76,7 @@ export async function findSimilarJobIds(
         SELECT c."id", c."skills", c."categoryId", c."type", c."workMode", c."city", c."level",
                c."expMin", c."expMax", c."fresher", c."publishedAt", c."searchVector"
         FROM "Job" c
-        WHERE c."status" = 'PUBLISHED'
-          AND c."audience" = 'PUBLIC'
+        WHERE ${publicJobSql("c")}
           AND c."id" <> ${job.id}
           AND c."searchVector" @@ ${anyTerm}
         ORDER BY c."publishedAt" DESC
@@ -99,7 +98,7 @@ export async function findSimilarJobIds(
 
   if (ids.length < limit) {
     const filler = await prismaRead.job.findMany({
-      where: { ...PUBLIC_JOB_WHERE, categoryId: job.categoryId, id: { notIn: [job.id, ...ids] } },
+      where: { ...PUBLIC_JOB_WHERE, OR: [{ deadline: null }, { deadline: { gt: new Date() } }], categoryId: job.categoryId, id: { notIn: [job.id, ...ids] } },
       orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
       take: limit - ids.length,
       select: { id: true },

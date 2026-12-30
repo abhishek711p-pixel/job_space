@@ -2,7 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { prismaRead as prisma } from "@/lib/db";
 import { CMS_CACHE_TAG, getPublishedCmsConfig } from "@/lib/services/cms";
-import { JOBS_CACHE_TAG, PUBLIC_JOB_WHERE } from "@/lib/services/job-scope";
+import { publicJobSql, JOBS_CACHE_TAG, PUBLIC_JOB_WHERE } from "@/lib/services/job-scope";
 import { jobCardProjection, type JobCardRow } from "@/lib/services/job-card";
 import { getJobCities } from "@/lib/services/job-filters";
 import { toJobCard } from "@/lib/jobs/card";
@@ -10,7 +10,7 @@ import { toJobCard } from "@/lib/jobs/card";
 export async function getLandingData() {
   "use cache";
   cacheTag(JOBS_CACHE_TAG, CMS_CACHE_TAG);
-  cacheLife("hours");
+  cacheLife("minutes");
 
   const now = Date.now();
   const cms = await getPublishedCmsConfig();
@@ -22,19 +22,19 @@ export async function getLandingData() {
           count(*) FILTER (WHERE "type" = 'INTERNSHIP')::int AS internships,
           count(*) FILTER (WHERE "fresher")::int AS freshers,
           count(*) FILTER (WHERE "workMode" = 'REMOTE')::int AS remote
-        FROM "Job" WHERE "status" = 'PUBLISHED' AND "audience" = 'PUBLIC'`,
+        FROM "Job" j WHERE ${publicJobSql("j")}`,
     prisma.$queryRaw<JobCardRow[]>`
         SELECT ${jobCardProjection}
         FROM "Job" j JOIN "Company" c ON c."id" = j."companyId"
-        WHERE j."status" = 'PUBLISHED' AND j."audience" = 'PUBLIC'
+        WHERE ${publicJobSql("j")}
         ORDER BY j."publishedAt" DESC LIMIT ${takeFresh}`,
-    prisma.category.findMany({
+    prisma.category.findMany({ where: { slug: { not: "test" } },
       orderBy: { sortOrder: "asc" },
       select: {
         slug: true,
         name: true,
         icon: true,
-        _count: { select: { jobs: { where: PUBLIC_JOB_WHERE } } },
+        _count: { select: { jobs: { where: { ...PUBLIC_JOB_WHERE, OR: [{ deadline: null }, { deadline: { gt: new Date(now) } }] } } } },
       },
     }),
     getJobCities(),

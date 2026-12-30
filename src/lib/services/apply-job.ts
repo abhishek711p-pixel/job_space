@@ -23,10 +23,10 @@ export type ApplyJob = {
 export async function getApplyJob(id: string): Promise<ApplyJob | null> {
   "use cache";
   cacheTag(JOBS_CACHE_TAG, `job:${id}`);
-  cacheLife("hours");
+  cacheLife("minutes");
 
   const job = await prismaRead.job.findFirst({
-    where: { OR: [{ id }, { slug: id }], ...PUBLIC_JOB_WHERE },
+    where: { OR: [{ id }, { slug: id }], ...PUBLIC_JOB_WHERE, AND: [{ OR: [{ deadline: null }, { deadline: { gt: new Date() } }] }] },
     select: {
       id: true,
       slug: true,

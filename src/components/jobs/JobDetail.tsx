@@ -87,13 +87,28 @@ function List({ items }: { items: string[] }) {
   );
 }
 
-function JobPostingJsonLd({ detail }: { detail: JobDetailData }) {
+function JobPostingJsonLd({ detail, view }: { detail: JobDetailData; view: ReturnType<typeof buildJobDetailView> }) {
   const { job } = detail;
+  const sections = [
+    [view.about],
+    view.facts.filter(fact => fact.label !== "Openings").map(fact =>
+      [fact.label + ": " + fact.value, fact.note].filter(Boolean).join(" · ")),
+    view.responsibilities,
+    view.mustHaves,
+    view.goodToHaves,
+    view.tools,
+    [view.education, view.workDetails, view.roleDetails, view.joiningTimeline],
+    view.qualificationChecks,
+  ];
+  const description = sections
+    .map(lines => lines.filter(Boolean).join("\n"))
+    .filter(Boolean)
+    .join("\n\n");
   const data = {
     "@context": "https://schema.org",
     "@type": "JobPosting",
     title: job.title,
-    description: job.description ?? job.summary,
+    description,
     datePosted: job.publishedAt?.toISOString(),
     ...(job.deadline ? { validThrough: job.deadline.toISOString() } : {}),
     employmentType: EMPLOYMENT_TYPE[job.type],
@@ -153,7 +168,7 @@ export default function JobDetail({
 
   return (
     <>
-      <JobPostingJsonLd detail={detail} />
+      <JobPostingJsonLd detail={detail} view={view} />
       <main className="mx-auto max-w-2xl px-4 pt-4 pb-14 md:max-w-3xl md:px-6 lg:max-w-6xl lg:pt-8">
         <BackButton />
 
@@ -522,7 +537,7 @@ export default function JobDetail({
             <div className="flex items-center justify-between">
               <SectionTitle id="similar">Similar jobs</SectionTitle>
               <Link
-                href={`/jobs?category=${job.category.slug}`}
+                href={job.category.slug === "test" ? "/jobs" : `/jobs?category=${job.category.slug}`}
                 className="text-fg flex items-center gap-1 text-[15px] font-semibold"
               >
                 See all <span aria-hidden>→</span>

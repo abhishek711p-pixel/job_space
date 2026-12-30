@@ -7,13 +7,16 @@ import AppRail from "@/components/layout/AppRail";
 import { RAIL_SCRIPT } from "@/lib/account/rail";
 import { ANNOUNCEMENT_SCRIPT } from "@/lib/announcement";
 import { DATA_SAVER_SCRIPT } from "@/lib/data-saver-script";
+import { siteOrigin, isTesting } from "@/lib/jobs/seo";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteOrigin),
+  ...(isTesting ? { robots: { index: false, follow: true } } : {}),
   title: "Job Space by PW Skills",
-  description: "Jobs that hire on proof. Qualify once.",
+  description: "Explore jobs and internships on Job Space by PW Skills. Compare roles, locations and qualification requirements before applying.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

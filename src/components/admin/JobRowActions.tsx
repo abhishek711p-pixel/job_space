@@ -60,7 +60,9 @@ export default function JobRowActions({
             if (value === "status") {
               startTransition(async () => {
                 try {
-                  await setJobStatusAction(id, status === "PUBLISHED" ? "CLOSED" : "PUBLISHED");
+                  const message = await setJobStatusAction(id, status === "PUBLISHED" ? "CLOSED" : "PUBLISHED");
+                  setError(message);
+                  if (message) return;
                   router.refresh();
                 } catch {
                   setError("Could not update this job. Please try again.");

@@ -14,10 +14,11 @@ function daysSince(date: Date | null, now: number): number {
 export async function getJobDetail(id: string) {
   "use cache";
   cacheTag(JOBS_CACHE_TAG, CMS_CACHE_TAG, `job:${id}`);
-  cacheLife("hours");
+  cacheLife("minutes");
 
   const job = await prismaRead.job.findFirst({
     where: { OR: [{ id }, { slug: id }], ...PUBLIC_JOB_WHERE },
+    omit: { lineupxAssessmentId: true },
     include: {
       company: {
         select: {
@@ -36,12 +37,13 @@ export async function getJobDetail(id: string) {
       category: { select: { slug: true, name: true } },
     },
   });
-  if (!job) return null;
+  if (!job || (job.deadline && job.deadline <= new Date())) return null;
 
   const similarIds = await findSimilarJobIds(job);
   const similarRows = similarIds.length
     ? await prismaRead.job.findMany({
-        where: { id: { in: similarIds } },
+        where: { ...PUBLIC_JOB_WHERE, id: { in: similarIds } },
+        omit: { lineupxAssessmentId: true },
         include: { company: { select: { name: true, logoColor: true, logoUrl: true } } },
       })
     : [];

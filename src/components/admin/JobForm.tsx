@@ -447,6 +447,7 @@ export default function JobForm({
           />
         </Field>
         <Field label="Job Description (JD)" name="description" error={error("description")} wide>
+          <p className="text-subtle mb-2 text-sm">For publishing, describe the role, responsibilities, qualifications and hours. The summary, description and responsibilities together need at least 10 words and 60 characters.</p>
           <JdUploadArea
             defaultValue={value("description")}
             categories={categories}

@@ -176,6 +176,20 @@ const PAY_FIELDS = [
   "ppoCtcMax",
 ] as const;
 
+export const JOB_DESCRIPTION_REQUIRED = "Add a clear job description or responsibilities before publishing.";
+
+function validatePublishedDescription(job: {
+  summary: string;
+  description?: string | null;
+  responsibilities?: string[] | null;
+}) {
+  const detail = [...new Set([job.description, job.summary, ...(job.responsibilities ?? [])])]
+    .filter(Boolean).join(" ").trim();
+  if (detail.length < 60 || detail.split(/\s+/).length < 10) {
+    throw new Error(JOB_DESCRIPTION_REQUIRED);
+  }
+}
+
 export async function createJob(input: CreateJobInput, draftId?: string) {
   const {
     company,
@@ -186,6 +200,7 @@ export async function createJob(input: CreateJobInput, draftId?: string) {
     status = "PUBLISHED",
     ...fields
   } = input;
+  if (status === "PUBLISHED") validatePublishedDescription(fields);
   const cms = await readPublishedCmsConfig();
   const level = levelFromPay(fields, cms.levels);
   const roundMode: JobRoundModeValue = rawRoundMode ?? (centreIds?.length ? "BOTH" : "ONLINE");
@@ -243,6 +258,13 @@ export async function updateJob(id: string, input: UpdateJobInput, draftId?: str
     ...fields
   } = input;
   const cms = await readPublishedCmsConfig();
+  if ((status ?? existing.status) === "PUBLISHED") {
+    validatePublishedDescription({
+      summary: fields.summary ?? existing.summary,
+      description: fields.description === undefined ? existing.description : fields.description,
+      responsibilities: fields.responsibilities === undefined ? existing.responsibilities : fields.responsibilities,
+    });
+  }
   const payChanged = PAY_FIELDS.some((k) => fields[k] !== undefined);
   const level = payChanged
     ? levelFromPay(

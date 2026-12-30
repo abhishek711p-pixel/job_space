@@ -1,6 +1,6 @@
 "use client";
 
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { setJobStatusAction } from "@/app/admin/actions";
 import type { JobStatusValue } from "@/lib/constants";
@@ -8,16 +8,20 @@ import type { JobStatusValue } from "@/lib/constants";
 export default function StatusToggleButton({ id, status }: { id: string; status: JobStatusValue }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
   const next = status === "PUBLISHED" ? "CLOSED" : "PUBLISHED";
   const label = pending ? "Saving..." : next === "CLOSED" ? "Close" : "Publish";
 
   return (
+    <>
     <button
       type="button"
       disabled={pending}
       onClick={() => {
         startTransition(async () => {
-          await setJobStatusAction(id, next);
+          const message = await setJobStatusAction(id, next);
+          setError(message);
+          if (message) return;
           router.refresh();
         });
       }}
@@ -25,5 +29,7 @@ export default function StatusToggleButton({ id, status }: { id: string; status:
     >
       {label}
     </button>
+    {error && <span role="alert" className="text-danger text-xs">{error}</span>}
+    </>
   );
 }

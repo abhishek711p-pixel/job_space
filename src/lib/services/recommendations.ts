@@ -14,7 +14,7 @@ import {
   type MatchSignals,
 } from "@/lib/jobs/match";
 import { JOB_CARD_SELECT } from "@/lib/services/job-card";
-import { JOBS_CACHE_TAG, PUBLIC_JOB_WHERE } from "@/lib/services/job-scope";
+import { publicJobSql, JOBS_CACHE_TAG, PUBLIC_JOB_WHERE } from "@/lib/services/job-scope";
 import { tsQuerySql } from "@/lib/services/job-sql";
 import { readExperiences } from "@/lib/validators/profile";
 
@@ -148,9 +148,7 @@ function rankSql(s: MatchSignals, limit: number): Prisma.Sql {
     WITH candidates AS (
       SELECT c.*
       FROM "Job" c
-      WHERE c."status" = 'PUBLISHED'
-        AND c."audience" = 'PUBLIC'
-        AND (c."deadline" IS NULL OR c."deadline" > now())
+      WHERE ${publicJobSql("c")}
         AND c."id" <> ALL(${s.appliedJobIds}::text[])
         AND c."searchVector" @@ ${anyTerm}
       ORDER BY c."publishedAt" DESC

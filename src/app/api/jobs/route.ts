@@ -1,3 +1,4 @@
+import { JOB_DESCRIPTION_REQUIRED } from "@/lib/services/jobs";
 import { NextResponse, type NextRequest } from "next/server";
 import { revalidateTag } from "next/cache";
 import { createJobSchema, jobQuerySchema } from "@/lib/validators/job";
@@ -40,6 +41,9 @@ export async function POST(req: NextRequest) {
     revalidateTag(JOBS_CACHE_TAG, { expire: 0 });
     return NextResponse.json({ data: job }, { status: 201 });
   } catch (err) {
+    if (err instanceof Error && err.message === JOB_DESCRIPTION_REQUIRED) {
+      return NextResponse.json({ error: err.message }, { status: 400 });
+    }
     if (err instanceof Error && err.message === "CATEGORY_NOT_FOUND") {
       return NextResponse.json({ error: "Category not found" }, { status: 400 });
     }

@@ -71,7 +71,7 @@ async function searchTopJobsCached(
   const { tokens } = input;
   const q = input.query;
 
-  const base = Prisma.sql`${jobFilterSql(
+  const base = jobFilterSql(
     {
       location: location || undefined,
       experience: (experience || undefined) as JobQuery["experience"],
@@ -79,7 +79,7 @@ async function searchTopJobsCached(
     },
     null,
     "recent",
-  )} AND (j."deadline" IS NULL OR j."deadline" > now())`;
+  );
 
   const anyField = prefixQuerySql(tokens, weightsForQuery(q));
   const titleOnly = prefixQuerySql(tokens, "A");
